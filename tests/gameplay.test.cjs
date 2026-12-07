@@ -1,0 +1,82 @@
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const path=require('node:path');
+const source=file=>readFileSync(path.join(__dirname,'..',file),'utf8');
+const key='satsutsuki-stage:case1:v1';
+function open(storage=new Map()){
+  const app={innerHTML:''};
+  const ctx=vm.createContext({
+    document:{querySelector:q=>q==='#app'?app:null},
+    window:{scrollTo(){}},
+    localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
+  });
+  for(const file of ['case.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
+  const run=js=>vm.runInContext(js,ctx), get=js=>JSON.parse(run('JSON.stringify('+js+')'));
+  return {run,get,app,storage};
+}
+test('opening creates a recoverable reading checkpoint and visible separate background/actors',()=>{
+ const first=open();assert.match(first.app.innerHTML,/事件簿を開く/);first.run('begin();turnPage(1)');
+ assert.equal(first.get('state.page'),1);
+ assert.match(first.app.innerHTML,/assets\/bg\/cafe\.webp/);
+ assert.match(first.app.innerHTML,/assets\/cast\/shima\.webp/);
+ assert.match(first.app.innerHTML,/assets\/cast\/niina\.webp/);
+ const second=open(first.storage);assert.match(second.app.innerHTML,/捜査を再開する/);
+ second.run('resume()');assert.equal(second.get('state.page'),1);
+ second.run('turnPage(1); turnPage(1);');assert.equal(second.get('state.screen'),'map');
+});
+test('an unconfirmed card does not spend a visit; selected evidence and hand survive reload',()=>{
+ const first=open();first.run("begin();turnPage(1);turnPage(1);turnPage(1);investigate('ren');turnPage(1);turnPage(1);");
+ const hand=first.get('state.hand');assert.equal(hand.length,3);
+ assert.match(first.app.innerHTML,/scene-radio/);assert.match(first.app.innerHTML,/portrait-ren/);
+ first.run('selectCard(state.hand[0]);selectEvidence("report")');
+ assert.equal(first.get('state.left'),4);assert.match(first.app.innerHTML,/切る札/);assert.match(first.app.innerHTML,/救急隊の引継ぎ/);
+ const resumed=open(first.storage);resumed.run('resume()');
+ assert.deepEqual(resumed.get('state.hand'),hand);assert.equal(resumed.get('state.selectedCard'),hand[0]);
+ assert.equal(resumed.get('state.selectedFile'),'report');resumed.run('confirmCard()');
+ assert.equal(resumed.get('state.left'),3);assert.equal(resumed.get('state.readKind'),'played');
+ const result=open(first.storage);result.run('resume();turnPage(1);turnPage(1);');
+ assert.equal(result.get('state.screen'),'map');assert.equal(result.get('state.reserve.length'),2);
+});
+test('carry a reserved card, exchange rightmost without spending a visit, and keep unique deck indices',()=>{
+ const {run,get,app}=open();
+ run("begin();turnPage(1);turnPage(1);turnPage(1);investigate('mio');turnPage(1);turnPage(1);selectCard(state.hand[0]);confirmCard();turnPage(1);turnPage(1);");
+ const kept=get('state.reserve[0]');run('keepCard('+kept+');investigate("koga");turnPage(1);turnPage(1);');
+ assert.equal(get('state.hand[0]'),kept);assert.match(app.innerHTML,/持ち越し/);
+ run('state.editing=true;selectCard(state.hand[2]);exchange(state.deck[0]??state.discard[0]);');
+ assert.equal(get('state.selectedCard'),null);assert.equal(get('state.film'),1);assert.equal(get('state.left'),3);
+ assert.equal(get('new Set([...state.hand,...state.reserve,...state.deck,...state.discard]).size'),6);
+});
+test('complete four investigations, resume deduction, and retry without losing evidence',()=>{
+ const g=open();
+ g.run(`begin();turnPage(1);turnPage(1);turnPage(1);
+ for(const k of ['mio','ren','koga','ren']){
+  investigate(k);turnPage(1);turnPage(1);selectCard(state.hand[0]);confirmCard();turnPage(1);turnPage(1);
+ }`);
+ assert.equal(g.get('state.screen'),'deduce');assert.equal(g.get('state.left'),0);
+ const reopened=open(g.storage);reopened.run('resume()');
+ assert.equal(reopened.get('state.screen'),'deduce');
+ const before=reopened.get('state.clues');
+ reopened.run("choose('sound','broadcast');choose('soundFile','report');choose('person','koga');choose('personFile','report');finish();turnPage(1);turnPage(1);");
+ assert.equal(reopened.get('state.screen'),'end');assert.match(reopened.app.innerHTML,/同じ資料でもう一度推理する/);
+ reopened.run('deduce()');assert.deepEqual(reopened.get('state.clues'),before);assert.equal(reopened.get('state.answer.sound'),null);
+ reopened.run('restart()');assert.equal(g.storage.has(key),false);
+});
+test('invalid state is rejected; saved narrative strings are escaped',()=>{
+ const first=open();first.run('begin();');
+ const d=JSON.parse(first.storage.get(key));
+ d.pages[0][0]='<img src=x onerror=alert(1)>';first.storage.set(key,JSON.stringify(d));
+ const second=open(first.storage);second.run('resume()');assert.match(second.app.innerHTML,/&lt;img src=x/);assert.doesNotMatch(second.app.innerHTML,/<img src=x/);
+ d.hand=[0];first.storage.set(key,JSON.stringify(d));
+ const third=open(first.storage);assert.doesNotMatch(third.app.innerHTML,/捜査を再開する/);
+});
+test('starting again never overwrites a checkpoint before confirmation',()=>{
+ const g=open();g.run('begin();turnPage(1)');
+ const save=g.storage.get(key), reopened=open(g.storage);
+ reopened.run('requestNewCase()');assert.match(reopened.app.innerHTML,/途中の捜査が置き換わります/);
+ assert.equal(g.storage.get(key),save);
+ reopened.run('cancelNewCase();resume()');assert.equal(reopened.get('state.page'),1);
+ const newRun=open(g.storage);newRun.run('requestNewCase();begin()');
+ assert.equal(newRun.get('state.page'),0);assert.notEqual(g.storage.get(key),save);
+});

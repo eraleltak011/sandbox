@@ -7,7 +7,50 @@ const links = {
   ren:{keys:['track','tape'],kind:'ear',clue:'timer',line:'ニイナが先に聞いた咳を二拍打つ。蓮は予約控えの時刻を囲み、原盤といっしょに署名してくれた。'},
   koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',line:'ニイナが手帳を見せると、志乃はしばらくその一行を読んでいた。「なら、妹の言い分も持っていって」。封筒には、最後まで聞いて、とあった。'}
 };
-let state;
+let state,replaceSaveWarning=false;
+const saveKey='satsutsuki-stage:case1:v1';
+const screens=new Set(['read','map','hand','deduce','end']);
+const readDestinations={opening:'map',interview:'hand',played:'map',finale:'end'};
+const castIds=cast.map(p=>p.id);
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const storyPages=pages=>Array.isArray(pages)&&pages.length>0&&pages.length<=12&&pages.every(page=>Array.isArray(page)&&page.length>0&&page.length<=10&&page.every(text=>typeof text==='string'&&text.length<=3000));
+const cardIndex=i=>Number.isInteger(i)&&i>=0&&i<cards.length;
+const clueKey=k=>typeof k==='string'&&Object.hasOwn(evidence,k);
+function validCheckpoint(d){
+  if(!d||d.version!==1||!screens.has(d.screen)||!castIds.every(k=>Number.isInteger(d.counts?.[k])&&d.counts[k]>=0&&d.counts[k]<=visits[k].length))return false;
+  if(!Number.isInteger(d.left)||d.left<0||d.left+castIds.reduce((n,k)=>n+d.counts[k],0)!==4||!Number.isInteger(d.film)||d.film<0||d.film>2)return false;
+  const piles=['hand','reserve','deck','discard'];
+  if(!piles.every(k=>Array.isArray(d[k])&&d[k].every(cardIndex)))return false;
+  const flat=piles.flatMap(k=>d[k]);if(flat.length!==cards.length||new Set(flat).size!==cards.length)return false;
+  if(!Array.isArray(d.clues)||!d.clues.length||d.clues.length>Object.keys(evidence).length||!d.clues.every(clueKey))return false;
+  if(d.keep!==null&&!d.reserve.includes(d.keep))return false;
+  if(!Array.isArray(d.journal)||d.journal.length>4||!d.journal.every(j=>typeof j?.title==='string'&&j.title.length<=3000&&storyPages(j.pages)))return false;
+  if(d.who!=null&&(!castIds.includes(d.who)||!Number.isInteger(d.visitIndex)||!visits[d.who][d.visitIndex]))return false;
+  if(d.screen==='hand'&&(!d.who||d.hand.length!==3))return false;
+  if(d.screen==='read'&&(!Object.hasOwn(readDestinations,d.readKind)||!storyPages(d.pages)||!Number.isInteger(d.page)||d.page<0||d.page>=d.pages.length||typeof d.nextLabel!=='string'||d.nextLabel.length>100))return false;
+  if(d.screen==='read'&&['interview','played'].includes(d.readKind)&&!d.who)return false;
+  if(d.screen==='deduce'&&(!d.answer||!['broadcast','live',null].includes(d.answer.sound)||![...castIds,null].includes(d.answer.person)||['soundFile','personFile'].some(k=>d.answer[k]!==null&&!d.clues.includes(d.answer[k]))))return false;
+  if((d.screen==='end'||d.screen==='read'&&d.readKind==='finale')&&(typeof d.endTitle!=='string'||d.endTitle.length>150))return false;
+  return true;
+}
+function resumeCheckpoint(){
+  try{const raw=localStorage.getItem(saveKey);const d=raw&&raw.length<90000?JSON.parse(raw):null;return validCheckpoint(d)?d:null}catch{return null}
+}
+function saveProgress(){
+  if(state.screen==='title')return;
+  try{const {visit,...data}=state;localStorage.setItem(saveKey,JSON.stringify({...data,version:1}))}catch{/* optional private-mode storage */}
+}
+function resume(){
+  const saved=resumeCheckpoint();if(!saved)return;
+  state={...saved,visit:saved.who?visits[saved.who][saved.visitIndex]:null,editing:false};
+  if(!state.hand.includes(state.selectedCard))state.selectedCard=null;
+  if(!state.clues.includes(state.selectedFile))state.selectedFile=null;
+  go(state.screen);
+}
+function restart(){
+  try{localStorage.removeItem(saveKey)}catch{/* optional private-mode storage */}
+  reset();
+}
 function shuffle(items) {
   const copy=[...items];
   for(let i=copy.length-1;i>0;i--) {
@@ -17,8 +60,9 @@ function shuffle(items) {
   return copy;
 }
 function reset() {
+  replaceSaveWarning=false;
   state={screen:'title', counts:{mio:0,ren:0,koga:0}, left:4, film:2, clues:['report'],
-    journal:[], hand:[], reserve:[], keep:null, deck:shuffle(cards.map((_,i)=>i)), discard:[], selectedFile:null};
+    journal:[], hand:[], reserve:[], keep:null, deck:shuffle(cards.map((_,i)=>i)), discard:[], selectedFile:null,selectedCard:null,keptInHand:null};
   render();
 }
 function button(label, action, style='secondary', attrs='') {
@@ -29,23 +73,31 @@ function go(screen) {
   render();
   window.scrollTo(0,0);
 }
-function startReading(pages, after, label) {
+function startReading(pages, kind, label) {
   state.pages=pages;
   state.page=0;
-  state.after=after;
+  state.readKind=kind;
   state.nextLabel=label;
   go('read');
 }
 function turnPage(step) {
-  state.page+=step;
-  if(state.page<state.pages.length) return render();
-  state.after();
+  if(state.screen!=='read'||![-1,1].includes(step))return;
+  const page=state.page+step;
+  if(page<0)return;
+  if(page<state.pages.length){state.page=page;return render()}
+  if(state.readKind==='played'&&!state.left)return deduce();
+  const next=readDestinations[state.readKind];
+  if(next)go(next);
 }
+function requestNewCase(){replaceSaveWarning=true;render()}
+function cancelNewCase(){replaceSaveWarning=false;render()}
 function begin() {
-  startReading(opening,()=>go('map'),'現場へ出る');
+  replaceSaveWarning=false;
+  startReading(opening,'opening','現場へ出る');
 }
 function deal() {
   state.hand=state.keep===null?[]:[state.keep];
+  state.keptInHand=state.keep;
   state.discard.push(...state.reserve.filter(i=>i!==state.keep));
   state.reserve=[];
   state.keep=null;
@@ -58,25 +110,46 @@ function deal() {
   }
 }
 function investigate(id) {
+  if(state.screen!=='map'||!state.left||!castIds.includes(id)||!visits[id][state.counts[id]])return;
   state.who=id;
-  state.visit=visits[id][state.counts[id]];
+  state.visitIndex=state.counts[id];
+  state.visit=visits[id][state.visitIndex];
   state.selectedFile=null;
+  state.selectedCard=null;
   state.editing=false;
   deal();
-  startReading(state.visit.beats,()=>go('hand'),'手札を見る');
+  startReading(state.visit.beats,'interview','手札を見る');
 }
 function exchange(index) {
   if(!state.editing || !state.film || state.hand.includes(index)) return;
   const pile=state.deck.includes(index)?state.deck:state.discard;
+  if(!pile.includes(index))return;
+  const discarded=state.hand[2];
   pile.splice(pile.indexOf(index),1);
-  state.discard.push(state.hand[2]);
+  state.discard.push(discarded);
+  if(state.selectedCard===discarded)state.selectedCard=null;
   state.hand[2]=index;
   state.film--;
   state.editing=false;
   render();
 }
+function selectCard(index) {
+  if(state.screen!=='hand'||!state.hand.includes(index))return;
+  state.selectedCard=state.selectedCard===index?null:index;
+  render();
+  document.querySelector('.action[data-card="'+index+'"]')?.focus({preventScroll:true});
+}
+function selectEvidence(id) {
+  state.selectedFile=state.clues.includes(id)?id:null;
+  state.editing=false;
+  render();
+  document.querySelector('#present-evidence')?.focus({preventScroll:true});
+}
+function confirmCard() {
+  if(state.screen==='hand'&&state.hand.includes(state.selectedCard))play(state.selectedCard);
+}
 function play(index) {
-  if(!state.hand.includes(index)) return;
+  if(state.screen!=='hand'||!state.hand.includes(index))return;
   const card=cards[index], visit=state.visit, link=links[state.who];
   const [id,...dialogue]=visit.outcomes[card.kind];
   const gained=[id];
@@ -92,12 +165,14 @@ function play(index) {
   state.discard.push(index);
   state.reserve=state.hand.filter(i=>i!==index);
   state.hand=[];
+  state.selectedCard=null;
+  state.keptInHand=null;
   state.left--;
   state.counts[state.who]++;
   state.journal.push({title:visit.title, pages:[...visit.beats,...pages]});
   state.clues.push(...gained.filter(key=>!state.clues.includes(key)));
   pages[1].push('手帳に記録　'+gained.map(key=>evidence[key][0]).join(' ／ '));
-  startReading(pages,()=>state.left?go('map'):deduce(),state.left?'捜査先を選ぶ':'推理を組み立てる');
+  startReading(pages,'played',state.left?'捜査先を選ぶ':'推理を組み立てる');
 }
 function deduce() {
   state.answer={sound:null, soundFile:null, person:null, personFile:null};
@@ -129,19 +204,34 @@ function finish() {
     pages.push(['缶を引いた人',proof[a.personFile],'「九時を少し回った頃でした。妹の声を町中に流されたくなくて。マスターは止めようと蓋を握った。引いたのは、私です」','「あの人が起きたら謝りたい。そのあとで、あのテープを……一度だけ聞かせて」']);
     pages.push(['明け方',state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。マスターの第一声は「最後の曲、かかった？」だったそうだ。蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','ニイナ「先生。お茶、冷めましたね」　俺「……今度は、札に言われる前に淹れる」']);
   }
-  startReading(pages,()=>go('end'),'事件簿を閉じる');
+  startReading(pages,'finale','事件簿を閉じる');
 }
 
+const rooms={street:['夜の商店街','雨の商店街'],cafe:['喫茶「夜灯」','閉店後の喫茶店'],radio:['二階の放送室','アナログ機材のある放送室'],florist:['向かいの花屋','夜の花屋']};
+const actorNames={shima:'探偵',niina:'ニイナ',mio:'水瀬 澪',ren:'久世 蓮',koga:'古賀 志乃'};
+const interviewRooms={mio:'cafe',ren:'radio',koga:'florist'};
+function sceneStage(room,actors,caption=rooms[room][0]){
+  return `<section class="scene-stage scene-${room}" aria-label="${esc(caption)}"><img class="scene-bg" src="assets/bg/${room}.webp" alt="" decoding="async"><div class="scene-cast">${actors.map(([id,pos])=>`<img class="scene-portrait portrait-${id} position-${pos}" src="assets/cast/${id}.webp" alt="${actorNames[id]}" decoding="async">`).join('')}</div><div class="scene-caption">${esc(caption)}</div></section>`;
+}
+function interviewStage(){
+  return sceneStage(interviewRooms[state.who]??'cafe',[['shima','left'],[actorNames[state.who]?state.who:'niina','right']]);
+}
+function readStage(){
+  if(['interview','played'].includes(state.readKind))return interviewStage();
+  if(state.readKind==='opening'&&state.page===0)return sceneStage('street',[['shima','left'],['niina','right']]);
+  return sceneStage('cafe',[['shima','left'],['niina','right']]);
+}
 function readView() {
   const [title,...paragraphs]=state.pages[state.page];
-  return `<article class="novel"><div class="kicker">${state.visit && state.pages===state.visit.beats?state.visit.title:'喫茶「夜灯」事件簿'}</div><h1>${title}</h1>${paragraphs.map(line=>`<p>${line}</p>`).join('')}</article><nav>${button('← 戻る','turnPage(-1)','secondary',state.page?'':'disabled')}<small>${state.page+1} / ${state.pages.length}</small>${button(state.page+1===state.pages.length?state.nextLabel+' →':'続きを読む →','turnPage(1)','primary')}</nav>`;
+  return `<section class="visual-novel">${readStage()}<article class="novel"><div class="kicker">${esc(state.readKind==='interview'?state.visit.title:'喫茶「夜灯」事件簿')}</div><h1>${esc(title)}</h1>${paragraphs.map(line=>`<p>${esc(line)}</p>`).join('')}</article><nav aria-label="ページ移動">${button('← 戻る','turnPage(-1)','secondary',state.page?'':'disabled')}<small>${state.page+1} / ${state.pages.length}</small>${button(state.page+1===state.pages.length?esc(state.nextLabel)+' →':'続きを読む →','turnPage(1)','primary')}</nav></section>`;
 }
 function keepCard(index) {
+  if(state.screen!=='map'||!state.reserve.includes(index))return;
   state.keep=state.keep===index?null:index;
   render();
 }
 function mapView() {
-  const pocket=state.reserve.length?`<section class="pocket"><h3>コートの内ポケット</h3><p>今切らなかった札を１枚、次の聞き込みに持っていける。</p><div class="options">${state.reserve.map(i=>button(cards[i].name+'・'+kinds[cards[i].kind],`keepCard(${i})`,'secondary',`aria-pressed="${state.keep===i}"`)).join('')}</div></section>`:'';
+  const pocket=state.reserve.length?`<section class="pocket"><h3>コートの内ポケット</h3><p>今切らなかった札を１枚、次の聞き込みに持っていける。残りは捨て札へ。</p><p class="kept-badge" aria-live="polite">${state.keep===null?'持ち越しなし':'持ち越し：'+cards[state.keep].name}</p><div class="options">${state.reserve.map(i=>button(cards[i].name+'・'+kinds[cards[i].kind],`keepCard(${i})`,'secondary',`aria-pressed="${state.keep===i}"`)).join('')}</div></section>`:'';
   return `<div class="kicker">夜の商店街</div><h1>次は、どこへ。</h1><p>あと ${state.left} 回。もう一度訪ねると、同じ相手と別の話ができる。</p>${pocket}<div class="locations">${cast.map(p=>{
     const count=state.counts[p.id], scene=visits[p.id][count];
     return button(`<small>${p.place} ／ ${p.role}</small><h2>${p.name}</h2><p>${p.desc}</p><b>${scene?scene.title+' →':'聞き込み終了'}</b>`,`investigate('${p.id}')`,'location',scene?'':'disabled');
@@ -149,32 +239,44 @@ function mapView() {
 }
 function handView() {
   const last=state.visit.beats[1];
-  return `<div class="kicker">${state.visit.title}</div><h1>俺の手が、止まった。</h1><blockquote>${last[last.length-1]}</blockquote>
+  const selected=state.hand.includes(state.selectedCard)?cards[state.selectedCard]:null;
+  const file=state.selectedFile&&evidence[state.selectedFile];
+  return `<section class="hand-stage">${interviewStage()}<div class="kicker">${state.visit.title}</div><h1>俺の手が、止まった。</h1><blockquote>${last[last.length-1]}</blockquote></section>
   <details><summary>直前の会話を読み返す</summary>${state.visit.beats.flatMap(b=>b.slice(1)).map(t=>`<p>${t}</p>`).join('')}</details>
-  <div class="cards">${state.hand.map(i=>{
+  <div class="cards" aria-label="今回の手札">${state.hand.map(i=>{
     const c=cards[i];
-    return button(`<small>${kinds[c.kind]}</small><i>${approachIcons[c.kind]}</i><strong>${c.name}</strong><p>${c.hint}</p><b>この札を切る →</b>`,`play(${i})`,'action');
+    return button(`<small>${kinds[c.kind]}</small>${state.keptInHand===i?'<span class="kept-badge">持ち越し</span>':''}<i aria-hidden="true">${approachIcons[c.kind]}</i><strong>${c.name}</strong><p>${c.hint}</p><b>${state.selectedCard===i?'選択中':'選ぶ'}</b>`,`selectCard(${i})`,'action kind-'+c.kind,`data-card="${i}" aria-pressed="${state.selectedCard===i}"`);
   }).join('')}</div>
-  <div class="tools">${button('相棒に３枚目を差し替えてもらう（残り'+state.film+'回）','state.editing=!state.editing;render()','secondary',state.film?'':'disabled')}
-  ${state.editing?`<p>フィルム１枚で、右端の札を選んだ札に交換。</p>${cards.map((c,i)=>state.hand.includes(i)?'':button(c.name+'・'+kinds[c.kind],`exchange(${i})`)).join(' ')}`:''}</div>
-  <label class="file-select">一緒に見せる資料 <select onchange="state.selectedFile=this.value||null"><option value="">提示しない</option>${state.clues.map(k=>`<option value="${k}" ${state.selectedFile===k?'selected':''}>${evidence[k][0]}</option>`).join('')}</select></label><p class="hint">資料と行動が相手の話に噛み合えば、もうひとつ踏み込める。</p>`;
+  <section class="selection-panel" aria-label="札を切る準備">
+  <label class="file-select" for="present-evidence">一緒に見せる資料 <select id="present-evidence" onchange="selectEvidence(this.value)"><option value="">提示しない</option>${state.clues.map(k=>`<option value="${k}" ${state.selectedFile===k?'selected':''}>${evidence[k][0]}</option>`).join('')}</select></label>
+  <div class="evidence-preview" aria-live="polite">${file?`<strong>${file[0]}</strong><p>${file[1]}</p>`:'<p>資料を選ぶと、内容をここで確認できます。提示した資料はなくなりません。</p>'}</div>
+  <p class="hint">相手の言葉や視線を読み直してみよう。資料と行動が噛み合うと、もう一歩踏み込めることがあります。</p>
+  <p class="selected-card" aria-live="polite">${selected?`切る札：<strong>${selected.name}</strong>`:'札を選んでから、決定してください。'}</p>
+  ${button('この札を切る →','confirmCard()','primary',selected?'':'disabled')}</section>
+  <div class="tools">${button('ニイナに右端の札を交換してもらう（フィルム残り'+state.film+'枚）','state.editing=!state.editing;render()','secondary',state.film?'':'disabled')}
+  ${state.editing?`<p>フィルム１枚で、右端の札を選んだ札に交換。</p>${cards.map((c,i)=>state.hand.includes(i)?'':button(c.name+'・'+kinds[c.kind],`exchange(${i})`)).join(' ')}`:''}</div>`;
 }
 function options(key,choices) {
-  return '<div class="options">'+choices.map(([id,label])=>button(label,`choose('${key}','${id}')`,'secondary',`aria-pressed="${state.answer[key]===id}"`)).join('')+'</div>';
+  return '<div class="options">'+choices.map(([id,label])=>button(esc(label),`choose('${key}','${id}')`,'secondary',`aria-pressed="${state.answer[key]===id}"`)).join('')+'</div>';
 }
 function deductionView() {
   const files=state.clues.map(k=>[k,evidence[k][0]]);
   return `<div class="kicker">午後１０時 ／ 最終尋問</div><h1>空白の十五分を埋める。</h1><p>手帳を開き、二つの推理にそれぞれ根拠を添える。</p><section class="question"><h2>① 街頭で聞いた金属音は？</h2>${options('sound',[['live','その場の事故がマイクに入った'],['broadcast','過去の音が放送で流れた']])}<h3>そう言える根拠</h3>${options('soundFile',files)}</section><section class="question"><h2>② 缶を引いて店主を倒したのは？</h2>${options('person',cast.map(p=>[p.id,p.name]))}<h3>その行動を示す根拠</h3>${options('personFile',files)}</section>${button('全員の前で推理を話す →','finish()','primary',Object.values(state.answer).every(Boolean)?'':'disabled')}`;
 }
 function notes() {
-  return `<details class="notes"><summary>捜査手帳を開く（資料 ${state.clues.length}）</summary>${state.clues.map(k=>`<h3>${evidence[k][0]}</h3><p>${evidence[k][1]}</p>`).join('')}${state.journal.map(j=>`<details><summary>${j.title}の会話記録</summary>${j.pages.flatMap(b=>b.slice(1)).map(t=>`<p>${t}</p>`).join('')}</details>`).join('')}</details>`;
+  return `<details class="notes"><summary>捜査手帳を開く（資料 ${state.clues.length}）</summary>${state.clues.map(k=>`<h3>${evidence[k][0]}</h3><p>${evidence[k][1]}</p>`).join('')}${state.journal.map(j=>`<details><summary>${esc(j.title)}の会話記録</summary>${j.pages.flatMap(b=>b.slice(1)).map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('')}</details>`;
+}
+function runStatus(){
+  return `<div class="run-status" aria-label="いまの捜査状況"><span>聞き込み <b>残り ${state.left} 回</b></span><span>フィルム <b>${state.film} 枚</b></span><span>資料 <b>${state.clues.length} 件</b></span></div>`;
 }
 function render() {
+  const saved=state.screen==='title'?resumeCheckpoint():null;
   const views={
-    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>十五分だけ、<br>雨が覚えている。</h1><p>閉店の挨拶をかき消した、ひとつの金属音。<br>町じゅうが聞いた。だから誰も、その時間を疑わない。</p>${button('事件簿を開く →','begin()','primary')}</div>`,
+    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>十五分だけ、<br>雨が覚えている。</h1><p>閉店の挨拶をかき消した、ひとつの金属音。<br>町じゅうが聞いた。だから誰も、その時間を疑わない。</p><div class="resume-actions">${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
     read:readView,map:mapView,hand:handView,deduce:deductionView,
-    end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${state.endTitle}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p>${button('別の手札で読み直す →','reset()','primary')}`
+    end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${esc(state.endTitle)}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p><div class="resume-actions">${button('同じ資料でもう一度推理する','deduce()','secondary')}${button('別の手札で読み直す →','restart()','primary')}</div>`
   };
-  app.innerHTML=`<header><b>✦　札付き探偵</b><span>喫茶「夜灯」事件簿</span></header><main>${views[state.screen]()}${state.screen==='title'?'':notes()}</main>`;
+  app.innerHTML=`<header><b>✦　札付き探偵</b><span>喫茶「夜灯」事件簿</span></header><main class="screen-${state.screen}">${state.screen==='title'?'':runStatus()}${views[state.screen]()}${state.screen==='title'?'':notes()}</main>`;
+  saveProgress();
 }
 reset();
