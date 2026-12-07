@@ -161,3 +161,24 @@ test('a click reveals the whole line before advancing; instant text persists ind
   assert.equal(g.get('window.CSS.highlights.size'),0);
   assert.equal(open(g.storage).get('instantText'),true);
 });
+
+test('every investigation approach has a voiced exchange that survives save and replay',()=>{
+ const game=open();
+ for(const who of ['mio','ren','koga']){
+  for(let visit=0;visit<2;visit++){
+   for(const kind of ['eye','ear','heart']){
+    const result=game.get(`(()=>{const [, ...story]=visits['${who}'][${visit}].outcomes['${kind}'];
+      const turns=dialogueLines(['result',story.at(-1)]);
+      return {voices:[...new Set(turns.map(t=>t.voice))],length:turns.length};})()`);
+    assert(result.voices.includes(who));
+    assert(!result.voices.includes('narrator'));
+    assert(result.voices.length>=2 && result.length>=3);
+   }
+  }
+ }
+ game.run("begin();while(state.screen==='read')turnPage(1);investigate('mio');while(state.screen==='read')turnPage(1);play(state.hand[0]);");
+ const expected=game.get('state.pages.map(dialogueLines)');
+ const resumed=open(game.storage);resumed.run('resume()');
+ assert.deepEqual(resumed.get('state.pages.map(dialogueLines)'),expected);
+ assert.match(resumed.app.innerHTML,/人物手帳/);
+});

@@ -173,7 +173,9 @@ function play(index) {
   const card=cards[index], visit=state.visit, link=links[state.who];
   const [id,...dialogue]=visit.outcomes[card.kind];
   const gained=[id];
-  const pages=[[card.name,card.act,dialogue[0]],['そのあとで',...dialogue.slice(1)]];
+  const heard=state.journal.some(entry=>entry.pages.some(page=>page[0]===card.name));
+  const banter=heard?[]:[cardBanter[index]];
+  const pages=[[card.name,card.act,...banter,dialogue[0]],['そのあとで',...dialogue.slice(1)]];
   if(state.selectedFile) {
     if(link.keys.includes(state.selectedFile) && card.kind===link.kind) {
       if(!gained.includes(link.clue)) gained.push(link.clue);
@@ -214,15 +216,15 @@ function finish() {
   if(a.person!=='koga') {
     const mio=a.person==='mio';
     state.endTitle=mio?'鍵を返しに来た子':'最後の放送係';
-    pages.push(['指名のあと',mio?'「私が電話をしたからですか」澪は鍵をカウンターに置いた。「見ていたことと、やったことって、一緒なんですか」':'蓮は俺の前に空の回転椅子を押し出した。「音を出したのはこの卓だ。俺を座らせても、下の店には手が届かない」','翌朝、店主が意識を取り戻した。「志乃さんは？」最初の一言を聞いて、俺は手帳の名前に線を引いた。']);
+    pages.push(['指名のあと',mio?'「私が電話をしたからですか」澪は鍵をカウンターに置いた。「見ていたことと、やったことって、一緒なんですか」':'蓮は俺の前に空の回転椅子を押し出した。「音を出したのはこの卓だ。俺を座らせても、下の店には手が届かない」',closingBanter[a.person],'翌朝、店主が意識を取り戻した。「志乃さんは？」最初の一言を聞いて、俺は手帳の名前に線を引いた。']);
   } else if(!sound || !person) {
     state.endTitle='余白のある調書';
-    pages.push(['書き切れない一行',person?'志乃は缶を取ったことを認めた。だが事故と街頭放送の順序を説明できず、十五分のアリバイが調書に残った。':`志乃は「${evidence[a.personFile][0]}」に指を置いた。「これで、あの人が倒れたとき、私が手を伸ばしていたって言えますか」`,'俺はペンをしまった。署名のない空欄は、思い込みで埋めるよりましだ。ニイナは残った疑問を赤で囲んだ。']);
+    pages.push(['書き切れない一行',person?'志乃は缶を取ったことを認めた。だが事故と街頭放送の順序を説明できず、十五分のアリバイが調書に残った。':`志乃は「${evidence[a.personFile][0]}」に指を置いた。「これで、あの人が倒れたとき、私が手を伸ばしていたって言えますか」`,closingBanter.incomplete,'俺はペンをしまった。署名のない空欄は、思い込みで埋めるよりましだ。ニイナは残った疑問を赤で囲んだ。']);
   } else {
     state.endTitle=state.clues.includes('letter')?'Ｂ面の終わりまで':'十五分遅れの自白';
     const proof={frame:'銀の半月、青い缶、離れかけた指。澪の三コマを志乃の前に並べた。',witness:'澪は志乃の目を見て言った。「窓の向こうで缶を引いたの、見てました。遅くなって、ごめんなさい」',admission:'「帰るまで一人だった。その部分だけ、もう一度」志乃は自分で書いた言葉の下に、もう一度名前を書いた。'};
     pages.push(['缶を引いた人',proof[a.personFile],'「九時を少し回った頃でした。妹の声を町中に流されたくなくて。マスターは止めようと蓋を握った。引いたのは、私です」','「あの人が起きたら謝りたい。そのあとで、あのテープを……一度だけ聞かせて」']);
-    pages.push(['明け方',state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。受話器の向こうでマスターが咳払いした。「最後の曲、かかった？」蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','「先生。お茶、冷めましたね」「……今度は、札に言われる前に淹れる」']);
+    pages.push(['明け方',state.clues.includes('letter')?closingBanter.letter:closingBanter.together,state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。受話器の向こうでマスターが咳払いした。「最後の曲、かかった？」蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','「先生。お茶、冷めましたね」「……今度は、札に言われる前に淹れる」']);
   }
   startReading(pages,'finale','事件簿を閉じる');
 }
@@ -388,7 +390,9 @@ function deductionView() {
   return `<div class="kicker">午後１０時 ／ 最終尋問</div><h1>空白の十五分を埋める。</h1><p>手帳を開き、二つの推理にそれぞれ根拠を添える。</p><section class="question"><h2>① 街頭で聞いた金属音は？</h2>${options('sound',[['live','その場の事故がマイクに入った'],['broadcast','過去の音が放送で流れた']])}<h3>そう言える根拠</h3>${options('soundFile',files)}</section><section class="question"><h2>② 缶を引いて店主を倒したのは？</h2>${options('person',cast.map(p=>[p.id,p.name]))}<h3>その行動を示す根拠</h3>${options('personFile',files)}</section>${button('全員の前で推理を話す →','finish()','primary',Object.values(state.answer).every(Boolean)?'':'disabled')}`;
 }
 function notes() {
-  return `<details class="notes"><summary>捜査手帳を開く（資料 ${state.clues.length}）</summary>${state.clues.map(k=>`<h3>${evidence[k][0]}</h3><p>${evidence[k][1]}</p>`).join('')}${state.journal.map(j=>`<details><summary>${esc(j.title)}の会話記録</summary>${j.pages.flatMap(b=>b.slice(1)).map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('')}</details>`;
+  const entries=['shima','niina',...castIds.filter(id=>state.counts[id]>0 || state.who===id)];
+  const people=entries.map(id=>`<h3>${profiles[id][0]}</h3><p>${profiles[id][1]}</p>`).join('');
+  return `<details class="notes"><summary>捜査手帳を開く（資料 ${state.clues.length}）</summary><details><summary>人物手帳</summary>${people}</details>${state.clues.map(k=>`<h3>${evidence[k][0]}</h3><p>${evidence[k][1]}</p>`).join('')}${state.journal.map(j=>`<details><summary>${esc(j.title)}の会話記録</summary>${j.pages.flatMap(dialogueLines).map(({voice,text})=>`<p><b>${esc(actorNames[voice]??voiceNames[voice])}</b>　${esc(text)}</p>`).join('')}</details>`).join('')}</details>`;
 }
 function runStatus(){
   return `<div class="run-status" aria-label="いまの捜査状況"><span>聞き込み <b>残り ${state.left} 回</b></span><span>フィルム <b>${state.film} 枚</b></span><span>資料 <b>${state.clues.length} 件</b></span></div>`;
