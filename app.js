@@ -3,9 +3,9 @@ const approachIcons = {eye:'◉',ear:'♫',heart:'♧'};
 const timeProof = ['timer','splice'];
 const personProof = ['witness','frame','admission'];
 const links = {
-  mio:{keys:['pin'],kind:'eye',clue:'frame',line:'ニイナが金具の写真を窓の像と並べる。澪は三コマとも残した原本を、ようやく俺に預けた。'},
-  ren:{keys:['track','tape'],kind:'ear',clue:'timer',line:'ニイナが先に聞いた咳を二拍打つ。蓮は予約控えの時刻を囲み、原盤といっしょに署名してくれた。'},
-  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',line:'ニイナが手帳を見せると、志乃はしばらくその一行を読んでいた。「なら、妹の言い分も持っていって」。封筒には、最後まで聞いて、とあった。'}
+  mio:{keys:['pin'],kind:'eye',clue:'frame',line:conversation([['niina','この金具、写真のと同じ形ですね。'],['mio','……一枚前も見てください。私が持ってますから。']])},
+  ren:{keys:['track','tape'],kind:'ear',clue:'timer',line:conversation([['niina','澪さんも、咳が二つって言ってました。'],['ren','じゃ、リールを聞こう。ここで再生できる。']])},
+  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',line:conversation([['niina','蓮さん、最後の曲を空けて待ってました。'],['koga','……あの子の封筒、読んでもらえますか。']])}
 };
 let state,replaceSaveWarning=false;
 const saveKey='satsutsuki-stage:case1:v1';
@@ -208,23 +208,49 @@ function finish() {
     (['track','tape'].includes(a.soundFile) && ['track','tape'].every(k=>state.clues.includes(k))));
   const person=a.person==='koga' && personProof.includes(a.personFile);
   const pages=[];
-  if(a.sound==='broadcast') {
-    pages.push(['十五分の放送',sound?'「十五分ちょうどに缶が鳴ったんじゃない。十五分ちょうどに、録ってあった缶の音が鳴ったんだ」蓮が音量を上げた。あの夜と同じ咳が、同じところで二度響いた。':`「録音だったとは思う。だが『${evidence[a.soundFile][0]}』で、その音源まで特定できるか？」蓮の問いに、手帳をめくる手が止まった。`]);
+  if(sound) {
+    pages.push(['放送室',conversation([
+      ['shima','十五分に聞いた缶の音、あれは去年のテープだ。'],
+      ['ren','ここ、音が飛ぶだろ。昨日流れたのと同じ場所。'],
+      ['niina','じゃあ、その時間に店で何かが起きたとは限らない。']
+    ]),'蓮は音量を落とした。店の時計が十時を打つ音が、下から聞こえた。']);
   } else {
-    pages.push(['十五分の音','蓮が黙ってタイマーを巻き直した。誰も缶に触れていない部屋で、もう一度衝突音が鳴った。「先生、その時間に人を探したら、買い物中の俺しか消せないよ」']);
+    pages.push(['放送室',
+      a.sound==='broadcast'
+        ?conversation([['ren','録音だと思うなら、どの音が同じか聞かせて。'],['shima','……今ある資料じゃ、そこまで言えない。']])
+        :conversation([['ren','マイクを切ったまま、もう一度流すよ。'],['niina','……同じ音がします。'],['shima','時間の見方を間違えたか。']]),
+      '蓮はリールを止め、俺が書き込むまで待っていた。']);
   }
   if(a.person!=='koga') {
-    const mio=a.person==='mio';
-    state.endTitle=mio?'鍵を返しに来た子':'最後の放送係';
-    pages.push(['指名のあと',mio?'「私が電話をしたからですか」澪は鍵をカウンターに置いた。「見ていたことと、やったことって、一緒なんですか」':'蓮は俺の前に空の回転椅子を押し出した。「音を出したのはこの卓だ。俺を座らせても、下の店には手が届かない」',closingBanter[a.person],'翌朝、店主が意識を取り戻した。「志乃さんは？」最初の一言を聞いて、俺は手帳の名前に線を引いた。']);
+    state.endTitle=a.person==='mio'?'鍵を返しに来た子':'最後の放送係';
+    pages.push(['指名のあと',closingBanter[a.person],
+      '俺はもう一度、澪の写真と放送室の記録を机に広げた。夜が明けてから、店主が目を覚ましたと連絡が来た。',
+      conversation([['master','志乃さんは？']]),
+      '俺は手帳の名前に一本、線を引いた。']);
   } else if(!sound || !person) {
     state.endTitle='余白のある調書';
-    pages.push(['書き切れない一行',person?'志乃は缶を取ったことを認めた。だが事故と街頭放送の順序を説明できず、十五分のアリバイが調書に残った。':`志乃は「${evidence[a.personFile][0]}」に指を置いた。「これで、あの人が倒れたとき、私が手を伸ばしていたって言えますか」`,closingBanter.incomplete,'俺はペンをしまった。署名のない空欄は、思い込みで埋めるよりましだ。ニイナは残った疑問を赤で囲んだ。']);
+    pages.push(['書き切れない一行',
+      person
+        ?conversation([['koga','缶は引きました。でも、十五分の放送の話とどうつながるんですか。'],['shima','そこを、まだ確かめられてない。']])
+        :conversation([['koga','私の話を疑うなら、何を見たのか教えてください。'],['shima','……根拠が足りない。']]),
+      closingBanter.incomplete,'志乃は包みかけのガーベラを持って店を出た。俺は空欄のままの調書を閉じた。']);
   } else {
     state.endTitle=state.clues.includes('letter')?'Ｂ面の終わりまで':'十五分遅れの自白';
-    const proof={frame:'銀の半月、青い缶、離れかけた指。澪の三コマを志乃の前に並べた。',witness:'澪は志乃の目を見て言った。「窓の向こうで缶を引いたの、見てました。遅くなって、ごめんなさい」',admission:'「帰るまで一人だった。その部分だけ、もう一度」志乃は自分で書いた言葉の下に、もう一度名前を書いた。'};
-    pages.push(['缶を引いた人',proof[a.personFile],'「九時を少し回った頃でした。妹の声を町中に流されたくなくて。マスターは止めようと蓋を握った。引いたのは、私です」','「あの人が起きたら謝りたい。そのあとで、あのテープを……一度だけ聞かせて」']);
-    pages.push(['明け方',state.clues.includes('letter')?closingBanter.letter:closingBanter.together,state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。受話器の向こうでマスターが咳払いした。「最後の曲、かかった？」蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','「先生。お茶、冷めましたね」「……今度は、札に言われる前に淹れる」']);
+    const proof={
+      frame:conversation([['shima','澪の写真です。窓にあなたが映ってる。缶を引いたところも。'],['koga','……撮ってたのね。']]),
+      witness:conversation([['mio','私、見ました。志乃さんが缶を引いたの。'],['koga','澪ちゃん。あの日、怖がらせてごめん。']]),
+      admission:conversation([['shima','さっき、缶を引いたと言いましたね。もう一度、最初から聞かせてください。'],['koga','はい。']])
+    };
+    pages.push(['缶を引いた人',proof[a.personFile],
+      conversation([['koga','妹の声を流さないでって頼んだんです。マスターは缶の蓋を放さなかった。私が引いて、あの人が倒れた。'],['shima','救急車は呼ばなかった。'],['koga','……呼べなかった。ごめんなさい。']]),
+      '志乃は手帳を読み返し、震える字で名前を書いた。']);
+    pages.push(['明け方',
+      state.clues.includes('letter')?closingBanter.letter:closingBanter.together,
+      state.clues.includes('letter')
+        ?'蓮がテープを回した。咳が二つ。缶の音。そのあとに妹の笑い声が残っていた。志乃は最後まで聞き、巻き戻してくれとは言わなかった。'
+        :'病院から電話が来た。店主の声はかすれていたが、蓮が「明日もう一度かける」と言うと、長い返事があった。',
+      conversation([['niina','先生、帰りましょうか。'],['shima','ああ。その前にツケを払う。'],['niina','レジ、もう閉まってますよ。'],['shima','……じゃあ明日だ。']])
+    ]);
   }
   startReading(pages,'finale','事件簿を閉じる');
 }

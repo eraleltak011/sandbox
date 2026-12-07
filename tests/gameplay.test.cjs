@@ -85,19 +85,18 @@ test('the dialogue surface advances a single line, restores it, and steps back a
  const g=open();
  g.run('begin()');
  assert.match(g.app.innerHTML,/onclick="stepLine\(1\)"/);
- assert.doesNotMatch(g.app.innerHTML,/こちら、夜灯/);
+ assert.doesNotMatch(g.app.innerHTML,/こちら夜灯/);
  g.run('stepLine(1)');
- assert.match(g.app.innerHTML,/nameplate">街頭放送<\/strong>\s*<p>こちら、夜灯/);
+ assert.match(g.app.innerHTML,/nameplate">街頭放送<\/strong>\s*<p>こちら夜灯/);
  const resumed=open(g.storage);
  resumed.run('resume()');
  assert.equal(resumed.get('state.line'),1);
- assert.match(resumed.app.innerHTML,/こちら、夜灯/);
+ assert.match(resumed.app.innerHTML,/こちら夜灯/);
  resumed.run('while(state.page===0)stepLine(1);stepLine(-1)');
- assert.match(resumed.app.innerHTML,/nameplate">ニイナ<\/strong>\s*<p>九時十五分/);
- resumed.run('while(state.screen==="read")stepLine(1);investigate("mio");while(state.page===0)stepLine(1)');
- assert.match(resumed.app.innerHTML,/nameplate">探偵<\/strong>\s*<p>フラッシュは？/);
- resumed.run('stepLine(1)');
- assert.match(resumed.app.innerHTML,/nameplate">水瀬 澪<\/strong>\s*<p>マスターが嫌う/);
+ assert.equal(resumed.get('readingFrame().voice'),'niina');
+ resumed.run('while(state.screen==="read")stepLine(1);investigate("mio")');
+ resumed.run('while(state.page===0)stepLine(1)');
+ assert.equal(resumed.get('readingFrame().voice'),'narrator');
  resumed.run('while(state.screen==="read")stepLine(1)');
  assert.equal(resumed.get('state.screen'),'hand');
  assert.equal(resumed.get('state.left'),4);
@@ -110,7 +109,7 @@ test('a checkpoint from the page-based reader opens on its first line',()=>{
  const reopened=open(g.storage);
  reopened.run('resume()');
  assert.equal(reopened.get('state.line'),0);
- assert.match(reopened.app.innerHTML,/救急隊員がストレッチャー/);
+ assert.match(reopened.app.innerHTML,/救急車が店主を運び出した/);
 });
 
 test('the focus follows the voice in both directions and keeps listeners in the scene during narration',()=>{
@@ -121,7 +120,7 @@ test('the focus follows the voice in both directions and keeps listeners in the 
  assert.equal(g.get('readingFrame().mode'),'offstage');
  g.run('while(readingFrame().voice!=="niina")stepLine(1)');
  assert.match(g.app.innerHTML,/is-speaking portrait-niina/);
- g.run('startReading([["会話","「フラッシュは？」「音がして、戻ったら倒れてた」雨が止んだ。"]],"opening","進む")');
+ g.run('startReading([["会話","「そこ、見てもいいか。」「音がして、戻ったら倒れてた」雨が止んだ。"]],"opening","進む")');
  assert.match(g.app.innerHTML,/is-speaking portrait-shima/);
  g.run('stepLine(1)');
  assert.match(g.app.innerHTML,/is-speaking portrait-mio/);
@@ -168,10 +167,10 @@ test('every investigation approach has a voiced exchange that survives save and 
   for(let visit=0;visit<2;visit++){
    for(const kind of ['eye','ear','heart']){
     const result=game.get(`(()=>{const [, ...story]=visits['${who}'][${visit}].outcomes['${kind}'];
-      const turns=dialogueLines(['result',story.at(-1)]);
+      const turns=dialogueLines(['result',...story]);
       return {voices:[...new Set(turns.map(t=>t.voice))],length:turns.length};})()`);
     assert(result.voices.includes(who));
-    assert(!result.voices.includes('narrator'));
+    assert(result.voices.includes('narrator'));
     assert(result.voices.length>=2 && result.length>=3);
    }
   }

@@ -111,9 +111,9 @@ function dialogueLines(page) {
   }
   for(const paragraph of page.slice(1)) {
     let start=0;
-    for(const match of paragraph.matchAll(/「([^「」]+)」/gu)) {
-      const text=match[1];
-      const voice=scriptedSpeakers.get(text) ?? speakers.get(text) ?? (text.startsWith('録音だったとは思う。だが『')?'ren':null);
+    for(const match of paragraph.matchAll(/(?:【(shima|niina|mio|ren|koga|radio|master|sister)】)?「([^「」]+)」/gu)) {
+      const text=match[2];
+      const voice=match[1] ?? scriptedSpeakers.get(text) ?? speakers.get(text) ?? (text.startsWith('録音だったとは思う。だが『')?'ren':null);
       if(!voice) continue;
       narrate(paragraph.slice(start,match.index));
       lines.push({voice,text});
