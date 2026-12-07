@@ -235,26 +235,60 @@ function sceneStage(room,actors,caption=rooms[room][0],voice=null){
 function interviewStage(){
   return sceneStage(interviewRooms[state.who]??'cafe',[['shima','left'],[actorNames[state.who]?state.who:'niina','right']]);
 }
-function readStage(voice) {
-  const interview=['interview','played'].includes(state.readKind);
-  const room=interview?interviewRooms[state.who]:(state.readKind==='opening' && !state.page?'street':'cafe');
-  const partner=Object.hasOwn(actorNames,voice) && voice!=='shima'?voice:(interview?state.who:'niina');
-  return sceneStage(room,[['shima','left'],[partner,'right']],rooms[room][0],voice);
-}
-function readView() {
+function readingFrame() {
   const page=state.pages[state.page];
   const lines=dialogueLines(page);
   const {voice,text}=lines[state.line];
-  const finalLine=state.line===lines.length-1 && state.page===state.pages.length-1;
-  const cue=finalLine?state.nextLabel:'次へ';
-  return `<section class="visual-novel"><div class="scene-heading"><span>${esc(page[0])}</span><small>${state.page+1} / ${state.pages.length}</small></div>
-    <div class="vn-frame">${readStage(voice)}
+  const interview=['interview','played'].includes(state.readKind);
+  const room=interview?interviewRooms[state.who]:(state.readKind==='opening' && !state.page?'street':'cafe');
+  const lastPartner=lines.slice(0,state.line+1).reverse().find(line=>line.voice!=='shima' && Object.hasOwn(actorNames,line.voice));
+  const partner=lastPartner?.voice ?? (interview?state.who:'niina');
+  const mode=Object.hasOwn(actorNames,voice)?'speech':voice==='narrator'?'narration':voice==='record'?'record':'offstage';
+  const cue=state.line===lines.length-1 && state.page===state.pages.length-1?state.nextLabel:'次へ';
+  return {voice,text,room,partner,mode,cue,name:actorNames[voice]??voiceNames[voice],
+    title:page[0],progress:`${state.page+1} / ${state.pages.length}`,first:!state.page && !state.line};
+}
+
+function readView() {
+  const f=readingFrame();
+  return `<section class="visual-novel"><div class="scene-heading"><span>${esc(f.title)}</span><small>${f.progress}</small></div>
+    <div class="vn-frame" data-mode="${f.mode}">${sceneStage(f.room,[['shima','left'],[f.partner,'right']],rooms[f.room][0],f.voice)}
       <div class="speech-box" aria-live="polite" aria-atomic="true">
-        <strong class="nameplate">${esc(actorNames[voice]??voiceNames[voice])}</strong>
-        <p>${esc(text)}</p><span class="advance-cue">${esc(cue)} ▸</span>
+        <strong class="nameplate">${esc(f.name)}</strong>
+        <p>${esc(f.text)}</p><span class="advance-cue">${esc(f.cue)} ▸</span>
       </div>
-      ${button('','stepLine(1)','advance-surface',`aria-label="${esc(cue)}。クリックまたはタップで進む"`)}
-    </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',state.page||state.line?'':'disabled')}<small>画面をクリック・タップで進む</small></nav></section>`;
+      ${button('','stepLine(1)','advance-surface',`aria-label="${esc(f.cue)}。クリックまたはタップで進む"`)}
+    </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',f.first?'disabled':'')}<small>画面をクリック・タップで進む</small></nav></section>`;
+}
+
+// Keep the same portraits on stage so a line change can transition from the current pose.
+function updateReader(reader) {
+  const f=readingFrame();
+  const find=selector=>reader.querySelector(selector);
+  find('.vn-frame').dataset.mode=f.mode;
+  const stage=find('.scene-stage');
+  if(!stage.classList.contains('scene-'+f.room)) {
+    stage.className='scene-stage scene-'+f.room;
+    stage.setAttribute('aria-label',rooms[f.room][0]);
+    find('.scene-bg').src='assets/bg/'+f.room+'.webp';
+    find('.scene-caption').textContent=rooms[f.room][0];
+  }
+  for(const [id,side] of [['shima','left'],[f.partner,'right']]) {
+    const portrait=find('.position-'+side);
+    if(!portrait.classList.contains('portrait-'+id)) {
+      portrait.className='scene-portrait portrait-'+id+' position-'+side;
+      portrait.src='assets/cast/'+id+'.webp';
+      portrait.alt=actorNames[id];
+    }
+    portrait.classList.toggle('is-speaking',id===f.voice);
+  }
+  find('.scene-heading span').textContent=f.title;
+  find('.scene-heading small').textContent=f.progress;
+  find('.nameplate').textContent=f.name;
+  find('.speech-box p').textContent=f.text;
+  find('.advance-cue').textContent=f.cue+' ▸';
+  find('.advance-surface').setAttribute('aria-label',f.cue+'。クリックまたはタップで進む');
+  find('nav button').disabled=f.first;
 }
 function keepCard(index) {
   if(state.screen!=='map'||!state.reserve.includes(index))return;
@@ -301,6 +335,12 @@ function runStatus(){
   return `<div class="run-status" aria-label="いまの捜査状況"><span>聞き込み <b>残り ${state.left} 回</b></span><span>フィルム <b>${state.film} 枚</b></span><span>資料 <b>${state.clues.length} 件</b></span></div>`;
 }
 function render() {
+  const reader=state.screen==='read' && document.querySelector('.visual-novel');
+  if(reader) {
+    updateReader(reader);
+    saveProgress();
+    return;
+  }
   const saved=state.screen==='title'?resumeCheckpoint():null;
   const views={
     title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>十五分だけ、<br>雨が覚えている。</h1><p>閉店の挨拶をかき消した、ひとつの金属音。<br>町じゅうが聞いた。だから誰も、その時間を疑わない。</p><div class="resume-actions">${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,

@@ -112,3 +112,23 @@ test('a checkpoint from the page-based reader opens on its first line',()=>{
  assert.equal(reopened.get('state.line'),0);
  assert.match(reopened.app.innerHTML,/救急隊員がストレッチャー/);
 });
+
+test('the focus follows the voice in both directions and keeps listeners in the scene during narration',()=>{
+ const g=open();
+ g.run('begin()');
+ assert.equal(g.get('readingFrame().mode'),'narration');
+ g.run('stepLine(1)');
+ assert.equal(g.get('readingFrame().mode'),'offstage');
+ g.run('while(readingFrame().voice!=="niina")stepLine(1)');
+ assert.match(g.app.innerHTML,/is-speaking portrait-niina/);
+ g.run('startReading([["会話","「フラッシュは？」「音がして、戻ったら倒れてた」雨が止んだ。"]],"opening","進む")');
+ assert.match(g.app.innerHTML,/is-speaking portrait-shima/);
+ g.run('stepLine(1)');
+ assert.match(g.app.innerHTML,/is-speaking portrait-mio/);
+ g.run('stepLine(1)');
+ assert.equal(g.get('readingFrame().partner'),'mio');
+ assert.match(g.app.innerHTML,/data-mode="narration"/);
+ assert.doesNotMatch(g.app.innerHTML,/is-speaking/);
+ g.run('stepLine(-1)');
+ assert.match(g.app.innerHTML,/is-speaking portrait-mio/);
+});
