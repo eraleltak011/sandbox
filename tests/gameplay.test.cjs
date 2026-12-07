@@ -132,3 +132,32 @@ test('the focus follows the voice in both directions and keeps listeners in the 
  g.run('stepLine(-1)');
  assert.match(g.app.innerHTML,/is-speaking portrait-mio/);
 });
+
+test('a click reveals the whole line before advancing; instant text persists independently of the case',()=>{
+  const g=open();
+  g.run(`begin();
+    window.CSS={highlights:new Map()};
+    window.Highlight=class {};
+    window.matchMedia=()=>({matches:false});
+    globalThis.performance={now:()=>0};
+    let pending;
+    globalThis.requestAnimationFrame=fn=>{pending=fn;return 1};
+    globalThis.cancelAnimationFrame=()=>{pending=null};
+    let offset=0;
+    document.createRange=()=>({selectNodeContents(){},setStart(node,n){offset=n}});
+    const text={data:'猫、🐾。',length:5};
+    const cue={textContent:'次へ ▸'};
+    const surface={label:'次へ',getAttribute(){return this.label},setAttribute(_,v){this.label=v}};
+    const reader={querySelector:q=>q==='.speech-box p'?{firstChild:text}:q==='.advance-cue'?cue:surface};
+    revealLine(reader);pending(0);`);
+  assert.equal(g.get('offset'),1);
+  g.run('stepLine(1)');
+  assert.equal(g.get('state.line'),0);
+  assert.equal(g.get('window.CSS.highlights.size'),0);
+  assert.equal(g.get('cue.textContent'),'次へ ▸');
+  g.run('stepLine(1);revealLine(reader);pending(2000)');
+  assert.equal(g.get('stopReveal===null'),true);
+  g.run('revealLine(reader);toggleInstant(surface)');
+  assert.equal(g.get('window.CSS.highlights.size'),0);
+  assert.equal(open(g.storage).get('instantText'),true);
+});

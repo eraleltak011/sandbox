@@ -94,6 +94,7 @@ function turnPage(step) {
 }
 function stepLine(direction) {
   if(state.screen!=='read' || ![-1,1].includes(direction))return;
+  if(finishReveal() && direction===1)return;
   const lines=dialogueLines(state.pages[state.page]);
   const next=state.line+direction;
   if(next>=0 && next<lines.length) {
@@ -249,6 +250,63 @@ function readingFrame() {
     title:page[0],progress:`${state.page+1} / ${state.pages.length}`,first:!state.page && !state.line};
 }
 
+// A highlight masks the unread suffix without changing wrapping or the accessibility tree.
+let stopReveal=null;
+let instantText=false;
+try { instantText=localStorage.getItem('satsutsuki:instant-text')==='on'; } catch {}
+function finishReveal() {
+  if(!stopReveal)return false;
+  stopReveal();
+  stopReveal=null;
+  return true;
+}
+function toggleInstant(button) {
+  instantText=!instantText;
+  finishReveal();
+  button.setAttribute('aria-pressed',String(instantText));
+  try { localStorage.setItem('satsutsuki:instant-text',instantText?'on':'off'); } catch {}
+}
+function revealLine(reader) {
+  if(!reader || instantText || !window.CSS?.highlights || !window.Highlight ||
+     window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const text=reader.querySelector('.speech-box p').firstChild;
+  if(!text?.length)return;
+  const range=document.createRange();
+  range.selectNodeContents(text);
+  const cue=reader.querySelector('.advance-cue');
+  const surface=reader.querySelector('.advance-surface');
+  const next=cue.textContent, label=surface.getAttribute('aria-label');
+  cue.textContent='全文表示 ▸';
+  surface.setAttribute('aria-label','この一言を全文表示');
+  const unread='unread-dialogue';
+  window.CSS.highlights.set(unread,new window.Highlight(range));
+  const started=performance.now();
+  const chars=Array.from(text.data);
+  let cursor=0,offset=0,due=0,frame;
+  function tick(now) {
+    const elapsed=now-started;
+    while(cursor<chars.length && elapsed>=due) {
+      const character=chars[cursor++];
+      offset+=character.length;
+      due+=/[、。！？]/u.test(character)?78:21;
+    }
+    if(cursor===chars.length)return finishReveal();
+    range.setStart(text,offset);
+    frame=requestAnimationFrame(tick);
+  }
+  stopReveal=()=>{
+    cancelAnimationFrame(frame);
+    window.CSS.highlights.delete(unread);
+    cue.textContent=next;
+    surface.setAttribute('aria-label',label);
+  };
+  frame=requestAnimationFrame(tick);
+}
+function sceneFade(stage) {
+  if(stage?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    stage.animate([{opacity:.4},{opacity:1}],{duration:260,easing:'ease-out'});
+}
+
 function readView() {
   const f=readingFrame();
   return `<section class="visual-novel"><div class="scene-heading"><span>${esc(f.title)}</span><small>${f.progress}</small></div>
@@ -258,7 +316,7 @@ function readView() {
         <p>${esc(f.text)}</p><span class="advance-cue">${esc(f.cue)} ▸</span>
       </div>
       ${button('','stepLine(1)','advance-surface',`aria-label="${esc(f.cue)}。クリックまたはタップで進む"`)}
-    </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',f.first?'disabled':'')}<small>画面をクリック・タップで進む</small></nav></section>`;
+    </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',f.first?'disabled':'')}${button('全文を即時表示','toggleInstant(this)','secondary text-mode',`aria-pressed="${instantText}"`)}</nav></section>`;
 }
 
 // Keep the same portraits on stage so a line change can transition from the current pose.
@@ -272,6 +330,7 @@ function updateReader(reader) {
     stage.setAttribute('aria-label',rooms[f.room][0]);
     find('.scene-bg').src='assets/bg/'+f.room+'.webp';
     find('.scene-caption').textContent=rooms[f.room][0];
+    sceneFade(stage);
   }
   for(const [id,side] of [['shima','left'],[f.partner,'right']]) {
     const portrait=find('.position-'+side);
@@ -335,9 +394,11 @@ function runStatus(){
   return `<div class="run-status" aria-label="いまの捜査状況"><span>聞き込み <b>残り ${state.left} 回</b></span><span>フィルム <b>${state.film} 枚</b></span><span>資料 <b>${state.clues.length} 件</b></span></div>`;
 }
 function render() {
+  finishReveal();
   const reader=state.screen==='read' && document.querySelector('.visual-novel');
   if(reader) {
     updateReader(reader);
+    revealLine(reader);
     saveProgress();
     return;
   }
@@ -348,6 +409,11 @@ function render() {
     end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${esc(state.endTitle)}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p><div class="resume-actions">${button('同じ資料でもう一度推理する','deduce()','secondary')}${button('別の手札で読み直す →','restart()','primary')}</div>`
   };
   app.innerHTML=`<header><b>✦　札付き探偵</b><span>喫茶「夜灯」事件簿</span></header><main class="screen-${state.screen}">${state.screen==='title'?'':runStatus()}${views[state.screen]()}${state.screen==='title'?'':notes()}</main>`;
+  if(state.screen==='read') {
+    const mounted=document.querySelector('.visual-novel');
+    sceneFade(mounted?.querySelector('.scene-stage'));
+    revealLine(mounted);
+  }
   saveProgress();
 }
 reset();
