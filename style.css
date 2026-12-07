@@ -85,3 +85,17 @@ select{max-width:100%;padding:8px;background:#171c23;border:1px solid #8e765f;bo
  .visual-novel .scene-stage{max-height:clamp(310px,43vh,410px)}
  .visual-novel .scene-bg{object-position:center 54%}
 }
+
+/* A single native button covers the scene and textbox. Navigation and notes are outside it. */
+.scene-heading { display:flex; align-items:center; justify-content:space-between; margin:0 0 .55rem; color:var(--gold); font:600 15px var(--serif); }
+.vn-frame { position:relative; isolation:isolate; overflow:hidden; border:1px solid #987957; background:#14191c; border-radius:6px; }
+.vn-frame .scene-stage { margin:0; border:0; }
+.vn-frame .scene-caption { top:10px; bottom:auto; }
+.vn-frame .scene-portrait.is-speaking { filter:brightness(1.12) drop-shadow(0 0 9px #f1ca8e44); }
+.speech-box { position:relative; z-index:2; margin:-22px clamp(8px,2vw,24px) 12px; padding:16px clamp(16px,3vw,36px) 30px; min-height:9.4rem; background:linear-gradient(120deg,#1c242af5,#101519f7); border:1px solid #a78154; box-shadow:0 6px 22px #0005; border-radius:4px; }
+.nameplate { display:block; width:fit-content; color:#ffdba2; font:bold 17px var(--serif); border-bottom:1px solid #927651; padding:0 12px 5px 0; }
+.speech-box p { font:clamp(16px,2vw,21px)/1.8 var(--serif); margin:9px 0 0; }
+.advance-cue { position:absolute; bottom:6px; right:14px; color:#e8c99a; font-size:12px; }
+button.advance-surface { position:absolute; z-index:3; inset:0; width:100%; height:100%; background:transparent; border:0; border-radius:inherit; padding:0; cursor:pointer; touch-action:manipulation; }
+button.advance-surface:hover { box-shadow:none; }
+button.advance-surface:focus-visible { outline:2px solid #ecc692; outline-offset:-3px; }

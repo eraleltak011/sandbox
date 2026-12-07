@@ -12,7 +12,7 @@ function open(storage=new Map()){
     window:{scrollTo(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
   });
-  for(const file of ['case.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
+  for(const file of ['case.js','dialogue.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
   const run=js=>vm.runInContext(js,ctx), get=js=>JSON.parse(run('JSON.stringify('+js+')'));
   return {run,get,app,storage};
 }
@@ -79,4 +79,36 @@ test('starting again never overwrites a checkpoint before confirmation',()=>{
  reopened.run('cancelNewCase();resume()');assert.equal(reopened.get('state.page'),1);
  const newRun=open(g.storage);newRun.run('requestNewCase();begin()');
  assert.equal(newRun.get('state.page'),0);assert.notEqual(g.storage.get(key),save);
+});
+
+test('the dialogue surface advances a single line, restores it, and steps back across beats',()=>{
+ const g=open();
+ g.run('begin()');
+ assert.match(g.app.innerHTML,/onclick="stepLine\(1\)"/);
+ assert.doesNotMatch(g.app.innerHTML,/こちら、夜灯/);
+ g.run('stepLine(1)');
+ assert.match(g.app.innerHTML,/nameplate">街頭放送<\/strong>\s*<p>こちら、夜灯/);
+ const resumed=open(g.storage);
+ resumed.run('resume()');
+ assert.equal(resumed.get('state.line'),1);
+ assert.match(resumed.app.innerHTML,/こちら、夜灯/);
+ resumed.run('while(state.page===0)stepLine(1);stepLine(-1)');
+ assert.match(resumed.app.innerHTML,/nameplate">ニイナ<\/strong>\s*<p>九時十五分/);
+ resumed.run('while(state.screen==="read")stepLine(1);investigate("mio");while(state.page===0)stepLine(1)');
+ assert.match(resumed.app.innerHTML,/nameplate">探偵<\/strong>\s*<p>フラッシュは？/);
+ resumed.run('stepLine(1)');
+ assert.match(resumed.app.innerHTML,/nameplate">水瀬 澪<\/strong>\s*<p>マスターが嫌う/);
+ resumed.run('while(state.screen==="read")stepLine(1)');
+ assert.equal(resumed.get('state.screen'),'hand');
+ assert.equal(resumed.get('state.left'),4);
+});
+test('a checkpoint from the page-based reader opens on its first line',()=>{
+ const g=open();
+ g.run('begin();turnPage(1)');
+ const old=JSON.parse(g.storage.get(key));delete old.line;
+ g.storage.set(key,JSON.stringify(old));
+ const reopened=open(g.storage);
+ reopened.run('resume()');
+ assert.equal(reopened.get('state.line'),0);
+ assert.match(reopened.app.innerHTML,/救急隊員がストレッチャー/);
 });

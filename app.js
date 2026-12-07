@@ -45,6 +45,7 @@ function resume(){
   state={...saved,visit:saved.who?visits[saved.who][saved.visitIndex]:null,editing:false};
   if(!state.hand.includes(state.selectedCard))state.selectedCard=null;
   if(!state.clues.includes(state.selectedFile))state.selectedFile=null;
+  if(state.screen==='read' && (!Number.isInteger(state.line)||state.line<0||state.line>=dialogueLines(state.pages[state.page]).length))state.line=0;
   go(state.screen);
 }
 function restart(){
@@ -76,9 +77,11 @@ function go(screen) {
 function startReading(pages, kind, label) {
   state.pages=pages;
   state.page=0;
+  state.line=0;
   state.readKind=kind;
   state.nextLabel=label;
   go('read');
+  document.querySelector('.advance-surface')?.focus({preventScroll:true});
 }
 function turnPage(step) {
   if(state.screen!=='read'||![-1,1].includes(step))return;
@@ -88,6 +91,22 @@ function turnPage(step) {
   if(state.readKind==='played'&&!state.left)return deduce();
   const next=readDestinations[state.readKind];
   if(next)go(next);
+}
+function stepLine(direction) {
+  if(state.screen!=='read' || ![-1,1].includes(direction))return;
+  const lines=dialogueLines(state.pages[state.page]);
+  const next=state.line+direction;
+  if(next>=0 && next<lines.length) {
+    state.line=next;
+    render();
+  } else if(next<0 && state.page>0) {
+    state.line=dialogueLines(state.pages[state.page-1]).length-1;
+    turnPage(-1);
+  } else if(next>=lines.length) {
+    state.line=0;
+    turnPage(1);
+  }
+  if(state.screen==='read')document.querySelector('.advance-surface')?.focus({preventScroll:true});
 }
 function requestNewCase(){replaceSaveWarning=true;render()}
 function cancelNewCase(){replaceSaveWarning=false;render()}
@@ -194,7 +213,7 @@ function finish() {
   if(a.person!=='koga') {
     const mio=a.person==='mio';
     state.endTitle=mio?'鍵を返しに来た子':'最後の放送係';
-    pages.push(['指名のあと',mio?'「私が電話をしたからですか」澪は鍵をカウンターに置いた。「見ていたことと、やったことって、一緒なんですか」':'蓮は俺の前に空の回転椅子を押し出した。「音を出したのはこの卓だ。俺を座らせても、下の店には手が届かない」','翌朝、店主が意識を取り戻した。「志乃さんは？」。最初の一言を聞いて、俺は手帳の名前に線を引いた。']);
+    pages.push(['指名のあと',mio?'「私が電話をしたからですか」澪は鍵をカウンターに置いた。「見ていたことと、やったことって、一緒なんですか」':'蓮は俺の前に空の回転椅子を押し出した。「音を出したのはこの卓だ。俺を座らせても、下の店には手が届かない」','翌朝、店主が意識を取り戻した。「志乃さんは？」最初の一言を聞いて、俺は手帳の名前に線を引いた。']);
   } else if(!sound || !person) {
     state.endTitle='余白のある調書';
     pages.push(['書き切れない一行',person?'志乃は缶を取ったことを認めた。だが事故と街頭放送の順序を説明できず、十五分のアリバイが調書に残った。':`志乃は「${evidence[a.personFile][0]}」に指を置いた。「これで、あの人が倒れたとき、私が手を伸ばしていたって言えますか」`,'俺はペンをしまった。署名のない空欄は、思い込みで埋めるよりましだ。ニイナは残った疑問を赤で囲んだ。']);
@@ -202,7 +221,7 @@ function finish() {
     state.endTitle=state.clues.includes('letter')?'Ｂ面の終わりまで':'十五分遅れの自白';
     const proof={frame:'銀の半月、青い缶、離れかけた指。澪の三コマを志乃の前に並べた。',witness:'澪は志乃の目を見て言った。「窓の向こうで缶を引いたの、見てました。遅くなって、ごめんなさい」',admission:'「帰るまで一人だった。その部分だけ、もう一度」志乃は自分で書いた言葉の下に、もう一度名前を書いた。'};
     pages.push(['缶を引いた人',proof[a.personFile],'「九時を少し回った頃でした。妹の声を町中に流されたくなくて。マスターは止めようと蓋を握った。引いたのは、私です」','「あの人が起きたら謝りたい。そのあとで、あのテープを……一度だけ聞かせて」']);
-    pages.push(['明け方',state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。マスターの第一声は「最後の曲、かかった？」だったそうだ。蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','ニイナ「先生。お茶、冷めましたね」　俺「……今度は、札に言われる前に淹れる」']);
+    pages.push(['明け方',state.clues.includes('letter')?'封筒の裏の約束どおり、全員で最後まで聞いた。曲が終わり、妹の声が残っていた。「姉ちゃん、そこ、録音止めるとこ！」志乃がとうとう笑った。':'救急から電話が来た。受話器の向こうでマスターが咳払いした。「最後の曲、かかった？」蓮は笑って、空いた曲目表に一曲ぶんの線を引いた。','「先生。お茶、冷めましたね」「……今度は、札に言われる前に淹れる」']);
   }
   startReading(pages,'finale','事件簿を閉じる');
 }
@@ -210,20 +229,32 @@ function finish() {
 const rooms={street:['夜の商店街','雨の商店街'],cafe:['喫茶「夜灯」','閉店後の喫茶店'],radio:['二階の放送室','アナログ機材のある放送室'],florist:['向かいの花屋','夜の花屋']};
 const actorNames={shima:'探偵',niina:'ニイナ',mio:'水瀬 澪',ren:'久世 蓮',koga:'古賀 志乃'};
 const interviewRooms={mio:'cafe',ren:'radio',koga:'florist'};
-function sceneStage(room,actors,caption=rooms[room][0]){
-  return `<section class="scene-stage scene-${room}" aria-label="${esc(caption)}"><img class="scene-bg" src="assets/bg/${room}.webp" alt="" decoding="async"><div class="scene-cast">${actors.map(([id,pos])=>`<img class="scene-portrait portrait-${id} position-${pos}" src="assets/cast/${id}.webp" alt="${actorNames[id]}" decoding="async">`).join('')}</div><div class="scene-caption">${esc(caption)}</div></section>`;
+function sceneStage(room,actors,caption=rooms[room][0],voice=null){
+  return `<section class="scene-stage scene-${room}" aria-label="${esc(caption)}"><img class="scene-bg" src="assets/bg/${room}.webp" alt="" decoding="async"><div class="scene-cast">${actors.map(([id,pos])=>`<img class="scene-portrait ${voice===id?'is-speaking':''} portrait-${id} position-${pos}" src="assets/cast/${id}.webp" alt="${actorNames[id]}" decoding="async">`).join('')}</div><div class="scene-caption">${esc(caption)}</div></section>`;
 }
 function interviewStage(){
   return sceneStage(interviewRooms[state.who]??'cafe',[['shima','left'],[actorNames[state.who]?state.who:'niina','right']]);
 }
-function readStage(){
-  if(['interview','played'].includes(state.readKind))return interviewStage();
-  if(state.readKind==='opening'&&state.page===0)return sceneStage('street',[['shima','left'],['niina','right']]);
-  return sceneStage('cafe',[['shima','left'],['niina','right']]);
+function readStage(voice) {
+  const interview=['interview','played'].includes(state.readKind);
+  const room=interview?interviewRooms[state.who]:(state.readKind==='opening' && !state.page?'street':'cafe');
+  const partner=Object.hasOwn(actorNames,voice) && voice!=='shima'?voice:(interview?state.who:'niina');
+  return sceneStage(room,[['shima','left'],[partner,'right']],rooms[room][0],voice);
 }
 function readView() {
-  const [title,...paragraphs]=state.pages[state.page];
-  return `<section class="visual-novel">${readStage()}<article class="novel"><div class="kicker">${esc(state.readKind==='interview'?state.visit.title:'喫茶「夜灯」事件簿')}</div><h1>${esc(title)}</h1>${paragraphs.map(line=>`<p>${esc(line)}</p>`).join('')}</article><nav aria-label="ページ移動">${button('← 戻る','turnPage(-1)','secondary',state.page?'':'disabled')}<small>${state.page+1} / ${state.pages.length}</small>${button(state.page+1===state.pages.length?esc(state.nextLabel)+' →':'続きを読む →','turnPage(1)','primary')}</nav></section>`;
+  const page=state.pages[state.page];
+  const lines=dialogueLines(page);
+  const {voice,text}=lines[state.line];
+  const finalLine=state.line===lines.length-1 && state.page===state.pages.length-1;
+  const cue=finalLine?state.nextLabel:'次へ';
+  return `<section class="visual-novel"><div class="scene-heading"><span>${esc(page[0])}</span><small>${state.page+1} / ${state.pages.length}</small></div>
+    <div class="vn-frame">${readStage(voice)}
+      <div class="speech-box" aria-live="polite" aria-atomic="true">
+        <strong class="nameplate">${esc(actorNames[voice]??voiceNames[voice])}</strong>
+        <p>${esc(text)}</p><span class="advance-cue">${esc(cue)} ▸</span>
+      </div>
+      ${button('','stepLine(1)','advance-surface',`aria-label="${esc(cue)}。クリックまたはタップで進む"`)}
+    </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',state.page||state.line?'':'disabled')}<small>画面をクリック・タップで進む</small></nav></section>`;
 }
 function keepCard(index) {
   if(state.screen!=='map'||!state.reserve.includes(index))return;
