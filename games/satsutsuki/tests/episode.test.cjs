@@ -44,7 +44,7 @@ function open({storage=new Map(),random=0}={}) {
     }
     assert.notEqual(get('state.view'),'read','scene should reach the next interactive step');
   }
-  return {run,get,act,throughScene,stage,panel,status:host.querySelector('.episode-status'),overlay,storage};
+  return {run,get,act,throughScene,stage,panel,status:host.querySelector('#investigation-feedback'),overlay,storage};
 }
 
 function reachMio(game) {
@@ -669,4 +669,27 @@ test('investigation goals follow real routes and distinguish missing files from 
   assert.doesNotMatch(g.panel.innerHTML,/class="deduction-recovery"/);
   assert.match(g.panel.innerHTML,/data-action="submit" disabled/);
   assert.match(open({storage:g.storage}).panel.innerHTML,/二つの問いに答えを一つ、根拠を二つずつ/);
+});
+
+test('the first hand explains commitment and separates selection, use and evidence feedback',()=>{
+  const g=open();
+  reachMio(g);
+  assert.match(g.panel.innerHTML,/初めての札/);
+  assert.match(g.panel.innerHTML,/ここで初めて残り行動が1回減ります/);
+  assert.match(g.panel.innerHTML,/data-action="play" disabled/);
+  g.act('select:floor');
+  assert.match(g.panel.innerHTML,/選択中：.*床に寝転がる/);
+  assert.match(g.panel.innerHTML,/まだ行動は使っていません/);
+  assert.equal(g.get('state.interviews.mio.remaining'),3);
+  g.act('select:floor');
+  assert.doesNotMatch(g.panel.innerHTML,/class="card-preview"/);
+  g.act('select:floor');g.act('play');
+  assert.match(g.status.textContent,/札を切った：床に寝転がる.*残り行動 2 回/);
+  assert.equal(g.status.dataset.event,'card-cut');
+  const restored=open({storage:g.storage});
+  assert.equal(restored.status.dataset.event,'card-cut');
+  restored.throughScene();
+  assert.match(restored.status.textContent,/手帳に記録/);
+  assert.equal(restored.status.dataset.event,'found');
+  assert.doesNotMatch(restored.panel.innerHTML,/初めての札/);
 });
