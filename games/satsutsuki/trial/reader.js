@@ -4,6 +4,10 @@ const personAdded=dialogue.querySelector('.person-added');
 const panel=host.querySelector('.episode-panel');
 const stageFrame=dialogue.querySelector('.vn-frame');
 const stageHandSlot=stageFrame.querySelector('.stage-hand-slot');
+const readerTools=dialogue.querySelector('.reader-controls');
+const readerToolsHome=dialogue.querySelector('.reader-controls-home');
+const phoneReaderMenu=dialogue.querySelector('.phone-reader-menu');
+const phoneLastLine=readerTools.querySelector('.phone-last-line');
 const portraitHandMedia=window.matchMedia('(max-width: 620px) and (orientation: portrait)');
 const statusMessage=host.querySelector('#investigation-feedback');
 const overlay=document.querySelector('#case-overlay');
@@ -356,7 +360,8 @@ function updateStage() {
   const bg=target.querySelector('.scene-bg');
   const art={office:'trial/office',street:'trial/lottery',nightlight:'trial/nightlight'}[backdrop]??backdrop;
   bg.hidden=false;
-  const src=`../assets/bg/${art}.webp`;
+  const phoneArt={office:'trial/office-phone',cafe:'trial/cafe-phone'}[backdrop];
+  const src=`../assets/bg/${portraitHandMedia.matches&&phoneArt?phoneArt:art}.webp`;
   if(bg.getAttribute('src')!==src)bg.src=src;
   for(const [side,id] of [['left','shima'],['right',partner]]){
     const image=target.querySelector('.position-'+side);
@@ -543,13 +548,27 @@ function panelContent() {
     default:return '';
   }
 }
+function mountReaderTools() {
+  if(!phoneReaderMenu.append)return;
+  const mobile=portraitHandMedia.matches;
+  const home=mobile?phoneReaderMenu:readerToolsHome;
+  if(readerTools.parentNode!==home)home.append(readerTools);
+  phoneReaderMenu.hidden=!mobile;
+  if(!mobile)phoneReaderMenu.open=false;
+}
+document.addEventListener?.('pointerdown',event=>{
+  if(phoneReaderMenu.open&&!overlay.open&&!phoneReaderMenu.contains(event.target))phoneReaderMenu.open=false;
+});
 function mountPortraitHand() {
   if(!stageHandSlot.replaceChildren)return;
   stageHandSlot.replaceChildren();
   const hand=state.view==='investigate'&&portraitHandMedia.matches?panel.querySelector('.card-hand'):null;
   stageHandSlot.hidden=!hand;
   stageFrame.dataset.portraitHand=String(Boolean(hand));
-  if(!hand)return;
+  phoneLastLine.hidden=!hand;
+  if(!hand){phoneLastLine.open=false;return;}
+  const last=currentScene(state).lines[state.at];
+  phoneLastLine.querySelector('p').textContent=[nameFor(last.voice),last.text].filter(Boolean).join('：');
   const help=hand.querySelector('.first-card-guide');
   if(help)panel.querySelector('.investigation').prepend(help);
   stageHandSlot.append(hand);
@@ -575,6 +594,7 @@ function render(focus) {
   if(statusMessage.textContent!==feedback)statusMessage.textContent=feedback;
   statusMessage.dataset.event=feedback&&state.scene==='reaction'?'card-cut':feedback&&state.notice?.files.length?'found':'';
   panel.innerHTML=panelContent();
+  mountReaderTools();
   mountPortraitHand();
   save();
   if(pendingIntro)return;
