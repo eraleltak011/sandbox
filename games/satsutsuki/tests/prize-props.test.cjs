@@ -17,3 +17,16 @@ test('all prop images resolve to real local assets separate from the evidence le
   a.match(prizeProps.record.description,/黄の配達箱.*中原 航.*奥の道具棚/);
   a.equal(Object.hasOwn(prizeProps,'witness'),false);
 });
+test('all authored prop cues resolve and the identifiable damaged kettle is a distinct reveal',()=>{
+  const {scenes}=require('../prize/story');
+  for(const lines of Object.values(scenes))for(const beat of lines){
+    if(beat.prop!=null)a.ok(Object.hasOwn(prizeProps,beat.prop),'unknown prop key '+beat.prop);
+  }
+  for(const [name,lines] of Object.entries(scenes))if(!name.startsWith('solve')&&!name.startsWith('ending')){
+    a.ok(lines.every(beat=>beat.prop!=='kettleDamaged'));
+  }
+  a.ok(scenes.solveOpen.some(beat=>beat.prop==='kettleDamaged'));
+  a.notEqual(prizeProps.kettle.src,prizeProps.kettleDamaged.src);
+  a.ok(scenes.ticketRight.some(beat=>beat.prop==='tempura'));
+  a.match(prizeProps.prizeList.description,/一等.*五等/);
+});
