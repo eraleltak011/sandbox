@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>二枚の福引券｜札付き探偵</title>
-<link rel="stylesheet" href="../style.css?v=16"><link rel="stylesheet" href="trial.css?v=20"></head>
+<link rel="stylesheet" href="../style.css?v=16"><link rel="stylesheet" href="trial.css?v=21"></head>
 <body>
 <header><b>札付き探偵</b><div class="header-tools"><span>喫茶「夜灯」事件簿</span><details class="debug-menu"><summary>デバッグ</summary><div class="debug-actions"><button type="button" class="secondary" onclick="debugReset(this)">リセット</button></div></details></div></header>
 <main id="stage">
@@ -19,7 +19,7 @@
         <strong class="nameplate"></strong><p aria-hidden="true"></p><small class="advance-cue"></small>
       </div>
       <div class="stage-hand-slot" hidden></div>
-      <button type="button" class="advance-surface" data-action="advance" aria-label="会話を進める"></button>
+      <div class="advance-home"><button type="button" class="advance-surface" data-action="advance" aria-label="会話を進める"></button></div>
     </div>
     <section class="trial-audio" aria-labelledby="trial-audio-title" hidden>
       <h2 id="trial-audio-title">録音を聴く</h2>
@@ -30,11 +30,12 @@
       </div>
       <p class="audio-feedback" aria-live="polite" role="status"></p>
     </section>
+    <div class="phone-dock" hidden><div class="phone-advance-slot"></div>
     <nav class="phone-quick-controls" aria-label="スマホの操作" hidden>
       <button type="button" class="secondary" data-action="journal" aria-controls="phone-record" aria-expanded="false">証拠品</button>
       <button type="button" class="secondary" data-action="gallery" aria-controls="phone-record" aria-expanded="false">人物一覧</button>
       <details class="phone-reader-menu" hidden><summary>その他</summary></details>
-    </nav>
+    </nav></div>
     <section id="phone-record" class="phone-record" aria-labelledby="phone-record-title" hidden></section>
     <div class="reader-controls-home"><nav class="reader-controls" aria-label="会話操作">
       <button type="button" class="secondary" data-action="back">← 一言戻る</button>
@@ -51,5 +52,5 @@
 <dialog id="case-overlay" aria-labelledby="overlay-title"></dialog>
 <script src="../reader-effects.js"></script><script src="../cards-ui.js"></script>
 <script src="script.js?v=9"></script><script src="characters.js?v=3"></script><script src="cards.js"></script>
-<script src="evidence.js?v=9"></script><script src="episode.js?v=11"></script><script src="progress.js?v=10"></script><script src="audio.js?v=1"></script><script src="reader.js?v=21"></script>
+<script src="evidence.js?v=9"></script><script src="episode.js?v=11"></script><script src="progress.js?v=10"></script><script src="audio.js?v=1"></script><script src="reader.js?v=22"></script>
 </body></html>

@@ -172,7 +172,7 @@
   #stage .phone-reader-menu summary {display:grid;place-items:center;list-style:none;min-height:44px;padding:.2rem .6rem;background:#27292d;border:1px solid #866a4b;border-radius:5px;white-space:nowrap;cursor:pointer}
   #stage .phone-reader-menu summary::-webkit-details-marker {display:none}
   #stage .phone-reader-menu[open] summary {color:#ffda9e;background:#44352a}
-  #stage .phone-reader-menu .reader-controls {position:absolute;top:calc(100% + 4px);right:0;width:min(260px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid #9a7853;border-radius:6px;background:#1d232b;box-shadow:0 8px 24px #0009}
+  #stage .phone-reader-menu .reader-controls {position:absolute;bottom:calc(100% + 6px);right:0;max-height:min(34dvh,280px);overflow:auto;overscroll-behavior:contain;width:min(260px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid #9a7853;border-radius:6px;background:#1d232b;box-shadow:0 8px 24px #0009}
   #stage .phone-reader-menu .reader-controls .secondary {width:100%;margin:0}
   body:has(#stage) > header .header-tools {display:none}
   #stage .vn-frame .scene-stage {height:clamp(230px,47svh,430px);max-height:none;aspect-ratio:auto}
@@ -193,8 +193,13 @@
   #stage .phone-reader-menu {margin-inline-start:auto}
   #stage .phone-reader-menu .journal-link {display:none}
   #stage .phone-reader-menu .phone-reset {display:block;grid-column:1/-1;min-height:44px;color:#ebc6bc;background:#332a29}
-  #stage .vn-frame .advance-surface {display:block;position:static;width:calc(100% - 16px);min-height:44px;height:auto;margin:0 8px 8px;padding:6px 12px;background:#e5b681;color:#231a15;border:1px solid #edc392;border-radius:5px;font-weight:750}
-  #stage .vn-frame .advance-surface::after {content:attr(data-label) / ""}
+  html:has(#stage .phone-dock:not([hidden])) {scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  #stage:has(.phone-dock:not([hidden])) {padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  #stage:has(.phone-advance-slot .advance-surface:not([hidden])) {padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+  #stage .phone-dock {position:fixed;z-index:16;inset:auto 0 0;padding:6px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#171b20;border-top:1px solid #937450;box-shadow:0 -5px 18px #080c12a8}
+  #stage .phone-advance-slot:has(.advance-surface[hidden]) {display:none}
+  #stage .phone-advance-slot .advance-surface {display:block;position:static;width:100%;min-height:48px;height:auto;margin:0;padding:6px 12px;background:#e5b681;color:#231a15;border:1px solid #edc392;border-radius:5px;font-weight:750}
+  #stage .phone-advance-slot .advance-surface::after {content:attr(data-label) / ""}
   #stage .vn-frame .advance-cue {display:none}
   #stage .phone-record {margin-top:8px;padding:10px;border:1px solid #96764d;border-radius:6px;background:#1b2127;font-size:.91rem}
   #stage .phone-record h2 {font-size:1.13rem;margin:0}
