@@ -41,7 +41,11 @@
     if(spent)n.append(el('small','使用済み'));
     return n;
   }
-  const portraitSrc=(id,pose='neutral')=>story.people[id]?.portrait?'../assets/'+story.people[id].portrait:portraitPath(id,pose,'../');
+  const portraitSrc=(id,pose='neutral')=>{
+    const featured={niina:{queueSign:'cast/niina/queue-sign.webp'},shima:{checkWatch:'cast/shima/check-watch.webp'}}[id]?.[pose];
+    const art=featured??story.people[id]?.portrait;
+    return art?'../assets/'+art:portraitPath(id,pose,'../');
+  };
   function portrait(side,id,pose,speaking){
     const img=$('.portrait.'+side);
     img.hidden=!id;
@@ -185,16 +189,23 @@
     finishReveal();
     const loc=story.locations[st.location], lines=story.scenes[st.scene]??[], beat=lines[st.line];
     const read=!!beat&&!record, art=$('.art');
+    const blackout=beat?.backdrop==='blackout';
+    const establishing=beat?.backdrop==='street';
+    $('.frame').dataset.blackout=String(blackout);
     art.dataset.mode=record?'record':beat?.who==='thought'||beat?.who==='narrator'?'narration':beat?'speech':'exploration';
-    $('.place').textContent=loc.label;
-    setAttr($('.bg'),'src','../assets/'+loc.bg);
-    if(loc.phoneBg)setAttr($('.art source'),'srcset','../assets/'+loc.phoneBg);
+    $('.place').hidden=blackout;
+    $('.place').textContent=establishing?'商店街':loc.label;
+    $('.art picture').hidden=blackout;
+    const background=establishing?'bg/street.webp':loc.bg;
+    setAttr($('.bg'),'src','../assets/'+background);
+    if(!establishing&&loc.phoneBg)setAttr($('.art source'),'srcset','../assets/'+loc.phoneBg);
     else $('.art source').removeAttribute('srcset');
     const other=beat?.who&&beat.who!=='shima'&&story.people[beat.who]?.portrait?beat.who:
       beat?.who==='niina'?'niina':loc.actor;
-    portrait('left','shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
-    portrait('right',other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
-    renderProp(read?propAt(lines,st.line):null);
+    const scenery=blackout||establishing;
+    portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
+    portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
+    renderProp(read&&!blackout?propAt(lines,st.line):null);
     speech.hidden=!read;panel.hidden=read;nextButton.hidden=!read;
     cutButton.hidden=!pending||read||!!record;
     const solving=!!st.puzzle&&!record&&!beat;
@@ -217,7 +228,7 @@
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
     if(read){
-      const speaker=name(beat.who);
+      const speaker=blackout?'志摩の語り':name(beat.who);
       $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
       const label=st.line===lines.length-1?'続ける':'次へ';
       nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);

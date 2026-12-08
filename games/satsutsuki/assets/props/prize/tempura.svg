@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="湯気の立つそばと、小皿に分けた海老の天ぷら">
+ <defs>
+  <linearGradient id="glaze" x2=".8" y2="1"><stop stop-color="#668980"/><stop offset=".57" stop-color="#35504a"/><stop offset="1" stop-color="#1e302f"/></linearGradient>
+  <linearGradient id="broth" x2=".9" y2="1"><stop stop-color="#925835"/><stop offset="1" stop-color="#422920"/></linearGradient>
+  <linearGradient id="batter" x2=".65" y2="1"><stop stop-color="#ffe0a0"/><stop offset=".51" stop-color="#d9a358"/><stop offset="1" stop-color="#aa6638"/></linearGradient>
+ </defs>
+ <ellipse cx="184" cy="232" rx="162" ry="26" fill="#161315" opacity=".22"/>
+ <path d="M42 143C47 195 78 235 158 235c83 0 113-40 117-91" fill="url(#glaze)" stroke="#242320" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M66 176c13 24 46 41 83 45m-45-2q23 12 48 11" fill="none" stroke="#bac5a8" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="159" cy="142" rx="117" ry="48" fill="#b8b89a" stroke="#272925" stroke-width="5"/>
+ <ellipse cx="159" cy="142" rx="107" ry="38" fill="url(#broth)" stroke="#423426" stroke-width="3"/>
+ <path d="M78 141c34 29 130-24 164-1m-156 14c48 20 115-28 147-8m-135 16c29 17 92-25 119-12m-102 18c34 8 66-15 88-15m-127-23c40 18 132-29 153-7m-141 2c31 17 88-21 127-9m-122 4c32 11 70-15 106-15" fill="none" stroke="#ccaa77" stroke-width="3.7" stroke-linecap="round"/>
+ <path d="m166 138 11-11 7 5-10 8Zm20-6 14-12 10 3-12 13Zm21-11 9-6 7 4-11 7Zm-36 22 10-2-4 8-9 1Z" fill="#8ba563" stroke="#505f37" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M115 99c-13-13 16-23 8-39-4-8-11-11-8-21m47 45c19-14-5-29-1-43 2-8 9-11 9-17m42 73c-9-17 13-27 7-39" fill="none" stroke="#f3dfbe" stroke-opacity=".78" stroke-width="4.7" stroke-linecap="round"/>
+ <path d="M245 226c11 25 107 31 134 0" fill="#b49e76" stroke="#332d26" stroke-width="4"/>
+ <ellipse cx="311" cy="221" rx="69" ry="33" fill="#eee1bc" stroke="#332d26" stroke-width="4"/>
+ <ellipse cx="311" cy="221" rx="57" ry="25" fill="none" stroke="#ac9470" stroke-width="1.6"/>
+ <path d="m332 200 18-18 2 11 13-6-4 12-19 8Z" fill="#bf633f" stroke="#673824" stroke-width="2.8" stroke-linejoin="round"/>
+ <path d="M274 239c-11-1-14-13-6-21l6-1 1-8 9 1 4-8 10 2 7-8 10 2 6-6 11 2c8 5 9 15-2 23l-6 2-5 7-10-2-8 7-8-2-7 5-10-2Z" fill="url(#batter)" stroke="#694529" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="m277 224 12-6 6 2 7-6 7 1 14-10m-33 25 12-5m9-4 8-6" fill="none" stroke="#fff0b2" stroke-width="3.2" stroke-linecap="round"/>
+ <path d="m337 203 13-5 5-6" fill="none" stroke="#eca86d" stroke-width="2"/>
+</svg>

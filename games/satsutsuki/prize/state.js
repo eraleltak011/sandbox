@@ -30,13 +30,13 @@ const prizeState=(()=>{
       'ask:promise':['その前に聞いたこと','suzuPromise','promise'],
     },
   };
-  const grants={plazaTag:'tag',plazaChip:'chip',stockCrate:'crate',stockRecord:'record',suzuWitness:'witness',suzuWitnessAfter:'witness',suzuPromise:'promise',suzuBoast:'witness'};
+  const grants={plazaTag:'tag',plazaChip:'chip',stockCrate:'crate',stockCrateAfter:'crate',stockRecord:'record',suzuWitness:'witness',suzuWitnessAfter:'witness',suzuPromise:'promise',suzuBoast:'witness'};
   const cardIDs=Object.keys(cards), fileIDs=Object.keys(files), locationIDs=Object.keys(locations), sceneIDs=Object.keys(scenes);
   const actionIDs=Object.values(topics).flatMap(Object.keys).concat(Object.keys(reactions).flatMap(actor=>cardIDs.map(k=>'play:'+actor+':'+k)));
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
   const limit=(xs,options)=>Array.isArray(xs)?[...new Set(xs.filter(k=>options.includes(k)))]:[];
   const puzzleAt=index=>({index,choice:null,selected:[],feedback:''});
-  const fresh=()=>({scene:'officeIntro',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,done:false,opening:true,ticket:null,offerPractice:false});
+  const fresh=()=>({scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,done:false,opening:true,ticket:null,offerPractice:false});
   function clean(raw){
     if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
     const location=raw.location, scene=sceneIDs.includes(raw.scene)?raw.scene:null;
@@ -94,13 +94,18 @@ const prizeState=(()=>{
     if(st.scene){
       if(id!=='advance')return st;
       if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
+      if(st.scene==='coldOpen')return begin('officeIntro');
       if(st.scene==='cardsBrief'||st.scene==='cardsAgain')
         return begin(null,{flags:add(st.flags,'cardsExplained'),offerPractice:true});
       if(st.scene==='plan'||st.scene==='planAgain')return begin(null,{flags:add(st.flags,'plan')});
       if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
       if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
       if(st.scene==='solveSuzu'||st.scene==='solveShima')return begin('solveClose');
-      if(st.scene==='solveClose')return begin(has('suzuTrust')?'endingSuzu':'endingClose',{location:'office',visited:add(st.visited,'office')});
+      if(st.scene==='solveClose'||st.scene==='solveGenPayoff'||st.scene==='solveWataruPayoff'){
+        if(st.scene==='solveClose'&&has('genTrust'))return begin('solveGenPayoff',{location:'plaza',visited:add(st.visited,'plaza')});
+        if(st.scene!=='solveWataruPayoff'&&has('wataruTrust'))return begin('solveWataruPayoff',{location:'stock',visited:add(st.visited,'stock')});
+        return begin(has('suzuTrust')?'endingSuzu':'endingClose',{location:'office',visited:add(st.visited,'office')});
+      }
       if(st.scene==='endingSuzu'||st.scene==='endingClose')return begin(null,{done:true});
       const given=grants[st.scene];
       return begin(null,{files:given?add(st.files,given):st.files});
@@ -157,7 +162,10 @@ const prizeState=(()=>{
     if(id==='talk:plan')return begin(has('plan')?'planAgain':'plan',{history:add(st.history,id)});
     const followups={'ask:gen':['genTrust','genAskAfter'],'ask:wataru':['wataruTrust','wataruAskAfter'],'ask:witness':['suzuTrust','suzuWitnessAfter']};
     const branch=followups[id];
-    return begin(branch&&has(branch[0])?branch[1]:topics[st.location][id][1],{history:add(st.history,id)});
+    const response=branch&&has(branch[0])?branch[1]:
+      id==='ask:wataru'&&st.files.includes('record')?'wataruAskRecord':
+      id==='inspect:crate'&&st.files.includes('tag')?'stockCrateAfter':topics[st.location][id][1];
+    return begin(response,{history:add(st.history,id)});
   }
   return {fresh,clean,actions,reduce,saveKey};
 })();

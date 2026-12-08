@@ -98,3 +98,56 @@ test('new case save does not touch the archived case and all authored marks matc
   }
   a.deepEqual(clean({location:'__proto__'}),fresh());
 });
+
+test('only new starts get the phased cinematic intro; old office indices are retained',()=>{
+  const initial=fresh();
+  a.equal(initial.scene,'coldOpen');
+  a.deepEqual(story.scenes.coldOpen.map(beat=>beat.backdrop),['blackout','street','office']);
+  const prior={...initial,scene:'officeIntro',line:3};
+  a.deepEqual(snap(prior),prior);
+  a.equal(drain(initial).location,'office');
+  a.equal(story.scenes.officeIntro[5].prop,'officeSign');
+  a.ok(story.scenes.ticketRight.some(beat=>beat.prop==='tempura'&&beat.text.includes('天ぷら')));
+  a.equal(story.scenes.incident[0].prop,'prizeList');
+});
+test('stock first never presumes the torn tag, the ledger or a prior chair conversation',()=>{
+  const stock=steps(start(),'travel:stock');
+  const initialCrate=reduce(stock,'inspect:crate');
+  a.equal(initialCrate.scene,'stockCrate');a.ok(!story.scenes[initialCrate.scene].some(x=>x.text.includes('台に残って')));
+  const withTag=steps(stock,'travel:plaza','inspect:tag','travel:stock');
+  a.equal(reduce(withTag,'inspect:crate').scene,'stockCrateAfter');
+  a.ok(steps(withTag,'inspect:crate').files.includes('crate'));
+  const before=reduce(stock,'ask:wataru');
+  a.equal(before.scene,'wataruAsk');a.ok(!story.scenes[before.scene].some(x=>/帳面|記録/.test(x.text)));
+  const after=steps(stock,'inspect:record');
+  a.equal(reduce(after,'ask:wataru').scene,'wataruAskRecord');
+  a.ok(!story.scenes[reduce(stock,'play:cry').scene].some(x=>x.text.includes('さっき')));
+});
+test('damaged kettle only appears after the solved hypothesis and the courier grants permission',()=>{
+  const entry=Object.entries(story.scenes).filter(([,beats])=>beats.some(x=>x.prop==='kettleDamaged'));
+  a.deepEqual(entry.map(([scene])=>scene),['solveOpen']);
+  const beats=story.scenes.solveOpen;
+  a.ok(beats.findIndex(beat=>beat.text.includes('開けてください'))<beats.findIndex(beat=>beat.prop==='kettleDamaged'));
+  a.equal(story.questions.at(-1).answer,'repair');
+  a.deepEqual(story.questions.at(-1).evidence,['chip','promise']);
+});
+test('gen and wataru each get a distinct payoff, and both payoffs chain without blocking no-card endings',()=>{
+  const gen=steps(start(),'play:joke'), wataru=steps(start(),'travel:stock','play:cry'), both=steps(gen,'travel:stock','play:cry');
+  const scenesFor=st=>{
+    const visited=new Set();
+    st=solve(allEvidence(st));
+    for(let i=0;st.scene;i++){
+      a.ok(i<60);
+      visited.add(st.scene);
+      const reloaded=snap(st);
+      a.deepEqual(reloaded,st);
+      st=reduce(st,'advance');
+    }
+    a.ok(st.done);
+    return [...visited].filter(k=>k.endsWith('Payoff'));
+  };
+  a.deepEqual(scenesFor(start()),[]);
+  a.deepEqual(scenesFor(gen),['solveGenPayoff']);
+  a.deepEqual(scenesFor(wataru),['solveWataruPayoff']);
+  a.deepEqual(scenesFor(both),['solveGenPayoff','solveWataruPayoff']);
+});
