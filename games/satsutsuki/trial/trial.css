@@ -226,3 +226,7 @@
   #stage .stage-hand-slot .card-actions {margin-top:6px;gap:5px}
   #stage .stage-hand-slot .card-actions button {min-height:44px;flex:1 1 auto;padding:4px 7px;font-size:.78rem}
 }
+
+#stage .dialogue-mark {font:inherit;text-decoration:underline;text-decoration-thickness:.065em;text-underline-offset:.18em}
+#stage .dialogue-mark-clue {color:#ffd299;text-decoration-color:#a47545}
+#stage .dialogue-mark-guide {color:#b1e7e1;text-decoration-color:#569a94}
