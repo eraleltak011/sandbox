@@ -10,6 +10,7 @@ const characters = {
     poses:{queueSign:'../assets/cast/niina/queue-sign.webp'},
   },
   mio: {
+    portraitBackdrop:'../assets/bg/cafe.webp', portraitPosition:'50% 12%',
     name:'水瀬 澪', role:'喫茶「夜灯」の片づけを手伝う人', image:'../assets/cast/mio.webp',
     intro:'マスターが搬送されたあとも、店に残っていた。志摩がいつも座っていた席を覚えている。',
     updates:[{requires:'call',text:'通報履歴を見せてくれた。窓の前にずっといたわけではないという。'}],

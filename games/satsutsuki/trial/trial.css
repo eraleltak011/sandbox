@@ -106,3 +106,23 @@
 .deduction-recovery p {margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
 .deduction-recovery button {min-height:44px}
 @media(max-width:400px){.case-goal{flex-direction:column;gap:.12rem}}
+
+.person-list {display:grid;gap:.6rem;margin:1rem 0}
+.person-card {display:flex;align-items:center;gap:1rem;text-align:left;padding:.45rem .85rem;color:var(--ink);background:#293134;border:1px solid #826f56}
+.person-card img {width:3.5rem;height:3.8rem;object-fit:cover;object-position:center top;background:#45443b}
+.person-card small,.person-card strong {display:block}
+.roster-names,.person-card small {font-size:.85rem;color:#d3c8b4}
+.character-sheet {overflow:hidden;border-radius:4px;margin-bottom:.8rem;background:#e9e0cf;color:#302a24}
+.character-scene {height:clamp(125px,34dvh,310px);display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,#181614b0,#18161445),var(--backdrop) center/cover}
+.character-scene img {height:100%;width:min(100%,25rem);object-fit:cover;object-position:var(--crop);min-height:0}
+.character-paper {padding:.9rem clamp(1rem,4vw,2rem);border-top:3px solid #977448}
+.character-paper h2 {font-family:serif;letter-spacing:.12em;color:#2f2822;margin:0}
+.character-role {font-size:.85rem;color:#574633;margin:.15rem 0 .75rem}
+.character-note {border-top:1px solid #ac9983;padding-top:.7rem}
+.character-note b {color:#783d2c}
+@media(prefers-reduced-motion:no-preference){
+  .character-arrival .character-paper {animation:paper-arrive .38s ease-out}
+  .character-arrival .character-scene img {animation:portrait-arrive .35s ease-out}
+  @keyframes paper-arrive {from{opacity:.2;transform:translateY(.5rem)}}
+  @keyframes portrait-arrive {from{opacity:.15;transform:translateX(.4rem)}}
+}

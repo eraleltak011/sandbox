@@ -128,10 +128,15 @@ test('first appearances pause the exact line and the notebook shows only introdu
   restored.act('journal');
   assert.match(restored.overlay.innerHTML,/水瀬 澪/);
   assert.doesNotMatch(restored.overlay.innerHTML,/久世 蓮|古賀 志乃/);
+  restored.act('gallery');
+  assert.match(restored.overlay.innerHTML,/person-card/);
+  assert.doesNotMatch(restored.overlay.innerHTML,/久世 蓮|古賀 志乃/);
   restored.act('profile:mio');
+  assert.match(restored.overlay.innerHTML,/character-sheet/);
   assert.doesNotMatch(restored.overlay.innerHTML,/通報履歴を見せて/);
   restored.act('close-overlay');
   cut(restored,'tea');
+  assert.match(restored.status.textContent,/人物録に追記：水瀬 澪/);
   restored.act('journal');
   restored.act('profile:mio');
   assert.match(restored.overlay.innerHTML,/通報履歴を見せて/);
