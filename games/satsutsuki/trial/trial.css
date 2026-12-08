@@ -161,3 +161,45 @@
 .deck-card-top b {margin-inline-start:auto;font-size:.73rem;color:#f5e4ca}
 .deck-card p {margin:.22rem 0 0;color:#ddcdbc;font-size:.83rem;line-height:1.35}
 @media(max-width:350px){.deck-list{grid-template-columns:1fr}}
+
+.portrait-card-guide {display:none}
+@media (max-width:620px) and (orientation:portrait){
+  #stage {width:100%;padding:8px max(8px, env(safe-area-inset-right)) 14px max(8px, env(safe-area-inset-left));margin-block:0;border-inline:0}
+  #stage .vn-frame .scene-stage {height:clamp(315px,55svh,545px);max-height:none;aspect-ratio:auto}
+  #stage .vn-frame .scene-bg {object-position:center 48%}
+  #stage .vn-frame .scene-portrait {height:84%;bottom:0;max-width:54%;transform:none}
+  #stage .vn-frame .scene-portrait.position-left {left:0}
+  #stage .vn-frame .scene-portrait.position-right {right:0}
+  #stage .vn-frame .speech-box {margin:-60px 8px 8px;padding:9px 11px 26px;min-height:6.5rem;background:#161d25ed}
+  #stage .vn-frame .speech-box p {font-size:clamp(.94rem,4vw,1.13rem);line-height:1.52}
+  #stage .vn-frame[data-portrait-hand="true"] {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(clamp(215px,32svh,300px),auto) auto}
+  #stage .vn-frame[data-portrait-hand="true"] .scene-stage {grid-area:1/1/3/2;height:100%;min-height:0}
+  #stage .vn-frame[data-portrait-hand="true"] .scene-cast {bottom:57%}
+  #stage .vn-frame[data-portrait-hand="true"] .scene-portrait {height:112%;bottom:-8%;opacity:.94;filter:drop-shadow(0 5px 9px #111922ad)}
+  #stage .vn-frame[data-portrait-hand="true"] .speech-box {grid-area:1/1;align-self:end;margin:0 7px 5px;min-height:0;padding:6px 8px;background:#111923e8}
+  #stage .vn-frame[data-portrait-hand="true"] .speech-box p {margin:.25rem 0 0;font-size:.86rem}
+  #stage .stage-hand-slot {grid-area:2/1;z-index:3;min-width:0;padding:0 7px 7px}
+  #stage .stage-hand-slot .card-hand {margin:0;padding:7px;background:#171d26ee;border-color:#a78661}
+  #stage .stage-hand-slot .card-hand-heading {gap:.22rem .5rem;line-height:1.25}
+  #stage .stage-hand-slot .card-hand-heading h2 {font-size:clamp(.92rem,4.2vw,1.15rem)}
+  #stage .stage-hand-slot .case-goal {margin:.35rem 0;padding:.32rem .4rem;gap:.15rem .4rem;line-height:1.3;flex-direction:row;align-items:baseline}
+  #stage .stage-hand-slot .case-goal :is(b,span) {font-size:.77rem}
+  #stage .stage-hand-slot .portrait-card-guide {display:block;margin:.28rem 0;color:#f1d5ab;font-size:.74rem;line-height:1.35}
+  #stage .stage-hand-slot .tactical-cue {margin:.32rem 0 .42rem;font-size:.77rem;line-height:1.35}
+  #stage .stage-hand-slot .cards {gap:5px;margin:0}
+  #stage .stage-hand-slot .action {min-height:110px;padding:5px;gap:3px;line-height:1.25}
+  #stage .stage-hand-slot .action strong {font-size:.86rem}
+  #stage .stage-hand-slot .card-emblem {min-height:21px}
+  #stage .stage-hand-slot .card-emblem>span {width:20px;height:20px;font-size:.82rem}
+  #stage .stage-hand-slot :is(.card-hint,.card-top,.card-choice) {font-size:.75rem}
+  #stage .stage-hand-slot .card-preview {padding:.28rem .38rem;margin:.3rem 0;font-size:.8rem;line-height:1.3}
+  #stage .stage-hand-slot .card-preview span {font-size:.74rem}
+  #stage .stage-hand-slot .card-actions {margin-top:6px;gap:5px}
+  #stage .stage-hand-slot .card-actions button {min-height:44px;flex:1 1 auto;padding:4px 7px;font-size:.78rem}
+}
+@supports (grid-template-rows:subgrid){
+  @media (max-width:620px) and (orientation:portrait){
+    #stage .vn-frame[data-portrait-hand="true"] .scene-stage {display:grid;grid-template-rows:subgrid}
+    #stage .vn-frame[data-portrait-hand="true"] .scene-cast {position:relative;inset:auto;grid-row:1;margin-bottom:47px}
+  }
+}

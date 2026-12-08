@@ -2,6 +2,9 @@ const host=document.querySelector('#stage');
 const dialogue=host.querySelector('.visual-novel');
 const personAdded=dialogue.querySelector('.person-added');
 const panel=host.querySelector('.episode-panel');
+const stageFrame=dialogue.querySelector('.vn-frame');
+const stageHandSlot=stageFrame.querySelector('.stage-hand-slot');
+const portraitHandMedia=window.matchMedia('(max-width: 620px) and (orientation: portrait)');
 const statusMessage=host.querySelector('#investigation-feedback');
 const overlay=document.querySelector('#case-overlay');
 const nameFor=voice=>characters[voice]?.name??({thought:'志摩・心の声',radio:'街頭放送'}[voice]??'');
@@ -475,7 +478,7 @@ function investigationPanel() {
       ${goalNote(investigationGoal(site,complete,routes))}
       ${firstHand?`<aside class="first-card-guide" aria-label="最初の札の使い方"><b>初めての札</b>
         <p>札は、志摩がその場で取る行動です。<strong>観察</strong>で物を探す、<strong>再現</strong>で記憶をたどる、<strong>対話</strong>で話を引き出す。</p>
-        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside>`:''}
+        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside><p class="portrait-card-guide">札を選ぶ →「この札を切る」で行動を1回使う。</p>`:''}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
         return button(cardFace(card.kind,actionKinds[card.kind],card.name,encode(investigationCardHint(site,id)),selected), 'select:'+id,
@@ -540,6 +543,25 @@ function panelContent() {
     default:return '';
   }
 }
+function mountPortraitHand() {
+  if(!stageHandSlot.replaceChildren)return;
+  stageHandSlot.replaceChildren();
+  const hand=state.view==='investigate'&&portraitHandMedia.matches?panel.querySelector('.card-hand'):null;
+  stageHandSlot.hidden=!hand;
+  stageFrame.dataset.portraitHand=String(Boolean(hand));
+  if(!hand)return;
+  const help=hand.querySelector('.first-card-guide');
+  if(help)panel.querySelector('.investigation').prepend(help);
+  stageHandSlot.append(hand);
+}
+function findPanelControl(selector){
+  return stageHandSlot.querySelector(selector)??panel.querySelector(selector);
+}
+portraitHandMedia.addEventListener?.('change',()=>{
+  const active=document.activeElement;
+  const isHandControl=active?.closest('.card-hand');
+  render(isHandControl?(active.dataset.action??'heading'):null);
+});
 function render(focus) {
   personAdded.textContent='';
   dialogue.hidden=state.view==='title';
@@ -553,12 +575,13 @@ function render(focus) {
   if(statusMessage.textContent!==feedback)statusMessage.textContent=feedback;
   statusMessage.dataset.event=feedback&&state.scene==='reaction'?'card-cut':feedback&&state.notice?.files.length?'found':'';
   panel.innerHTML=panelContent();
+  mountPortraitHand();
   save();
   if(pendingIntro)return;
-  if(focus==='heading')panel.querySelector('#panel-heading')?.focus();
+  if(focus==='heading')findPanelControl('#panel-heading')?.focus();
   else if(focus==='advance')dialogue.querySelector('.advance-surface').focus();
   else if(focus?.startsWith('ground:'))panel.querySelector(`[data-ground="${focus.slice(7)}"]`)?.focus({preventScroll:true});
-  else if(focus)panel.querySelector(`[data-action="${focus}"]`)?.focus({preventScroll:true});
+  else if(focus)findPanelControl(`[data-action="${focus}"]`)?.focus({preventScroll:true});
 }
 
 function act(action,control) {
@@ -627,7 +650,7 @@ function act(action,control) {
       return render(action);
     }
     if(type==='play'&&session.hand.includes(state.selectedCard)){
-      const picked=panel.querySelector('[data-action="select:'+state.selectedCard+'"]');
+      const picked=findPanelControl('[data-action="select:'+state.selectedCard+'"]');
       const from=picked?.getBoundingClientRect?.();
       if(useCard(state,state.selectedCard)){
         render('advance');
