@@ -7,6 +7,21 @@ const stageHandSlot=stageFrame.querySelector('.stage-hand-slot');
 const readerTools=dialogue.querySelector('.reader-controls');
 const readerToolsHome=dialogue.querySelector('.reader-controls-home');
 const phoneReaderMenu=dialogue.querySelector('.phone-reader-menu');
+const phoneQuick=dialogue.querySelector('.phone-quick-controls');
+const phoneRecord=dialogue.querySelector('.phone-record');
+let phoneRecordReturn=null;
+function phoneRecordOpen(){return Boolean(phoneRecord.replaceChildren&&!phoneRecord.hidden);}
+function markPhoneRecordControl(){
+  for(const control of phoneQuick.querySelectorAll('[aria-controls="phone-record"]'))control.setAttribute('aria-expanded',String(!phoneRecord.hidden&&control===phoneRecordReturn));
+}
+function closePhoneRecord(restore=true){
+  if(!phoneRecordOpen())return;
+  phoneRecord.hidden=true;
+  phoneRecord.replaceChildren();
+  markPhoneRecordControl();
+  if(restore)phoneRecordReturn?.focus({preventScroll:true});
+  phoneRecordReturn=null;
+}
 const phoneLastLine=readerTools.querySelector('.phone-last-line');
 const portraitHandMedia=window.matchMedia('(max-width: 620px) and (orientation: portrait)');
 const statusMessage=host.querySelector('#investigation-feedback');
@@ -46,6 +61,7 @@ function save() {
 }
 function debugReset(control){
   if(!window.confirm('この試作の進行を消して、タイトルに戻りますか？'))return;
+  closePhoneRecord(false);
   clearCheckpoints();
   const menu=control.closest('details');
   menu.open=false;
@@ -214,24 +230,33 @@ function displayProfile(id,first) {
   if(person.portraitBackdrop){
     return `<article class="character-sheet ${first?'character-arrival':''}" style="--backdrop:url('${person.portraitBackdrop}');--crop:${person.portraitPosition}">
       <div class="character-scene"><img src="${person.image}" alt=""></div>
-      <div class="character-paper"><h2 id="overlay-title">${person.name}</h2><p class="character-role">${person.role}</p><p>${person.intro}</p>
+      <div class="character-paper"><h2 id="overlay-title" tabindex="-1">${person.name}</h2><p class="character-role">${person.role}</p><p>${person.intro}</p>
       ${updates.map(update=>`<p class="character-note"><b>追記</b> ${update.text}</p>`).join('')}</div></article>`;
   }
   return `<article class="profile"><div class="profile-image"><img src="${person.image}" alt=""></div>
-    <div class="profile-copy"><p class="kicker">${person.role}</p><h2 id="overlay-title">${person.name}</h2><p>${person.intro}</p>
+    <div class="profile-copy"><p class="kicker">${person.role}</p><h2 id="overlay-title" tabindex="-1">${person.name}</h2><p>${person.intro}</p>
     ${person.comment?`<blockquote>${person.comment}</blockquote>`:''}
     ${updates.map(update=>`<p>${update.text}</p>`).join('')}</div></article>`;
 }
-function showOverlay(html,control) {
+function showOverlay(html,control,{preferLower=false}={}) {
+  if(preferLower&&portraitHandMedia.matches&&phoneRecord.replaceChildren&&!overlay.open){
+    if(!phoneRecordOpen()||control?.matches('[aria-controls=phone-record]'))phoneRecordReturn=control??document.activeElement;
+    phoneRecord.innerHTML=html.replaceAll('id="overlay-title"','id="phone-record-title"');
+    phoneRecord.hidden=false;
+    markPhoneRecordControl();
+    (phoneRecord.querySelector('[data-journal-focus]')??phoneRecord.querySelector('h2')??phoneRecord.querySelector('button'))?.focus();
+    return phoneRecord;
+  }
   if(!overlay.open)overlayReturn=control??document.activeElement;
   overlay.innerHTML=html;
   if(!overlay.open)overlay.showModal();
   (overlay.querySelector('[data-journal-focus]')??overlay.querySelector('button'))?.focus();
+  return overlay;
 }
 function showProfile(id,first=false,control=null) {
   if(first)pendingIntro=id;
   showOverlay(displayProfile(id,first)+
-    button(first?'会話に戻る':'人物録に戻る',first?'close-overlay':'gallery:'+id,'primary'),control);
+    button(first?'会話に戻る':'人物録に戻る',first?'close-overlay':'gallery:'+id,'primary'),control,{preferLower:!first});
 }
 const journalSiteNames={mio:'澪',ren:'蓮',koga:'志乃'};
 const journalResultLabels={effective:'手がかりにつながった',partial:'一部が分かった',miss:'新しい資料なし',backfire:'相手が警戒した'};
@@ -252,13 +277,13 @@ function journalEntry(log){
   const found=log.found.map(id=>episodeFiles[id][0]).join(' ／ ');
   return `<li><b>${journalSiteNames[log.site]}：${encode(name)}</b><span>${encode(found?'取得：'+found:journalResultLabels[log.result])}</span></li>`;
 }
-function showGallery(focusId) {
+function showGallery(focusId,control) {
   const cards=state.seen.map(id=>{
     const person=characters[id];
     return button(`<img src="${person.image}" alt=""><span><strong>${person.name}</strong><small>${person.role}</small></span>`,'profile:'+id,'person-card');
   });
-  showOverlay(`<h2 id="overlay-title" data-journal-focus tabindex="-1">人物録</h2><div class="person-list">${cards.join('')||'まだ紹介された人物はいません。'}</div>${button('捜査手帳に戻る','journal')}`);
-  if(state.seen.includes(focusId))overlay.querySelector(`[data-action="profile:${focusId}"]`)?.focus();
+  const root=showOverlay(`<div class="journal-heading"><h2 id="overlay-title" data-journal-focus tabindex="-1">人物録</h2>${button('閉じる','close-overlay')}</div><div class="person-list">${cards.join('')||'まだ紹介された人物はいません。'}</div>${button('捜査手帳に戻る','journal')}`,control,{preferLower:true});
+  if(state.seen.includes(focusId))root.querySelector(`[data-action="profile:${focusId}"]`)?.focus();
 }
 function showDeck(control) {
   const site=state.visit, session=state.interviews[site];
@@ -274,7 +299,7 @@ function showDeck(control) {
   }).join('');
   showOverlay(`<div class="journal-heading"><h2 id="overlay-title" tabindex="-1" data-journal-focus>今日の先生の札</h2>${button('閉じる','close-overlay')}</div>
     <p>${session?.complete?'この聞き込みで使った札を見返せます。':session?'「手札」は今使える札。「候補」はこの聞き込みで引く可能性がある札です。次に引く順番は分かりません。':'聞き込みで出てくる札の見本です。実際の手札は、相手に話を聞くときに配られます。'}</p>
-    <ul class="deck-list">${items}</ul>`,control);
+    <ul class="deck-list">${items}</ul>`,control,{preferLower:true});
 }
 function showJournal(control) {
   const evidenceList=kind=>state.held.filter(id=>fileKind(id)===kind).map(journalEvidence).join('');
@@ -282,7 +307,7 @@ function showJournal(control) {
   showOverlay(`<div class="journal-heading"><h2 id="overlay-title" tabindex="-1" data-journal-focus>捜査手帳</h2>${button('閉じる','close-overlay','secondary')}</div>
     ${button('人物録を開く','gallery')}<p class="roster-names">${state.seen.map(id=>characters[id].name).join(' ／ ')}</p>
     <details class="journal-guide"><summary>操作を見返す</summary><ul>
-      <li>会話欄を押すと、全文表示、次の一言の順で進みます。「一言戻る」で読み直せます。</li>
+      <li>スマホは下の「次へ」、PCは会話欄で、全文表示、次の一言の順で進みます。「一言戻る」で読み直せます。</li>
       <li>聞き込みでは、札を選んで「この札を切る」。選んだだけでは行動は減りません。</li>
       <li>手がかりがそろったら、聞き込み画面の「証拠・証言を組み合わせる」で照合を試せます。</li>
     </ul></details>
@@ -294,10 +319,11 @@ function showJournal(control) {
     }).join('')}
     ${state.hypotheses.length?`<section><h3>仮説</h3>${state.hypotheses.map(id=>`<p>${encode(hypothesisRecipes[id].label)}${state.proven.includes(id)?'（確認済み）':''}</p>`).join('')}</section>`:''}
 
-`,control);
+`,control,{preferLower:true});
 }
 
 function closeOverlay() {
+  if(!overlay.open&&phoneRecordOpen())return closePhoneRecord();
   const introduced=pendingIntro;
   pendingIntro=null;
   if(introduced)state.seen.push(introduced);
@@ -407,6 +433,7 @@ function setAdvanceCue(source,cue,surface) {
   const text=state.at===source.lines.length-1?(labels[source.next]??'次の場面へ'):'次へ';
   cue.textContent=text+' ▸';
   surface.setAttribute('aria-label',text);
+  surface.dataset.label=text+' ▸';
 }
 function choiceLabel(id) {return episodeFiles[id]?.[0]??hypothesisRecipes[id].label}
 function evidenceChoices() {
@@ -554,8 +581,15 @@ function mountReaderTools() {
   const home=mobile?phoneReaderMenu:readerToolsHome;
   if(readerTools.parentNode!==home)home.append(readerTools);
   phoneReaderMenu.hidden=!mobile;
-  if(!mobile)phoneReaderMenu.open=false;
+  phoneQuick.hidden=!mobile;
+  if(!mobile){phoneReaderMenu.open=false;closePhoneRecord(false);}
 }
+document.addEventListener?.('keydown',event=>{
+  if(event.key==='Escape'&&!overlay.open){
+    if(phoneReaderMenu.open){phoneReaderMenu.open=false;phoneReaderMenu.querySelector('summary')?.focus();}
+    else if(phoneRecordOpen())closePhoneRecord();
+  }
+});
 document.addEventListener?.('pointerdown',event=>{
   if(phoneReaderMenu.open&&!overlay.open&&!phoneReaderMenu.contains(event.target))phoneReaderMenu.open=false;
 });
@@ -608,13 +642,14 @@ function act(action,control) {
   const [type,id,field,value]=action.split(':');
   if(type==='close-overlay')return closeOverlay();
   if(type==='journal'){trialAudio.stop();return showJournal(control);}
-  if(type==='gallery')return showGallery(id);
+  if(type==='gallery'){trialAudio.stop();return showGallery(id,control);}
   if(type==='profile'&&state.seen.includes(id))return showProfile(id,false,control);
   if(pendingIntro)return;
   if(type==='deck'&&state.view!=='title'){trialAudio.stop();return showDeck(control);}
   if(type==='audio')return trialAudio.toggle(id);
   if(type==='instant')return toggleInstant(control);
-  if(type==='advance')return advance();
+  if(type==='advance'){closePhoneRecord(false);return advance();}
+  if(type==='phone-reset')return debugReset(control);
   if(type==='clear-save'&&incompatible&&window.confirm('既存の保存データを消去しますか？')){
     clearCheckpoints();
     return render();
