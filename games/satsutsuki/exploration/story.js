@@ -14,13 +14,17 @@ const explorationStory=(()=>{
   const locations={
     office:{
       label:'志摩探偵事務所',bg:'bg/trial/office.webp',phoneBg:'bg/trial/office-phone.webp',actor:'niina',positions:['desk'],defaultPlace:'desk',
-      routes:[{to:'street',requires:'tutorialDone'},{to:'cafe',requires:'caseOpened'}],
+      routes:[{to:'street',requires:'planKnown'},{to:'cafe',requires:'caseOpened'}],
       inspect:[{id:'inspect:desk',label:'机の上',place:'desk',scene:'officeDesk'},{id:'inspect:tickets',label:'福引券の入った封筒',place:'desk',scene:'officeTickets'}],
-      talk:[{id:'talk:office',label:'事務所の看板のこと',scene:'officeTalk'}],
-      interview:'practice',
+      talk:[
+        {id:'talk:cards',label:'札ってなんだっけ',scene:'cardBrief',repeatScene:'cardReminder'},
+        {id:'talk:plan',label:'今日の予定について',scene:'officePlan',repeatScene:'officePlanAgain'},
+        {id:'talk:office',label:'事務所の看板のこと',scene:'officeTalk'},
+      ],
+      interview:null,
     },
     street:{
-      label:'商店街',bg:'bg/street.webp',actor:'niina',positions:['arcade'],defaultPlace:'arcade',unlockedBy:'tutorialDone',
+      label:'商店街',bg:'bg/street.webp',actor:'niina',positions:['arcade'],defaultPlace:'arcade',unlockedBy:'planKnown',
       routes:[{to:'office'},{to:'cafe',requires:'caseOpened'}],
       inspect:[{id:'inspect:booth',label:'福引台',place:'arcade',scene:'streetBooth'},{id:'inspect:lantern',label:'赤いひさしの看板',place:'arcade',scene:'streetSign'}],
       talk:[{id:'talk:street',label:'福引の景品のこと',scene:'streetTalk'}],
@@ -69,6 +73,26 @@ const explorationStory=(()=>{
       n('福引は下の商店街です。屋根が雨漏りしたので、並ぶところだけ。お礼に福引券を二枚もらいました！','beaming'),
       s('断る間もなく貸し出されてるな。……さっきから胸ポケットが熱いのは何だ。','exasperated'),
       n('私の呪い。事件を聞くと、先生なら普段やらないことが札で出ます。一回、私に切ってみません？','idea',{guide:['私に切ってみません？']}),
+    ],
+    cardBrief:[
+      s('札ってなんだっけ。胸ポケットで勝手に熱くなるやつ。'),
+      n('私の呪いです。事件のことを聞くと、先生なら普段はしない振る舞いが札に出ます。','idea'),
+      n('切った一枚だけなくなります。切らなかった札は次の人まで取っておけますよ。練習なら、本番の札は使いません。','beaming'),
+      s('それなら、一回くらい切ってみてもいいか。'),
+    ],
+    cardReminder:[
+      s('もう一回、札を試してもいいか？'),
+      n('もちろん。練習用を出しますね。本番の札はポケットのまま。','beaming'),
+    ],
+    officePlan:[
+      s('今日の予定、福引のあとは？'),
+      n('まず商店街へ。抽選台は階段を下りてすぐです。先生が鍵を閉めたら、いつでも出られます。','idea',{guide:['商店街']}),
+    ],
+    officePlanAgain:[
+      n('商店街なら、階段を下りてすぐです。行きたくなったら声かけてください。'),
+    ],
+    officePlanAfter:[
+      n('商店街にも夜灯にも戻れます。出るなら、鍵は私が閉めますね。'),
     ],
     practiceSoothe:[
       s('よしよし。ひとりでお願いできたんだね。えらいぞ。はい、こっちのお膝。','panic'),

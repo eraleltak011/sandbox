@@ -4,7 +4,7 @@ const story=require('../exploration/story');
 const {fresh,reduce,clean,actions,saveKey}=require('../exploration/state');
 function drain(st){while(st.scene)st=reduce(st,'advance');return st;}
 function run(st,...steps){return steps.reduce((prev,id)=>drain(reduce(prev,id)),st);}
-const start=()=>run(drain(fresh()),'ticket:left');
+const start=()=>run(drain(fresh()),'ticket:left','talk:plan','travel:street');
 const legacyOffice=()=>({...fresh(),opening:false,ticket:null,scene:'officeIntro',practice:{hand:['soothe','joke','boast'],spent:[]}});
 test('novel blocks arbitrary actions, normal exploration preserves foreign state and hand',()=>{
   const intro=fresh();
@@ -61,7 +61,7 @@ test('all authored marks exist in text; every scene has a known speaker',()=>{
 });
 
 test('optional office tutorial has distinct branches and never spends a real card',()=>{
-  const init=fresh(), up=run(drain(init),'practice:start');
+  const init=fresh(), up=run(drain(init),'talk:cards','practice:start');
   a.equal(init.location,'office');
   a.equal(reduce(up,'travel:street'),up);
   a.deepEqual(actions(up,'practice').map(x=>x.id),['practice:soothe','practice:joke','practice:boast','practice:exit']);
@@ -86,16 +86,19 @@ test('skip, return and replay practice without repeating first guidance or spend
   const skipped=run(drain(legacyOffice()),'practice:exit');
   a.equal(skipped.practice,null);
   a.equal(skipped.flags.includes('tutorialDone'),true);
-  const returned=run(skipped,'talk:office','travel:street','travel:cafe','play:joke','travel:office');
+  const returned=run(skipped,'talk:office','talk:plan','travel:street','travel:cafe','play:joke','travel:office');
   a.equal(returned.practice,null);
   a.deepEqual(returned.spent,['joke']);
   a.equal(actions(returned,'talk').find(x=>x.id==='talk:office').done,true);
-  const trained=run(returned,'practice:start','practice:joke','practice:exit');
-  a.deepEqual(trained,returned);
+  const trained=run(returned,'talk:cards','practice:start','practice:joke','practice:exit');
+  a.equal(trained.practice,null);
+  a.deepEqual(trained.hand,returned.hand);
+  a.deepEqual(trained.spent,returned.spent);
+  a.ok(trained.flags.includes('cardsDiscussed'));
 });
 
 test('requires street incident before cafe; locations and position are separate; scene transitions never replay on return',()=>{
-  let st=run(drain(legacyOffice()),'practice:exit','inspect:desk');
+  let st=run(drain(legacyOffice()),'practice:exit','inspect:desk','talk:plan');
   a.equal(reduce(st,'travel:cafe'),st);
   let step=reduce(st,'travel:street');
   a.equal(step.scene,'streetArrival');
@@ -143,7 +146,7 @@ test('v1 café-only save and its old in-progress scene are migrated without chan
 test('finishing the case does not block revisiting office exploration and practice or replay the endpoint',()=>{
   const end=run(start(),'ask:plain','end');
   a.equal(reduce(end,'end'),end);
-  const office=run(end,'travel:office','inspect:desk','talk:office','practice:start','practice:soothe','practice:exit');
+  const office=run(end,'travel:office','inspect:desk','talk:office','talk:cards','practice:start','practice:soothe','practice:exit');
   a.ok(office.flags.includes('finished'));
   a.ok(office.history.includes('inspect:desk'));
   a.ok(office.history.includes('talk:office'));
@@ -165,9 +168,12 @@ test('the original novel text and both ticket branches are shared verbatim; the 
     const fork=drain(fresh());
     a.deepEqual(actions(fork,'move'),[]);
     a.deepEqual(actions(fork,'opening').slice(0,2).map(x=>x.id),['ticket:left','ticket:right']);
-    let st=reduce(fork,'ticket:'+side);
-    a.equal(st.scene,side==='left'?'novelLeft':'novelRight');
-    const novel=[st.scene];
+    const choice=reduce(fork,'ticket:'+side);
+    a.equal(choice.scene,side==='left'?'novelLeft':'novelRight');
+    const paused=drain(choice);
+    a.equal(reduce(paused,'travel:street'),paused);
+    let st=reduce(run(paused,'talk:plan'),'travel:street');
+    const novel=[choice.scene,st.scene];
     while(st.scene){
       a.deepEqual(actions(st,'move'),[]);
       a.deepEqual(clean(JSON.parse(JSON.stringify(st))),st);
@@ -184,12 +190,12 @@ test('the original novel text and both ticket branches are shared verbatim; the 
 });
 
 test('optional practice returns to the ticket choice and cannot unlock travel early',()=>{
-  let st=run(drain(fresh()),'practice:start','practice:soothe','practice:exit');
+  let st=run(drain(fresh()),'talk:cards','practice:start','practice:soothe','practice:exit');
   a.ok(st.opening);
   a.equal(st.ticket,null);
   a.deepEqual(st.hand,fresh().hand);
   a.equal(reduce(st,'travel:street'),st);
-  st=run(st,'ticket:right');
+  st=run(st,'ticket:right','talk:plan','travel:street');
   a.equal(st.location,'cafe');
   a.equal(run(st,'travel:office','travel:street','travel:cafe').scene,null);
 });
@@ -206,4 +212,26 @@ test('new saves start on a resumable blackout; its end continues to the intact o
   a.deepEqual(office.hand,first.hand);
   const prior={...first,scene:'novelOffice',line:5};
   a.deepEqual(clean(prior),prior);
+});
+
+test('two optional topics use distinct flags; finished dialogue unlocks travel and persists practice offer',()=>{
+  const prev=drain(fresh());
+  a.equal(reduce(prev,'practice:start'),prev);
+  let st=reduce(prev,'talk:cards');
+  a.ok(!st.flags.includes('cardsDiscussed'));
+  st=drain(st);
+  a.deepEqual(clean(JSON.parse(JSON.stringify(st))),st);
+  a.ok(st.offerPractice&&st.flags.includes('cardsDiscussed'));
+  st=reduce(st,'practice:decline');
+  a.equal(st.offerPractice,false);
+  a.deepEqual(actions(st,'move'),[]);
+  a.equal(reduce(st,'talk:cards').scene,'cardReminder');
+  st=drain(reduce(st,'talk:plan'));
+  a.ok(st.flags.includes('planKnown'));
+  a.equal(actions(st,'move')[0].label,'商店街');
+  a.equal(actions(st,'move')[0].disabled,true);
+  a.equal(reduce(st,'travel:street'),st);
+  st=run(st,'ticket:right');
+  a.equal(actions(st,'move')[0].disabled,false);
+  a.equal(reduce(st,'travel:street').scene,'novelStreet');
 });
