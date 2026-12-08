@@ -93,3 +93,16 @@ summary{cursor:pointer;display:grid;place-items:center;border:1px solid var(--li
 #menu-panel .ticket-choice{min-height:3.65rem;display:flex;align-items:center;gap:.65rem}
 #menu-panel .ticket-choice img{display:block;width:4.1rem;max-height:2.65rem;object-fit:contain}
 .speech-box [data-act=listen]{margin:.4rem 0 .1rem;font-size:.84rem}
+/* Same visual hierarchy as the original reader; no change to either portrait's anchor. */
+.art .portrait{transform-origin:50% 24%;transition:scale 210ms ease-out,opacity 180ms ease-out,filter 180ms ease-out}
+.art[data-mode=speech] .portrait{scale:.96;opacity:.72;filter:saturate(.72) brightness(.84)}
+.art[data-mode=speech] .portrait.is-speaking{z-index:1;scale:1.10;opacity:1;filter:brightness(1.06) drop-shadow(0 3px 10px #130f14aa)}
+.art[data-mode=narration] .portrait,.art[data-mode=record] .portrait{opacity:.56;filter:saturate(.9) brightness(.98)}
+.art[data-mode=offstage] .portrait{opacity:.64}
+.art[data-mode=narration] .portrait[data-featured-pose=true]{opacity:1;filter:drop-shadow(0 5px 9px #11192273)}
+.art .place{z-index:2}
+.frame[data-blackout=true],.frame[data-blackout=true] .art,.frame[data-blackout=true] .body-panel{background:#070809}
+.frame[data-blackout=true] .art::after{background:none}
+.frame[data-blackout=true] .speech-box p{max-width:33ch;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(1.1rem,3.7vw,1.32rem);line-height:1.9}
+@media(max-width:640px){.art[data-mode=speech] .portrait.is-speaking{scale:1.06}}
+@media(prefers-reduced-motion:reduce){.art .portrait{transition:none;scale:1!important}}

@@ -6,7 +6,7 @@ const explorationState=(()=>{
   const flags=['sawCup','sawSign','warm','leftSeat','foundClasp','askedTime','heardGuest','heardCough','sharedLaugh','apologized','heardTag','refilled','finished','tutorialDone','caseOpened','metMio'];
   const practiceCards=['soothe','joke','boast'];
   const newPractice=()=>({hand:[...practiceCards],spent:[]});
-  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'novelOffice',line:0,practice:null,opening:true,ticket:null});
+  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'coldOpen',line:0,practice:null,opening:true,ticket:null});
   const historyIds=[
     ...Object.values(locations).flatMap(loc=>[...loc.inspect,...loc.talk].map(a=>a.id)),
     ...Object.keys(cards).map(k=>'play:'+k),'ask:plain','ask:tag',
@@ -93,6 +93,7 @@ const explorationState=(()=>{
     if(st.scene){
       if(id==='advance'){
         if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
+        if(st.scene==='coldOpen')return {...st,scene:'novelOffice',line:0};
         if(st.scene==='novelLeft'||st.scene==='novelRight'){
           return {...st,scene:'novelStreet',line:0,location:'street',place:locations.street.defaultPlace,
             visited:[...new Set([...st.visited,'street'])],flags:[...new Set([...st.flags,'tutorialDone'])]};

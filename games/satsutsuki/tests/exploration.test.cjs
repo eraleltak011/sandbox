@@ -193,3 +193,17 @@ test('optional practice returns to the ticket choice and cannot unlock travel ea
   a.equal(st.location,'cafe');
   a.equal(run(st,'travel:office','travel:street','travel:cafe').scene,null);
 });
+
+test('new saves start on a resumable blackout; its end continues to the intact office opening',()=>{
+  const first=fresh();
+  a.equal(first.scene,'coldOpen');
+  const second=reduce(first,'advance');
+  a.deepEqual(clean(JSON.parse(JSON.stringify(second))),second);
+  a.deepEqual(actions(second,'opening'),[]);
+  const office=reduce(second,'advance');
+  a.equal(office.scene,'novelOffice');
+  a.equal(office.line,0);
+  a.deepEqual(office.hand,first.hand);
+  const prior={...first,scene:'novelOffice',line:5};
+  a.deepEqual(clean(prior),prior);
+});
