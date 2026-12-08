@@ -744,3 +744,13 @@ test('portrait reading chooses its dedicated opening art while desktop keeps the
   assert.match(source(phone),/office-phone[.]webp$/);
   assert.match(source(desktop),/office[.]webp$/);
 });
+
+test('authored dialogue marks retain exact words, including overlaps and absent phrases',()=>{
+  const g=open();
+  const phrase='「九時十五分」<札>';
+  const runs=g.get(`dialogueMarkRuns(${JSON.stringify(phrase)}, {clue:['九時十五分','十五分','未取得'],guide:['<札>']})`);
+  assert.equal(runs.map(run=>run.text).join(''),phrase);
+  assert.deepEqual(runs.filter(run=>run.tone).map(run=>[run.text,run.tone]),[['九時十五分','clue'],['<札>','guide']]);
+  assert(g.get(`Object.values(episodeScenes).flatMap(scene=>scene.lines).some(line=>line.marks?.clue?.includes('九時十五分'))`));
+  assert(g.get(`Object.values(episodeScenes).flatMap(scene=>scene.lines).some(line=>line.marks?.guide?.includes('靴の絵の紙'))`));
+});

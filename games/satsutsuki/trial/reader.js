@@ -421,7 +421,7 @@ function updateStage() {
     drawnLine=pending?'':key;
     if(!pending&&state.view==='read'){
       setAdvanceCue(source,cue,surface);
-      revealLine(dialogue);
+      revealLine(dialogue,line.marks);
       const sound=line.sound??(frame.at===0?source.sound:null);
       if(sound&&typeof Audio==='function')new Audio(sound).play().catch(()=>{});
     }

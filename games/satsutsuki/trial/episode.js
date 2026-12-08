@@ -261,7 +261,7 @@ Object.assign(episodeScenes,{
   ],'review-choice'),
   renReviewDone:{...interviewNode('ren','再調査・放送記録の照合',[
     L('好きな順でかけるよ。咳が何回か、そのあと金属音がどう終わるか。そこ、聞いてて。',{audioCue:'comparison'}),
-    S('咳が二回。そのあと金属音が途切れる箇所まで同じだ。「十五分、街頭放送」と書こう。マスターが倒れた時刻は、まだ空欄だ。',{expression:'serious'}),
+    S('咳が二回。そのあと金属音が途切れる箇所まで同じだ。「十五分、街頭放送」と書こう。マスターが倒れた時刻は、まだ空欄だ。',{expression:'serious',marks:{clue:['十五分、街頭放送','まだ空欄']}}),
   ],'resume-investigation'),effects:{files:['schedule','splice'],flags:['scheduleVerified']}},
   kogaReview:interviewNode('koga','再調査・缶を引いたとき',[
     K('放送は花屋で聞いたわ。あの前に一度、向こうに行ってる。ただ、話をどこから始めたらいいか……。'),
