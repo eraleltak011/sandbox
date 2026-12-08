@@ -4,11 +4,11 @@ const legacySaveId='nightlight:mio-trial:1';
 const saveIds=[saveId,previousSaveId,legacySaveId];
 const legacyCards=['floor','sound','tea','spoon','acting','confess'];
 const siteIds=Object.keys(investigationData);
-const views=['title','read','ticket','investigate','deduce','end'];
+const views=['title','read','ticket','investigate','review','deduce','end'];
 const fresh=()=>({
   view:'title',scene:null,at:0,seen:[],held:[],hypotheses:[],proven:[],flags:[],events:[],
   interviews:{},reaction:null,selectedCard:null,combining:false,files:[],answers:{},
-  notice:null,visit:null,event:null,returnTo:null,
+  notice:null,visit:null,event:null,returnTo:null,officeAt:null,
 });
 
 function isScene(id) {return Object.hasOwn(episodeScenes,id)}
@@ -25,10 +25,18 @@ function cardOutcome(site,card,node) {
   if(!isSite(site))return null;
   return episodeScenes[node]?.outcomes?.[card]??investigationData[site].outcomes[card]??null;
 }
+function contextMatches(state,entry,previous) {
+  return (!entry.after||entry.after===previous)&&requirementsMet(state,entry.requires);
+}
+function selectedOutcome(reaction) {
+  const base=cardOutcome(reaction?.site,reaction?.card,reaction?.node);
+  if(!base||reaction.variant===undefined)return base;
+  return base.variants?.[reaction.variant]??null;
+}
 function currentScene(state) {
   if(state.scene!=='reaction')return episodeScenes[state.scene];
-  const {site,card,node}=state.reaction;
-  return {...episodeScenes[node??site],lines:cardOutcome(site,card,node).lines,next:'result'};
+  const {site,node}=state.reaction;
+  return {...episodeScenes[node??site],lines:selectedOutcome(state.reaction).lines,next:'result'};
 }
 function lastLine(id) {return episodeScenes[id].lines.length-1}
 function keysFrom(values,isValid) {
@@ -45,11 +53,13 @@ function useCard(state,card,random=Math.random) {
   const site=state.visit, session=state.interviews[site];
   if(state.view!=='investigate'||!session||session.complete||!session.remaining||!session.hand.includes(card))return false;
   const index=session.hand.indexOf(card);
+  const base=cardOutcome(site,card,session.node);
+  const variant=base.variants?.findIndex(entry=>contextMatches(state,entry,session.used.at(-1)))??-1;
   session.used.push(card);
   session.remaining--;
   const [replacement]=drawCards(availableCards(site,session.node,session),1,random);
   session.hand.splice(index,1,...(replacement?[replacement]:[]));
-  Object.assign(state,{view:'read',scene:'reaction',at:0,reaction:{site,card,node:session.node},
+  Object.assign(state,{view:'read',scene:'reaction',at:0,reaction:{site,card,node:session.node,variant:variant<0?undefined:variant},
     selectedCard:null,notice:null});
   return true;
 }
@@ -75,7 +85,7 @@ function applyEffects(state,effects={}) {
   state.held=keysFrom([...state.held,...files],hasFile);
   state.hypotheses=keysFrom([...state.hypotheses,...(effects.hypotheses??[])],hasHypothesis);
   state.proven=keysFrom([...state.proven,...(effects.proven??[])],id=>state.hypotheses.includes(id));
-  state.flags=keysFrom([...state.flags,...(effects.flags??[])],id=>typeof id==='string');
+  state.flags=keysFrom([...state.flags.filter(id=>!effects.clearFlags?.includes(id)),...(effects.flags??[])],id=>typeof id==='string');
   return [...new Set(files)];
 }
 function normalizeCheckpoint(raw) {
@@ -83,12 +93,21 @@ function normalizeCheckpoint(raw) {
   const state={...fresh(),...raw};
   const reaction=state.reaction;
   if(state.scene==='reaction'){
-    if(state.view!=='read'||!cardOutcome(reaction?.site,reaction?.card,reaction?.node))return null;
+    if(state.view!=='read'||!selectedOutcome(reaction))return null;
   }else if(!isScene(state.scene))return null;
-  if(state.returnTo!==null&&(!isScene(state.returnTo)||state.view!=='read'))return null;
+  if(state.returnTo!==null&&(!isScene(state.returnTo)||!['read','review'].includes(state.view)))return null;
   if(state.event!==null&&(!state.returnTo||!Object.hasOwn(investigationEvents,state.event)))return null;
   if(currentScene(state).next==='resume-investigation'&&!state.returnTo)return null;
-  if(!Number.isInteger(state.at)||state.at<0||state.at>=currentScene(state).lines.length)return null;
+  if(state.view==='review'&&!investigationEvents[state.event]?.check)return null;
+  if(currentScene(state).next==='resume-office'&&(!Number.isInteger(state.officeAt)||
+    state.officeAt<officePractice.firstLine||state.officeAt>officePractice.lastLine))return null;
+  const current=currentScene(state);
+  if(!Number.isInteger(state.at)||state.at<0)return null;
+  if(state.at>=current.lines.length){
+    // Older review scenes went straight to the reward. Resume at the interactive prompt.
+    if(state.view!=='read'||current.next!=='review-choice')return null;
+    state.at=current.lines.length-1;
+  }
   if(!state.interviews||typeof state.interviews!=='object')return null;
   for(const site of siteIds){
     const session=state.interviews?.[site];
@@ -119,9 +138,14 @@ function normalizeCheckpoint(raw) {
     files:keysFrom(raw.notice.files,id=>state.held.includes(id)||state.hypotheses.includes(id))}:null;
   if(state.view!=='investigate'||!state.interviews[state.visit]?.hand.includes(state.selectedCard))state.selectedCard=null;
   state.answers=Object.fromEntries(finalDeduction.questions.map(question=>{
-    const answer=raw.answers?.[question.id], file=canonicalFile(answer?.file);
-    return [question.id,{choice:question.choices.some(([id])=>id===answer?.choice)?answer.choice:null,
-      file:state.held.includes(file)||(question.hypothesisProofs?.length&&state.hypotheses.includes(file))?file:null}];
+    const answer=raw.answers?.[question.id];
+    const old=canonicalFile(answer?.file);
+    const previousSlot=question.combinations[0].indexOf(old);
+    const grounds=question.grounds.map((_,index)=>{
+      const id=canonicalFile(answer?.grounds?.[index]??(index===previousSlot?old:null));
+      return state.held.includes(id)||state.hypotheses.includes(id)?id:null;
+    });
+    return [question.id,{choice:question.choices.some(([id])=>id===answer?.choice)?answer.choice:null,grounds}];
   }));
   return state;
 }

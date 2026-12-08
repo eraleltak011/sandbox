@@ -49,8 +49,8 @@ function closeInterview() {
   playScene(interviewFlow[state.visit].close);
 }
 function finishReaction() {
-  const {site,card,node}=state.reaction;
-  const outcome=cardOutcome(site,card,node);
+  const {site}=state.reaction;
+  const outcome=selectedOutcome(state.reaction);
   const session=state.interviews[site];
   const files=applyEffects(state,outcome);
   state.notice={files,type:outcome.type};
@@ -63,20 +63,27 @@ function finishReaction() {
   closeInterview();
 }
 function canDeduce() {return requirementsMet(state,finalDeduction.requires)}
-function proofFor(question,id) {
-  return (question.proofs.includes(id)||(question.hypothesisProofs??[]).includes(id))&&
-    requirementsMet(state,question.proofRequires?.[id]);
+function deductionFiles() {return [...state.held,...state.hypotheses]}
+function evidenceAvailable(question,id) {
+  return deductionFiles().includes(id)&&requirementsMet(state,question.proofRequires?.[id]);
 }
 function hasProof(question) {
-  return state.held.some(id=>proofFor(question,id))||state.hypotheses.some(id=>proofFor(question,id));
+  return question.combinations.some(pair=>pair.every(id=>evidenceAvailable(question,id)));
+}
+function answerComplete(question) {
+  const answer=state.answers[question.id];
+  return answer?.choice&&question.grounds.every((_,index)=>answer.grounds?.[index]);
 }
 function routeAllowed(route) {
   return route.from.includes(state.visit)&&requirementsMet(state,route.requires)&&!state.interviews[route.to]?.complete;
 }
 function availableEvents() {
+  const complete=state.interviews[state.visit]?.complete;
   return Object.entries(investigationEvents).filter(([id,event])=>
-    !state.events.includes(id)&&(!event.from||event.from.includes(state.visit))&&requirementsMet(state,event.requires)&&
-    (!event.missingProof||(canDeduce()&&!hasProof(finalDeduction.questions.find(q=>q.id===event.missingProof)))));
+    (complete||event.duringInterview)&&!state.events.includes(id)&&
+    (!event.from||event.from.includes(state.visit))&&requirementsMet(state,event.requires)&&
+    (!event.check||canDeduce())&&(!event.missingFile||!state.held.includes(event.missingFile))&&
+    (!event.missingProof||!hasProof(finalDeduction.questions.find(q=>q.id===event.missingProof))));
 }
 function activeRecipes() {
   return Object.entries(hypothesisRecipes).flatMap(([id,hypothesis])=>
@@ -109,6 +116,12 @@ function advance() {
     case 'ticket':state.view='ticket';return render('heading');
     case 'cards':return enterInvestigation(state.scene);
     case 'result':return finishReaction();
+    case 'review-choice':state.view='review';return render('heading');
+    case 'resume-office':{
+      Object.assign(state,{scene:'office',at:state.officeAt,officeAt:null});
+      applyEffects(state,{flags:['officePractice']});
+      return render('advance');
+    }
     case 'complete-interview':
       state.interviews[state.visit].complete=true;
       return enterInvestigation(state.scene);
@@ -150,10 +163,11 @@ function matchHypothesis() {
   render('heading');
 }
 function submitDeduction() {
-  if(!finalDeduction.questions.every(({id})=>state.answers[id]?.choice&&state.answers[id]?.file))return;
+  if(!finalDeduction.questions.every(answerComplete))return;
   const errors=finalDeduction.questions.filter(question=>{
-    const {choice,file}=state.answers[question.id];
-    return choice!==question.answer||!proofFor(question,file);
+    const {choice,grounds}=state.answers[question.id];
+    return choice!==question.answer||!question.combinations.some(pair=>
+      pair.every((id,index)=>id===grounds[index]&&evidenceAvailable(question,id)));
   });
   if(errors.length){
     panelNotice=errors.map(question=>question.retry).join(' ');
@@ -260,7 +274,7 @@ function updateStage() {
   if(pending&&pendingIntro!==actor)showProfile(actor,true,surface);
 }
 function setAdvanceCue(source,cue,surface) {
-  const labels={ticket:'福引券を選ぶ',cards:'手札を見る',result:'次の話題へ','complete-interview':'聞き込みを終える','resume-investigation':'手帳を確認する',end:'事件簿を閉じる'};
+  const labels={ticket:'福引券を選ぶ',cards:'手札を見る',result:'次の話題へ','review-choice':'調べる箇所を選ぶ','resume-office':'事務所の会話に戻る','complete-interview':'聞き込みを終える','resume-investigation':'手帳を確認する',end:'事件簿を閉じる'};
   const text=state.at===source.lines.length-1?(labels[source.next]??'次の場面へ'):'次へ';
   cue.textContent=text+' ▸';
   surface.setAttribute('aria-label',text);
@@ -272,36 +286,43 @@ function evidenceChoices() {
 function outcomeNotice() {
   if(!state.notice)return '';
   if(state.notice.files.length)return `手帳に記録：${state.notice.files.map(choiceLabel).join(' ／ ')}`;
-  if(state.notice.type==='backfire')return '相手の手を止めてしまった。';
+  if(state.notice.type==='backfire')return '相手が警戒しました。この後の札の反応に影響します。';
   return '新しい資料は得られなかった。';
 }
 function investigationPanel() {
   const site=state.visit, data=investigationData[site], session=state.interviews[site];
   const {hand,remaining,exchanges,complete}=session;
-  if(!complete)return `<section class="investigation" aria-labelledby="panel-heading">
-    <div class="card-hand"><div class="card-hand-heading"><h2 id="panel-heading" tabindex="-1">${data.prompt}</h2>
-    <span>残り行動 ${remaining} 回 ／ 交換 ${exchanges} 回</span></div><div class="cards">${hand.map(id=>{
-      const card=actionCards[id], selected=state.selectedCard===id;
-      return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
-        'action kind-'+card.kind,pressed(selected));
-    }).join('')}</div>
-    <div class="card-actions">${button('この札を切る','play','primary',state.selectedCard?'':'disabled')}
-    ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div></div>
-  </section>`;
+  const cue=data.cues?.find(entry=>contextMatches(state,entry,session.used.at(-1)));
   const recipes=activeRecipes();
   const maxInputs=Math.max(0,...recipes.map(([,recipe])=>recipeInputs(recipe).length));
-  const routes=investigationRoutes.filter(routeAllowed);
+  const routes=complete?investigationRoutes.filter(routeAllowed):[];
   const events=availableEvents();
   return `<section class="investigation" aria-labelledby="panel-heading">
-    <h2 id="panel-heading" tabindex="-1">${canDeduce()?'資料の確認と最終推理':'聞き込み完了'}</h2>
-    ${recipes.length?`<div class="options">${button(state.combining?'照合欄を閉じる':'証拠・証言を組み合わせる','combine','secondary',canCombine()?'':'disabled')}</div>`:''}
+    ${complete?`<h2 id="panel-heading" tabindex="-1">${canDeduce()?'資料の確認と最終推理':'聞き込み完了'}</h2>`:
+    `<div class="card-hand"><div class="card-hand-heading"><h2 id="panel-heading" tabindex="-1">${data.prompt}</h2>
+      <span>残り行動 ${remaining} 回 ／ 交換 ${exchanges} 回</span></div>
+      ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
+        const card=actionCards[id], selected=state.selectedCard===id;
+        return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
+          'action kind-'+card.kind,pressed(selected));
+      }).join('')}</div>
+      <div class="card-actions">${button('この札を切る','play','primary',state.selectedCard?'':'disabled')}
+      ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div>
+    </div>`}
+    ${canCombine()?`<div class="options">${button(state.combining?'照合欄を閉じる':'証拠・証言を組み合わせる','combine')}</div>`:''}
     ${state.combining&&recipes.length?`<section class="combine-panel" aria-label="資料の照合"><h3>照合する資料を選ぶ（最大 ${maxInputs} 件）</h3>
-    <div class="options">${evidenceChoices()}</div><p role="status">${panelNotice}</p>${button('照合する','check','primary',state.files.length?'':'disabled')}</section>`:''}
-    <nav aria-label="次の調査">${routes.map(route=>button(route.label,'site:'+route.to,'primary')).join('')}
-      ${canDeduce()?button('最終推理へ','deduce','primary'):''}</nav>
-    ${events.length?`<section class="review"><h3>再調査</h3><p>ニイナ「先生、推理を裏づける資料を確かめておきましょう。」</p>
+      <div class="options">${evidenceChoices()}</div><p role="status">${panelNotice}</p>${button('照合する','check','primary',state.files.length?'':'disabled')}</section>`:''}
+    ${complete?`<nav aria-label="次の調査">${routes.map(route=>button(route.label,'site:'+route.to,'primary')).join('')}
+      ${canDeduce()?button('最終推理へ','deduce','primary'):''}</nav>`:''}
+    ${events.length?`<section class="review"><h3>追加質問・再調査</h3>
       <div class="options">${events.map(([id,event])=>button(event.label,'event:'+id)).join('')}</div></section>`:''}
   </section>`;
+}
+function reviewPanel() {
+  const check=investigationEvents[state.event].check;
+  return `<section class="review"><h2 id="panel-heading" tabindex="-1">${check.prompt}</h2>
+    <div class="options">${check.options.map(([id,label])=>button(label,'review:'+id)).join('')}</div>
+    <p role="status">${panelNotice}</p>${button('手帳の整理に戻る','cancel-review')}</section>`;
 }
 function deductionPanel() {
   return `<section class="deduction-panel"><p class="kicker">後半・仮シナリオ</p><h2 id="panel-heading" tabindex="-1">最終推理</h2>
@@ -309,20 +330,30 @@ function deductionPanel() {
       const answer=state.answers[question.id]??{};
       return `<fieldset><legend>${question.prompt}</legend><div class="options">${question.choices.map(([id,label])=>
         button(label,`answer:${question.id}:choice:${id}`,'secondary',pressed(answer.choice===id))).join('')}</div>
-        <h3>根拠となる資料</h3><div class="options">${[...state.held,...(question.hypothesisProofs?.length?state.hypotheses:[])].map(id=>button(choiceLabel(id),
-          `answer:${question.id}:file:${id}`,'secondary',pressed(answer.file===id))).join('')}</div></fieldset>`;
+        ${question.grounds.map((label,index)=>`<label class="deduction-ground">${label}
+          <select data-ground="${question.id}:${index}"><option value="">資料を選ぶ</option>${deductionFiles().map(id=>
+            `<option value="${id}"${answer.grounds?.[index]===id?' selected':''}>${encode(choiceLabel(id))}</option>`).join('')}
+          </select></label>`).join('')}</fieldset>`;
     }).join('')}
     <p role="status">${panelNotice}</p><div class="options">${button('推理を話す','submit','primary',
-       finalDeduction.questions.every(({id})=>state.answers[id]?.choice&&state.answers[id]?.file)?'':'disabled')}
+       finalDeduction.questions.every(answerComplete)?'':'disabled')}
     ${button('調査に戻る','return-investigation')}</div></section>`;
+}
+function canPractice() {
+  return state.view==='read'&&state.scene==='office'&&state.at>=officePractice.firstLine&&
+    state.at<=officePractice.lastLine&&!state.flags.includes('officePractice');
 }
 function panelContent() {
   switch(state.view){
     case 'title':if(incompatible)return `<section><h1>保存データを再開できません</h1>
       <p>保存形式が異なるか、データが壊れています。</p>${button('保存を消して始める','clear-save','primary')}</section>`;
       return `<div class="cover"><div class="kicker">札付き探偵 ／ 第一話</div><h1 id="panel-heading" tabindex="-1">二枚の福引券</h1><p>うちの事務所の前に、行列ができている。<br>六年やってきて、初めてのことだ。</p><p>後半・結末は通しプレイ確認用の仮シナリオです。</p>${button('ドアを開ける','start','primary')}</div>`;
+    case 'read':return canPractice()?`<details class="review"><summary>札を試す（任意）</summary>
+      <div class="options">${Object.keys(officePractice.cards).map(id=>button(actionCards[id].name,'practice:'+id)).join('')}</div>
+      </details>`:'';
     case 'ticket':return `<section><h2 id="panel-heading" tabindex="-1">どっちの券を取る？</h2><div class="options">${button('角の折れた券','ticket:ticketLeft')}${button('まっすぐな券','ticket:ticketRight')}</div></section>`;
     case 'investigate':return investigationPanel();
+    case 'review':return reviewPanel();
     case 'deduce':return deductionPanel();
     case 'end':return `<section class="episode-end"><p class="kicker">第一話 完 ／ 仮エンディング</p><h2 id="panel-heading" tabindex="-1">${encode(finalDeduction.endTitle)}</h2><p>捜査手帳に ${state.held.length} 件の資料が残りました。</p></section>`;
     default:return '';
@@ -342,6 +373,7 @@ function render(focus) {
   if(pendingIntro)return;
   if(focus==='heading')panel.querySelector('#panel-heading')?.focus();
   else if(focus==='advance')dialogue.querySelector('.advance-surface').focus();
+  else if(focus?.startsWith('ground:'))panel.querySelector(`[data-ground="${focus.slice(7)}"]`)?.focus({preventScroll:true});
   else if(focus)panel.querySelector(`[data-action="${focus}"]`)?.focus({preventScroll:true});
 }
 
@@ -358,17 +390,43 @@ function act(action,control) {
     return render();
   }
   if(type==='start'&&state.view==='title'&&!incompatible){window.scrollTo(0,0);return playScene('office')}
+  if(type==='practice'&&canPractice()&&Object.hasOwn(officePractice.cards,id)){
+    state.officeAt=state.at;
+    return playScene(officePractice.cards[id]);
+  }
   if(type==='back'&&state.view==='read'&&state.at>0){state.at--;return render('advance')}
   if(type==='ticket'&&state.view==='ticket'&&['ticketLeft','ticketRight'].includes(id))return playScene(id);
+  if(state.view==='review'){
+    const review=investigationEvents[state.event].check;
+    if(type==='cancel-review'){
+      const node=state.returnTo;
+      state.event=null;
+      state.returnTo=null;
+      return enterInvestigation(node);
+    }
+    if(type==='review'&&review.options.some(([option])=>option===id)){
+      if(id===review.answer)return playScene(review.success);
+      panelNotice=review.retry;
+      return render(action);
+    }
+  }
   if(state.view==='deduce'){
-    if(type==='return-investigation'){panelNotice='';return enterInvestigation(state.interviews[state.visit].node)}
+    if(type==='return-investigation')return enterInvestigation(state.interviews[state.visit].node);
     if(type==='submit')return submitDeduction();
     const question=finalDeduction.questions.find(q=>q.id===id);
-    if(type==='answer'&&question&&((field==='choice'&&question.choices.some(([id])=>id===value))||
-      (field==='file'&&(state.held.includes(value)||(question.hypothesisProofs?.length&&state.hypotheses.includes(value)))))){
-      state.answers[id]={...state.answers[id],[field]:value};
-      panelNotice='';
-      return render(action);
+    if(type==='answer'&&question){
+      const answer=state.answers[id]??={grounds:[]};
+      if(field==='choice'&&question.choices.some(([choice])=>choice===value)){
+        answer.choice=value;
+        panelNotice='';
+        return render(action);
+      }
+      const index=Number(field);
+      if(/^\d+$/.test(field)&&index<question.grounds.length&&(!value||deductionFiles().includes(value))){
+        answer.grounds[index]=value||null;
+        panelNotice='';
+        return render(`ground:${id}:${index}`);
+      }
     }
   }
   if(state.view!=='investigate')return;
@@ -380,7 +438,6 @@ function act(action,control) {
     }
     if(type==='play'&&useCard(state,state.selectedCard))return render('advance');
     if(type==='exchange'&&exchangeCard(state))return render(action);
-    return;
   }
   if(type==='combine'&&canCombine()){
     state.combining=!state.combining;state.files=[];panelNotice='';
@@ -401,7 +458,7 @@ function act(action,control) {
     const entry=availableEvents().find(([key])=>key===id);
     if(entry)return startEvent(...entry);
   }
-  if(type==='deduce'&&canDeduce()){
+  if(type==='deduce'&&session.complete&&canDeduce()){
     state.view='deduce';state.combining=false;state.files=[];panelNotice='';
     return render('heading');
   }
@@ -411,6 +468,10 @@ function handleClick(event) {
   if(control&&!control.disabled)act(control.dataset.action,control);
 }
 host.addEventListener('click',handleClick);
+host.addEventListener('change',event=>{
+  const ground=event.target.dataset.ground;
+  if(ground)act(`answer:${ground}:${event.target.value}`);
+});
 overlay.addEventListener('click',handleClick);
 overlay.addEventListener('cancel',event=>{event.preventDefault();closeOverlay()});
 if(typeof Image==='function')preloadPortraits('../');

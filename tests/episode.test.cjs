@@ -180,8 +180,8 @@ function move(game,site) {
 function solve(game,timeProof) {
   game.act('deduce');
   assert.equal(game.get('state.view'),'deduce');
-  game.act('answer:sound:choice:broadcast');game.act('answer:sound:file:'+timeProof);
-  game.act('answer:person:choice:koga');game.act('answer:person:file:admission');
+  game.act('answer:sound:choice:broadcast');game.act('answer:sound:0:splice');game.act('answer:sound:1:'+timeProof);
+  game.act('answer:person:choice:koga');game.act('answer:person:0:admission');game.act('answer:person:1:incident');
   game.act('submit');
   const visited=[];
   for(let limit=0;limit<30&&game.get('state.view')==='read';limit++){
@@ -203,7 +203,7 @@ test('normal play forms an optional hypothesis, resumes the combination, and sol
   g.act('combine');
   g.act('combine-file:clasp');g.act('combine-file:cough');g.act('check');
   assert.match(g.panel.innerHTML,/新しい仮説を立てられなかった/);
-  assert.deepEqual(g.get('state.held'),['clasp','cough','schedule']);
+  assert.deepEqual(g.get('state.held'),['clasp','incident','cough','schedule']);
   g.act('combine-file:clasp');
   const resumed=open({storage:g.storage});
   assert.deepEqual(resumed.get('state.files'),['cough']);
@@ -216,7 +216,11 @@ test('normal play forms an optional hypothesis, resumes the combination, and sol
   hypothesis.act('combine');hypothesis.act('check');
   assert.deepEqual(hypothesis.get('state.hypotheses'),['recording']);
   move(hypothesis,'ren');
-  cut(hypothesis,'floor');cut(hypothesis,'spoon');cut(hypothesis,'sound');
+  cut(hypothesis,'floor');
+  hypothesis.act('select:sound');hypothesis.act('play');
+  assert.match(hypothesis.get('currentScene(state).lines[0].text'),/澪ちゃんが咳を二回/);
+  hypothesis.throughScene();
+  cut(hypothesis,'spoon');
   assert.equal(hypothesis.get("state.held.filter(id=>id==='schedule').length"),1);
   assert(hypothesis.get("state.flags.includes('scheduleVerified')"));
   hypothesis.act('combine');hypothesis.act('combine-file:splice');hypothesis.act('combine-file:schedule');hypothesis.act('check');
@@ -226,7 +230,18 @@ test('normal play forms an optional hypothesis, resumes the combination, and sol
   cut(hypothesis,'confess');cut(hypothesis,'tea');cut(hypothesis,'sound');
   assert.equal(hypothesis.get("state.held.filter(id=>id==='admission').length"),1);
   assert.doesNotMatch(hypothesis.panel.innerHTML,/event:review/);
-  solve(hypothesis,'schedule');
+  hypothesis.act('deduce');
+  hypothesis.act('answer:sound:choice:broadcast');hypothesis.act('answer:sound:0:splice');
+  hypothesis.act('answer:sound:1:splice');
+  hypothesis.act('answer:person:choice:koga');hypothesis.act('answer:person:0:admission');
+  hypothesis.act('answer:person:1:incident');
+  const final=open({storage:g.storage});
+  assert.deepEqual(final.get('state.answers.sound.grounds'),['splice','splice']);
+  final.act('submit');
+  assert.equal(final.get('state.view'),'deduce');
+  assert.match(final.panel.innerHTML,/音の一致と/);
+  final.act('return-investigation');
+  solve(final,'schedule');
 });
 
 test('poor draws and misses still progress; missing proofs unlock finite, resumable follow-ups',()=>{
@@ -235,14 +250,14 @@ test('poor draws and misses still progress; missing proofs unlock finite, resuma
   assert(!g.get("state.interviews.mio.hand.includes('spoon')"));
   g.act('event:reviewRecording');
   assert.equal(g.get('state.scene'),'mio');
-  cut(g,'floor');cut(g,'tea');cut(g,'acting');
+  cut(g,'tea');cut(g,'sound');cut(g,'acting');
   assert.deepEqual(g.get('state.hypotheses'),[]);
   move(g,'ren');
   cut(g,'floor');
   assert.match(g.status.textContent,/新しい資料は得られなかった/);
   assert.equal(g.get('state.interviews.ren.remaining'),2);
   cut(g,'tea');
-  assert.match(g.status.textContent,/相手の手を止めてしまった/);
+  assert.match(g.status.textContent,/相手が警戒しました/);
   assert.deepEqual(g.get('state.interviews.ren.used'),['floor','tea']);
   cut(g,'acting');
   move(g,'koga');
@@ -250,10 +265,13 @@ test('poor draws and misses still progress; missing proofs unlock finite, resuma
   assert.match(g.panel.innerHTML,/event:reviewRecording/);
   assert.match(g.panel.innerHTML,/event:reviewAdmission/);
   g.act('deduce');
-  g.act('answer:sound:choice:broadcast');g.act('answer:sound:file:pin');
-  g.act('answer:person:choice:mio');g.act('answer:person:file:pin');g.act('submit');
+  g.act('answer:sound:choice:broadcast');g.act('answer:sound:0:pin');
+  g.act('submit');
+  assert.match(g.panel.innerHTML,/data-action="submit" disabled/);
+  g.act('answer:sound:1:pin');
+  g.act('answer:person:choice:mio');g.act('answer:person:0:pin');g.act('answer:person:1:pin');g.act('submit');
   assert.equal(g.get('state.view'),'deduce');
-  assert.match(g.panel.innerHTML,/放送室で、実際に/);
+  assert.match(g.panel.innerHTML,/音の一致と/);
   g.act('return-investigation');
   const interviews=g.get('state.interviews');
   g.act('event:reviewRecording');g.act('advance');
@@ -261,13 +279,23 @@ test('poor draws and misses still progress; missing proofs unlock finite, resuma
   assert.equal(resumed.get('state.scene'),'renReview');
   assert.equal(resumed.get('state.at'),1);
   resumed.throughScene();
-  resumed.act('event:reviewRecording');
-  assert.equal(resumed.get('state.scene'),'kogaClose');
-  assert.deepEqual(resumed.get('state.events'),['reviewRecording']);
-  resumed.act('event:reviewAdmission');resumed.throughScene();
-  assert.deepEqual(resumed.get('state.interviews'),interviews);
-  assert.doesNotMatch(resumed.panel.innerHTML,/event:review/);
-  solve(resumed,'splice');
+  assert.equal(resumed.get('state.view'),'review');
+  const reviewing=open({storage:g.storage});
+  assert.equal(reviewing.get('state.view'),'review');
+  reviewing.act('review:time');
+  assert.match(reviewing.panel.innerHTML,/何が流れたかまでは分からない/);
+  assert(!reviewing.get("state.held.includes('splice')"));
+  reviewing.act('review:compare');reviewing.throughScene();
+  reviewing.act('event:reviewRecording');
+  assert.equal(reviewing.get('state.scene'),'kogaClose');
+  assert.deepEqual(reviewing.get('state.events'),['reviewRecording']);
+  reviewing.act('event:reviewAdmission');reviewing.throughScene();
+  reviewing.act('review:pull');reviewing.throughScene();
+  reviewing.act('event:reviewIncident');reviewing.throughScene();
+  reviewing.act('review:floor');reviewing.throughScene();
+  assert.deepEqual(reviewing.get('state.interviews'),interviews);
+  assert.doesNotMatch(reviewing.panel.innerHTML,/event:review/);
+  solve(reviewing,'schedule');
 });
 
 test('existing trial checkpoints resume on the same line or continue from the old demo ending',()=>{
@@ -293,10 +321,10 @@ test('v2 deduce progress merges the old timer ID and keeps valid evidence select
   const g=open({storage:new Map([[old,JSON.stringify(checkpointData)]])});
   assert.equal(g.get('state.view'),'deduce');
   assert.deepEqual(g.get('state.held'),['schedule','admission']);
-  assert.equal(g.get('state.answers.sound.file'),'schedule');
+  assert.deepEqual(g.get('state.answers.sound.grounds'),[null,'schedule']);
   assert(g.get("state.flags.includes('scheduleVerified')"));
   assert(g.get('siteIds.every(site=>state.interviews[site].complete)'));
-  solve(g,'schedule');
+  assert.match(g.panel.innerHTML,/data-action="submit" disabled/);
 });
 
 test('a broken checkpoint is preserved until the player confirms reset',()=>{
@@ -321,7 +349,7 @@ test('scenario cards, nodes, evidence, people, and progression references are va
   const person=id=>assert(Object.hasOwn(data.characters,id),`unknown person ${id}`);
   const card=id=>assert(Object.hasOwn(data.actionCards,id),`unknown card ${id}`);
   const transition=id=>{
-    if(!['ticket','cards','complete-interview','resume-investigation','end'].includes(id))node(id);
+    if(!['ticket','cards','complete-interview','resume-investigation','review-choice','resume-office','end'].includes(id))node(id);
   };
   function effects(value={}){
     (value.files??[]).forEach(file);
@@ -337,6 +365,10 @@ test('scenario cards, nodes, evidence, people, and progression references are va
     value.lines.filter(line=>!['thought','radio'].includes(line.voice)).forEach(line=>person(line.voice));
     effects(value);
     if(value.next)node(value.next);
+    for(const variant of value.variants??[]){
+      if(variant.after)card(variant.after);
+      requirements(variant.requires);outcome(variant);
+    }
   }
   for(const [id,scene] of Object.entries(data.episodeScenes)){
     person(scene.partner);
@@ -377,16 +409,105 @@ test('scenario cards, nodes, evidence, people, and progression references are va
   node(final.scene);requirements(final.requires);effects(final.effects);
   for(const question of final.questions){
     assert(question.choices.some(([id])=>id===question.answer));
-    question.proofs.forEach(file);
-    (question.hypothesisProofs??[]).forEach(hypothesis);
+    for(const combination of question.combinations){
+      assert.equal(combination.length,question.grounds.length);
+      combination.forEach(id=>Object.hasOwn(data.hypothesisRecipes,id)?hypothesis(id):file(id));
+    }
     Object.values(question.proofRequires??{}).forEach(requirements);
   }
   for(const event of Object.values(data.investigationEvents)){
     node(event.scene);requirements(event.requires);(event.from??[]).forEach(site);
-    if(event.missingProof){
-      const question=final.questions.find(q=>q.id===event.missingProof);
-      assert(question);
-      assert(data.episodeScenes[event.scene].effects.files.some(id=>question.proofs.includes(id)));
+    if(event.missingFile)file(event.missingFile);
+    if(event.missingProof)assert(final.questions.some(q=>q.id===event.missingProof));
+    if(event.check){
+      node(event.check.success);
+      assert(event.check.options.some(([id])=>id===event.check.answer));
     }
   }
+});
+
+test('Mio hears the same sound card differently depending on whether her position was checked first',()=>{
+  const early=open();
+  reachMio(early);
+  cut(early,'sound');cut(early,'tea');cut(early,'acting');
+  assert(early.get("state.held.includes('cough')"));
+  assert(!early.get("state.held.includes('speaker')"));
+
+  const prepared=open({random:0.99});
+  reachMio(prepared);
+  cut(prepared,'acting');
+  assert.match(prepared.panel.innerHTML,/通りのスピーカー/);
+  prepared.act('exchange');
+  assert(prepared.get("state.interviews.mio.hand.includes('sound')"));
+  prepared.act('select:sound');prepared.act('play');
+  const resumed=open({storage:prepared.storage});
+  assert.match(resumed.get('currentScene(state).lines.at(-1).text'),/店の中の音と間違えたわけじゃない/);
+  resumed.throughScene();
+  assert(resumed.get("state.held.includes('speaker')"));
+});
+
+test('a backfire leaves Mio guarded and changes later card results, while a miss adds no new penalty',()=>{
+  const g=open();
+  reachMio(g);
+  cut(g,'floor');
+  g.act('exchange');
+  cut(g,'acting');
+  assert.match(g.status.textContent,/相手が警戒しました/);
+  assert(g.get("state.flags.includes('mioGuarded')"));
+  assert.match(g.panel.innerHTML,/コップを握ったまま/);
+  const repaired=open({storage:new Map(g.storage)});
+  cut(g,'sound');
+  assert.match(g.status.textContent,/新しい資料は得られなかった/);
+  assert.deepEqual(g.get('state.flags'),['mioGuarded']);
+  assert(!g.get("state.held.includes('cough')"));
+  cut(repaired,'tea');
+  assert(!repaired.get("state.flags.includes('mioGuarded')"));
+  assert(repaired.get("state.held.includes('call')"));
+});
+
+test('new hypotheses unlock distinct follow-ups and a topic-specific card effect',()=>{
+  const g=open();
+  reachMio(g);
+  cut(g,'tea');cut(g,'spoon');cut(g,'acting');
+  g.act('combine');g.act('combine-file:sight');g.act('combine-file:call');g.act('check');
+  assert.deepEqual(g.get('state.hypotheses'),['timeWindow']);
+  assert.match(g.panel.innerHTML,/event:mioTiming/);
+  g.act('event:mioTiming');g.throughScene();
+  assert(g.get("state.events.includes('mioTiming')"));
+  move(g,'ren');
+  cut(g,'floor');cut(g,'tea');cut(g,'acting');
+  assert(g.get("state.flags.includes('scheduleVerified')"));
+
+  const other=open();
+  reachMio(other);
+  cut(other,'floor');cut(other,'tea');cut(other,'spoon');
+  move(other,'ren');
+  cut(other,'floor');cut(other,'tea');cut(other,'acting');
+  assert(!other.get("state.flags.includes('scheduleVerified')"));
+  move(other,'koga');
+  cut(other,'floor');
+  other.act('combine');other.act('combine-file:clasp');other.act('combine-file:pin');other.act('check');
+  assert(other.get("state.hypotheses.includes('canConnection')"));
+  assert.match(other.panel.innerHTML,/event:kogaMetal/);
+  const session=other.get('state.interviews.koga');
+  other.act('event:kogaMetal');other.throughScene();
+  assert.deepEqual(other.get('state.interviews.koga'),session);
+});
+
+test('the optional opening practice resumes the exact office line without spending an interview action',()=>{
+  const g=open();
+  g.act('start');
+  for(let i=0;i<9&&!g.panel.innerHTML.includes('practice:floor');i++){
+    g.act(g.overlay.open?'close-overlay':'advance');
+  }
+  assert.match(g.panel.innerHTML,/practice:floor/);
+  const at=g.get('state.at');
+  g.act('practice:floor');
+  const resumed=open({storage:g.storage});
+  assert.equal(resumed.get('state.scene'),'officePracticeFloor');
+  while(resumed.get('state.scene')==='officePracticeFloor')resumed.act('advance');
+  assert.equal(resumed.get('state.scene'),'office');
+  assert.equal(resumed.get('state.at'),at);
+  assert.deepEqual(resumed.get('state.interviews'),{});
+  assert.doesNotMatch(resumed.panel.innerHTML,/practice:floor/);
 });

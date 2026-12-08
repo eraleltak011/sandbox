@@ -6,14 +6,23 @@ const result=(type,lines,files=[],transition={})=>({type,lines,files,...transiti
 const provisionalScene=(...args)=>({...scene(...args),provisional:true});
 const episodeScenes={
   ...trialScenes,
+  officePracticeFloor:provisionalScene('札の練習','office','niina',[
+    I('戸口で姿勢を低くすると、足跡は廊下の奥まで続いていた。'),
+    N('そこ、列が通ります。先生、端に寄ってください。'),
+  ],'resume-office'),
+  officePracticeSound:provisionalScene('札の練習','office','niina',[
+    I('廊下から聞こえた拍手の間隔を、口で二度まねてみた。'),
+    S('この拍手、階段の下からだったか？'),
+    N('はい。階段の下です。並んでいる子たちにも聞こえてました。'),
+  ],'resume-office'),
   hypothesis,
   followup:{...followup,next:'resume-investigation'},
   ren:provisionalScene('二階の放送室','radio','ren',[
     I('二階の放送室へ上がった。放送卓の灯りがひとつだけ点いている。'),
     I('放送卓には「触る前に蓮を呼ぶこと」の付箋。その下に小さく「蓮も説明書を読むこと」。'),
-    L('下のはマスターの字。修理するたびに一枚ずつ増える。'),
-    N('愛されてますね。',{expression:'beaming'}),
-    L('信用されてない機能もある。主に録音。'),
+    L('下はマスターの字。修理したところに貼ってある。'),
+    N('録音するときも、見ておく付箋がありますか？'),
+    L('録音より、再生する前かな。どのリールを回すか、間違えないように。'),
     L('九時十五分は電器屋。放送なら予約しとけば俺抜きでも始まるよ。'),
     S('何が流れたか、ここで確かめられる？',{expression:'serious'}),
   ],'renCurse'),
@@ -21,7 +30,7 @@ const episodeScenes={
     I('放送室を出て、夜灯の向かいの花屋へ渡った。'),
     I('志乃がガーベラを一本包んで、またほどいた。'),
     K('病室に花を持っていけるか、先に聞かなきゃね。あの人、何でも空いたコップに挿すけど。'),
-    N('夜灯のお冷や、たまに一個足りないの、そのせいか。',{expression:'surprised'}),
+    N('マスターが目を覚ましたら、聞いてみましょう。',{expression:'worried'}),
     K('九時十五分なら、ここで一人。スピーカーの音は聞こえたわ。あの録音、まだあったのね。'),
     S('志乃さん、あれを前にも聞いたことが？',{expression:'serious'}),
   ],'kogaCurse'),
@@ -44,41 +53,77 @@ const episodeScenes={
 const investigationData={
   mio:{
     label:'澪のところへ', prompt:'澪にどう聞く？',
+    cues:[
+      {requires:{flags:['mioGuarded']},text:'澪はコップを握ったまま、話し出すのを待っている。'},
+      {after:'acting',text:'入口に立つと時計は見えない。澪は通りのスピーカーに耳を向けた。'},
+      {after:'floor',text:'澪は口を開きかけた。店に戻ったときのことを、まだ自分の言葉で話していない。'},
+      {text:'澪は窓と入口を指した。どこにいたかを確かめれば、何が見えたかも聞けそうだ。'},
+    ],
     // Keep the approved dialogue and each original clue verbatim.
     outcomes:{
-      floor:result('partial',mioCardDialogue.floor,['clasp']),
-      sound:result('effective',mioCardDialogue.sound,['cough']),
-      tea:result('partial',mioCardDialogue.tea,['call']),
+      floor:result('partial',[...mioCardDialogue.floor,I('金具を拾って立ち上がると、店の床に青い缶と外れた蓋が見えた。')],['clasp','incident']),
+      sound:result('effective',mioCardDialogue.sound,['cough'],{variants:[
+        {requires:{flags:['mioGuarded']},...result('miss',[
+          M('すみません。音をまねされると、今はうまく思い出せないです。'),
+          S('わかった。急がなくていい。',{expression:'serious'}),
+        ])},
+        {after:'acting',...result('effective',[
+          ...mioCardDialogue.sound,
+          S('さっき立ってもらった場所でも、咳の方は聞こえた？',{expression:'serious'}),
+          M('はい、外のスピーカーから。店の中の音と間違えたわけじゃないです。'),
+        ],['cough','speaker'])},
+      ]}),
+      tea:result('partial',mioCardDialogue.tea,['call'],{clearFlags:['mioGuarded']}),
       spoon:result('effective',mioCardDialogue.spoon,['schedule']),
-      acting:result('partial',mioCardDialogue.acting,['sight']),
-      confess:result('partial',mioCardDialogue.confess,['key']),
+      acting:result('partial',mioCardDialogue.acting,['sight'],{variants:[
+        {after:'floor',...result('backfire',[
+          M('志摩さん。どこにいたかは、先に私から話してもいいですか。'),
+          S('ごめん。私が先回りした。',{expression:'serious'}),
+          N('澪さん、話せるところからで大丈夫です。',{expression:'worried'}),
+        ],[],{flags:['mioGuarded']})},
+      ]}),
+      confess:result('partial',mioCardDialogue.confess,['key'],{clearFlags:['mioGuarded']}),
     },
   },
   ren:{
     label:'放送室へ', prompt:'放送室で何を調べる？',
+    cues:[
+      {requires:{flags:['renGuarded']},text:'蓮はテープを抱えたまま。先に、何を確かめに来たか落ち着いて話せそうだ。'},
+      {requires:{hypotheses:['recording']},text:'蓮は卓上のリールＢを指した。澪の証言と同じ音をここで探せそうだ。'},
+      {text:'蓮は卓上のテープを乾いた布の上に置いた。周りには飲み物を置く場所がない。'},
+    ],
     outcomes:{
       floor:result('miss',[
         I('床に片膝をついた。放送卓の下は、電源コードが束ねてあるだけだった。'),
         L('そこ、コード踏むと全部落ちるよ。'),
         S('……まず、足を置いていい場所を聞くべきだった。',{expression:'panic'}),
-        N('先生、椅子あります。座ったままでも聞けますよ。',{expression:'beaming'}),
+        N('先生、ここからなら放送卓が見えます。'),
       ]),
       sound:result('effective',[
         I('咳を二つ、短くまねると、蓮がテープを二本並べた。'),
         L('金属音の最後、半拍だけ無音になる。両方とも。'),
         S('ほんとだ。咳まで同じ。通りで聞いたのはこのテープか。',{expression:'serious'}),
-      ],['splice']),
+      ],['splice'],{variants:[
+        {requires:{flags:['renGuarded']},...result('miss',[
+          L('テープはまだ出さない。先に、何を確かめたいか話して。'),
+          S('わかった。再生を頼むのはそのあとにする。',{expression:'serious'}),
+        ])},
+        {requires:{hypotheses:['recording']},...result('effective',[
+          S('澪ちゃんが咳を二回聞いている。リールＢの頭を、街頭録音と聞き比べられるか。',{expression:'serious'}),
+          L('どっちも咳が二回。金属音が途切れるところまで同じだ。こっちがＢの予約記録。'),
+        ],['splice','schedule'],{flags:['scheduleVerified']})},
+      ]}),
       tea:result('backfire',[
         I('二つ目のカップを置く前に、蓮がテープを抱えて一歩下がった。'),
         L('そこだけはやめて。こぼれたら、このテープ二度と聞けない。'),
         S('ごめん。卓から離す。',{expression:'serious'}),
         N('私、向こうの台に置いてきますね。',{expression:'worried'}),
-      ]),
+      ],[],{flags:['renGuarded']}),
       spoon:result('effective',[
         I('卓の陰にある紙の時刻を、スプーンに映して指さした。'),
         L('それ、横から引けば取れるよ。リールＢ、自動再生。控え、持ってって。'),
-        N('先生、今度は数字、裏返ってないです。',{expression:'idea'}),
-      ],['schedule'],{flags:['scheduleVerified']}),
+        N('手帳には、時刻と再生元を別々に書いておきますね。'),
+      ],['schedule'],{flags:['scheduleVerified'],clearFlags:['renGuarded']}),
       acting:result('miss',[
         S('放送係がここから立ったとして……。'),
         L('待って。予約なら、この椅子に誰もいなくていい。'),
@@ -89,11 +134,20 @@ const investigationData={
         L('ヒューズ代。領収書持ってこい、そしたら初仕事として払うって。'),
         S('お祝いだったのか。',{expression:'confused'}),
         L('だった、にすんなよ。まだ渡せるだろ。'),
-      ],['debt']),
+      ],['debt'],{clearFlags:['renGuarded'],variants:[
+        {requires:{flags:['renGuarded']},...result('partial',[
+          S('大事なもののそばに、勝手に置いて悪かった。テープに触る前に聞くよ。'),
+          L('うん。聞き比べるだけなら、俺がかける。'),
+        ],[],{clearFlags:['renGuarded']})},
+      ]}),
     },
   },
   koga:{
     label:'花屋へ', prompt:'志乃にどう聞く？',
+    cues:[
+      {requires:{flags:['kogaGuarded']},text:'志乃は花を包む手を止めた。推測を重ねるより、本人の話を待った方がよさそうだ。'},
+      {text:'志乃は花を包み直している。こちらから身振りで話を決めつけると、遮ってしまいそうだ。'},
+    ],
     outcomes:{
       floor:result('partial',[
         I('落ちた包み紙を拾うと、志乃の手首の金具が光った。'),
@@ -110,7 +164,13 @@ const investigationData={
         K('十五分にはここにいた。でも、その前は夜灯にいたの。マスターと二人で。'),
         K('青い缶を取り返そうとして、私が引いた。あの人、その勢いで倒れた。'),
         S('その前と、そのあと。分けて書きます。確認してもらえますか。',{expression:'serious'}),
-      ],['admission']),
+      ],['admission'],{variants:[
+        {requires:{flags:['kogaGuarded']},...result('partial',[
+          I('志乃は差し出したカップを受け取ったが、しばらく包み紙を見ていた。'),
+          S('さっきはこちらで動きを決めつけました。話せるところから聞かせてください。',{expression:'serious'}),
+          K('……少し待って。花を包み終わるから。'),
+        ],[],{clearFlags:['kogaGuarded']})},
+      ]}),
       spoon:result('miss',[
         I('スプーンに作業台の端が映った。包み紙と、使いかけの紐。'),
         K('そっちは、ただの包み紙よ。'),
@@ -121,16 +181,23 @@ const investigationData={
         I('缶を引く動きを始めたところで、志乃が包み紙を置いた。'),
         K('私がどうしたかを聞きたいなら、私に聞いて。そこで勝手にやらないで。'),
         S('すみません。やめます。話せるところから聞かせてください。',{expression:'serious'}),
-      ]),
+      ],[],{flags:['kogaGuarded']}),
       confess:result('effective',[
         I('先に自分の話を切り上げると、志乃は包み紙から目を上げた。'),
         K('頭を打った音は、小さかった。あのとき隣にいたからわかったの。'),
         S('そのとき、何をしていました？',{expression:'serious'}),
         K('缶を引っ張ってた。マスターは蓋を持ったまま倒れた。私です。'),
-      ],['admission']),
+      ],['admission'],{variants:[
+        {requires:{flags:['kogaGuarded']},...result('miss',[
+          K('あなたの話を聞く前に、私がまだ話していないことがあるの。少し時間をくれる？'),
+          S('わかりました。話せるときに聞かせてください。'),
+        ])},
+      ]}),
     },
   },
 };
+
+const officePractice={firstLine:2,lastLine:4,cards:{floor:'officePracticeFloor',sound:'officePracticeSound'}};
 
 // These short connections are provisional. Each card turn advances to a new topic or to the closing dialogue.
 const interviewRules={handSize:3,actions:3,exchanges:1};
@@ -150,19 +217,54 @@ Object.assign(episodeScenes,{
   mioTopic3:interviewNode('mio','澪の聞き込み・店内の確認',[N('先生、席を立つ前に、あと一つだけ確かめましょう。')],'cards'),
   mioClose:interviewNode('mio','澪の聞き込みを終える',[S('ありがとう、澪ちゃん。今の話は手帳に残しておく。')],'complete-interview'),
   renTopic2:interviewNode('ren','蓮の聞き込み・放送卓',[S('放送卓のことも、もう少し聞かせてくれ。')],'cards'),
-  renTopic3:interviewNode('ren','蓮の聞き込み・残った記録',[N('先生、残っている記録も見ておきましょう。')],'cards'),
+  renTopic3:{...interviewNode('ren','蓮の聞き込み・残った記録',[
+    L('紙に残るのは再生の予定だけ。店内で何か起きた時刻は、ここからは分からない。'),
+  ],'cards'),outcomes:{
+    acting:result('miss',[
+      I('放送係が卓に座る動きをなぞった。蓮は控えから顔を上げた。'),
+      L('自動で回るんだ。人がそこに座っていたかは関係ない。'),
+      S('人の動きだけじゃ、何が流れたかまでは分からないか。',{expression:'serious'}),
+    ],[],{variants:[
+      {requires:{hypotheses:['timeWindow']},...result('partial',[
+        S('店内の時刻は置いておく。人がいなくても、予約どおり再生が始まるところを見せてくれ。',{expression:'serious'}),
+        L('ここに入力したら、あとは触らない。開始時刻と再生元はこの控えに残る。'),
+      ],['schedule'],{flags:['scheduleVerified']})},
+    ]}),
+  }},
   renClose:interviewNode('ren','蓮の聞き込みを終える',[S('蓮くん、ありがとう。次は向かいで話を聞いてくる。')],'complete-interview'),
   kogaTopic2:interviewNode('koga','志乃の聞き込み・放送の前後',[S('放送の前のことも、聞いていいですか。')],'cards'),
   kogaTopic3:interviewNode('koga','志乃の聞き込み・店でのこと',[N('先生、手帳に書くこと、あと一つ確認しますか？')],'cards'),
   kogaClose:interviewNode('koga','志乃の聞き込みを終える',[S('ありがとうございます。ここまでの話を一度、整理します。')],'complete-interview'),
-  renReview:{...interviewNode('ren','再調査・再生された音',[
-    N('蓮さん、街頭で聞いた音と、ここの原盤を聞き比べてもいいですか？'),
-    ...investigationData.ren.outcomes.sound.lines.slice(1),
-  ],'resume-investigation'),effects:{files:['splice']}},
-  kogaReview:{...interviewNode('koga','再調査・缶を引いたとき',[
-    S('志乃さん、缶を引いたときのことを確認させてください。',{expression:'serious'}),
-    ...investigationData.koga.outcomes.confess.lines.slice(1),
-  ],'resume-investigation'),effects:{files:['admission']}},
+  mioTiming:interviewNode('mio','追加質問・確認できた時刻',[
+    S('澪ちゃん、放送を聞いたとき、時計でも時刻を確かめた？',{expression:'serious'}),
+    M('いいえ。電話をかけた時刻なら、履歴で確かめられます。放送は音だけです。'),
+    N('手帳でも、聞いた音と確認できた時刻を分けて書きますね。'),
+  ],'resume-investigation'),
+  kogaMetal:{...interviewNode('koga','追加質問・半月形の金具',[
+    S('店で見つけた金具と、手首のものが似ています。見せてもらっても？',{expression:'serious'}),
+    K('形は似てる。でも、それだけじゃ私のものとは言えないわ。'),
+    S('そうですね。見たものと、そのときの話を分けて聞かせてください。',{expression:'serious'}),
+  ],'resume-investigation'),effects:{clearFlags:['kogaGuarded']}},
+  renReview:interviewNode('ren','再調査・再生された音',[
+    L('これが通りで録れた音。リールＢには、咳と、最後が欠けた金属音が入ってる。'),
+    L('放送卓には予約の控えもある。どれを照らし合わせる？'),
+  ],'review-choice'),
+  renReviewDone:{...interviewNode('ren','再調査・放送記録の照合',[
+    L('咳も、最後の欠け方も一致してる。予約記録の再生元もＢだ。'),
+    S('時刻の控えと、実際に流れた音の照合を、両方残そう。',{expression:'serious'}),
+  ],'resume-investigation'),effects:{files:['schedule','splice'],flags:['scheduleVerified']}},
+  kogaReview:interviewNode('koga','再調査・缶を引いたとき',[
+    K('放送は、この店で聞いた。夜灯にいたときに聞いた音とは違うの。'),
+    N('先生。缶を引いたときに、志乃さんが何を見たか聞けそうです。'),
+  ],'review-choice'),
+  kogaReviewDone:{...interviewNode('koga','再調査・志乃が見たもの',
+    investigationData.koga.outcomes.confess.lines.slice(1),'resume-investigation'),effects:{files:['admission']}},
+  cafeReview:interviewNode('mio','再調査・店内に残ったもの',[
+    M('片づけはまだです。外で聞こえた音のことは前に話しましたけど、ここに残っているものなら一緒に見られます。'),
+  ],'review-choice'),
+  cafeReviewDone:{...interviewNode('mio','再調査・缶と蓋',[
+    I('床に青い缶と、缶から外れた蓋が残っていた。手帳には、目で確かめたことだけを書いた。'),
+  ],'resume-investigation'),effects:{files:['incident']}},
 });
 
 const investigationRoutes=[
@@ -170,17 +272,34 @@ const investigationRoutes=[
   {from:['ren'],to:'koga',requires:{completed:['ren']},label:'花屋へ行く'},
 ];
 const investigationEvents={
-  reviewRecording:{label:'放送室で原盤と街頭録音を聞き比べる',scene:'renReview',missingProof:'sound'},
-  reviewAdmission:{label:'花屋で缶を引いたときの話を聞く',scene:'kogaReview',missingProof:'person'},
+  mioTiming:{label:'澪に、時刻を何で確かめたか聞く',scene:'mioTiming',from:['mio'],duringInterview:true,
+    requires:{hypotheses:['timeWindow']}},
+  kogaMetal:{label:'志乃に、金具を見せて尋ねる',scene:'kogaMetal',from:['koga'],duringInterview:true,
+    requires:{hypotheses:['canConnection']}},
+  reviewRecording:{label:'放送室で音と予約記録を調べる',scene:'renReview',missingProof:'sound',
+    check:{prompt:'通りで流れた音を特定するには？',options:[
+      ['time','予約時刻だけを確認する'],['compare','街頭録音とリールＢの音を照合し、再生元を控えで確かめる'],
+      ['room','放送室に人がいたかだけを聞く'],
+    ],answer:'compare',retry:'時刻や人の居場所だけでは、何が流れたかまでは分からない。',success:'renReviewDone'}},
+  reviewAdmission:{label:'花屋で志乃の証言を確かめる',scene:'kogaReview',missingFile:'admission',
+    check:{prompt:'志乃にどちらの場面を聞く？',options:[
+      ['broadcast','花屋で放送を聞いたとき、何をしていたか'],['pull','夜灯で缶を引いたとき、相手がどうなったか'],
+    ],answer:'pull',retry:'放送を聞いた場所と、店内で起きた出来事を分けて聞こう。',success:'kogaReviewDone'}},
+  reviewIncident:{label:'夜灯に戻って店内を確認する',scene:'cafeReview',missingFile:'incident',
+    check:{prompt:'店内で起きたことを確かめるために何を見る？',options:[
+      ['clock','通りの時計をもう一度見る'],['floor','店内の床に残った缶と蓋を確かめる'],
+    ],answer:'floor',retry:'通りの時刻からは店内の状況は分からない。',success:'cafeReviewDone'}},
 };
 const finalDeduction={
   requires:{completed:['mio','ren','koga']},
   questions:[
-    {id:'sound',prompt:'街頭で聞いた金属音は？',choices:[['live','その場の事故がマイクに入った'],['broadcast','録音が放送で流れた']],answer:'broadcast',proofs:['schedule','splice'],
+    {id:'sound',prompt:'街頭で聞いた金属音は？',choices:[['live','店内で倒れた音がその場で流れた'],['broadcast','録音が放送で流れた']],answer:'broadcast',
+     grounds:['音そのものを比べた記録','再生元や録音内容を示す資料'],combinations:[['splice','schedule'],['splice','tape']],
      proofRequires:{schedule:{flags:['scheduleVerified']}},
-     retry:'放送室で、実際に再生されたものが分かる資料を確認しよう。'},
-    {id:'person',prompt:'缶を引いたのは？',choices:[['mio','水瀬 澪'],['ren','久世 蓮'],['koga','古賀 志乃']],answer:'koga',proofs:['admission'],
-     retry:'缶を引いたときの行動を裏づける話を、もう一度確かめよう。'},
+     retry:'音の一致と、再生元や録音内容を示す資料を一つずつ確かめよう。'},
+    {id:'person',prompt:'夜灯の店内で何が起きた？',choices:[['mio','澪が店に戻ったときに缶を引いた'],['ren','蓮が放送卓で缶を落とした'],['koga','志乃が缶を引いたあと、マスターが倒れた']],answer:'koga',
+     grounds:['その場にいた人物の証言','店内に残った物証'],combinations:[['admission','incident']],
+     retry:'その場にいた人物の話と、実際に店内で確かめた物を照らし合わせよう。'},
   ],
   scene:'resolution',
   endTitle:'一杯分のつづき',

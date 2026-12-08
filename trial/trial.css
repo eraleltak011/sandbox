@@ -47,3 +47,7 @@
 @media(prefers-reduced-motion:reduce) {
   .episode-panel[data-mode="investigate"] {animation:none}
 }
+
+.tactical-cue {margin:.5rem 0 .75rem;color:var(--muted);font-size:.92rem}
+.deduction-ground {display:grid;gap:4px;margin:.65rem 0;font-weight:700}
+.deduction-ground select {width:100%;min-height:44px;font:inherit}
