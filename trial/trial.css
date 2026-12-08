@@ -98,3 +98,11 @@
 #stage .ticket-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;max-width:460px}
 #stage .ticket-options button {display:grid;justify-items:center;align-content:start;gap:.15rem;padding:.35rem .5rem .65rem;min-width:0;line-height:1.35}
 #stage .ticket-art {display:block;width:min(100%,9rem);height:auto;pointer-events:none}
+
+.case-goal {display:flex;align-items:baseline;gap:.45rem .7rem;margin:.5rem 0 .8rem;padding:.55rem .7rem;border-inline-start:2px solid var(--gold);background:#242b31;line-height:1.5}
+.case-goal b {flex:none;color:var(--gold);font-size:.86rem}
+.case-goal span {color:var(--ink);font-size:.92rem}
+.deduction-recovery {margin:0 0 1rem;padding:.55rem .7rem .65rem;border:1px solid #735d47;border-radius:6px}
+.deduction-recovery p {margin:0 0 .5rem;color:var(--muted);font-size:.9rem}
+.deduction-recovery button {min-height:44px}
+@media(max-width:400px){.case-goal{flex-direction:column;gap:.12rem}}

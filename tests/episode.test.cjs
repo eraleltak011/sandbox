@@ -627,3 +627,39 @@ test('old journals keep evidence and add no speculative history',()=>{
  assert.match(restored.overlay.innerHTML,/crescent-clasp\.webp/);
  assert.doesNotMatch(restored.overlay.innerHTML,/澪：床に寝転がる/);
 });
+
+test('investigation goals follow real routes and distinguish missing files from ready deductions',()=>{
+  const g=open();
+  reachMio(g);
+  assert.match(g.panel.innerHTML,/いまの目的.*澪が何を見聞きしたか/);
+  assert.doesNotMatch(g.panel.innerHTML,/次の行き先：放送室/);
+  cut(g,'tea');cut(g,'sound');cut(g,'acting');
+  assert.match(g.panel.innerHTML,/次の行き先：放送室へ行く/);
+  move(g,'ren');
+  assert.match(g.panel.innerHTML,/いつ・どうやって流したのか/);
+  cut(g,'floor');cut(g,'tea');cut(g,'acting');
+  assert.match(g.panel.innerHTML,/次の行き先：花屋へ行く/);
+  move(g,'koga');
+  assert.match(g.panel.innerHTML,/志乃が店を訪ねたか/);
+  cut(g,'floor');cut(g,'spoon');cut(g,'acting');
+  assert.match(g.panel.innerHTML,/通りで聞こえた音と店の中で起きたことの資料が足りない/);
+
+  g.act('deduce');
+  assert.match(g.panel.innerHTML,/class="deduction-recovery"/);
+  g.act('answer:sound:choice:live');
+  g.act('return-investigation');
+  assert.equal(g.get('state.view'),'investigate');
+  g.act('event:reviewRecording');g.throughScene();g.act('review:compare');g.throughScene();
+  assert.match(g.panel.innerHTML,/店の中で起きたことの資料が足りない/);
+  assert.doesNotMatch(g.panel.innerHTML,/通りで聞こえた音と店の中で起きたことの資料が足りない/);
+  g.act('event:reviewAdmission');g.throughScene();g.act('review:pull');g.throughScene();
+  if(!g.get("state.held.includes('incident')")){
+    g.act('event:reviewIncident');g.throughScene();g.act('review:floor');g.throughScene();
+  }
+  assert.match(g.panel.innerHTML,/必要な資料がそろった/);
+  g.act('deduce');
+  assert.equal(g.get('state.answers.sound.choice'),'live');
+  assert.doesNotMatch(g.panel.innerHTML,/class="deduction-recovery"/);
+  assert.match(g.panel.innerHTML,/data-action="submit" disabled/);
+  assert.match(open({storage:g.storage}).panel.innerHTML,/二つの問いに答えを一つ、根拠を二つずつ/);
+});

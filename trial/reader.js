@@ -340,6 +340,27 @@ function outcomeNotice() {
   if(state.notice.type==='backfire')return '相手が警戒しました。この後の札の反応に影響します。';
   return '新しい資料は得られなかった。';
 }
+const interviewGoals={
+  mio:'店主を見つけるまで、澪が何を見聞きしたかを聞く。',
+  ren:'通りに流れた放送を、いつ・どうやって流したのか聞く。',
+  koga:'放送の前後に、志乃が店を訪ねたかを聞く。',
+};
+const deductionTopics={sound:'通りで聞こえた音',person:'店の中で起きたこと'};
+function missingDeductionProof() {
+  return finalDeduction.questions.filter(question=>!hasProof(question));
+}
+function investigationGoal(site,complete,routes) {
+  if(!complete)return interviewGoals[site];
+  if(routes.length)return '次の行き先：'+routes.map(route=>route.label).join('、')+'。追加質問や資料の照合は、必要に応じて。';
+  if(!canDeduce())return 'まだ聞き込みを終えていない相手の話を聞く。';
+  const missing=missingDeductionProof();
+  return missing.length
+    ? missing.map(question=>deductionTopics[question.id]).join('と')+'の資料が足りない。下の「追加質問・再調査」で確かめる。'
+    : '二つの推理に必要な資料がそろった。「最終推理へ」で答えと根拠を選ぶ。';
+}
+function goalNote(text){
+  return `<p class="case-goal"><b>いまの目的</b><span>${encode(text)}</span></p>`;
+}
 function investigationPanel() {
   const site=state.visit, data=investigationData[site], session=state.interviews[site];
   const {hand,remaining,exchanges,complete}=session;
@@ -349,9 +370,10 @@ function investigationPanel() {
   const routes=complete?investigationRoutes.filter(routeAllowed):[];
   const events=availableEvents();
   return `<section class="investigation" aria-labelledby="panel-heading">
-    ${complete?`<h2 id="panel-heading" tabindex="-1">${canDeduce()?'資料の確認と最終推理':'聞き込み完了'}</h2>`:
+    ${complete?`<h2 id="panel-heading" tabindex="-1">${canDeduce()?'資料の確認と最終推理':'聞き込み完了'}</h2>${goalNote(investigationGoal(site,complete,routes))}`:
     `<div class="card-hand"><div class="card-hand-heading"><h2 id="panel-heading" tabindex="-1">${data.prompt}</h2>
       <span>残り行動 ${remaining} 回 ／ 交換 ${exchanges} 回</span></div>
+      ${goalNote(investigationGoal(site,complete,routes))}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
         return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
@@ -376,7 +398,12 @@ function reviewPanel() {
     <p role="status">${panelNotice}</p>${button('手帳の整理に戻る','cancel-review')}</section>`;
 }
 function deductionPanel() {
+  const missing=missingDeductionProof();
   return `<section class="deduction-panel"><p class="kicker">後半・仮シナリオ</p><h2 id="panel-heading" tabindex="-1">最終推理</h2>
+    ${goalNote('二つの問いに答えを一つ、根拠を二つずつ選ぶ。')}
+    ${missing.length?`<section class="deduction-recovery" aria-label="足りない資料">
+      <p>${encode(missing.map(question=>deductionTopics[question.id]).join('と'))}の資料が足りません。選んだ答えを残したまま、再調査できます。</p>
+      ${button('追加質問・再調査に戻る','return-investigation')}</section>`:''}
     ${finalDeduction.questions.map(question=>{
       const answer=state.answers[question.id]??{};
       return `<fieldset><legend>${question.prompt}</legend><div class="options">${question.choices.map(([id,label])=>
@@ -388,7 +415,7 @@ function deductionPanel() {
     }).join('')}
     <p role="status">${panelNotice}</p><div class="options">${button('推理を話す','submit','primary',
        finalDeduction.questions.every(answerComplete)?'':'disabled')}
-    ${button('調査に戻る','return-investigation')}</div></section>`;
+    ${missing.length?'':button('調査に戻る','return-investigation')}</div></section>`;
 }
 function canPractice() {
   return state.view==='read'&&state.scene==='office'&&state.at>=officePractice.firstLine&&
