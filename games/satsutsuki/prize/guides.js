@@ -16,6 +16,7 @@ const prizeGuide=(()=>{
   });
   return function context({st,lines,menu='',record='',arriving=false}){
     if(arriving||record||st.done||st.puzzle)return '';
+    if(st.scene==='planAgain'&&!st.opening)return '';
     if(st.scene)return st.line===lines.length-1&&Object.hasOwn(before,st.scene)?before[st.scene]:'';
     if(st.offerPractice)return before.cardsPrompt;
     if(st.practice||menu)return '';

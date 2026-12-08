@@ -18,8 +18,8 @@ test('a separate guide appears at the decision beat, then remains usable on both
   st=reduce(st,'ticket:'+side);
   a.equal(render(st),'');
   while(!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
-  a.match(render(st),planned?/移動.*福引会場/:/話す.*今日の予定について/);
-  a.equal(render(st,{record:'journal'}),'');
+  a.match(render(last(st)),planned?/移動.*福引会場/:/話す.*今日の予定について/);
+  a.equal(render(last(st),{record:'journal'}),'');
   st=finish(st);
   a.match(render(st),planned?/移動.*福引会場/:/話す.*今日の予定について/);
   a.equal(actions(st,'move').some(x=>!x.disabled),planned);
@@ -40,4 +40,12 @@ test('practice and first investigation offer UI guidance before their controls, 
  a.equal(render(st),'' );
  a.match(render(last(st)),/調べる.*展示台/);
  a.equal(render(last(st),{arriving:true}),'');
+});
+
+test('revisiting the office after the incident does not show the departure guide',()=>{
+ let st=finish(fresh());
+ for(const id of ['ticket:left','talk:plan','travel:plaza','travel:office'])st=finish(reduce(st,id));
+ st=reduce(st,'talk:plan');
+ a.equal(st.scene,'planAgain');
+ a.equal(render(last(st)),'');
 });

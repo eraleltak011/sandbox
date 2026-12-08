@@ -37,7 +37,7 @@ test('equipment storage and rest bench are dedicated first-episode backgrounds',
     a.ok(fs.statSync(path.join(__dirname,'../assets',locations[loc].bg)).size>0);
   }
   const end=scenes.endingClose;
-  const tea=end.findIndex(x=>x.text.includes('お茶、淹れる'));
+  const tea=end.findIndex(x=>x.text.includes('お茶を淹れる'));
   a.ok(tea>=0);
   a.equal(propAt(end,tea),null);
 });
