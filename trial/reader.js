@@ -402,7 +402,7 @@ function panelContent() {
     case 'read':return canPractice()?`<details class="review"><summary>札を試す（任意）</summary>
       <div class="options">${Object.keys(officePractice.cards).map(id=>button(actionCards[id].name,'practice:'+id)).join('')}</div>
       </details>`:'';
-    case 'ticket':return `<section><h2 id="panel-heading" tabindex="-1">どっちの券を取る？</h2><div class="options">${button('角の折れた券','ticket:ticketLeft')}${button('まっすぐな券','ticket:ticketRight')}</div></section>`;
+    case 'ticket':return `<section><h2 id="panel-heading" tabindex="-1">どっちの券を取る？</h2><div class="options ticket-options">${button('<img class="ticket-art" src="../assets/props/trial/ticket-folded.webp" width="352" height="264" alt="" decoding="async"><span>角の折れた券</span>','ticket:ticketLeft')}${button('<img class="ticket-art" src="../assets/props/trial/ticket-straight.webp" width="352" height="264" alt="" decoding="async"><span>まっすぐな券</span>','ticket:ticketRight')}</div></section>`;
     case 'investigate':return investigationPanel();
     case 'review':return reviewPanel();
     case 'deduce':return deductionPanel();
