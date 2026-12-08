@@ -1,0 +1,14 @@
+{
+ "dusk": {
+  "source": "belfast_sunset_puresky",
+  "sunU": 0.60498046875,
+  "sunV": 0.48681640625,
+  "crop": 0.56
+ },
+ "night": {
+  "source": "qwantani_night_puresky",
+  "sunU": 0.624267578125,
+  "sunV": 0.49658203125,
+  "crop": 0.56
+ }
+}

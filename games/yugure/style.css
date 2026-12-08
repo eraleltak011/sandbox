@@ -1,0 +1,72 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1416; color: #f6eee2; font-family: "Hiragino Sans", "Yu Gothic", system-ui, sans-serif; }
+canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+[hidden] { display: none !important; }
+
+.label { margin: 0; color: #e6b877; font-size: .78rem; letter-spacing: .28em; }
+.chip { position: fixed; z-index: 5; padding: 8px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: rgba(20,14,16,.45); color: #f6eee2; font: inherit; font-size: .85rem; text-decoration: none; backdrop-filter: blur(6px); cursor: pointer; }
+.chip:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* 操作レイヤー（スマホのみ有効） */
+#touch-layer { position: fixed; inset: 0; z-index: 1; display: none; touch-action: none; }
+body.touch #touch-layer { display: block; }
+#stick { position: fixed; z-index: 2; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .15s; }
+#stick.active { opacity: 1; }
+#stick-knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,240,220,.7); transform: translate(-50%, -50%); }
+
+/* HUD */
+#hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+#hud .back { top: max(14px, env(safe-area-inset-top)); left: 14px; }
+#mute { top: max(14px, env(safe-area-inset-top)); right: 14px; }
+#quality { top: max(14px, env(safe-area-inset-top)); right: 104px; }
+.tasks { position: fixed; top: calc(max(14px, env(safe-area-inset-top)) + 48px); left: 14px; padding: 10px 16px 10px 14px; border-radius: 12px; background: rgba(20,14,16,.42); backdrop-filter: blur(6px); font-size: .86rem; pointer-events: none !important; }
+.tasks-title { margin: 0 0 4px; color: #e6b877; font-size: .75rem; letter-spacing: .12em; }
+.tasks ol { margin: 0; padding-left: 1.3em; }
+.tasks li { line-height: 1.9; transition: color .4s; }
+.tasks li.done { color: rgba(246,238,226,.5); text-decoration: line-through; }
+.tasks li.done::marker { content: "✓ "; color: #9fd49a; }
+#crosshair { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgba(255,255,255,.7); pointer-events: none !important; }
+body.touch #crosshair { display: none; }
+#prompt { position: fixed; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 16px; border-radius: 999px; background: rgba(20,14,16,.55); font-size: .95rem; pointer-events: none !important; }
+#prompt kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; background: #f6eee2; color: #1a1416; font: 700 .8rem system-ui; }
+#act { position: fixed; right: 22px; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 10px); min-width: 120px; min-height: 56px; padding: 0 20px; border: 0; border-radius: 999px; background: #e9be7c; color: #2a1a10; font: 700 1rem inherit; font-family: inherit; box-shadow: 0 6px 18px rgba(0,0,0,.35); z-index: 4; }
+#toast { position: fixed; left: 50%; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 70px); transform: translate(-50%, 8px); max-width: min(92vw, 640px); padding: 12px 22px; border-radius: 12px; background: rgba(20,14,16,.6); backdrop-filter: blur(6px); font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; line-height: 1.7; text-align: center; opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none !important; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* オーバーレイ */
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; }
+.overlay.dim { background: rgba(10,8,10,.55); backdrop-filter: blur(3px); }
+#pause { cursor: pointer; font-size: 1.1rem; letter-spacing: .1em; }
+.title { background: linear-gradient(180deg, rgba(20,12,14,.15) 0%, rgba(20,12,14,.35) 45%, rgba(16,10,12,.85) 100%); align-items: end; transition: opacity .9s; }
+.title.leaving { opacity: 0; pointer-events: none; }
+.title-inner { width: min(560px, 100%); padding-bottom: max(4vh, env(safe-area-inset-bottom)); text-align: center; }
+.title h1 { margin: .3em 0 .2em; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: clamp(2.6rem, 9vw, 4.4rem); font-weight: 600; letter-spacing: .18em; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
+.lead { margin: 0 0 24px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; line-height: 1.9; color: #f1e2cc; }
+#loading .bar { width: min(320px, 80%); height: 4px; margin: 0 auto; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
+#loading-bar { display: block; width: 0; height: 100%; background: #e9be7c; transition: width .3s; }
+#loading-text { margin: 10px 0 0; font-size: .85rem; color: #d8c8b4; }
+#start, .card button { min-height: 52px; padding: 0 36px; border: 0; border-radius: 999px; background: #e9be7c; color: #2a1a10; font: 700 1.05rem inherit; font-family: inherit; letter-spacing: .12em; cursor: pointer; box-shadow: 0 8px 30px rgba(233,190,124,.3); }
+#start:hover, .card button:hover { background: #f4cf96; }
+.controls { margin: 18px 0 0; font-size: .82rem; color: #cdbca8; line-height: 1.8; }
+.controls.sp, body.touch .controls.pc { display: none; }
+body.touch .controls.sp { display: block; }
+.credit { margin: 10px 0 0; font-size: .74rem; color: #a8998a; }
+.credit a { color: #d9bf99; }
+.title .back { display: inline-block; margin-top: 14px; color: #d9bf99; font-size: .85rem; }
+
+.card { width: min(420px, 100%); padding: 28px 26px; border-radius: 16px; background: #f6efe2; color: #2a1d14; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.card .label { color: #a0402c; }
+.card h2 { margin: .3em 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.6rem; }
+.kuji h2 { font-size: 3.2rem; letter-spacing: .2em; color: #a01d18; }
+#f-note { margin: 0 0 14px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+#f-lines { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 22px; padding: 14px 16px; border-top: 1px solid #d7c7ad; border-bottom: 1px solid #d7c7ad; text-align: left; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+#f-lines dt { color: #a0402c; font-weight: 700; }
+#f-lines dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+.ghost { display: inline-grid; place-items: center; min-height: 52px; padding: 0 24px; border: 1px solid #b59a78; border-radius: 999px; color: #5a3d26; text-decoration: none; }
+.noscript { position: fixed; inset: 0; display: grid; place-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title, #toast, .tasks li { transition: none; }
+}

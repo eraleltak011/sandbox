@@ -18,11 +18,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Prepare public files
         run: |
-          mkdir -p _site/games/satsutsuki
+          mkdir -p _site
           cp index.html _site/
           cp -R trial _site/
-          cp games/satsutsuki/*.html games/satsutsuki/*.css games/satsutsuki/*.js _site/games/satsutsuki/
-          cp -R games/satsutsuki/assets games/satsutsuki/trial _site/games/satsutsuki/
+          # games/ 以下のすべてのゲームを公開する（開発用のテスト・ツール・READMEは除く）
+          rsync -a \
+            --exclude 'tests/' --exclude 'tools/' \
+            --exclude 'README.md' --exclude '*.test.*' \
+            games/ _site/games/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

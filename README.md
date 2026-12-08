@@ -4,7 +4,8 @@
 
 - 第一話・通しプレイ版：`games/satsutsuki/trial/`
 - 従来版：`games/satsutsuki/`
-- ゲームの開発資料：[札付き探偵のREADME](games/satsutsuki/README.md)
+- 夕暮れ小路（3D散策）：`games/yugure/`
+- ゲームの開発資料：[札付き探偵のREADME](games/satsutsuki/README.md)／[夕暮れ小路のREADME](games/yugure/README.md)
 
 ## ローカル起動
 
@@ -18,4 +19,4 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 ゲーム本体・素材・テスト・開発ツールは `games/satsutsuki/` にまとめています。ゲーム内の相対パスと保存キーを維持しているため、同じ公開ドメインでの既存セーブを継続して使えます。テストは `cd games/satsutsuki` の後、`node --test tests/*.test.cjs` で実行できます。
 
-新しいゲームを追加する際は `games/<ゲームID>/` に配置し、トップの `index.html` にリンクを追加します。
+新しいゲームを追加する際は `games/<ゲームID>/` に配置し、トップの `index.html` にリンクを追加します。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
