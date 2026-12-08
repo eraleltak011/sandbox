@@ -48,9 +48,10 @@ function heading(title,help,close=''){
 }
 function imagePath(path){return path.startsWith('../')?path:'../assets/'+path;}
 function setAttr(node,key,value){if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
-function portrait(side,actor,pose){
+function portrait(side,actor,pose,speaking=false){
   const img=$('.portrait.'+side);
   img.hidden=!actor;
+  img.classList.toggle('is-speaking',!!actor&&speaking);
   if(actor){
     const special={checkWatch:'shima/check-watch',queueSign:'niina/queue-sign'}[pose];
     setAttr(img,'src',special?'../assets/cast/'+special+'.webp':portraitPath(actor,pose,'../'));
@@ -173,8 +174,14 @@ function render(){
   const audioHere=showingLine&&beat.audioCue==='street';
   listen.hidden=!audioHere;
   if(!audioHere&&!openingAudio.paused){openingAudio.pause();openingAudio.currentTime=0;}
+  const blackout=st.scene==='coldOpen';
+  const art=$('.art'), frame=$('.frame');
+  frame.dataset.blackout=String(blackout);
+  art.dataset.mode=record?'record':beat?.who==='thought'?'narration':beat?.who==='radio'?'offstage':beat?'speech':'exploration';
+  $('.place').hidden=blackout;
   $('.place').textContent=loc.label+(locId==='cafe'?' / '+story.places[st.place]:'');
-  $('.art').dataset.place=st.place;
+  $('.art picture').hidden=blackout;
+  art.dataset.place=st.place;
   const novelBg=beat?.backdrop==='nightlight'?'bg/trial/nightlight.webp':
     st.scene==='novelStreet'?'bg/trial/lottery.webp':null;
   setAttr($('.bg'),'src',imagePath(novelBg||loc.bg));
@@ -182,8 +189,9 @@ function render(){
   else $('.art source').removeAttribute('srcset');
   const actor=['niina','mio'].includes(beat?.who)?beat.who:
     (locId==='cafe'&&st.place!=='counter'?null:loc.actor);
-  portrait('left','shima',beat?.who==='shima'||beat?.pose==='checkWatch'?beat.pose:'neutral');
-  portrait('right',actor,beat?.who===actor?beat.pose:'neutral');
+  portrait('left',blackout?null:'shima',beat?.who==='shima'||beat?.pose==='checkWatch'?beat.pose:'neutral',!record&&beat?.who==='shima');
+  $('.portrait.left').dataset.featuredPose=String(!record&&beat?.pose==='checkWatch');
+  portrait('right',blackout?null:actor,beat?.who===actor?beat.pose:'neutral',!record&&beat?.who===actor);
   speech.hidden=!showingLine;panel.hidden=showingLine;
   nextButton.hidden=!showingLine;cutButton.hidden=!!record||!pending||showingLine;
   backButton.hidden=!record&&(!st.practice||!!beat||!!pending);
@@ -199,9 +207,10 @@ function render(){
   $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
   $('#feedback').textContent=record?'':notice;
   if(showingLine){
-    $('.speaker').textContent=story.people[beat.who];
+    const speaker=blackout?'志摩の語り':story.people[beat.who];
+    $('.speaker').textContent=speaker;
     $('.speech-box p').textContent=beat.text;
-    $('#spoken').textContent=story.people[beat.who]+'：'+beat.text;
+    $('#spoken').textContent=speaker+'：'+beat.text;
     const label=st.line===story.scenes[st.scene].length-1?(st.scene==='novelMio'?'自由探索へ':'続ける'):'次へ';
     nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
     revealLine($('.lower'),beat.marks);

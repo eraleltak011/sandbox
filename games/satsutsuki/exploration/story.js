@@ -59,6 +59,10 @@ const explorationStory=(()=>{
   };
   const scenes={
     ...novelScenes,
+    coldOpen:[
+      i('依頼が来ない日は、新聞を一部買う。隅まで読めば、夕方までは仕事中の顔でいられる。'),
+      i('その日も、一面だけ残していた。'),
+    ],
     officeIntro:[
       i('廊下から拍手が聞こえた。ドアを開けると、「福引　最後尾」の紙をニイナが貼っていた。'),
       s('……うちの前に、何の列？','confused'),
