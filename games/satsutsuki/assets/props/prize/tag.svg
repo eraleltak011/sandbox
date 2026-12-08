@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="白い景品札の切れ端。右のちぎれ口に三角形の山がある">
+  <defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#e5d5b8"/></linearGradient></defs>
+  <!-- Lettering outlined from Noto CJK (SIL Open Font License) for consistent rendering. -->
+  <g transform="translate(54 45) scale(2.35)">
+    <path d="M12 14H70L73 23 67 33 87 45 69 57 74 68 70 77H12L2 45Z" fill="#251b15" opacity=".21" transform="translate(2 4)"/>
+    <path d="M12 14H70L73 23 67 33 87 45 69 57 74 68 70 77H12L2 45Z" fill="url(#paper)" stroke="#392d22" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M18 21h44M18 70h45" stroke="#b59567" opacity=".65" stroke-width="1.2"/>
+    <path d="m70 14 3 9-6 10 20 12-18 12 5 11-4 9" fill="none" stroke="#795f42" stroke-width="2.1" stroke-linejoin="round"/>
+    <circle cx="14" cy="45" r="3" fill="#473a28"/>
+    <g fill="#602b2e"><g><title>一等</title><path d="M825 538 742 422H35L45 390H941C958 390 970 395 973 406C918 458 825 538 825 538Z" transform="translate(21.000 52) scale(0.019 -0.019)"/><path d="M242 196 233 189C280 148 323 78 332 16C441 -60 531 159 242 196ZM550 852C539 805 524 759 507 716C473 750 413 798 413 798L361 728H248C259 744 269 761 279 779C301 777 314 785 319 797L176 851C146 733 88 625 28 557L39 548C109 581 174 632 227 700H239C258 666 274 618 272 576C344 508 439 632 292 700H481C494 700 504 705 506 715C490 676 472 640 454 611L440 612V517H129L137 489H440V381H36L44 353H939C953 353 963 358 966 369C928 404 864 455 864 455L808 381H554V489H873C887 489 897 494 900 505C861 541 795 593 795 593L736 517H554V576C575 580 581 588 582 599L495 607C532 632 568 663 601 700H646C667 665 686 619 689 577C767 512 855 636 716 700H941C956 700 966 705 969 716C929 752 863 802 863 802L804 728H623C636 744 648 762 659 780C681 778 695 786 699 798ZM624 347V238H62L71 209H624V53C624 40 619 35 603 35C579 35 451 43 451 43V30C509 20 535 8 553 -10C571 -28 577 -54 581 -90C722 -78 741 -33 741 47V209H925C939 209 949 214 952 225C913 262 847 314 847 314L790 238H741V308C762 311 772 319 774 334Z" transform="translate(40.000 52) scale(0.019 -0.019)"/></g></g>
+  </g>
+</svg>
