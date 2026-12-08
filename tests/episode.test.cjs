@@ -168,7 +168,7 @@ test('selected hand, consumption, and reaction position survive reload and repea
   assert.deepEqual(mid.get('state.held'),['schedule']);
   assert.equal(mid.get('state.scene'),'mioTopic2');
   assert.match(mid.status.textContent,/手帳に記録/);
-  assert.equal(mid.stage.querySelector('.speech-box p').textContent,mid.get('episodeScenes.mioTopic2.lines[0].text'));
+  assert.equal(mid.stage.querySelector('.speech-box p').textContent,mid.get('currentScene(state).lines[0].text'));
 });
 
 function move(game,site) {
@@ -218,7 +218,7 @@ test('normal play forms an optional hypothesis, resumes the combination, and sol
   move(hypothesis,'ren');
   cut(hypothesis,'floor');
   hypothesis.act('select:sound');hypothesis.act('play');
-  assert.match(hypothesis.get('currentScene(state).lines[0].text'),/澪ちゃんが咳を二回/);
+  assert.match(hypothesis.get('currentScene(state).lines[0].text'),/澪ちゃんが昨日も咳を二回/);
   hypothesis.throughScene();
   cut(hypothesis,'spoon');
   assert.equal(hypothesis.get("state.held.filter(id=>id==='schedule').length"),1);
@@ -441,7 +441,7 @@ test('Mio hears the same sound card differently depending on whether her positio
   assert(prepared.get("state.interviews.mio.hand.includes('sound')"));
   prepared.act('select:sound');prepared.act('play');
   const resumed=open({storage:prepared.storage});
-  assert.match(resumed.get('currentScene(state).lines.at(-1).text'),/店の中の音と間違えたわけじゃない/);
+  assert.match(resumed.get('currentScene(state).lines.at(-1).text'),/スピーカーを見上げました/);
   resumed.throughScene();
   assert(resumed.get("state.held.includes('speaker')"));
 });
@@ -510,4 +510,31 @@ test('the optional opening practice resumes the exact office line without spendi
   assert.equal(resumed.get('state.at'),at);
   assert.deepEqual(resumed.get('state.interviews'),{});
   assert.doesNotMatch(resumed.panel.innerHTML,/practice:floor/);
+});
+
+test('a follow-up changes with the previous card and the same line survives reloading',()=>{
+  const game=open();
+  reachMio(game);
+  cut(game,'floor');game.act('advance');
+  while(game.get('state.scene')==='reaction')game.act('advance');
+  assert.equal(game.get('state.scene'),'mioTopic2');
+  const line=game.get('currentScene(state).lines[0].text');
+  assert.match(line,/金具はここに置いとく/);
+  const resumed=open({storage:game.storage});
+  assert.equal(resumed.get('currentScene(state).lines[0].text'),line);
+  assert.equal(resumed.get('state.at'),0);
+});
+
+test('pre-deduction dialogue stays within the evidence and leaves the fall for resolution',()=>{
+  const game=open();
+  const data=game.get('({investigationData,episodeScenes,episodeFiles,finalDeduction})');
+  for(const choice of ['tea','confess']){
+    const result=data.investigationData.koga.outcomes[choice];
+    assert.ok(result.files.includes('admission'));
+    assert.doesNotMatch(result.lines.map(l=>l.text).join('\n'),/倒れた|よろけて|頭を打った/);
+  }
+  assert.match(data.episodeFiles.schedule[1],/実際に回ったリールや、何が録ってあったかはここからは分からない/);
+  assert.match(data.episodeFiles.incident[1],/誰が外したか、何時に外れたかは分からない/);
+  assert.match(data.finalDeduction.questions[1].prompt,/誰に何を聞く/);
+  assert.match(data.episodeScenes.resolution.lines.map(l=>l.text).join('\n'),/椅子に足を取られた/);
 });

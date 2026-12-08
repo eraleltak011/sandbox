@@ -34,7 +34,16 @@ function selectedOutcome(reaction) {
   return base.variants?.[reaction.variant]??null;
 }
 function currentScene(state) {
-  if(state.scene!=='reaction')return episodeScenes[state.scene];
+  if(state.scene!=='reaction'){
+    const scene=episodeScenes[state.scene];
+    const used=state.interviews?.[state.visit]?.used;
+    const previous=Array.isArray(used)?used.at(-1):null;
+    const bridge=interviewBridges[state.scene]?.find(entry=>entry.flag
+      ?Array.isArray(state.flags)&&state.flags.includes(entry.flag)
+      :entry.after===previous);
+    // The variant replaces one existing beat, preserving saved line positions.
+    return bridge?{...scene,lines:[bridge.line,...scene.lines.slice(1)]}:scene;
+  }
   const {site,node}=state.reaction;
   return {...episodeScenes[node??site],lines:selectedOutcome(state.reaction).lines,next:'result'};
 }
