@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const path=require('node:path');
 const source=file=>readFileSync(path.join(__dirname,'..',file),'utf8');
-const checkpoint='nightlight:mio-trial:2';
+const checkpoint='nightlight:mio-trial:3';
 
 function open({storage=new Map(),random=0}={}) {
   function element(){
@@ -27,7 +27,7 @@ function open({storage=new Map(),random=0}={}) {
   const stage=host.querySelector('.visual-novel'),panel=host.querySelector('.episode-panel');
   const ctx=vm.createContext({random,
     document:{querySelector:selector=>page.querySelector(selector)},
-    window:{scrollTo(){},matchMedia:()=>({matches:true})},
+    window:{scrollTo(){},confirm:()=>true,matchMedia:()=>({matches:true})},
     localStorage:{getItem:id=>storage.get(id)??null,setItem:(id,value)=>storage.set(id,value),removeItem:id=>storage.delete(id)},
   });
   vm.runInContext('Math.random=()=>random',ctx);
@@ -63,19 +63,45 @@ function cut(game,id) {
   game.throughScene();
 }
 
-test('direct draws are reproducible, unique within a hand, and can return used cards',()=>{
+test('direct draws keep unplayed cards, replace one slot, and exclude spent cards',()=>{
   const first=open(), second=open({random:0.99});
   reachMio(first);reachMio(second);
-  const hand=first.get('state.hands.mio');
+  const hand=first.get('state.interviews.mio.hand');
   assert.equal(hand.length,3);
   assert.equal(new Set(hand).size,3);
-  assert.notDeepEqual(hand,second.get('state.hands.mio'));
+  assert.notDeepEqual(hand,second.get('state.interviews.mio.hand'));
   assert.deepEqual(first.get("drawCards(['a','b','a'],3,()=>0.99)"),['b','a']);
   cut(first,'floor');
-  assert(first.get('state.hands.mio').includes('floor'));
-  cut(first,'floor');
-  assert.deepEqual(first.get('state.held'),['clasp']);
-  assert.match(first.status.textContent,/すでに捜査手帳/);
+  assert.equal(first.get('state.scene'),'mioTopic2');
+  assert.deepEqual(first.get('state.interviews.mio.hand'),['spoon',...hand.slice(1)]);
+  assert.deepEqual(first.get('state.interviews.mio.used'),['floor']);
+  assert.equal(first.get('state.interviews.mio.remaining'),2);
+  first.act('select:floor');first.act('play');
+  assert.equal(first.get('state.scene'),'mioTopic2');
+  first.act('exchange');
+  const exchanged=first.get('state.interviews.mio');
+  assert.equal(exchanged.exchanges,0);
+  assert.equal(exchanged.remaining,2);
+  assert.deepEqual(exchanged.hand,['spoon','sound','acting']);
+  first.act('exchange');
+  assert.deepEqual(first.get('state.interviews.mio'),exchanged);
+  cut(first,'sound');cut(first,'spoon');
+  assert(first.get('state.interviews.mio.complete'));
+  assert.equal(first.get('state.scene'),'mioClose');
+  assert.doesNotMatch(first.panel.innerHTML,/この札を切る/);
+  assert.match(first.panel.innerHTML,/放送室へ行く/);
+});
+
+test('a short scene pool can run out of cards and still close the interview',()=>{
+  const g=open();
+  g.run("investigationData.mio.candidates=['tea']");
+  reachMio(g);
+  assert.deepEqual(g.get('state.interviews.mio.hand'),['tea']);
+  g.act('exchange');
+  assert.equal(g.get('state.interviews.mio.exchanges'),1);
+  cut(g,'tea');
+  assert.deepEqual(g.get('state.interviews.mio.hand'),[]);
+  assert(g.get('state.interviews.mio.complete'));
 });
 
 test('first appearances pause the exact line and the notebook shows only introduced people and earned updates',()=>{
@@ -111,85 +137,137 @@ test('first appearances pause the exact line and the notebook shows only introdu
   assert.match(restored.overlay.innerHTML,/通報履歴を見せて/);
 });
 
-test('hand and current reaction survive reload without a draw or a duplicate reward',()=>{
+test('selected hand, consumption, and reaction position survive reload and repeated input',()=>{
   const g=open();
   reachMio(g);
-  const textBox=g.stage.querySelector('.speech-box p');
-  const before=textBox.textContent;
-  assert.equal(before,g.get('trialScenes.mio.lines.at(-1).text'));
+  assert.equal(g.stage.querySelector('.speech-box p').textContent,g.get('trialScenes.mio.lines.at(-1).text'));
+  assert.equal(g.stage.hidden,false);
   assert.match(g.panel.innerHTML,/class="card-emblem"/);
   g.act('exchange');
-  const hand=g.get('state.hands.mio');
+  const hand=g.get('state.interviews.mio.hand');
   assert.equal(hand.at(-1),'spoon');
   g.act('select:spoon');
   const restored=open({storage:g.storage,random:0.99});
-  assert.deepEqual(restored.get('state.hands.mio'),hand);
+  assert.deepEqual(restored.get('state.interviews.mio.hand'),hand);
   assert.equal(restored.get('state.selectedCard'),'spoon');
   restored.act('play');
-  assert.equal(restored.get('state.scene'),'reaction');
-  restored.act('advance');
-  const mid=open({storage:g.storage,random:0.99});
+  const used=restored.get('state.interviews.mio');
+  assert.deepEqual(used.hand,['floor','sound','confess']);
+  assert.deepEqual(used.used,['spoon']);
+  assert.doesNotMatch(restored.panel.innerHTML,/この札を切る/);
+  restored.act('play');restored.act('exchange');restored.act('select:floor');
+  assert.deepEqual(restored.get('state.interviews.mio'),used);
+  const immediate=open({storage:g.storage});
+  assert.equal(immediate.get('state.scene'),'reaction');
+  assert.deepEqual(immediate.get('state.interviews.mio'),used);
+  immediate.act('advance');
+  const mid=open({storage:g.storage,random:0});
   assert.equal(mid.get('state.at'),1);
-  assert.deepEqual(mid.get('state.hands.mio'),hand);
+  assert.deepEqual(mid.get('state.interviews.mio'),used);
   mid.throughScene();
   assert.deepEqual(mid.get('state.held'),['schedule']);
-  assert.equal(mid.get('state.attempts.mio'),1);
+  assert.equal(mid.get('state.scene'),'mioTopic2');
   assert.match(mid.status.textContent,/手帳に記録/);
-  assert.equal(mid.stage.querySelector('.speech-box p').textContent,mid.get("investigationData.mio.outcomes.spoon.lines.at(-1).text"));
+  assert.equal(mid.stage.querySelector('.speech-box p').textContent,mid.get('episodeScenes.mioTopic2.lines[0].text'));
 });
 
-test('a low-variation draw still allows solving the whole episode after missed and backfiring cards',()=>{
-  const g=open();
-  reachMio(g);
-  cut(g,'floor');
-  cut(g,'tea');
-  g.act('combine');
-  g.act('combine-file:clasp');g.act('combine-file:call');g.act('check');
-  assert.match(g.panel.innerHTML,/その二つだけでは/);
-  assert.deepEqual(g.get('state.hypotheses'),[]);
-  for(const id of ['spoon','sound']) {
-    g.act('review:'+id);
-    g.throughScene();
-  }
-  g.act('combine');g.act('combine-file:schedule');g.act('combine-file:cough');g.act('check');
-  assert.equal(g.get('state.scene'),'hypothesis');
-  const resumed=open({storage:g.storage});
-  assert.deepEqual(resumed.get('state.hypotheses'),['recording']);
-  resumed.throughScene();
-  assert.equal(resumed.get('state.scene'),'ren');
-  assert(resumed.get("state.seen.includes('ren')"));
-  cut(resumed,'floor');
-  assert.equal(resumed.get('investigationData.ren.outcomes.floor.type'),'miss');
-  assert.match(resumed.status.textContent,/新しい資料は得られなかった/);
-  assert(!resumed.get("state.held.includes('timer')"));
-  cut(resumed,'tea');
-  assert.equal(resumed.get('investigationData.ren.outcomes.tea.type'),'backfire');
-  assert.match(resumed.status.textContent,/別の聞き方を試せます/);
-  resumed.act('site:koga');resumed.throughScene();
-  assert(resumed.get("state.seen.includes('koga')"));
-  cut(resumed,'floor');
-  assert.equal(resumed.get('investigationData.koga.outcomes.floor.type'),'partial');
-  resumed.act('deduce');
-  resumed.act('answer:sound:choice:broadcast');resumed.act('answer:sound:file:schedule');
-  resumed.act('answer:person:choice:mio');resumed.act('answer:person:file:pin');resumed.act('submit');
-  assert.equal(resumed.get('state.view'),'deduce');
-  assert.match(resumed.panel.innerHTML,/放送室で、実際に/);
-  resumed.act('return-investigation');
-  resumed.act('site:ren');resumed.act('review:spoon');resumed.throughScene();
-  resumed.act('site:koga');resumed.act('review:confess');resumed.throughScene();
-  resumed.act('deduce');
-  resumed.act('answer:sound:file:timer');
-  resumed.act('answer:person:choice:koga');resumed.act('answer:person:file:admission');
-  resumed.act('submit');
+function move(game,site) {
+  game.act('site:'+site);
+  game.throughScene();
+  assert.equal(game.get('state.visit'),site);
+  assert(game.get(`state.seen.includes('${site}')`));
+}
+function solve(game,timeProof) {
+  game.act('deduce');
+  assert.equal(game.get('state.view'),'deduce');
+  game.act('answer:sound:choice:broadcast');game.act('answer:sound:file:'+timeProof);
+  game.act('answer:person:choice:koga');game.act('answer:person:file:admission');
+  game.act('submit');
   const visited=[];
-  for(let limit=0;limit<30&&resumed.get('state.view')==='read';limit++){
-    visited.push(resumed.get('state.scene'));resumed.act('advance');
+  for(let limit=0;limit<30&&game.get('state.view')==='read';limit++){
+    visited.push(game.get('state.scene'));game.act('advance');
   }
   assert(visited.includes('resolution'));
   assert(visited.includes('epilogue'));
-  assert.equal(resumed.get('state.view'),'end');
-  assert.match(resumed.panel.innerHTML,/仮エンディング/);
-  assert.equal(open({storage:resumed.storage}).get('state.view'),'end');
+  assert.equal(game.get('state.view'),'end');
+  assert.match(game.panel.innerHTML,/仮エンディング/);
+  assert.equal(open({storage:game.storage}).get('state.view'),'end');
+}
+
+test('normal play forms an optional hypothesis, resumes the combination, and solves the case',()=>{
+  const g=open();
+  reachMio(g);
+  g.act('site:ren');g.act('site:koga');g.act('deduce');
+  assert.equal(g.get('state.scene'),'mio');
+  cut(g,'floor');cut(g,'sound');cut(g,'spoon');
+  g.act('combine');
+  g.act('combine-file:clasp');g.act('combine-file:cough');g.act('check');
+  assert.match(g.panel.innerHTML,/新しい仮説を立てられなかった/);
+  assert.deepEqual(g.get('state.held'),['clasp','cough','schedule']);
+  g.act('combine-file:clasp');
+  const resumed=open({storage:g.storage});
+  assert.deepEqual(resumed.get('state.files'),['cough']);
+  resumed.act('combine-file:schedule');resumed.act('check');
+  assert.equal(resumed.get('state.scene'),'hypothesis');
+  const hypothesis=open({storage:g.storage});
+  assert.deepEqual(hypothesis.get('state.hypotheses'),['recording']);
+  hypothesis.throughScene();
+  assert.equal(hypothesis.get('state.scene'),'mioClose');
+  hypothesis.act('combine');hypothesis.act('check');
+  assert.deepEqual(hypothesis.get('state.hypotheses'),['recording']);
+  move(hypothesis,'ren');
+  cut(hypothesis,'floor');cut(hypothesis,'spoon');cut(hypothesis,'sound');
+  assert.equal(hypothesis.get("state.held.filter(id=>id==='schedule').length"),1);
+  assert(hypothesis.get("state.flags.includes('scheduleVerified')"));
+  hypothesis.act('combine');hypothesis.act('combine-file:splice');hypothesis.act('combine-file:schedule');hypothesis.act('check');
+  assert.deepEqual(hypothesis.get('state.proven'),['recording']);
+  hypothesis.run('Math.random=()=>0.99');
+  move(hypothesis,'koga');
+  cut(hypothesis,'confess');cut(hypothesis,'tea');cut(hypothesis,'sound');
+  assert.equal(hypothesis.get("state.held.filter(id=>id==='admission').length"),1);
+  assert.doesNotMatch(hypothesis.panel.innerHTML,/event:review/);
+  solve(hypothesis,'schedule');
+});
+
+test('poor draws and misses still progress; missing proofs unlock finite, resumable follow-ups',()=>{
+  const g=open();
+  reachMio(g);
+  assert(!g.get("state.interviews.mio.hand.includes('spoon')"));
+  g.act('event:reviewRecording');
+  assert.equal(g.get('state.scene'),'mio');
+  cut(g,'floor');cut(g,'tea');cut(g,'acting');
+  assert.deepEqual(g.get('state.hypotheses'),[]);
+  move(g,'ren');
+  cut(g,'floor');
+  assert.match(g.status.textContent,/新しい資料は得られなかった/);
+  assert.equal(g.get('state.interviews.ren.remaining'),2);
+  cut(g,'tea');
+  assert.match(g.status.textContent,/相手の手を止めてしまった/);
+  assert.deepEqual(g.get('state.interviews.ren.used'),['floor','tea']);
+  cut(g,'acting');
+  move(g,'koga');
+  cut(g,'floor');cut(g,'spoon');cut(g,'acting');
+  assert.match(g.panel.innerHTML,/event:reviewRecording/);
+  assert.match(g.panel.innerHTML,/event:reviewAdmission/);
+  g.act('deduce');
+  g.act('answer:sound:choice:broadcast');g.act('answer:sound:file:pin');
+  g.act('answer:person:choice:mio');g.act('answer:person:file:pin');g.act('submit');
+  assert.equal(g.get('state.view'),'deduce');
+  assert.match(g.panel.innerHTML,/放送室で、実際に/);
+  g.act('return-investigation');
+  const interviews=g.get('state.interviews');
+  g.act('event:reviewRecording');g.act('advance');
+  const resumed=open({storage:g.storage});
+  assert.equal(resumed.get('state.scene'),'renReview');
+  assert.equal(resumed.get('state.at'),1);
+  resumed.throughScene();
+  resumed.act('event:reviewRecording');
+  assert.equal(resumed.get('state.scene'),'kogaClose');
+  assert.deepEqual(resumed.get('state.events'),['reviewRecording']);
+  resumed.act('event:reviewAdmission');resumed.throughScene();
+  assert.deepEqual(resumed.get('state.interviews'),interviews);
+  assert.doesNotMatch(resumed.panel.innerHTML,/event:review/);
+  solve(resumed,'splice');
 });
 
 test('existing trial checkpoints resume on the same line or continue from the old demo ending',()=>{
@@ -203,4 +281,112 @@ test('existing trial checkpoints resume on the same line or continue from the ol
   assert.equal(other.get('state.scene'),'ren');
   assert.deepEqual(other.get('state.held'),['schedule','cough']);
   assert.deepEqual(other.get('state.hypotheses'),['recording']);
+});
+
+test('v2 deduce progress merges the old timer ID and keeps valid evidence selections',()=>{
+  const old='nightlight:mio-trial:2';
+  const checkpointData={
+    view:'deduce',scene:'koga',at:0,held:['timer','schedule','admission'],
+    seen:['shima','niina','mio','ren','koga'],attempts:{mio:1,ren:1,koga:1},
+    answers:{sound:{choice:'broadcast',file:'timer'}},
+  };
+  const g=open({storage:new Map([[old,JSON.stringify(checkpointData)]])});
+  assert.equal(g.get('state.view'),'deduce');
+  assert.deepEqual(g.get('state.held'),['schedule','admission']);
+  assert.equal(g.get('state.answers.sound.file'),'schedule');
+  assert(g.get("state.flags.includes('scheduleVerified')"));
+  assert(g.get('siteIds.every(site=>state.interviews[site].complete)'));
+  solve(g,'schedule');
+});
+
+test('a broken checkpoint is preserved until the player confirms reset',()=>{
+  const saved='{"view":"read","scene":"missing","at":0}';
+  const g=open({storage:new Map([[checkpoint,saved]])});
+  assert.match(g.panel.innerHTML,/保存データを再開できません/);
+  g.act('start');
+  assert.equal(g.storage.get(checkpoint),saved);
+  g.act('clear-save');
+  assert(!g.storage.has(checkpoint));
+  reachMio(g);
+});
+
+test('scenario cards, nodes, evidence, people, and progression references are valid',()=>{
+  const g=open();
+  const data=g.get('({actionCards,characters,episodeFiles,testimonyIds,episodeScenes,investigationData,'+
+    'interviewRules,interviewFlow,investigationEvents,investigationRoutes,hypothesisRecipes,finalDeduction})');
+  const node=id=>assert(Object.hasOwn(data.episodeScenes,id),`unknown node ${id}`);
+  const file=id=>assert(Object.hasOwn(data.episodeFiles,id),`unknown file ${id}`);
+  const hypothesis=id=>assert(Object.hasOwn(data.hypothesisRecipes,id),`unknown hypothesis ${id}`);
+  const site=id=>assert(Object.hasOwn(data.investigationData,id),`unknown interview ${id}`);
+  const person=id=>assert(Object.hasOwn(data.characters,id),`unknown person ${id}`);
+  const card=id=>assert(Object.hasOwn(data.actionCards,id),`unknown card ${id}`);
+  const transition=id=>{
+    if(!['ticket','cards','complete-interview','resume-investigation','end'].includes(id))node(id);
+  };
+  function effects(value={}){
+    (value.files??[]).forEach(file);
+    [...(value.hypotheses??[]),...(value.proven??[])].forEach(hypothesis);
+  }
+  function requirements(value={}){
+    effects(value);
+    (value.completed??[]).forEach(site);
+  }
+  function outcome(value){
+    assert(['effective','partial','miss','backfire'].includes(value.type));
+    assert(value.lines.length);
+    value.lines.filter(line=>!['thought','radio'].includes(line.voice)).forEach(line=>person(line.voice));
+    effects(value);
+    if(value.next)node(value.next);
+  }
+  for(const [id,scene] of Object.entries(data.episodeScenes)){
+    person(scene.partner);
+    assert(scene.lines.length,id);
+    scene.lines.filter(line=>!['thought','radio'].includes(line.voice)).forEach(line=>person(line.voice));
+    if(scene.site)site(scene.site);
+    transition(scene.next);
+    for(const [cardId,result] of Object.entries(scene.outcomes??{})){card(cardId);outcome(result)}
+    for(const cardId of scene.candidates??[]){
+      card(cardId);
+      assert(data.investigationData[scene.site??id]?.outcomes[cardId],`missing default outcome for ${id}:${cardId}`);
+    }
+    effects(scene.effects);
+    for(const branch of scene.branches??[]){requirements(branch.requires);transition(branch.next)}
+  }
+  for(const [id,interview] of Object.entries(data.investigationData)){
+    node(id);
+    const flow=data.interviewFlow[id];
+    assert(flow.topics.length>=({ ...data.interviewRules,...interview.rules }).actions-1);
+    for(const next of [...flow.topics,flow.close]){
+      node(next);
+      assert.equal(data.episodeScenes[next].site,id);
+    }
+    for(const [id,result] of Object.entries(interview.outcomes)){card(id);outcome(result)}
+    for(const cardId of interview.candidates??[]){card(cardId);assert(interview.outcomes[cardId])}
+  }
+  for(const {to,from,requires} of data.investigationRoutes){from.forEach(site);site(to);requirements(requires)}
+  data.testimonyIds.forEach(file);
+  for(const {recipes} of Object.values(data.hypothesisRecipes)){
+    for(const recipe of recipes){
+      effects(recipe);effects(recipe.effects);requirements(recipe.requires);
+      (recipe.from??[]).forEach(site);
+      (recipe.testimony??[]).forEach(id=>assert(data.testimonyIds.includes(id)));
+      if(recipe.scene)node(recipe.scene);
+    }
+  }
+  const final=data.finalDeduction;
+  node(final.scene);requirements(final.requires);effects(final.effects);
+  for(const question of final.questions){
+    assert(question.choices.some(([id])=>id===question.answer));
+    question.proofs.forEach(file);
+    (question.hypothesisProofs??[]).forEach(hypothesis);
+    Object.values(question.proofRequires??{}).forEach(requirements);
+  }
+  for(const event of Object.values(data.investigationEvents)){
+    node(event.scene);requirements(event.requires);(event.from??[]).forEach(site);
+    if(event.missingProof){
+      const question=final.questions.find(q=>q.id===event.missingProof);
+      assert(question);
+      assert(data.episodeScenes[event.scene].effects.files.some(id=>question.proofs.includes(id)));
+    }
+  }
 });

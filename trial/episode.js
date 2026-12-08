@@ -2,12 +2,12 @@
 // The continuation, evidence, deduction and ending below are provisional references
 // to the existing main case. Replace this file when the official script is ready.
 const L=line('ren'), K=line('koga');
-const result=(type,lines,files=[])=>({type,lines,files});
+const result=(type,lines,files=[],transition={})=>({type,lines,files,...transition});
 const provisionalScene=(...args)=>({...scene(...args),provisional:true});
 const episodeScenes={
   ...trialScenes,
   hypothesis,
-  followup:{...followup,next:'ren'},
+  followup:{...followup,next:'resume-investigation'},
   ren:provisionalScene('二階の放送室','radio','ren',[
     I('二階の放送室へ上がった。放送卓の灯りがひとつだけ点いている。'),
     I('放送卓には「触る前に蓮を呼ぶこと」の付箋。その下に小さく「蓮も説明書を読むこと」。'),
@@ -16,7 +16,7 @@ const episodeScenes={
     L('信用されてない機能もある。主に録音。'),
     L('九時十五分は電器屋。放送なら予約しとけば俺抜きでも始まるよ。'),
     S('何が流れたか、ここで確かめられる？',{expression:'serious'}),
-  ],'cards'),
+  ],'renCurse'),
   koga:provisionalScene('向かいの花屋','florist','koga',[
     I('放送室を出て、夜灯の向かいの花屋へ渡った。'),
     I('志乃がガーベラを一本包んで、またほどいた。'),
@@ -24,7 +24,7 @@ const episodeScenes={
     N('夜灯のお冷や、たまに一個足りないの、そのせいか。',{expression:'surprised'}),
     K('九時十五分なら、ここで一人。スピーカーの音は聞こえたわ。あの録音、まだあったのね。'),
     S('志乃さん、あれを前にも聞いたことが？',{expression:'serious'}),
-  ],'cards'),
+  ],'kogaCurse'),
   resolution:provisionalScene('青い缶','cafe','koga',[
     N('手帳の一行目、埋まりました。九時十五分に鳴ったのは、放送のスピーカー。',{expression:'idea'}),
     S('じゃあ、店で何が起きたかは別に確かめよう。',{expression:'serious'}),
@@ -53,7 +53,6 @@ const investigationData={
       acting:result('partial',mioCardDialogue.acting,['sight']),
       confess:result('partial',mioCardDialogue.confess,['key']),
     },
-    review:{sound:'澪に咳の音を聞く',spoon:'放送係の控えを探す'},
   },
   ren:{
     label:'放送室へ', prompt:'放送室で何を調べる？',
@@ -79,7 +78,7 @@ const investigationData={
         I('卓の陰にある紙の時刻を、スプーンに映して指さした。'),
         L('それ、横から引けば取れるよ。リールＢ、自動再生。控え、持ってって。'),
         N('先生、今度は数字、裏返ってないです。',{expression:'idea'}),
-      ],['timer']),
+      ],['schedule'],{flags:['scheduleVerified']}),
       acting:result('miss',[
         S('放送係がここから立ったとして……。'),
         L('待って。予約なら、この椅子に誰もいなくていい。'),
@@ -92,7 +91,6 @@ const investigationData={
         L('だった、にすんなよ。まだ渡せるだろ。'),
       ],['debt']),
     },
-    review:{spoon:'予約再生の記録を確認する',sound:'原盤と街頭録音を聞き比べる'},
   },
   koga:{
     label:'花屋へ', prompt:'志乃にどう聞く？',
@@ -131,22 +129,55 @@ const investigationData={
         K('缶を引っ張ってた。マスターは蓋を持ったまま倒れた。私です。'),
       ],['admission']),
     },
-    review:{confess:'缶を見たときの話を聞く'},
   },
 };
 
-// Progress rules live next to the routes so the scenario can change their order.
+// These short connections are provisional. Each card turn advances to a new topic or to the closing dialogue.
+const interviewRules={handSize:3,actions:3,exchanges:1};
+const interviewFlow={
+  mio:{topics:['mioTopic2','mioTopic3'],close:'mioClose'},
+  ren:{topics:['renTopic2','renTopic3'],close:'renClose'},
+  koga:{topics:['kogaTopic2','kogaTopic3'],close:'kogaClose'},
+};
+function interviewNode(site,title,lines,next){
+  const {background,partner}=episodeScenes[site];
+  return {...provisionalScene(title,background,partner,lines,next),site};
+}
+Object.assign(episodeScenes,{
+  renCurse:interviewNode('ren','放送卓の前で',[I('手帳の横で、札が一枚せり上がった。')],'cards'),
+  kogaCurse:interviewNode('koga','花屋の作業台',[I('包み紙の音に重なるように、手元で札が鳴った。')],'cards'),
+  mioTopic2:interviewNode('mio','澪の聞き込み・放送の前後',[S('今度は、放送の前後を分けて考えよう。',{expression:'serious'})],'cards'),
+  mioTopic3:interviewNode('mio','澪の聞き込み・店内の確認',[N('先生、席を立つ前に、あと一つだけ確かめましょう。')],'cards'),
+  mioClose:interviewNode('mio','澪の聞き込みを終える',[S('ありがとう、澪ちゃん。今の話は手帳に残しておく。')],'complete-interview'),
+  renTopic2:interviewNode('ren','蓮の聞き込み・放送卓',[S('放送卓のことも、もう少し聞かせてくれ。')],'cards'),
+  renTopic3:interviewNode('ren','蓮の聞き込み・残った記録',[N('先生、残っている記録も見ておきましょう。')],'cards'),
+  renClose:interviewNode('ren','蓮の聞き込みを終える',[S('蓮くん、ありがとう。次は向かいで話を聞いてくる。')],'complete-interview'),
+  kogaTopic2:interviewNode('koga','志乃の聞き込み・放送の前後',[S('放送の前のことも、聞いていいですか。')],'cards'),
+  kogaTopic3:interviewNode('koga','志乃の聞き込み・店でのこと',[N('先生、手帳に書くこと、あと一つ確認しますか？')],'cards'),
+  kogaClose:interviewNode('koga','志乃の聞き込みを終える',[S('ありがとうございます。ここまでの話を一度、整理します。')],'complete-interview'),
+  renReview:{...interviewNode('ren','再調査・再生された音',[
+    N('蓮さん、街頭で聞いた音と、ここの原盤を聞き比べてもいいですか？'),
+    ...investigationData.ren.outcomes.sound.lines.slice(1),
+  ],'resume-investigation'),effects:{files:['splice']}},
+  kogaReview:{...interviewNode('koga','再調査・缶を引いたとき',[
+    S('志乃さん、缶を引いたときのことを確認させてください。',{expression:'serious'}),
+    ...investigationData.koga.outcomes.confess.lines.slice(1),
+  ],'resume-investigation'),effects:{files:['admission']}},
+});
+
 const investigationRoutes=[
-  {from:['ren'],to:'koga',requiresAttempts:['ren'],untilAttempt:'koga',label:'花屋へ行く'},
-  ...Object.keys(investigationData).map(to=>({
-    from:Object.keys(investigationData).filter(site=>site!==to),to,requiresAttempts:['koga'],
-    label:`${investigationData[to].label}（再調査）`,
-  })),
+  {from:['mio'],to:'ren',requires:{completed:['mio']},label:'放送室へ行く'},
+  {from:['ren'],to:'koga',requires:{completed:['ren']},label:'花屋へ行く'},
 ];
+const investigationEvents={
+  reviewRecording:{label:'放送室で原盤と街頭録音を聞き比べる',scene:'renReview',missingProof:'sound'},
+  reviewAdmission:{label:'花屋で缶を引いたときの話を聞く',scene:'kogaReview',missingProof:'person'},
+};
 const finalDeduction={
-  availableAfter:['koga'],
+  requires:{completed:['mio','ren','koga']},
   questions:[
-    {id:'sound',prompt:'街頭で聞いた金属音は？',choices:[['live','その場の事故がマイクに入った'],['broadcast','録音が放送で流れた']],answer:'broadcast',proofs:['timer','splice'],
+    {id:'sound',prompt:'街頭で聞いた金属音は？',choices:[['live','その場の事故がマイクに入った'],['broadcast','録音が放送で流れた']],answer:'broadcast',proofs:['schedule','splice'],
+     proofRequires:{schedule:{flags:['scheduleVerified']}},
      retry:'放送室で、実際に再生されたものが分かる資料を確認しよう。'},
     {id:'person',prompt:'缶を引いたのは？',choices:[['mio','水瀬 澪'],['ren','久世 蓮'],['koga','古賀 志乃']],answer:'koga',proofs:['admission'],
      retry:'缶を引いたときの行動を裏づける話を、もう一度確かめよう。'},

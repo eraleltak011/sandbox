@@ -9,13 +9,18 @@ const mioFiles={
 
 const episodeFiles={
   ...mioFiles,
-  timer:['予約放送の控え','放送卓に残った予約記録。再生元はリールＢ。'],
   splice:['放送原盤の継ぎ目','原盤と街頭録音は、金属音の最後で同じように音が欠ける。'],
   debt:['千円の借用書','蓮がマスターから借りた千円は、放送機のヒューズ代だった。'],
   pin:['花鋏の革帯','志乃の革帯には半月形の金具が付いている。'],
   tape:['缶の古いラベル','去年の試し録りに咳と缶の蓋の音が入っていたという記録。'],
   admission:['志乃の言い直し','志乃は、マスターと二人でいたときに缶を引いたと話した。'],
 };
+const testimonyIds=['cough','sight','call','key','admission'];
+const fileKind=id=>testimonyIds.includes(id)?'証言':'証拠';
+
 const hypothesisRecipes={
-  recording:{files:['schedule','cough'],label:'衝突音は録音だった？',scene:'hypothesis'},
+  recording:{label:'衝突音は録音だった？',recipes:[
+    {files:['schedule'],testimony:['cough'],from:['mio'],requires:{completed:['mio']},scene:'hypothesis'},
+    {files:['schedule','splice'],from:['ren','koga'],requires:{completed:['ren']},proves:true},
+  ]},
 };

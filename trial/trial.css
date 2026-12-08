@@ -12,6 +12,7 @@
 .episode-status:empty {margin:0;padding:0;border:0}
 .investigation .card-hand {margin-top:0}
 .episode-panel[data-mode="investigate"] {animation:deal-in 200ms ease-out}
+.card-hand-heading {flex-wrap:wrap}
 .card-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .investigation>nav,.investigation>.options {margin-top:14px}
 .review,.combine-panel,.deduction-panel,.episode-end {margin-top:14px;padding:10px 14px;border:1px solid #735d47;border-radius:6px}
@@ -35,7 +36,10 @@
   #stage .scene-stage {max-height:34svh}
   .reader-controls {gap:5px}
   .reader-controls .secondary {padding:8px 7px;font-size:12px;min-height:44px}
-  .investigation .action {min-height:180px}
+  .investigation .action {min-height:148px}
+  .investigation .card-emblem {min-height:26px}
+  .investigation .card-emblem>span {width:24px;height:24px;font-size:16px}
+  .investigation .card-hint {font-size:12px}
   .investigation .card-hand-heading h2 {font-size:clamp(15px,4.5vw,21px)}
   .profile {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .profile-image img {height:min(32vh,230px)}

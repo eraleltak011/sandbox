@@ -1,94 +1,198 @@
-const saveId='nightlight:mio-trial:2';
+const saveId='nightlight:mio-trial:3';
+const previousSaveId='nightlight:mio-trial:2';
 const legacySaveId='nightlight:mio-trial:1';
+const saveIds=[saveId,previousSaveId,legacySaveId];
 const legacyCards=['floor','sound','tea','spoon','acting','confess'];
 const siteIds=Object.keys(investigationData);
 const views=['title','read','ticket','investigate','deduce','end'];
 const fresh=()=>({
-  view:'title',scene:null,at:0,seen:[],held:[],hypotheses:[],hands:{},attempts:{},
-  reaction:null,selectedCard:null,combining:false,files:[],answers:{},notice:null,
+  view:'title',scene:null,at:0,seen:[],held:[],hypotheses:[],proven:[],flags:[],events:[],
+  interviews:{},reaction:null,selectedCard:null,combining:false,files:[],answers:{},
+  notice:null,visit:null,event:null,returnTo:null,
 });
 
 function isScene(id) {return Object.hasOwn(episodeScenes,id)}
 function isSite(id) {return Object.hasOwn(investigationData,id)}
 function hasFile(id) {return Object.hasOwn(episodeFiles,id)}
-function reactionOutcome(reaction) {
-  return isSite(reaction?.site)&&Object.hasOwn(investigationData[reaction.site].outcomes,reaction.card)
-    ? investigationData[reaction.site].outcomes[reaction.card] : null;
+function hasHypothesis(id) {return Object.hasOwn(hypothesisRecipes,id)}
+function canonicalFile(id) {return id==='timer'?'schedule':id}
+function rulesFor(site) {return {...interviewRules,...investigationData[site].rules}}
+function candidatesFor(site,node) {
+  const data=investigationData[site];
+  return episodeScenes[node]?.candidates??data.candidates??Object.keys(data.outcomes);
+}
+function cardOutcome(site,card,node) {
+  if(!isSite(site))return null;
+  return episodeScenes[node]?.outcomes?.[card]??investigationData[site].outcomes[card]??null;
 }
 function currentScene(state) {
   if(state.scene!=='reaction')return episodeScenes[state.scene];
-  const {site}=state.reaction;
-  const room=episodeScenes[site];
-  return {...room,lines:reactionOutcome(state.reaction).lines,next:'result'};
+  const {site,card,node}=state.reaction;
+  return {...episodeScenes[node??site],lines:cardOutcome(site,card,node).lines,next:'result'};
 }
 function lastLine(id) {return episodeScenes[id].lines.length-1}
 function keysFrom(values,isValid) {
   return Array.isArray(values)?[...new Set(values.filter(isValid))]:[];
 }
-function validHand(site,hand) {
-  const eligible=Object.keys(investigationData[site].outcomes);
-  return Array.isArray(hand)&&hand.length===Math.min(eligible.length,3)&&
-    new Set(hand).size===hand.length&&hand.every(id=>eligible.includes(id));
+function availableCards(site,node,session) {
+  return candidatesFor(site,node).filter(id=>!session.hand.includes(id)&&!session.used.includes(id));
+}
+function newInterview(site,node,random=Math.random) {
+  const {handSize,actions,exchanges}=rulesFor(site);
+  return {node,hand:drawCards(candidatesFor(site,node),handSize,random),used:[],remaining:actions,exchanges,complete:false};
+}
+function useCard(state,card,random=Math.random) {
+  const site=state.visit, session=state.interviews[site];
+  if(state.view!=='investigate'||!session||session.complete||!session.remaining||!session.hand.includes(card))return false;
+  const index=session.hand.indexOf(card);
+  session.used.push(card);
+  session.remaining--;
+  const [replacement]=drawCards(availableCards(site,session.node,session),1,random);
+  session.hand.splice(index,1,...(replacement?[replacement]:[]));
+  Object.assign(state,{view:'read',scene:'reaction',at:0,reaction:{site,card,node:session.node},
+    selectedCard:null,notice:null});
+  return true;
+}
+function exchangeCard(state,random=Math.random) {
+  const site=state.visit, session=state.interviews[site];
+  if(state.view!=='investigate'||!session?.exchanges||session.complete||!session.remaining||!session.hand.length)return false;
+  const [replacement]=drawCards(availableCards(site,session.node,session),1,random);
+  if(!replacement)return false;
+  if(state.selectedCard===session.hand.at(-1))state.selectedCard=null;
+  session.hand[session.hand.length-1]=replacement;
+  session.exchanges--;
+  return true;
+}
+function requirementsMet(state,conditions={}) {
+  return (conditions.files??[]).every(id=>state.held.includes(id))&&
+    (conditions.hypotheses??[]).every(id=>state.hypotheses.includes(id))&&
+    (conditions.proven??[]).every(id=>state.proven.includes(id))&&
+    (conditions.flags??[]).every(id=>state.flags.includes(id))&&
+    (conditions.completed??[]).every(site=>state.interviews[site]?.complete);
+}
+function applyEffects(state,effects={}) {
+  const files=(effects.files??[]).filter(id=>!state.held.includes(id));
+  state.held=keysFrom([...state.held,...files],hasFile);
+  state.hypotheses=keysFrom([...state.hypotheses,...(effects.hypotheses??[])],hasHypothesis);
+  state.proven=keysFrom([...state.proven,...(effects.proven??[])],id=>state.hypotheses.includes(id));
+  state.flags=keysFrom([...state.flags,...(effects.flags??[])],id=>typeof id==='string');
+  return [...new Set(files)];
 }
 function normalizeCheckpoint(raw) {
-  if(!raw||!views.includes(raw.view))return null;
+  if(!raw||!views.includes(raw.view)||raw.view==='title')return null;
   const state={...fresh(),...raw};
-  if(state.view!=='title'&&(!isScene(state.scene)&&!(state.scene==='reaction'&&state.view==='read'&&reactionOutcome(state.reaction))))return null;
-  if(state.view!=='title'&&(!Number.isInteger(state.at)||state.at<0||state.at>=currentScene(state).lines.length))return null;
-  if(['investigate','deduce'].includes(state.view)&&!isSite(state.scene))return null;
-  state.seen=keysFrom(raw.seen,id=>Object.hasOwn(characters,id));
-  state.held=keysFrom(raw.held,hasFile);
-  state.hypotheses=keysFrom(raw.hypotheses,id=>Object.hasOwn(hypothesisRecipes,id));
-  state.hands=Object.fromEntries(siteIds.filter(site=>validHand(site,raw.hands?.[site])).map(site=>[site,raw.hands[site]]));
-  state.attempts=Object.fromEntries(siteIds.filter(site=>Number.isInteger(raw.attempts?.[site])&&raw.attempts[site]>0).map(site=>[site,raw.attempts[site]]));
-  if(state.view==='investigate'&&!state.hands[state.scene]){
-    state.hands[state.scene]=drawCards(Object.keys(investigationData[state.scene].outcomes));
+  const reaction=state.reaction;
+  if(state.scene==='reaction'){
+    if(state.view!=='read'||!cardOutcome(reaction?.site,reaction?.card,reaction?.node))return null;
+  }else if(!isScene(state.scene))return null;
+  if(state.returnTo!==null&&(!isScene(state.returnTo)||state.view!=='read'))return null;
+  if(state.event!==null&&(!state.returnTo||!Object.hasOwn(investigationEvents,state.event)))return null;
+  if(currentScene(state).next==='resume-investigation'&&!state.returnTo)return null;
+  if(!Number.isInteger(state.at)||state.at<0||state.at>=currentScene(state).lines.length)return null;
+  if(!state.interviews||typeof state.interviews!=='object')return null;
+  for(const site of siteIds){
+    const session=state.interviews?.[site];
+    if(!session)continue;
+    const {actions,handSize,exchanges}=rulesFor(site);
+    const validCard=id=>Boolean(cardOutcome(site,id,session.node));
+    const validHand=keysFrom(session.hand,validCard), used=keysFrom(session.used,validCard);
+    if(!isScene(session.node)||(episodeScenes[session.node].site??session.node)!==site||
+      !Array.isArray(session.hand)||validHand.length!==session.hand.length||validHand.length>handSize||
+      !Array.isArray(session.used)||used.length!==session.used.length||validHand.some(id=>used.includes(id))||
+      !Number.isInteger(session.remaining)||session.remaining<0||session.remaining>actions||
+      !Number.isInteger(session.exchanges)||session.exchanges<0||session.exchanges>exchanges||
+      typeof session.complete!=='boolean')return null;
   }
-  if(state.view!=='investigate'||!state.hands[state.scene]?.includes(state.selectedCard))state.selectedCard=null;
-  state.files=keysFrom(raw.files,id=>state.held.includes(id)).slice(0,2);
-  state.combining=raw.combining===true;
+  if(['investigate','deduce'].includes(state.view)&&!state.interviews?.[state.visit])return null;
+  if(state.scene==='reaction'&&(state.visit!==reaction.site||!state.interviews[reaction.site]?.used.includes(reaction.card)))return null;
+  if(currentScene(state).next==='complete-interview'&&!state.interviews[state.visit])return null;
+  if(state.view==='deduce'&&!requirementsMet(state,finalDeduction.requires))return null;
+  state.seen=keysFrom(raw.seen,id=>Object.hasOwn(characters,id));
+  state.held=keysFrom(raw.held?.map(canonicalFile),hasFile);
+  state.hypotheses=keysFrom(raw.hypotheses,hasHypothesis);
+  state.proven=keysFrom(raw.proven,id=>state.hypotheses.includes(id));
+  state.flags=keysFrom(raw.flags,id=>typeof id==='string');
+  state.events=keysFrom(raw.events,id=>Object.hasOwn(investigationEvents,id));
+  state.files=keysFrom(raw.files,id=>state.held.includes(id)||state.hypotheses.includes(id));
+  state.combining=state.view==='investigate'&&raw.combining===true;
+  state.notice=raw.notice?{type:raw.notice.type,
+    files:keysFrom(raw.notice.files,id=>state.held.includes(id)||state.hypotheses.includes(id))}:null;
+  if(state.view!=='investigate'||!state.interviews[state.visit]?.hand.includes(state.selectedCard))state.selectedCard=null;
   state.answers=Object.fromEntries(finalDeduction.questions.map(question=>{
-    const answer=raw.answers?.[question.id];
+    const answer=raw.answers?.[question.id], file=canonicalFile(answer?.file);
     return [question.id,{choice:question.choices.some(([id])=>id===answer?.choice)?answer.choice:null,
-      file:state.held.includes(answer?.file)?answer.file:null}];
+      file:state.held.includes(file)||(question.hypothesisProofs?.length&&state.hypotheses.includes(file))?file:null}];
   }));
-  const notice=raw.notice;
-  state.notice=reactionOutcome(notice)?{site:notice.site,card:notice.card,files:keysFrom(notice.files,id=>state.held.includes(id))}:null;
   return state;
 }
 function migrateTrial(raw) {
-  if(!raw||typeof raw.view!=='string'||raw.view==='title')return null;
-  const state={...fresh(),held:keysFrom(raw.held,id=>Object.hasOwn(mioFiles,id))};
+  if(!raw||typeof raw.view!=='string')return null;
+  const state={...fresh(),...raw,interviews:{},held:keysFrom(raw.held?.map(canonicalFile),hasFile)};
   if(raw.hypothesis===true)state.hypotheses=['recording'];
   const index=/^card([0-5])$/.exec(raw.view)?.[1];
   if(index!==undefined){
-    Object.assign(state,{view:'read',scene:'reaction',reaction:{site:'mio',card:legacyCards[Number(index)]},at:raw.at});
+    Object.assign(state,{view:'read',scene:'reaction',reaction:{site:'mio',card:legacyCards[Number(index)],node:'mio'}});
   }else if(isScene(raw.view)){
-    Object.assign(state,{view:'read',scene:raw.view,at:raw.at});
-  }else if(raw.view==='ticket'){
-    Object.assign(state,{view:'ticket',scene:'office',at:lastLine('office')});
-  }else if(raw.view==='end'&&raw.hypothesis===true){
-    Object.assign(state,{view:'read',scene:'ren'});
-  }else if(['cards','reward','combine','end'].includes(raw.view)){
-    const oldHand=keysFrom(raw.order,index=>Number.isInteger(index)&&legacyCards[index]!==undefined)
-      .filter(index=>!investigationData.mio.outcomes[legacyCards[index]].files.some(id=>state.held.includes(id)))
-      .slice(0,3).map(index=>legacyCards[index]);
-    if(validHand('mio',oldHand))state.hands.mio=oldHand;
-    if(state.held.length)state.attempts.mio=state.held.length;
+    Object.assign(state,{view:'read',scene:raw.view});
+  }else if(raw.view==='ticket'&&!isScene(raw.scene)){
+    Object.assign(state,{scene:'office',at:lastLine('office')});
+  }else if(raw.view==='end'&&!isScene(raw.scene)&&raw.hypothesis===true){
+    Object.assign(state,{view:'read',scene:'ren',at:0});
+  }else if(['cards','reward','combine','end'].includes(raw.view)&&!isScene(raw.scene)){
     Object.assign(state,{view:'investigate',scene:'mio',at:lastLine('mio'),combining:raw.view==='combine'});
-  }else return null;
-  const oldScene=currentScene(state);
-  const earlier=['office','ticketLeft','ticketRight','street'];
-  const shown=earlier.includes(state.scene)
-    ? oldScene.lines.slice(0,state.at).map(line=>line.voice==='thought'?'shima':line.voice)
-    : ['shima','niina','mio'];
-  state.seen=keysFrom(shown,id=>Object.hasOwn(characters,id));
+  }
+  const site=state.reaction?.site??(isSite(state.scene)?state.scene:
+    ['hypothesis','followup'].includes(state.scene)?'mio':null);
+  const cutoff=['resolution','epilogue'].includes(state.scene)?siteIds.length:siteIds.indexOf(site);
+  for(const [position,id] of siteIds.entries()){
+    const visited=raw.attempts?.[id]>0;
+    if(position>cutoff&&!visited)continue;
+    const {actions,handSize,exchanges}=rulesFor(id);
+    const inReaction=state.scene==='reaction'&&site===id;
+    if(position===cutoff&&state.view==='read'&&state.scene===id&&!visited&&!raw.hands?.[id])continue;
+    const inferred=keysFrom(state.held.flatMap(file=>
+      Object.keys(investigationData[id].outcomes).filter(card=>cardOutcome(id,card,id).files.includes(file))
+        .slice(0,1)),card=>cardOutcome(id,card,id));
+    const known=inReaction?[state.reaction.card]:raw.notice?.site===id?[raw.notice.card]:[];
+    const used=keysFrom([...known,...inferred],card=>cardOutcome(id,card,id)).slice(0,actions);
+    const attempts=Math.max(raw.attempts?.[id]??0,used.length);
+    const complete=position!==cutoff||state.view==='deduce'||(!inReaction&&
+      (Boolean(raw.attempts?.koga)||['hypothesis','followup'].includes(state.scene)));
+    const savedHand=raw.hands?.[id]??(id==='mio'&&Array.isArray(raw.order)?raw.order.map(i=>legacyCards[i]):[]);
+    const hand=keysFrom(savedHand,card=>cardOutcome(id,card,id)&&!used.includes(card)).slice(0,handSize);
+    if(!complete){
+      hand.push(...drawCards(candidatesFor(id,id).filter(card=>!used.includes(card)&&!hand.includes(card)),
+        handSize-hand.length,()=>0));
+    }
+    state.interviews[id]={node:complete?interviewFlow[id].close:id,hand,used,
+      remaining:complete?0:Math.max(inReaction?0:1,actions-attempts),
+      exchanges:attempts?0:exchanges,complete};
+  }
+  // Former builds unlocked visits before the interview ended. Preserve the visit already reached.
+  state.visit=site;
+  if(state.reaction)state.reaction.node??=site;
+  if(['hypothesis','followup'].includes(state.scene))state.returnTo=interviewFlow.mio.close;
+  if(state.view==='deduce'&&!requirementsMet(state,finalDeduction.requires))state.view='investigate';
+  if(!raw.seen){
+    const early=['office','ticketLeft','ticketRight','street'];
+    state.seen=early.includes(state.scene)?keysFrom(currentScene(state).lines.slice(0,state.at)
+      .map(line=>line.voice==='thought'?'shima':line.voice),id=>Object.hasOwn(characters,id)):['shima','niina','mio'];
+  }
+  if(raw.held?.includes('timer'))state.flags=['scheduleVerified'];
+  state.notice=null;
   return normalizeCheckpoint(state);
 }
 function readCheckpoint() {
-  try{
-    const saved=localStorage.getItem(saveId);
-    if(saved)return normalizeCheckpoint(JSON.parse(saved));
-    return migrateTrial(JSON.parse(localStorage.getItem(legacySaveId)));
-  }catch{return null}
+  for(const id of saveIds){
+    let saved;
+    try{saved=localStorage.getItem(id)}catch{return {state:fresh(),incompatible:false}}
+    if(!saved)continue;
+    try{
+      const raw=JSON.parse(saved);
+      const state=id===saveId?normalizeCheckpoint(raw):migrateTrial(raw);
+      if(state)return {state,incompatible:false};
+    }catch{}
+    return {state:fresh(),incompatible:true};
+  }
+  return {state:fresh(),incompatible:false};
 }
