@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const a=require('node:assert/strict');
 const story=require('../prize/story');
+const guide=require('../prize/guides');
 const {fresh,clean,actions,reduce,saveKey}=require('../prize/state');
 const snap=x=>clean(JSON.parse(JSON.stringify(x)));
 function drain(st){for(let i=0;st.scene;i++){a.ok(i<90);st=reduce(st,'advance');}return st;}
@@ -160,7 +161,7 @@ test('both tickets give a departure cue that fits the route that is actually ava
     while(st.scene.startsWith('ticket')&&!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
     a.equal(st.scene,planned?'ticketGoKnown':'ticketGoPlan');
     a.match(story.scenes[st.scene][0].text,/福引きに行きましょう/);
-    a.match(story.scenes[st.scene][0].text,planned?/移動/:/今日の予定について/);
+    a.match(guide({st,lines:story.scenes[st.scene]}),planned?/移動/:/今日の予定について/);
     st=drain(st);
     a.equal(actions(st,'move').some(x=>x.id==='travel:plaza'&&!x.disabled),planned);
   }
