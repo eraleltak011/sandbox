@@ -1,0 +1,27 @@
+.stage-prop{position:absolute;z-index:2;left:50%;bottom:5%;transform:translateX(-50%);width:clamp(6.5rem,22%,9.5rem);border-color:#b08c5d;border-radius:.6rem;padding:.3rem;background:#1f1c19ee;box-shadow:0 .3rem .8rem #130f0c99;text-align:center}
+.stage-prop:hover{background:#3b3023}
+.stage-prop img{display:block;width:100%;height:clamp(3.2rem,8.7vh,5.35rem);object-fit:contain;margin:0 auto .12rem}
+.stage-prop span{display:block;font-size:.69rem;line-height:1.2;color:#fff2d8}
+.stage-prop span::after{content:' ⊕';color:var(--gold)}
+#prop-dialog{color:var(--paper);background:#252322;border:1px solid #ac8c5e;border-radius:1rem;padding:1rem;width:min(32rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;box-shadow:0 1rem 2.5rem #0009}
+#prop-dialog::backdrop{background:#100c09df}
+.prop-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.prop-heading h2{font-size:1.05rem;color:var(--gold);margin:.2rem 0}
+.prop-heading form{margin:0;flex:none}
+#prop-large{display:block;width:100%;height:min(47dvh,24rem);object-fit:contain;object-position:center;margin-top:.7rem;background:#151516;border-radius:.55rem}
+#prop-description{line-height:1.7;margin:.7rem 0 0;font-size:.9rem}
+#menu-panel .record-entry .journal-zoom{width:auto;display:block;padding:.35rem .6rem;margin:.45rem 0 0;min-height:44px}
+#menu-panel .puzzle-section{border:1px solid #6b573f;border-radius:.65rem;padding:.6rem;margin:.55rem 0}
+#menu-panel .puzzle-section h3{font-size:.9rem;color:var(--gold);margin:.1rem 0 .35rem}
+#menu-panel .puzzle-section button{font-size:.86rem;margin:.3rem 0}
+#menu-panel .puzzle-section [aria-pressed=true]{background:#53442e;border-color:#f4cc8a}
+#menu-panel .puzzle-section [aria-pressed=true] strong::before{content:'✓ ';color:var(--gold)}
+#menu-panel .puzzle-feedback{padding:.55rem;border-left:3px solid var(--gold);background:#352a1e}
+#menu-panel .found-meta{display:inline-block;margin:.45rem 0 .1rem;color:var(--green);font-size:.77rem}
+.dock-action .primary:disabled{opacity:.55;cursor:default}
+.art[data-mode=exploration] .portrait{opacity:.87}
+@media(max-width:640px) and (orientation:portrait){.stage-prop{bottom:4%;width:25%;min-width:5.6rem;max-width:7rem}}
+.dock-action[data-puzzle=true]{grid-template-columns:1.25fr 1fr;gap:.4rem}
+.tools [data-menu=journal].noted{color:#ffdf92;border-color:#e9ba70;animation:journal-recorded 500ms ease-out both}
+@keyframes journal-recorded{0%{box-shadow:inset 0 0 0 2px #f6c879bb}100%{box-shadow:inset 0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.tools [data-menu=journal].noted{animation:none}}

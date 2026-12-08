@@ -1,0 +1,164 @@
+'use strict';
+const prizeState=(()=>{
+  const story=typeof module==='undefined'?prizeStory:require('./story');
+  const {cards,scenes,files,questions,locations,reactions,practice}=story;
+  const saveKey='satsutsuki:missing-prize:v1';
+  const initial=['soothe','joke','cry'];
+  const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled'];
+  const topics={
+    office:{
+      'talk:cards':['札ってなんだっけ','cardsBrief'],
+      'talk:plan':['今日の予定について','plan'],
+      'talk:office':['事務所の廊下','officeTalk'],
+      'inspect:desk':['机の名刺','officeDesk'],
+    },
+    plaza:{
+      'inspect:tag':['展示台の白い紙','plazaTag','tag'],
+      'inspect:chip':['展示台の下','plazaChip','chip'],
+      'talk:gen':['この福引について','genTalk'],
+      'ask:gen':['展示台の留め具について','genAsk'],
+    },
+    stock:{
+      'inspect:crate':['道具棚の黄色い箱','stockCrate','crate'],
+      'inspect:record':['壁の受け取り記録','stockRecord','record'],
+      'talk:wataru':['片づけのこと','wataruTalk'],
+      'ask:wataru':['何を運びましたか','wataruAsk'],
+    },
+    arcade:{
+      'talk:suzu':['飾りつけのこと','suzuTalk'],
+      'ask:witness':['誰が箱を運んだか','suzuWitness','witness'],
+      'ask:promise':['その前に聞いたこと','suzuPromise','promise'],
+    },
+  };
+  const grants={plazaTag:'tag',plazaChip:'chip',stockCrate:'crate',stockRecord:'record',suzuWitness:'witness',suzuWitnessAfter:'witness',suzuPromise:'promise',suzuBoast:'witness'};
+  const cardIDs=Object.keys(cards), fileIDs=Object.keys(files), locationIDs=Object.keys(locations), sceneIDs=Object.keys(scenes);
+  const actionIDs=Object.values(topics).flatMap(Object.keys).concat(Object.keys(reactions).flatMap(actor=>cardIDs.map(k=>'play:'+actor+':'+k)));
+  const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
+  const limit=(xs,options)=>Array.isArray(xs)?[...new Set(xs.filter(k=>options.includes(k)))]:[];
+  const puzzleAt=index=>({index,choice:null,selected:[],feedback:''});
+  const fresh=()=>({scene:'officeIntro',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,done:false,opening:true,ticket:null,offerPractice:false});
+  function clean(raw){
+    if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
+    const location=raw.location, scene=sceneIDs.includes(raw.scene)?raw.scene:null;
+    const hand=limit(raw.hand,cardIDs), flag=limit(raw.flags,knownFlags), known=limit(raw.files,fileIDs);
+    const spent=limit(raw.spent,cardIDs).filter(k=>!hand.includes(k));
+    const trainingKeys=Object.keys(practice);
+    const training=raw.practice&&location==='office'&&Array.isArray(raw.practice.hand)?limit(raw.practice.hand,trainingKeys):null;
+    const practiceSave=training?{hand:training,spent:limit(raw.practice.spent,trainingKeys).filter(k=>!training.includes(k))}:null;
+    const savePuzzle=raw.puzzle;
+    let puzzle=null;
+    if(!scene&&known.length===fileIDs.length&&savePuzzle&&Number.isInteger(savePuzzle.index)&&questions[savePuzzle.index]){
+      const q=questions[savePuzzle.index], choice=q.choices.some(x=>x.id===savePuzzle.choice)?savePuzzle.choice:null;
+      puzzle={index:savePuzzle.index,choice,selected:limit(savePuzzle.selected,known).slice(0,2),feedback:typeof savePuzzle.feedback==='string'?savePuzzle.feedback.slice(0,120):''};
+    }
+    return {scene,line:scene&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
+      hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
+      puzzle,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
+      offerPractice:!scene&&!practiceSave&&location==='office'&&flag.includes('cardsExplained')&&raw.offerPractice===true};
+  }
+  const action=(id,label,note='',done=false,disabled=false)=>({id,label,note,done,disabled});
+  function actions(st,menu){
+    if(st.scene||st.puzzle||st.done)return [];
+    const has=x=>st.flags.includes(x), known=x=>st.files.includes(x), at=st.location, actor=locations[at].actor, local=topics[at];
+    if(st.practice){
+      if(menu!=='practice')return [];
+      return [...st.practice.hand.map(k=>action('practice:'+k,...cards[k])),action('practice:exit','練習を終える')];
+    }
+    if(st.offerPractice)return menu==='offer'?[action('practice:start','札を試す','本番の札は減りません。'),action('practice:decline','話すに戻る')]:[];
+    if(menu==='opening')return st.opening&&!st.ticket&&at==='office'?
+      [action('ticket:left','角が折れた福引券'),action('ticket:right','まっすぐな福引券')]:[];
+    if(menu==='move'){
+      if(st.opening)return has('plan')?[action('travel:plaza','福引会場',st.ticket?'商店街へ':'先に福引券を選ぶ',false,!st.ticket)]:[];
+      return locationIDs.filter(k=>k!==at).map(k=>action('travel:'+k,locations[k].label,st.visited.includes(k)?'訪問済み':'新しい場所'));
+    }
+    if(menu==='deduce'){
+      if(st.opening)return [];
+      const total=st.files.length;
+      return [action('deduce:start','推理を始める',total===fileIDs.length?'集めた事実を整理する':`${total} / ${fileIDs.length} 件の手がかり。展示台、道具棚、ベンチを見直そう。`,false,total!==fileIDs.length)];
+    }
+    if(menu==='stock')return !st.opening&&!has('refilled')&&st.spent.length?
+      [action('refill','ニイナから札を受け取る','一度だけ「自慢する」を手札に加える。')]:[];
+    const type=menu==='interview'?'ask':menu;
+    if(!['inspect','talk','ask'].includes(type)||st.opening&&type==='ask')return [];
+    const all=Object.entries(local).filter(([k])=>k.startsWith(type+':')&&(k!=='ask:promise'||known('witness')))
+      .map(([k,[label,,file]])=>action(k,label,file&&known(file)?'確認済み':'',st.history.includes(k)||!!(file&&known(file))));
+    if(type==='ask'&&reactions[actor]){
+      all.unshift(...st.hand.map(k=>action('play:'+k,...cards[k])));
+    }
+    return all;
+  }
+  function reduce(st,id){
+    if(typeof id!=='string')return st;
+    const has=k=>st.flags.includes(k);
+    const begin=(scene,extra={})=>({...st,...extra,scene,line:0});
+    if(st.scene){
+      if(id!=='advance')return st;
+      if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
+      if(st.scene==='cardsBrief'||st.scene==='cardsAgain')
+        return begin(null,{flags:add(st.flags,'cardsExplained'),offerPractice:true});
+      if(st.scene==='plan'||st.scene==='planAgain')return begin(null,{flags:add(st.flags,'plan')});
+      if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
+      if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
+      if(st.scene==='solveSuzu'||st.scene==='solveShima')return begin('solveClose');
+      if(st.scene==='solveClose')return begin(has('suzuTrust')?'endingSuzu':'endingClose',{location:'office',visited:add(st.visited,'office')});
+      if(st.scene==='endingSuzu'||st.scene==='endingClose')return begin(null,{done:true});
+      const given=grants[st.scene];
+      return begin(null,{files:given?add(st.files,given):st.files});
+    }
+    if(st.puzzle){
+      const q=questions[st.puzzle.index], panel=st.puzzle;
+      const update=x=>({...st,puzzle:{...panel,feedback:'',...x}});
+      if(id==='deduce:exit')return {...st,puzzle:null};
+      if(id.startsWith('deduce:choice:')){
+        const choice=id.slice('deduce:choice:'.length);
+        return q.choices.some(x=>x.id===choice)?update({choice}):st;
+      }
+      if(id.startsWith('deduce:file:')){
+        const file=id.slice('deduce:file:'.length);
+        if(!st.files.includes(file))return st;
+        if(panel.selected.includes(file))return update({selected:panel.selected.filter(k=>k!==file)});
+        if(panel.selected.length===2)return update({feedback:'証拠は二つ。入れ替えるには選んだ証拠をもう一度押す。'});
+        return update({selected:[...panel.selected,file]});
+      }
+      if(id==='deduce:submit'){
+        if(!panel.choice||panel.selected.length!==2)return update({feedback:'考えを一つ、根拠を二つ選ぼう。'});
+        if(panel.choice!==q.answer||!q.evidence.every(k=>panel.selected.includes(k))){
+          return update({feedback:'選んだ結論と二つの根拠がつながるか、もう一度見直そう。'});
+        }
+        return panel.index+1<questions.length?{...st,puzzle:puzzleAt(panel.index+1)}:begin('solveOpen',{puzzle:null,location:'stock',visited:add(st.visited,'stock')});
+      }
+      return st;
+    }
+    const opt=['opening','inspect','talk','interview','move','deduce','stock','offer','practice'].some(m=>actions(st,m).some(a=>a.id===id&&!a.disabled));
+    if(!opt)return st;
+    if(id==='deduce:start')return {...st,puzzle:puzzleAt(0)};
+    if(id==='ticket:left'||id==='ticket:right')return begin(id==='ticket:left'?'ticketLeft':'ticketRight',{ticket:id.slice(7)});
+    if(id==='practice:start')return {...st,offerPractice:false,practice:{hand:Object.keys(practice),spent:[]}};
+    if(id==='practice:decline')return {...st,offerPractice:false};
+    if(id==='practice:exit')return {...st,practice:null};
+    if(id.startsWith('practice:')){
+      const key=id.slice(9);
+      return begin(practice[key],{practice:{hand:st.practice.hand.filter(k=>k!==key),spent:add(st.practice.spent,key)}});
+    }
+    if(id.startsWith('travel:')){
+      const location=id.slice(7);
+      return begin(location==='plaza'&&!has('caseOpened')?'incident':null,{location,visited:add(st.visited,location)});
+    }
+    if(id==='refill')return {...st,flags:add(st.flags,'refilled'),hand:add(st.hand,'boast')};
+    if(id.startsWith('play:')){
+      const actor=locations[st.location].actor,key=id.slice(5);
+      let flag=st.flags;
+      if(actor==='suzu'&&['joke','soothe'].includes(key))flag=add(flag,'suzuTrust');
+      if(actor==='wataru'&&['cry','boast','soothe'].includes(key))flag=add(flag,'wataruTrust');
+      if(actor==='gen'&&['joke','cry'].includes(key))flag=add(flag,'genTrust');
+      return begin(reactions[actor][key],{flags:flag,hand:st.hand.filter(k=>k!==key),spent:add(st.spent,key),history:add(st.history,'play:'+actor+':'+key)});
+    }
+    if(id==='talk:cards')return begin(has('cardsExplained')?'cardsAgain':'cardsBrief',{history:add(st.history,id)});
+    if(id==='talk:plan')return begin(has('plan')?'planAgain':'plan',{history:add(st.history,id)});
+    const followups={'ask:gen':['genTrust','genAskAfter'],'ask:wataru':['wataruTrust','wataruAskAfter'],'ask:witness':['suzuTrust','suzuWitnessAfter']};
+    const branch=followups[id];
+    return begin(branch&&has(branch[0])?branch[1]:topics[st.location][id][1],{history:add(st.history,id)});
+  }
+  return {fresh,clean,actions,reduce,saveKey};
+})();
+if(typeof module!=='undefined')module.exports=prizeState;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="黄色い配達箱。閉じたふたに三角形の欠けた白い札の切れ端が挟まっている">
+  <defs><linearGradient id="yellow" x2="0" y2="1"><stop stop-color="#efc46a"/><stop offset="1" stop-color="#b07a30"/></linearGradient><linearGradient id="lid" x2="1" y2="1"><stop stop-color="#ffe19a"/><stop offset="1" stop-color="#c9913c"/></linearGradient></defs>
+  <ellipse cx="194" cy="252" rx="151" ry="14" fill="#1f160d" opacity=".2"/>
+  <path d="m44 119 215-3 89 38-1 68-89 34-210-24Z" fill="url(#yellow)" stroke="#392919" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M261 143v112l87-33v-68Z" fill="#a87134" stroke="#392919" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m39 107 57-43 233 7 26 57-94 28-220-20Z" fill="url(#lid)" stroke="#392919" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m42 105 218 18 93 4m-94-4 2 33M54 175l190 18m-190 13 190 20m28-32 65-23m-64 47 64-24" fill="none" stroke="#735020" stroke-width="4" stroke-linecap="round"/>
+  <path d="M105 86l126 5m-112 12 80 5" fill="none" stroke="#fff0c6" stroke-width="4" stroke-linecap="round"/>
+  <path d="m277 145 44-13-1 16-43 14Z" fill="#623f26" stroke="#3d281b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- The irregular edge mirrors the exact profile of the tag on the stand. -->
+  <g transform="translate(104 91) scale(1.43)">
+    <path d="M70 14H101L111 45 101 77H70L74 68 69 57 87 45 67 33 73 23Z" fill="#302317" opacity=".23" transform="translate(2 3)"/>
+    <path d="M70 14H101L111 45 101 77H70L74 68 69 57 87 45 67 33 73 23Z" fill="#f5ebd5" stroke="#47372a" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="m70 14 3 9-6 10 20 12-18 12 5 11-4 9" fill="none" stroke="#795f42" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M79 21h16m-13 48h13" stroke="#b59567" stroke-width="1.2" opacity=".65"/>
+  </g>
+</svg>
