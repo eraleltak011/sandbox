@@ -12,7 +12,7 @@ function open(storage=new Map()){
     window:{scrollTo(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
   });
-  for(const file of ['dialogue.js','case.js','reader-effects.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
+  for(const file of ['dialogue.js','case.js','reader-effects.js','cards-ui.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
   const run=js=>vm.runInContext(js,ctx), get=js=>JSON.parse(run('JSON.stringify('+js+')'));
   return {run,get,app,storage};
 }
@@ -46,23 +46,49 @@ test('carry a reserved card, exchange rightmost without spending a visit, and ke
  assert.equal(get('state.hand[0]'),kept);assert.match(app.innerHTML,/持ち越し/);
  run('state.editing=true;selectCard(state.hand[2]);exchange(state.deck[0]??state.discard[0]);');
  assert.equal(get('state.selectedCard'),null);assert.equal(get('state.film'),1);assert.equal(get('state.left'),3);
- assert.equal(get('new Set([...state.hand,...state.reserve,...state.deck,...state.discard]).size'),6);
+ assert.equal(get('new Set([...state.hand,...state.reserve,...state.deck,...state.discard,...state.spent]).size'),6);
 });
 test('complete four investigations, resume deduction, and retry without losing evidence',()=>{
  const g=open();
  g.run(`begin();turnPage(1);turnPage(1);turnPage(1);
  for(const k of ['mio','ren','koga','ren']){
-  investigate(k);turnPage(1);turnPage(1);selectCard(state.hand[0]);confirmCard();turnPage(1);turnPage(1);
+  investigate(k);turnPage(1);turnPage(1);
+  if(state.hand.length!==3||state.hand.some(index=>state.spent.includes(index)))throw Error('Invalid hand');
+  selectCard(state.hand[0]);confirmCard();turnPage(1);turnPage(1);
  }`);
  assert.equal(g.get('state.screen'),'deduce');assert.equal(g.get('state.left'),0);
+ assert.equal(g.get('new Set(state.spent).size'),4);
  const reopened=open(g.storage);reopened.run('resume()');
  assert.equal(reopened.get('state.screen'),'deduce');
+ assert.deepEqual(reopened.get('state.spent'),g.get('state.spent'));
  const before=reopened.get('state.clues');
  reopened.run("choose('sound','broadcast');choose('soundFile','report');choose('person','koga');choose('personFile','report');finish();turnPage(1);turnPage(1);");
  assert.equal(reopened.get('state.screen'),'end');assert.match(reopened.app.innerHTML,/同じ資料でもう一度推理する/);
  reopened.run('deduce()');assert.deepEqual(reopened.get('state.clues'),before);assert.equal(reopened.get('state.answer.sound'),null);
  reopened.run('restart()');assert.equal(g.storage.has(key),false);
 });
+
+test('an old checkpoint removes a previously used card even if it was dealt again',()=>{
+ const g=open();
+ g.run("begin();while(state.screen==='read')turnPage(1);investigate('mio');while(state.screen==='read')turnPage(1);play(state.hand[0]);while(state.screen==='read')turnPage(1);investigate('ren');while(state.screen==='read')turnPage(1);");
+ const legacy=JSON.parse(g.storage.get(key));
+ const spent=legacy.spent[0];
+ legacy.discard.push(legacy.hand[0]);
+ legacy.hand[0]=legacy.selectedCard=spent;
+ delete legacy.spent;
+ g.storage.set(key,JSON.stringify(legacy));
+ const reopened=open(g.storage);
+ reopened.run('resume()');
+ assert.deepEqual(reopened.get('state.spent'),[spent]);
+ assert.equal(reopened.get('state.hand.length'),3);
+ assert.equal(reopened.get('state.hand.includes(state.spent[0])'),false);
+ assert.equal(reopened.get('state.selectedCard'),null);
+ assert.match(reopened.app.innerHTML,/使用済み 1 \/ 6 枚/);
+ reopened.run('state.editing=true;exchange(state.spent[0]);play(state.spent[0])');
+ assert.equal(reopened.get('state.film'),2);
+ assert.equal(reopened.get('state.left'),3);
+});
+
 test('invalid state is rejected; saved narrative strings are escaped',()=>{
  const first=open();first.run('begin();');
  const d=JSON.parse(first.storage.get(key));

@@ -1,9 +1,45 @@
-#stage {max-width:900px;margin:auto}
+#stage {max-width:900px;margin-inline:auto}
+#stage [hidden] {display:none!important}
 #stage .office {background:linear-gradient(120deg,transparent 44%,#c8975b44 45%,transparent 65%),repeating-linear-gradient(0deg,#57534a 0 6px,#b8a07c 7px 20px,#786d5a 22px 24px);border-bottom:16px solid #584334}
-#stage .options {margin:1rem 0}
-#stage details {margin:1rem 0}
 #stage .cover {min-height:45vh}
-#stage h2 {margin-top:1.3rem}
 #stage .speech-box p {max-width:38em}
-#stage .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
-#stage button[aria-pressed=true] {outline:2px solid var(--gold)}
+#stage .episode-panel:not(:empty) {margin-top:1rem}
+#stage .visual-novel[hidden]~.episode-panel {margin-top:0}
+.reader-controls {justify-content:flex-start}
+.reader-controls .journal-link {margin-inline-start:auto}
+.combine-panel [role="status"]:empty,.deduction-panel [role="status"]:empty {display:none}
+.episode-status {padding:.65rem 1rem;color:#ffe1b1;background:#3c3226;border-left:2px solid var(--gold)}
+.episode-status:empty {margin:0;padding:0;border:0}
+.investigation .card-hand {margin-top:0}
+.episode-panel[data-mode="investigate"] {animation:deal-in 200ms ease-out}
+.card-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.investigation>nav,.investigation>.options {margin-top:14px}
+.review,.combine-panel,.deduction-panel,.episode-end {margin-top:14px;padding:10px 14px;border:1px solid #735d47;border-radius:6px}
+.combine-panel h3,.deduction-panel h2,.episode-end h2 {margin-top:0}
+.deduction-panel fieldset {min-inline-size:0;margin:0 0 14px;padding:8px 12px 12px;border:1px solid #735d47}
+.deduction-panel legend {padding:0 5px;color:#ffe0b3;font-weight:700}
+#case-overlay {width:min(640px,calc(100% - 24px));max-height:min(720px,calc(100dvh - 24px));overflow:auto;padding:clamp(12px,3vw,25px);border:1px solid #c29461;border-radius:8px;background:#1b2127;color:var(--ink)}
+#case-overlay::backdrop {background:#080c10dc}
+#case-overlay h2 {margin-top:0}
+#case-overlay dt {font-weight:700;color:#ffe0b3}
+#case-overlay dd {margin-left:0}
+#case-overlay .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
+.profile {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(12px,3vw,24px);margin-bottom:14px}
+.profile-image {display:grid;place-items:center;background:radial-gradient(ellipse at center,#59544a,#23282c 73%);border:1px solid #80694f}
+.profile-image img {width:100%;height:min(40vh,360px);object-fit:contain;object-position:bottom}
+.profile-copy h2 {font-size:clamp(23px,5vw,35px)}
+.profile-copy p {line-height:1.55}
+.profile-copy .kicker {margin:0 0 4px}
+@keyframes deal-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px) {
+  #stage .scene-stage {max-height:34svh}
+  .reader-controls {gap:5px}
+  .reader-controls .secondary {padding:8px 7px;font-size:12px;min-height:44px}
+  .investigation .action {min-height:180px}
+  .investigation .card-hand-heading h2 {font-size:clamp(15px,4.5vw,21px)}
+  .profile {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .profile-image img {height:min(32vh,230px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .episode-panel[data-mode="investigate"] {animation:none}
+}

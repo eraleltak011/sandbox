@@ -1,5 +1,4 @@
 const app = document.querySelector('#app');
-const approachIcons = {eye:'◉',ear:'♫',heart:'♧'};
 const timeProof = ['timer','splice'];
 const personProof = ['witness','frame','admission'];
 const links = {
@@ -24,7 +23,9 @@ function validCheckpoint(d){
   if(!d||d.version!==1||!screens.has(d.screen)||!castIds.every(k=>Number.isInteger(d.counts?.[k])&&d.counts[k]>=0&&d.counts[k]<=visits[k].length))return false;
   if(!Number.isInteger(d.left)||d.left<0||d.left+castIds.reduce((n,k)=>n+d.counts[k],0)!==4||!Number.isInteger(d.film)||d.film<0||d.film>2)return false;
   const piles=['hand','reserve','deck','discard'];
+  if(Object.hasOwn(d,'spent'))piles.push('spent');
   if(!piles.every(k=>Array.isArray(d[k])&&d[k].every(cardIndex)))return false;
+  if(d.spent?.length>4-d.left)return false;
   const flat=piles.flatMap(k=>d[k]);if(flat.length!==cards.length||new Set(flat).size!==cards.length)return false;
   if(!Array.isArray(d.clues)||!d.clues.length||d.clues.length>Object.keys(evidence).length||!d.clues.every(clueKey))return false;
   if(d.keep!==null&&!d.reserve.includes(d.keep))return false;
@@ -47,6 +48,7 @@ function saveProgress(){
 function resume(){
   const saved=resumeCheckpoint();if(!saved)return;
   state={...saved,visit:saved.who?visits[saved.who][saved.visitIndex]:null,editing:false};
+  if(!state.spent)restoreSpentCards();
   if(!state.hand.includes(state.selectedCard))state.selectedCard=null;
   if(!state.clues.includes(state.selectedFile))state.selectedFile=null;
   if(state.screen==='read' && (!Number.isInteger(state.line)||state.line<0||state.line>=dialogueLines(state.pages[state.page]).length))state.line=0;
@@ -56,18 +58,28 @@ function restart(){
   try{localStorage.removeItem(saveKey)}catch{/* optional private-mode storage */}
   reset();
 }
-function shuffle(items) {
-  const copy=[...items];
-  for(let i=copy.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
+function debugReset(button){
+  if(!window.confirm('この事件簿の進行を消して、タイトルに戻りますか？'))return;
+  const menu=button.closest('details');
+  menu.open=false;
+  menu.querySelector('summary').focus();
+  restart();
+  window.scrollTo(0,0);
+}
+function restoreSpentCards() {
+  const journalTitles=new Set(state.journal.flatMap(entry=>entry.pages.map(page=>page[0])));
+  state.spent=cards.flatMap((card,index)=>journalTitles.has(card.name)?[index]:[]);
+  for(const pile of ['deck','discard','reserve','hand']) {
+    state[pile]=state[pile].filter(index=>!state.spent.includes(index));
   }
-  return copy;
+  if(!state.reserve.includes(state.keep))state.keep=null;
+  if(!state.hand.includes(state.keptInHand))state.keptInHand=null;
+  if(state.screen==='hand'||(state.screen==='read'&&state.readKind==='interview'))fillHand();
 }
 function reset() {
   replaceSaveWarning=false;
   state={screen:'title', counts:{mio:0,ren:0,koga:0}, left:4, film:2, clues:['report'],
-    journal:[], hand:[], reserve:[], keep:null, deck:shuffle(cards.map((_,i)=>i)), discard:[], selectedFile:null,selectedCard:null,keptInHand:null};
+    journal:[], hand:[], reserve:[], spent:[], keep:null, deck:shuffle(cards.map((_,i)=>i)), discard:[], selectedFile:null,selectedCard:null,keptInHand:null};
   render();
 }
 function button(label, action, style='secondary', attrs='') {
@@ -125,7 +137,10 @@ function deal() {
   state.discard.push(...state.reserve.filter(i=>i!==state.keep));
   state.reserve=[];
   state.keep=null;
-  while(state.hand.length<3) {
+  fillHand();
+}
+function fillHand() {
+  while(state.hand.length<3 && (state.deck.length || state.discard.length)) {
     if(!state.deck.length) {
       state.deck=shuffle(state.discard);
       state.discard=[];
@@ -145,7 +160,7 @@ function investigate(id) {
   startReading(state.visit.beats,'interview','手札を見る');
 }
 function exchange(index) {
-  if(!state.editing || !state.film || state.hand.includes(index)) return;
+  if(state.screen!=='hand'||!state.editing||!state.film||state.hand.length<3||state.hand.includes(index))return;
   const pile=state.deck.includes(index)?state.deck:state.discard;
   if(!pile.includes(index))return;
   const discarded=state.hand[2];
@@ -177,9 +192,7 @@ function play(index) {
   const card=cards[index], visit=state.visit, link=links[state.who];
   const [id,...dialogue]=visit.outcomes[card.kind];
   const gained=[id];
-  const heard=state.journal.some(entry=>entry.pages.some(page=>page[0]===card.name));
-  const banter=heard?[]:cardBanter[index];
-  const pages=[[card.name,card.act,...banter,dialogue[0]],['そのあとで',...dialogue.slice(1)]];
+  const pages=[[card.name,card.act,...cardBanter[index],dialogue[0]],['そのあとで',...dialogue.slice(1)]];
   if(state.selectedFile) {
     if(link.keys.includes(state.selectedFile) && card.kind===link.kind) {
       if(!gained.includes(link.clue)) gained.push(link.clue);
@@ -188,7 +201,7 @@ function play(index) {
       pages[1].push(niina(`「${evidence[state.selectedFile][0]}」は、別の聞き込みで使えそう。取っておきますね。`));
     }
   }
-  state.discard.push(index);
+  state.spent.push(index);
   state.reserve=state.hand.filter(i=>i!==index);
   state.hand=[];
   state.selectedCard=null;
@@ -341,18 +354,19 @@ function handView() {
   const file=state.selectedFile&&evidence[state.selectedFile];
   return `<section class="hand-stage">${interviewStage()}<div class="kicker">${state.visit.title}</div><h1>どう聞いてみる？</h1><blockquote>${esc(recent.at(-1).text)}</blockquote></section>
   <details><summary>直前の会話を読み返す</summary>${recent.map(({voice,text})=>`<p><b>${esc(actorNames[voice]??voiceNames[voice])}</b>　${esc(text)}</p>`).join('')}</details>
-  <div class="cards" aria-label="今回の手札">${state.hand.map(i=>{
+  <section class="card-hand" aria-label="今回の手札"><div class="card-hand-heading"><h2>手札</h2><span>使用済み ${state.spent.length} / ${cards.length} 枚</span></div>
+  <div class="cards">${state.hand.map(i=>{
     const c=cards[i];
-    return button(`<small>${kinds[c.kind]}</small>${state.keptInHand===i?'<span class="kept-badge">持ち越し</span>':''}<i aria-hidden="true">${approachIcons[c.kind]}</i><strong>${c.name}</strong><p>${c.hint}</p><b>${state.selectedCard===i?'選択中':'選ぶ'}</b>`,`selectCard(${i})`,'action kind-'+c.kind,`data-card="${i}" aria-pressed="${state.selectedCard===i}"`);
-  }).join('')}</div>
+    return button(cardFace(c.kind,kinds[c.kind],c.name,c.hint,state.selectedCard===i,state.keptInHand===i),`selectCard(${i})`,'action kind-'+c.kind,`data-card="${i}" aria-pressed="${state.selectedCard===i}"`);
+  }).join('')}</div></section>
   <section class="selection-panel" aria-label="札を切る準備">
   <label class="file-select" for="present-evidence">一緒に見せる資料 <select id="present-evidence" onchange="selectEvidence(this.value)"><option value="">提示しない</option>${state.clues.map(k=>`<option value="${k}" ${state.selectedFile===k?'selected':''}>${evidence[k][0]}</option>`).join('')}</select></label>
   <div class="evidence-preview" aria-live="polite">${file?`<strong>${file[0]}</strong><p>${file[1]}</p>`:'<p>資料を選ぶと、内容をここで確認できます。提示した資料はなくなりません。</p>'}</div>
   <p class="hint">相手の言葉や視線を読み直してみよう。資料と行動が噛み合うと、もう一歩踏み込めることがあります。</p>
   <p class="selected-card" aria-live="polite">${selected?`切る札：<strong>${selected.name}</strong>`:'札を選んでから、決定してください。'}</p>
   ${button('この札を切る →','confirmCard()','primary',selected?'':'disabled')}</section>
-  <div class="tools">${button('ニイナに右端の札を交換してもらう（フィルム残り'+state.film+'枚）','state.editing=!state.editing;render()','secondary',state.film?'':'disabled')}
-  ${state.editing?`<p>フィルム１枚で、右端の札を選んだ札に交換。</p>${cards.map((c,i)=>state.hand.includes(i)?'':button(c.name+'・'+kinds[c.kind],`exchange(${i})`)).join(' ')}`:''}</div>`;
+  <div class="tools">${button('ニイナに右端の札を交換してもらう（フィルム残り'+state.film+'枚）','state.editing=!state.editing;render()','secondary',state.film&&(state.deck.length||state.discard.length)?'':'disabled')}
+  ${state.editing?`<p>フィルム１枚で、右端の札を選んだ札に交換。</p>${cards.map((c,i)=>!(state.deck.includes(i)||state.discard.includes(i))?'':button(c.name+'・'+kinds[c.kind],`exchange(${i})`)).join(' ')}`:''}</div>`;
 }
 function options(key,choices) {
   return '<div class="options">'+choices.map(([id,label])=>button(esc(label),`choose('${key}','${id}')`,'secondary',`aria-pressed="${state.answer[key]===id}"`)).join('')+'</div>';
@@ -380,11 +394,11 @@ function render() {
   }
   const saved=state.screen==='title'?resumeCheckpoint():null;
   const views={
-    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>夜９時１５分、<br>何の音？</h1><p>商店街の最後の放送で、曲の代わりにガシャン。<br>相棒と４回の聞き込みで、喫茶「夜灯」の夜をたどろう。</p><div class="resume-actions"><a class="trial-link" href="trial/index.html">新しい会話試作「二枚の福引券」を遊ぶ →</a>${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
+    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>夜９時１５分、<br>何の音？</h1><p>商店街の最後の放送で、曲の代わりにガシャン。<br>相棒と４回の聞き込みで、喫茶「夜灯」の夜をたどろう。</p><div class="resume-actions"><a class="trial-link" href="trial/index.html">第一話「二枚の福引券」を通しで遊ぶ →</a>${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
     read:readView,map:mapView,hand:handView,deduce:deductionView,
     end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${esc(state.endTitle)}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p><div class="resume-actions">${button('同じ資料でもう一度推理する','deduce()','secondary')}${button('別の手札で読み直す →','restart()','primary')}</div>`
   };
-  app.innerHTML=`<header><b>✦　札付き探偵</b><span>喫茶「夜灯」事件簿</span></header><main class="screen-${state.screen}">${state.screen==='title'?'':runStatus()}${views[state.screen]()}${state.screen==='title'?'':notes()}</main>`;
+  app.innerHTML=`<main class="screen-${state.screen}">${state.screen==='title'?'':runStatus()}${views[state.screen]()}${state.screen==='title'?'':notes()}</main>`;
   if(state.screen==='read') {
     const mounted=document.querySelector('.visual-novel');
     sceneFade(mounted?.querySelector('.scene-stage'));
