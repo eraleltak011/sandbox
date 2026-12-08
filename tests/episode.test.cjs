@@ -571,15 +571,59 @@ test('old opening saves map past new dialogue inserts without skipping a story b
  const migrate=(scene,at)=>{
   const raw={...base,view:'read',scene,at,seen:['shima','niina']};
   delete raw.openingRevision;
+  delete raw.castIntroRevision;
   const one=open({storage:new Map([[checkpoint,JSON.stringify(raw)]])});
   const two=open({storage:one.storage});
   assert.equal(two.get('state.at'),one.get('state.at'));
   return one;
  };
  const street=migrate('street',14);
- assert.equal(street.get('state.at'),19);
+ assert.equal(street.get('state.at'),20);
  assert.match(street.stage.querySelector('.speech-box p').textContent,/腕時計/);
  const office=migrate('office',10);
  assert.equal(office.get('state.at'),12);
  assert.match(office.stage.querySelector('.speech-box p').textContent,/撮るんですね/);
+});
+
+test('journal adds actions only once completed and reveals drawings only for held evidence',()=>{
+ const game=open();reachMio(game);
+ game.act('journal');
+ assert.match(game.overlay.innerHTML,/操作を見返す/);
+ assert.match(game.overlay.innerHTML,/福引で選んだ券/);
+ assert.doesNotMatch(game.overlay.innerHTML,/crescent-clasp\.webp|schedule\.webp/);
+ game.act('close-overlay');
+ game.act('select:floor');game.act('play');
+ assert.equal(game.get('state.journalLog.length'),1);
+ const resumed=open({storage:game.storage});
+ resumed.throughScene();
+ assert.equal(resumed.get('state.journalLog.length'),2);
+ assert.deepEqual(resumed.get('state.journalLog.at(-1).found'),['clasp','incident']);
+ resumed.act('journal');
+ assert.match(resumed.overlay.innerHTML,/澪：床に寝転がる/);
+ assert.match(resumed.overlay.innerHTML,/crescent-clasp\.webp/);
+ assert.match(resumed.overlay.innerHTML,/blue-tin\.webp/);
+ assert.doesNotMatch(resumed.overlay.innerHTML,/schedule\.webp|tape-label\.webp/);
+ const reload=open({storage:game.storage});reload.act('journal');
+ assert.equal(reload.get('state.journalLog.length'),2);
+ assert.match(reload.overlay.innerHTML,/選んだ行動を見返す（2件）/);
+});
+
+test('new names arrive in character dialogue without resolving the mystery early',()=>{
+ const g=open();
+ const scenes=g.get('episodeScenes');
+ for(const [name,voice,scene] of [
+  ['助手・ニイナ','niina','office'],['水瀬澪です','mio','mio'],
+  ['久世蓮です','ren','ren'],['古賀志乃','koga','koga'],
+ ])assert(scenes[scene].lines.some(line=>line.voice===voice&&line.text.includes(name)));
+ assert.doesNotMatch(scenes.koga.lines.map(l=>l.text).join('\n'),/妹|蓋を引いた|倒れた/);
+});
+
+test('old journals keep evidence and add no speculative history',()=>{
+ const game=open();reachMio(game);cut(game,'floor');
+ const saved=JSON.parse(game.storage.get(checkpoint));delete saved.journalLog;
+ const restored=open({storage:new Map([[checkpoint,JSON.stringify(saved)]])});
+ assert.deepEqual(restored.get('state.journalLog'),[]);
+ restored.act('journal');
+ assert.match(restored.overlay.innerHTML,/crescent-clasp\.webp/);
+ assert.doesNotMatch(restored.overlay.innerHTML,/澪：床に寝転がる/);
 });

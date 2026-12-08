@@ -17,6 +17,14 @@ const episodeFiles={
   incident:['店内に残った缶と蓋','搬送後、青い缶はカウンター側に、外れた蓋は椅子の脚のそばに残っていた。誰が外したか、何時に外れたかは分からない。'],
   admission:['志乃が夜灯にいたとき','放送前、志乃はマスターと夜灯にいた。青い缶を返してほしくて、缶に手をかけたと話した。倒れた経緯はまだ聞いていない。'],
 };
+const journalArt={
+  clasp:{image:'crescent-clasp',alt:'縁が欠けた銀色の半月形の留め具'},
+  key:{image:'yellow-ring-key',alt:'輪に黄色いゴムを通した鍵'},
+  schedule:{image:'schedule',alt:'記録欄と朱印のある予約用紙のイメージ',inscription:'21:15 ／ 自動 ／ リールＢ'},
+  incident:{image:'blue-tin',alt:'青い缶と、隣に外れて置かれた丸い蓋のイメージ'},
+  tape:{image:'tape-label',alt:'古い紙ラベルとリールのイメージ',inscription:'Ｂ・咳入り、使用不可'},
+  pin:{image:'shears-strap',alt:'花ばさみにつながった革の輪と銀色の留め具'},
+};
 const testimonyIds=['speaker','cough','sight','call','key','admission'];
 const fileKind=id=>testimonyIds.includes(id)?'証言':'証拠';
 

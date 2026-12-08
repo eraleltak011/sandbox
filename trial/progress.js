@@ -7,8 +7,8 @@ const siteIds=Object.keys(investigationData);
 const views=['title','read','ticket','investigate','review','deduce','end'];
 const fresh=()=>({
   view:'title',scene:null,at:0,seen:[],held:[],hypotheses:[],proven:[],flags:[],events:[],
-  interviews:{},reaction:null,selectedCard:null,combining:false,files:[],answers:{},
-  notice:null,visit:null,event:null,returnTo:null,officeAt:null,openingRevision:2,
+  interviews:{},reaction:null,selectedCard:null,combining:false,files:[],answers:{},journalLog:[],
+  notice:null,visit:null,event:null,returnTo:null,officeAt:null,openingRevision:2,castIntroRevision:1,
 });
 
 function isScene(id) {return Object.hasOwn(episodeScenes,id)}
@@ -97,6 +97,19 @@ function applyEffects(state,effects={}) {
   state.flags=keysFrom([...state.flags.filter(id=>!effects.clearFlags?.includes(id)),...(effects.flags??[])],id=>typeof id==='string');
   return [...new Set(files)];
 }
+function normalizeJournal(raw,state) {
+  if(!Array.isArray(raw))return [];
+  return raw.slice(-40).flatMap(event=>{
+    if(!event||typeof event!=='object')return [];
+    if(event.kind==='ticket'&&['ticketLeft','ticketRight'].includes(event.id))return [{kind:'ticket',id:event.id}];
+    if(event.kind==='hypothesis'&&state.hypotheses.includes(event.id))
+      return [{kind:'hypothesis',id:event.id,proved:event.proved===true&&state.proven.includes(event.id)}];
+    if(event.kind!=='card'||!isSite(event.site)||!state.interviews[event.site]?.used.includes(event.id)||
+      !['effective','partial','miss','backfire'].includes(event.result))return [];
+    return [{kind:'card',site:event.site,id:event.id,result:event.result,
+      found:keysFrom(event.found,id=>state.held.includes(id))}];
+  });
+}
 function normalizeCheckpoint(raw) {
   if(!raw||!views.includes(raw.view)||raw.view==='title')return null;
   const state={...fresh(),...raw};
@@ -106,6 +119,10 @@ function normalizeCheckpoint(raw) {
     if(state.scene==='street')state.at+=(state.at>=7?3:0)+(state.at>=13?2:0);
   }
   state.openingRevision=2;
+  const castIntroInsert={office:[19,4],street:[10,1],mio:[3,1],ren:[2,2],koga:[4,2]}[state.scene];
+  if(raw.castIntroRevision!==1&&castIntroInsert&&Number.isInteger(state.at)&&state.at>=castIntroInsert[0])
+    state.at+=castIntroInsert[1];
+  state.castIntroRevision=1;
   const reaction=state.reaction;
   if(state.scene==='reaction'){
     if(state.view!=='read'||!selectedOutcome(reaction))return null;
@@ -146,6 +163,7 @@ function normalizeCheckpoint(raw) {
   state.hypotheses=keysFrom(raw.hypotheses,hasHypothesis);
   state.proven=keysFrom(raw.proven,id=>state.hypotheses.includes(id));
   state.flags=keysFrom(raw.flags,id=>typeof id==='string');
+  state.journalLog=normalizeJournal(raw.journalLog,state);
   state.events=keysFrom(raw.events,id=>Object.hasOwn(investigationEvents,id));
   state.files=keysFrom(raw.files,id=>state.held.includes(id)||state.hypotheses.includes(id));
   state.combining=state.view==='investigate'&&raw.combining===true;
@@ -172,7 +190,7 @@ function migrateTrial(raw) {
   if(index!==undefined){
     Object.assign(state,{view:'read',scene:'reaction',reaction:{site:'mio',card:legacyCards[Number(index)],node:'mio'}});
   }else if(isScene(raw.view)){
-    Object.assign(state,{view:'read',scene:raw.view,openingRevision:raw.openingRevision??1});
+    Object.assign(state,{view:'read',scene:raw.view,openingRevision:raw.openingRevision??1,castIntroRevision:raw.castIntroRevision??0});
   }else if(raw.view==='ticket'&&!isScene(raw.scene)){
     Object.assign(state,{scene:'office',at:lastLine('office')});
   }else if(raw.view==='end'&&!isScene(raw.scene)&&raw.hypothesis===true){

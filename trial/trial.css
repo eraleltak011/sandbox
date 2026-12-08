@@ -66,3 +66,30 @@
 .trial-audio .audio-choices button {flex:1 1 8rem;min-width:0;min-height:44px;text-align:center}
 .trial-audio .audio-choices button::before {content:"▶" / "";display:inline-block;margin-inline-end:.5em;color:#f3c787}
 .trial-audio .audio-choices button[aria-pressed="true"]::before {content:"■" / ""}
+
+#case-overlay .journal-guide,#case-overlay .journal-history,#case-overlay .journal-evidence {
+  border:1px solid #715c4b;border-radius:7px;background:#252c32;margin:.45rem 0;
+}
+#case-overlay .journal-guide summary,#case-overlay .journal-history summary {
+  min-height:44px;display:list-item;align-content:center;padding:.65rem .75rem;color:#f2dfbd;cursor:pointer;
+}
+#case-overlay .journal-guide ul,#case-overlay .journal-history ol {padding:0 1rem .7rem 2.15rem}
+#case-overlay .journal-guide li {margin:.3rem 0}
+#case-overlay .journal-order,#case-overlay .journal-history>p {padding-inline:.75rem;font-size:.85rem;color:var(--muted)}
+#case-overlay .journal-history li {margin:.4rem 0}
+#case-overlay .journal-history li :is(b,span) {display:block}
+#case-overlay .journal-history li span {color:var(--muted);font-size:.91rem}
+#case-overlay .journal-evidence summary {display:flex;align-items:center;gap:.7rem;min-height:52px;padding:.4rem .65rem;cursor:pointer}
+#case-overlay .journal-evidence summary::after {content:"＋" / "";margin-inline-start:auto;color:#f3c789}
+#case-overlay .journal-evidence[open] summary::after {content:"−" / ""}
+#case-overlay .journal-evidence .journal-thumb {width:64px;height:47px;object-fit:contain;border-radius:4px;background:#15191f}
+#case-overlay .journal-evidence summary small {display:block;font-size:.79rem;color:var(--muted)}
+#case-overlay .journal-evidence figure {display:grid;justify-items:center;margin:.2rem .7rem .4rem;padding:.6rem;background:#181c22;border-radius:5px}
+#case-overlay .journal-full-image {display:block;width:min(100%,315px);height:auto;object-fit:contain}
+#case-overlay .journal-evidence figcaption {text-align:center;margin:.25rem 0;color:#f2dfbd;font-weight:600;overflow-wrap:anywhere}
+#case-overlay .journal-evidence>p {padding:.2rem .85rem .7rem;margin:0;color:#f0e4d4}
+#case-overlay .file h4 {margin:.35rem 0 .18rem}
+#case-overlay .file p {margin:0 0 .4rem}
+#case-overlay .journal-heading {position:sticky;top:0;z-index:2;display:flex;gap:.65rem;justify-content:space-between;align-items:center;background:#1b2127;padding:0 0 .5rem;border-bottom:1px solid #594b40}
+#case-overlay .journal-heading h2 {margin:0}
+#case-overlay .journal-heading button {min-height:44px;white-space:nowrap}

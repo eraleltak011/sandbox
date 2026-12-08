@@ -70,11 +70,12 @@ function closeInterview() {
   playScene(interviewFlow[state.visit].close);
 }
 function finishReaction() {
-  const {site}=state.reaction;
+  const {site,card}=state.reaction;
   const outcome=selectedOutcome(state.reaction);
   const session=state.interviews[site];
   const files=applyEffects(state,outcome);
   state.notice={files,type:outcome.type};
+  state.journalLog.push({kind:'card',site,id:card,result:outcome.type,found:files});
   state.reaction=null;
   if(outcome.end||!session.remaining||!session.hand.length)return closeInterview();
   const topic=rulesFor(site).actions-session.remaining-1;
@@ -173,6 +174,7 @@ function matchHypothesis() {
   const effects={...item.effects,hypotheses:[id,...(item.effects?.hypotheses??[])]};
   if(item.proves)effects.proven=[id,...(effects.proven??[])];
   applyEffects(state,effects);
+  state.journalLog.push({kind:'hypothesis',id,proved:item.proves===true});
   state.combining=false;
   state.files=[];
   state.notice=null;
@@ -210,25 +212,52 @@ function showOverlay(html,control) {
   if(!overlay.open)overlayReturn=control??document.activeElement;
   overlay.innerHTML=html;
   if(!overlay.open)overlay.showModal();
-  overlay.querySelector('button')?.focus();
+  (overlay.querySelector('[data-journal-focus]')??overlay.querySelector('button'))?.focus();
 }
 function showProfile(id,first=false,control=null) {
   if(first)pendingIntro=id;
   showOverlay(displayProfile(id)+
     button(first?'会話に戻る':'捜査手帳に戻る',first?'close-overlay':'journal','primary'),control);
 }
+const journalSiteNames={mio:'澪',ren:'蓮',koga:'志乃'};
+const journalResultLabels={effective:'手がかりにつながった',partial:'一部が分かった',miss:'新しい資料なし',backfire:'相手が警戒した'};
+function journalImage(art,cssClass,alt){
+  return `<img class="${cssClass}" src="../assets/props/journal/${art.image}.webp" alt="${encode(alt)}" width="512" height="360" loading="lazy" decoding="async">`;
+}
+function journalEvidence(id){
+  const [label,description]=episodeFiles[id],art=journalArt[id];
+  if(!art)return `<article class="file"><h4>${encode(label)}</h4><p>${encode(description)}</p></article>`;
+  return `<details class="journal-evidence"><summary>${journalImage(art,'journal-thumb','')}<span>${encode(label)}<small>絵と詳細を見る</small></span></summary>
+    <figure>${journalImage(art,'journal-full-image',art.alt)}${art.inscription?`<figcaption>${encode(art.inscription)}</figcaption>`:''}</figure>
+    <p>${encode(description)}</p></details>`;
+}
+function journalEntry(log){
+  if(log.kind==='ticket')return `<li><b>福引で選んだ券</b><span>${log.id==='ticketLeft'?'角の折れた券':'まっすぐな券'}</span></li>`;
+  if(log.kind==='hypothesis')return `<li><b>${log.proved?'仮説を確認':'照合で立てた仮説'}</b><span>${encode(hypothesisRecipes[log.id].label)}</span></li>`;
+  const name=actionCards[log.id].name;
+  const found=log.found.map(id=>episodeFiles[id][0]).join(' ／ ');
+  return `<li><b>${journalSiteNames[log.site]}：${encode(name)}</b><span>${encode(found?'取得：'+found:journalResultLabels[log.result])}</span></li>`;
+}
 function showJournal(control) {
-  const evidenceList=kind=>state.held.filter(id=>fileKind(id)===kind)
-    .map(id=>`<div class="file"><dt>${episodeFiles[id][0]}</dt><dd>${episodeFiles[id][1]}</dd></div>`).join('');
-  showOverlay(`<h2 id="overlay-title">捜査手帳</h2>
-    <section><h3>人物</h3><div class="options">${state.seen.map(id=>button(characters[id].name,'profile:'+id)).join('')||'まだ紹介された人物はいません。'}</div></section>
+  const evidenceList=kind=>state.held.filter(id=>fileKind(id)===kind).map(journalEvidence).join('');
+  const history=state.journalLog.slice().reverse().map(journalEntry).join('');
+  showOverlay(`<div class="journal-heading"><h2 id="overlay-title" tabindex="-1" data-journal-focus>捜査手帳</h2>${button('閉じる','close-overlay','secondary')}</div>
+    <details class="journal-guide"><summary>操作を見返す</summary><ul>
+      <li>会話欄を押すと、全文表示、次の一言の順で進みます。「一言戻る」で読み直せます。</li>
+      <li>聞き込みでは、札を選んで「この札を切る」。選んだだけでは行動は減りません。</li>
+      <li>手がかりがそろったら、聞き込み画面の「証拠・証言を組み合わせる」で照合を試せます。</li>
+    </ul></details>
+    <details class="journal-history"><summary>選んだ行動を見返す（${state.journalLog.length}件）</summary>
+      ${history?`<p class="journal-order">新しい順</p><ol>${history}</ol>`:'<p>この版で選んだ券・使った札・照合で立てた仮説が表示されます。</p>'}</details>
     ${['証拠','証言'].map(kind=>{
       const entries=evidenceList(kind);
-      return `<section><h3>${kind}</h3>${entries?`<dl>${entries}</dl>`:'<p>まだありません。</p>'}</section>`;
+      return `<section><h3>${kind}</h3>${entries||'<p>まだありません。</p>'}</section>`;
     }).join('')}
-    ${state.hypotheses.length?`<section><h3>仮説</h3>${state.hypotheses.map(id=>`<p>${hypothesisRecipes[id].label}${state.proven.includes(id)?'（確認済み）':''}</p>`).join('')}</section>`:''}
-    ${button('閉じる','close-overlay','primary')}`,control);
+    ${state.hypotheses.length?`<section><h3>仮説</h3>${state.hypotheses.map(id=>`<p>${encode(hypothesisRecipes[id].label)}${state.proven.includes(id)?'（確認済み）':''}</p>`).join('')}</section>`:''}
+
+    <section><h3>人物</h3><div class="options">${state.seen.map(id=>button(characters[id].name,'profile:'+id)).join('')||'まだ紹介された人物はいません。'}</div></section>`,control);
 }
+
 function closeOverlay() {
   const introduced=pendingIntro;
   pendingIntro=null;
@@ -419,7 +448,10 @@ function act(action,control) {
     return playScene(officePractice.cards[id]);
   }
   if(type==='back'&&state.view==='read'&&state.at>0){state.at--;return render('advance')}
-  if(type==='ticket'&&state.view==='ticket'&&['ticketLeft','ticketRight'].includes(id))return playScene(id);
+  if(type==='ticket'&&state.view==='ticket'&&['ticketLeft','ticketRight'].includes(id)){
+    state.journalLog.push({kind:'ticket',id});
+    return playScene(id);
+  }
   if(state.view==='review'){
     const review=investigationEvents[state.event].check;
     if(type==='cancel-review'){
