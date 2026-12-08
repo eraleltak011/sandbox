@@ -164,14 +164,14 @@
     if(st.practice){
       heading('ニイナと札の練習','練習札は本番の手札に影響しません。');list('practice');return;
     }
-    if(st.offerPractice){heading('札を試す？','試さなくても先へ進めます。');list('offer');return;}
+    if(st.offerPractice){heading('ニイナの札');list('offer');return;}
     if(st.done){
       heading('第一話　おしまい','捜査手帳や人物は、ここから見返せます。');
       const back=el('a','ゲーム一覧へ');back.href='../../../';panel.append(back);return;
     }
     if(st.opening&&!menu){
-      if(model.actions(st,'opening').length){heading('福引券を選ぶ','出かける相談や札の練習は「話す」から。');list('opening');}
-      else heading('出かける前に',st.flags.includes('plan')?'「移動」から福引会場へ。':'「話す」からニイナに「今日の予定について」。');
+      if(model.actions(st,'opening').length){heading('福引券を選ぶ');list('opening');}
+      else heading('出かける前に');
       return;
     }
     if(!menu){
@@ -227,6 +227,10 @@
     for(const n of document.querySelectorAll('[data-menu]'))n.setAttribute('aria-pressed',String((record||menu)===n.dataset.menu));
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
+    const guide=prizeGuide({st,lines,menu,record,arriving});
+    const guideNode=$('#action-guide');
+    guideNode.hidden=!guide;
+    if(guideNode.lastElementChild.textContent!==guide)guideNode.lastElementChild.textContent=guide;
     if(read){
       const speaker=blackout?'志摩の語り':name(beat.who);
       $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;

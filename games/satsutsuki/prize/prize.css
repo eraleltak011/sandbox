@@ -32,3 +32,6 @@
 .arrival-caption strong{display:block;color:var(--paper);font-size:clamp(1rem,4vw,1.3rem)}
 .frame[data-arrival] .body-panel,.frame[data-arrival] .dock{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.arrival-shade{transition:none}}
+#action-guide{display:flex;gap:.5rem;align-items:baseline;flex:none;padding:.36rem .72rem;border-top:1px solid #66542f;background:#2a251d;color:#efe5d1;font-size:.75rem;line-height:1.42}
+#action-guide strong{flex:none;font-size:.68rem;letter-spacing:.1em;color:#f5c87b}
+.frame[data-arrival] #action-guide{visibility:hidden}
