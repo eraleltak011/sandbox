@@ -55,3 +55,14 @@
 .deduction-ground select {width:100%;min-height:44px;font:inherit}
 
 #stage .vn-frame[data-mode="narration"] .scene-portrait[data-featured-pose="true"] {opacity:1;filter:drop-shadow(0 5px 9px #11192273)}
+
+.trial-audio {padding:.65rem .75rem;margin:.5rem 0 .65rem;border:1px solid #735d47;border-radius:6px;background:#242b31}
+.trial-audio h2 {font-size:1rem;margin:0 0 .24rem;color:var(--gold)}
+.trial-audio .audio-hint,.trial-audio .audio-feedback {font-size:.85rem;color:var(--muted);margin:.20rem 0 .45rem}
+.trial-audio .audio-feedback:empty {display:none}
+.trial-audio .audio-choices {display:flex;gap:.5rem;flex-wrap:wrap}
+.trial-audio button[aria-pressed="true"] {background:#57452e;color:#fff0cc}
+.trial-audio:not([hidden]) {display:grid;gap:.1rem}
+.trial-audio .audio-choices button {flex:1 1 8rem;min-width:0;min-height:44px;text-align:center}
+.trial-audio .audio-choices button::before {content:"▶" / "";display:inline-block;margin-inline-end:.5em;color:#f3c787}
+.trial-audio .audio-choices button[aria-pressed="true"]::before {content:"■" / ""}

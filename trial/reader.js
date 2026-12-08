@@ -10,6 +10,27 @@ const pressed=value=>`aria-pressed="${value}"`;
 let {state,incompatible}=readCheckpoint();
 let drawnLine='', panelNotice='', pendingIntro=null;
 let overlayReturn=null;
+const audioPanel=dialogue.querySelector('.trial-audio');
+const trialAudio=makeTrialAudioPlayer(src=>new Audio(src),({active,message})=>{
+  for(const id of Object.keys(trialAudioSamples)){
+    audioPanel.querySelector('[data-action="audio:'+id+'"]').setAttribute('aria-pressed',String(active===id));
+  }
+  audioPanel.querySelector('.audio-feedback').textContent=message;
+});
+function updateTrialAudio(){
+  const line=state.view==='read'?currentScene(state).lines[state.at]:null;
+  const mode=line?.audioCue;
+  const ids=trialAudioSets[mode]??[];
+  trialAudio.setCue(ids.length?mode:null);
+  audioPanel.hidden=!ids.length;
+  audioPanel.querySelector('#trial-audio-title').textContent=mode==='comparison'?'録音を聴き比べる':'通りで聞こえた音';
+  audioPanel.querySelector('.audio-hint').textContent=mode==='comparison'
+    ?'咳の回数と、金属音の終わり方に注目。もう一度押すと停止します。音なしでも先に進めます。'
+    :'短い抜粋です。再生せずに会話を進めることもできます。';
+  for(const id of Object.keys(trialAudioSamples)){
+    audioPanel.querySelector('[data-action="audio:'+id+'"]').hidden=!ids.includes(id);
+  }
+}
 
 function save() {
   if(incompatible||state.view==='title')return;
@@ -367,6 +388,7 @@ function render(focus) {
     finishReveal();
     drawnLine='';
   }else updateStage();
+  updateTrialAudio();
   const feedback=['read','investigate'].includes(state.view)?outcomeNotice():'';
   if(statusMessage.textContent!==feedback)statusMessage.textContent=feedback;
   panel.innerHTML=panelContent();
@@ -381,9 +403,10 @@ function render(focus) {
 function act(action,control) {
   const [type,id,field,value]=action.split(':');
   if(type==='close-overlay')return closeOverlay();
-  if(type==='journal')return showJournal(control);
+  if(type==='journal'){trialAudio.stop();return showJournal(control);}
   if(type==='profile'&&state.seen.includes(id))return showProfile(id,false,control);
   if(pendingIntro)return;
+  if(type==='audio')return trialAudio.toggle(id);
   if(type==='instant')return toggleInstant(control);
   if(type==='advance')return advance();
   if(type==='clear-save'&&incompatible&&window.confirm('既存の保存データを消去しますか？')){

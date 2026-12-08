@@ -32,7 +32,7 @@ function open({storage=new Map(),random=0}={}) {
   });
   vm.runInContext('Math.random=()=>random',ctx);
   for(const file of ['reader-effects.js','cards-ui.js','trial/script.js','trial/characters.js','trial/cards.js',
-    'trial/evidence.js','trial/episode.js','trial/progress.js','trial/reader.js']) {
+    'trial/evidence.js','trial/episode.js','trial/progress.js','trial/audio.js','trial/reader.js']) {
     vm.runInContext(source(file),ctx,{filename:file});
   }
   const run=js=>vm.runInContext(js,ctx);

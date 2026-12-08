@@ -102,7 +102,7 @@ const investigationData={
         N('先生、私の靴を踏んでます。いったんそのままで。'),
       ]),
       sound:result('effective',[
-        I('咳を二つ、短くまねた。蓮は手を止め、片方にＢと書いた二本の録音を、頭から順に聞かせてくれた。'),
+        I('咳を二つ、短くまねた。蓮は手を止め、片方にＢと書いた二本の録音を並べた。聞きたい方を指すと、蓮が再生する。',{audioCue:'comparison'}),
         L('こっちがＢ。もう片方は通りで録ってたやつ。……ほら、最後だけ、どっちも音が切れる。'),
         S('最後の切れ方まで同じだ。聞いた音は残せる。十五分に何が回ったかは、まだ別欄だな。',{expression:'serious'}),
       ],['splice'],{variants:[
@@ -112,7 +112,7 @@ const investigationData={
         ])},
         {requires:{hypotheses:['recording']},...result('effective',[
           S('澪ちゃんが昨日も咳を二回聞いてる。Ｂの頭と、今夜の街頭録音。順番に聞かせてくれないか。',{expression:'serious'}),
-          L('最初がＢ。次、今夜の通り。途中で止めないで、最後まで聞いて。'),
+          L('机に向かって左がＢ。右が今夜の通り。どっちからでもいい。最後の音まで聞いてみて。',{audioCue:'comparison'}),
            I('コホ、コホ。ガシャン。少し間を置いて、もう一度。どちらも金属音の最後が、半拍だけ途切れた。'),
            N('先生、手帳の十五分、さっき消してましたよね。',{expression:'idea'}),
            S('書き直そう。「放送が鳴った時刻」。こっちの空欄は、まだ埋めない。',{expression:'serious'}),
@@ -256,8 +256,8 @@ Object.assign(episodeScenes,{
     L('紙の控えはここ。実際に回った方はランプ。何と何を比べたい？'),
   ],'review-choice'),
   renReviewDone:{...interviewNode('ren','再調査・放送記録の照合',[
-    L('コホ、コホ。ガシャン。……な。最後の半拍まで同じ。実際に回ったランプもＢで止まってる。'),
-    S('「十五分、街頭放送」。手帳にはそこまで。店でマスターが倒れた時刻は、まだ空欄だ。',{expression:'serious'}),
+    L('好きな順でかけるよ。咳が何回か、そのあと金属音がどう終わるか。そこ、聞いてて。',{audioCue:'comparison'}),
+    S('咳が二回。そのあと金属音が途切れる箇所まで同じだ。「十五分、街頭放送」と書こう。マスターが倒れた時刻は、まだ空欄だ。',{expression:'serious'}),
   ],'resume-investigation'),effects:{files:['schedule','splice'],flags:['scheduleVerified']}},
   kogaReview:interviewNode('koga','再調査・缶を引いたとき',[
     K('放送は花屋で聞いたわ。あの前に一度、向こうに行ってる。ただ、話をどこから始めたらいいか……。'),
