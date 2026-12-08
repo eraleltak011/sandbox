@@ -8,6 +8,10 @@ const readerTools=dialogue.querySelector('.reader-controls');
 const readerToolsHome=dialogue.querySelector('.reader-controls-home');
 const phoneReaderMenu=dialogue.querySelector('.phone-reader-menu');
 const phoneQuick=dialogue.querySelector('.phone-quick-controls');
+const phoneDock=dialogue.querySelector('.phone-dock');
+const phoneAdvanceSlot=phoneDock.querySelector('.phone-advance-slot');
+const advanceHome=stageFrame.querySelector('.advance-home');
+const advanceControl=advanceHome.querySelector('.advance-surface');
 const phoneRecord=dialogue.querySelector('.phone-record');
 let phoneRecordReturn=null;
 function phoneRecordOpen(){return Boolean(phoneRecord.replaceChildren&&!phoneRecord.hidden);}
@@ -578,6 +582,9 @@ function panelContent() {
 function mountReaderTools() {
   if(!phoneReaderMenu.append)return;
   const mobile=portraitHandMedia.matches;
+  const advanceTarget=mobile?phoneAdvanceSlot:advanceHome;
+  if(advanceControl.parentNode!==advanceTarget)advanceTarget.append(advanceControl);
+  phoneDock.hidden=!mobile;
   const home=mobile?phoneReaderMenu:readerToolsHome;
   if(readerTools.parentNode!==home)home.append(readerTools);
   phoneReaderMenu.hidden=!mobile;
@@ -633,7 +640,7 @@ function render(focus) {
   save();
   if(pendingIntro)return;
   if(focus==='heading')findPanelControl('#panel-heading')?.focus();
-  else if(focus==='advance')dialogue.querySelector('.advance-surface').focus();
+  else if(focus==='advance')dialogue.querySelector('.advance-surface').focus({preventScroll:portraitHandMedia.matches});
   else if(focus?.startsWith('ground:'))panel.querySelector(`[data-ground="${focus.slice(7)}"]`)?.focus({preventScroll:true});
   else if(focus)findPanelControl(`[data-action="${focus}"]`)?.focus({preventScroll:true});
 }
