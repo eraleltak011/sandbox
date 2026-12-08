@@ -174,3 +174,43 @@ test('optional card practice has a prompt before its choices are revealed',()=>{
   st=reduce(st,'advance');
   a.deepEqual(actions(st,'offer').map(x=>x.id),['practice:start','practice:decline']);
 });
+
+test('each neighbor has a distinct everyday topic that earns no evidence',()=>{
+  const incident=start();
+  for(const [place,id,scene] of [['plaza','talk:genShop','genShop'],['stock','talk:wataruShift','wataruShift'],['arcade','talk:suzuRibbons','suzuRibbons']]){
+    const at=place==='plaza'?incident:steps(incident,'travel:'+place);
+    a.ok(actions(at,'talk').some(x=>x.id===id));
+    const choice=reduce(at,id);
+    a.equal(choice.scene,scene);
+    const after=drain(choice);
+    a.deepEqual(after.files,at.files);
+    a.deepEqual(after.hand,at.hand);
+    a.deepEqual(after.flags,at.flags);
+  }
+});
+test('boasting with Wataru unlocks a one-off folding-table favor, not a clue or a new requirement',()=>{
+  let at=steps(start(),'play:joke','refill','travel:stock');
+  a.equal(reduce(at,'talk:wataruCarry'),at);
+  const boast=reduce(at,'play:boast');
+  a.equal(boast.scene,'wataruBoast');
+  a.ok(!boast.flags.includes('wataruHelp'));
+  at=drain(boast);
+  a.ok(at.flags.includes('wataruHelp'));
+  const away=clean(steps(at,'travel:arcade','travel:stock'));
+  a.ok(actions(away,'talk').some(x=>x.id==='talk:wataruCarry'));
+  const favor=reduce(away,'talk:wataruCarry');
+  a.equal(favor.scene,'wataruCarry');
+  a.deepEqual(clean(favor),favor);
+  const after=drain(favor);
+  a.deepEqual(after.files,at.files);
+  a.deepEqual(after.hand,at.hand);
+  a.equal(reduce(after,'talk:wataruCarry'),after);
+  let solved=solve(allEvidence(after)), visited=[];
+  while(solved.scene){
+    if(!visited.includes(solved.scene))visited.push(solved.scene);
+    solved=reduce(solved,'advance');
+  }
+  a.ok(visited.includes('solveWataruCarryPayoff'));
+  a.ok(!visited.includes('solveWataruPayoff'));
+  a.ok(solved.done);
+});
