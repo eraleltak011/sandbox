@@ -4,7 +4,7 @@ const prizeState=(()=>{
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
   const initial=['soothe','joke','cry'];
-  const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled'];
+  const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
   const topics={
     office:{
       'talk:cards':['札ってなんだっけ','cardsBrief'],
@@ -16,16 +16,20 @@ const prizeState=(()=>{
       'inspect:tag':['展示台の白い紙','plazaTag','tag'],
       'inspect:chip':['展示台の下','plazaChip','chip'],
       'talk:gen':['この福引について','genTalk'],
+      'talk:genShop':['金物屋のこと','genShop'],
       'ask:gen':['展示台の留め具について','genAsk'],
     },
     stock:{
       'inspect:crate':['道具棚の黄色い箱','stockCrate','crate'],
       'inspect:record':['壁の受け取り記録','stockRecord','record'],
       'talk:wataru':['片づけのこと','wataruTalk'],
+      'talk:wataruShift':['配達の仕事のこと','wataruShift'],
+      'talk:wataruCarry':['折り畳み台を一緒に運ぶ','wataruCarry'],
       'ask:wataru':['何を運びましたか','wataruAsk'],
     },
     arcade:{
       'talk:suzu':['飾りつけのこと','suzuTalk'],
+      'talk:suzuRibbons':['紙の筒のこと','suzuRibbons'],
       'ask:witness':['誰が箱を運んだか','suzuWitness','witness'],
       'ask:promise':['その前に聞いたこと','suzuPromise','promise'],
     },
@@ -80,7 +84,7 @@ const prizeState=(()=>{
       [action('refill','ニイナから札を受け取る','一度だけ「自慢する」を手札に加える。')]:[];
     const type=menu==='interview'?'ask':menu;
     if(!['inspect','talk','ask'].includes(type)||st.opening&&type==='ask')return [];
-    const all=Object.entries(local).filter(([k])=>k.startsWith(type+':')&&(k!=='ask:promise'||known('witness')))
+    const all=Object.entries(local).filter(([k])=>k.startsWith(type+':')&&(k!=='ask:promise'||known('witness'))&&(k!=='talk:wataruCarry'||has('wataruHelp')&&!has('wataruCarried')))
       .map(([k,[label,,file]])=>action(k,label,file&&known(file)?'確認済み':'',st.history.includes(k)||!!(file&&known(file))));
     if(type==='ask'&&reactions[actor]){
       all.unshift(...st.hand.map(k=>action('play:'+k,...cards[k])));
@@ -102,12 +106,14 @@ const prizeState=(()=>{
       if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
       if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
       if(st.scene==='solveSuzu'||st.scene==='solveShima')return begin('solveClose');
-      if(st.scene==='solveClose'||st.scene==='solveGenPayoff'||st.scene==='solveWataruPayoff'){
+      if(['solveClose','solveGenPayoff','solveWataruPayoff','solveWataruCarryPayoff'].includes(st.scene)){
         if(st.scene==='solveClose'&&has('genTrust'))return begin('solveGenPayoff',{location:'plaza',visited:add(st.visited,'plaza')});
-        if(st.scene!=='solveWataruPayoff'&&has('wataruTrust'))return begin('solveWataruPayoff',{location:'stock',visited:add(st.visited,'stock')});
+        if((st.scene==='solveClose'||st.scene==='solveGenPayoff')&&has('wataruTrust'))return begin(has('wataruCarried')?'solveWataruCarryPayoff':'solveWataruPayoff',{location:'stock',visited:add(st.visited,'stock')});
         return begin(has('suzuTrust')?'endingSuzu':'endingClose',{location:'office',visited:add(st.visited,'office')});
       }
       if(st.scene==='endingSuzu'||st.scene==='endingClose')return begin(null,{done:true});
+      if(st.scene==='wataruBoast')return begin(null,{flags:add(st.flags,'wataruHelp')});
+      if(st.scene==='wataruCarry')return begin(null,{flags:add(st.flags,'wataruCarried')});
       const given=grants[st.scene];
       const earned=given?add(st.files,given):st.files;
       const ready=given&&earned.length===fileIDs.length&&st.files.length<fileIDs.length;
