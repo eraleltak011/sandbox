@@ -9,12 +9,16 @@
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
-  const saveConflict=$('#save-conflict');
+  const saveConflict=$('#save-conflict'), saveWarning=$('#save-warning');
   let savedSnapshot=null;
-  try{
-    savedSnapshot=localStorage.getItem(model.saveKey);
-    st=model.clean(JSON.parse(savedSnapshot));
-  }catch{}
+  function showSaveWarning(failed){
+    const message=failed?'このブラウザでは進行を保存できません。画面を閉じると未保存の進行は失われます。':'';
+    if(saveWarning.textContent!==message)saveWarning.textContent=message;
+    saveWarning.hidden=!failed;
+  }
+  try{savedSnapshot=localStorage.getItem(model.saveKey);}
+  catch{showSaveWarning(true);}
+  try{st=model.clean(JSON.parse(savedSnapshot));}catch{}
   function hasNewerSave(){
     let changed=false;
     try{changed=localStorage.getItem(model.saveKey)!==savedSnapshot;}catch{}
@@ -37,7 +41,8 @@
     try{
       localStorage.setItem(model.saveKey,snapshot);
       savedSnapshot=snapshot;
-    }catch{notice='このブラウザでは進行を保存できません。';}
+      showSaveWarning(false);
+    }catch{showSaveWarning(true);}
   }
   function pick(id,label,note='',done=false,disabled=false){
     const n=el('button');
