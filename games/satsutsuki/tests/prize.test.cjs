@@ -232,3 +232,26 @@ test('first travel introduces Wataru and Suzu without granting clues or replayin
     a.deepEqual(revisit.visited,done.visited);
   }
 });
+
+test('taking a break from deduction retains the question and selected evidence after reload',()=>{
+  let st=reduce(allEvidence(start()),'deduce:start');
+  const first=story.questions[0], second=story.questions[1];
+  for(const id of ['deduce:choice:'+first.answer,...first.evidence.map(x=>'deduce:file:'+x),'deduce:submit','deduce:choice:'+second.answer,'deduce:file:'+second.evidence[0]])st=reduce(st,id);
+  a.equal(st.puzzle.index,1);
+  const away=snap(reduce(st,'deduce:exit'));
+  a.equal(away.puzzle,null);
+  a.deepEqual(away.puzzleDraft,st.puzzle);
+  a.deepEqual(away.files,st.files);
+  a.match(actions(away,'deduce')[0].label,/再開/);
+  const changed=steps(away,'travel:office','talk:office','travel:stock');
+  a.deepEqual(reduce(snap(changed),'deduce:start').puzzle,st.puzzle);
+});
+test('out-of-date draft entries are normalized and old saves need no new key',()=>{
+  const st=allEvidence(start());
+  const old={...st};delete old.puzzleDraft;
+  a.equal(snap(old).puzzleDraft,null);
+  a.equal(snap({...st,puzzleDraft:{index:98}}).puzzleDraft,null);
+  a.equal(snap({...st,puzzleDraft:{index:1},files:[]}).puzzleDraft,null);
+  const draft=snap({...st,puzzleDraft:{index:1,choice:'nonsense',selected:['tag','tag','crate','bogus'],feedback:''}}).puzzleDraft;
+  a.deepEqual(draft,{index:1,choice:null,selected:['tag','crate'],feedback:''});
+});

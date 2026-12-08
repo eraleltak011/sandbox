@@ -7,7 +7,7 @@
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
-  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false;
+  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='';
   try{st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)));}catch{}
   const name=id=>story.people[id]?.name??'語り';
   const el=(tag,text,cls)=>{
@@ -174,8 +174,6 @@
       n.setAttribute('aria-pressed',String(puzzle.selected.includes(id)));proof.append(n);
     }
     panel.append(proof);
-    if(puzzle.feedback){const n=el('p',puzzle.feedback,'puzzle-feedback');n.setAttribute('role','status');panel.append(n);}
-
   }
   function renderPanel(){
     panel.replaceChildren();
@@ -230,9 +228,12 @@
     solveButton.hidden=!solving;
     solveButton.disabled=!solving||!st.puzzle.choice||st.puzzle.selected.length!==2;
     $('.dock-action').dataset.puzzle=String(solving);
-    const canBack=record||(!read&&(st.practice||st.offerPractice||st.puzzle||st.done));
-    backButton.hidden=!canBack||(!record&&!!pending);
-    backButton.textContent=record?'← 戻る':st.practice?'練習を終える':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
+    const choosingCard=!!pending&&!record&&!read;
+    $('.dock-action').dataset.cardChoice=String(choosingCard);
+    const canBack=record||choosingCard||(!read&&(st.practice||st.offerPractice||st.puzzle||st.done));
+    backButton.hidden=!canBack;
+    backButton.dataset.act=choosingCard?'cancel-card':'back';
+    backButton.textContent=record?'← 戻る':choosingCard?'選び直す':st.practice?'練習を終える':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
     modes.hidden=arriving||!!beat||!!record||!!pending||!!st.practice||!!st.offerPractice||!!st.puzzle||st.done;
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
@@ -249,13 +250,22 @@
     const guideNode=$('#action-guide');
     guideNode.hidden=!guide;
     if(guideNode.lastElementChild.textContent!==guide)guideNode.lastElementChild.textContent=guide;
+    const feedback=solving?st.puzzle.feedback:'';
+    const feedbackNode=$('#deduce-feedback');
+    feedbackNode.hidden=!feedback;
+    if(feedbackNode.textContent!==feedback)feedbackNode.textContent=feedback;
+    if(!beat)drawnDialogue='';
     if(read){
       const speaker=blackout?'志摩の語り':name(beat.who);
-      $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
+      const key=st.scene+':'+st.line;
+      if(drawnDialogue!==key){
+        $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
+      }
       const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
       const label=st.line===lines.length-1?(cues[st.scene]||'続ける'):'次へ';
       nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
-      revealLine($('.lower'),beat.marks);
+      if(drawnDialogue!==key)revealLine($('.lower'),beat.marks);
+      drawnDialogue=key;
     }else if(!arriving)renderPanel();
     body.scrollTop=0;
   }
@@ -321,20 +331,25 @@
     if(puzzlePick&&samePuzzle){
       body.scrollTop=wasScroll;panel.querySelector('[data-act="'+id+'"]')?.focus({preventScroll:true});
     }else if(id==='deduce:submit'&&st.puzzle?.feedback){
-      panel.querySelector('.puzzle-feedback')?.scrollIntoView({block:'nearest'});
-    } else if(id!=='advance'||!st.scene)focusContent();
+      body.scrollTop=wasScroll;
+      solveButton.focus({preventScroll:true});
+    }else if(id!=='advance'||!st.scene)focusContent();
   }
   document.querySelector('main').addEventListener('click',event=>{
     if(arriving)return;
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.menu){
-      const m=b.dataset.menu;clearCut();pending='';
+      const m=b.dataset.menu;clearCut();
       if(records.includes(m))record=record===m?'':m;
-      else{menu=menu===m?'':m;record='';notice='';}
+      else{menu=menu===m?'':m;record='';pending='';notice='';}
       render();focusContent();return;
     }
     const id=b.dataset.act;if(!id)return;
     if(id.startsWith('zoom:')){zoomProp(id==='zoom:stage'?stageProp.dataset.prop:id.slice(5),b);return;}
+    if(id==='cancel-card'){
+      const previous=pending;pending='';render();
+      panel.querySelector('[data-act="pick:'+previous+'"]')?.focus({preventScroll:true});return;
+    }
     if(id==='back'){
       if(record){record='';render();focusContent();}
       else if(st.practice)apply('practice:exit');
@@ -346,7 +361,7 @@
     }
     if(id==='reset'){
       if(!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。'))return;
-      clearCut();st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
+      clearCut();drawnDialogue='';st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);return;}
     if(id==='advance'&&finishReveal())return;

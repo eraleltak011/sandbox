@@ -40,7 +40,7 @@ const prizeState=(()=>{
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
   const limit=(xs,options)=>Array.isArray(xs)?[...new Set(xs.filter(k=>options.includes(k)))]:[];
   const puzzleAt=index=>({index,choice:null,selected:[],feedback:''});
-  const fresh=()=>({scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,done:false,opening:true,ticket:null,offerPractice:false});
+  const fresh=()=>({scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false});
   function clean(raw){
     if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
     const location=raw.location, scene=sceneIDs.includes(raw.scene)?raw.scene:null;
@@ -49,15 +49,18 @@ const prizeState=(()=>{
     const trainingKeys=Object.keys(practice);
     const training=raw.practice&&location==='office'&&Array.isArray(raw.practice.hand)?limit(raw.practice.hand,trainingKeys):null;
     const practiceSave=training?{hand:training,spent:limit(raw.practice.spent,trainingKeys).filter(k=>!training.includes(k))}:null;
-    const savePuzzle=raw.puzzle;
-    let puzzle=null;
-    if(!scene&&known.length===fileIDs.length&&savePuzzle&&Number.isInteger(savePuzzle.index)&&questions[savePuzzle.index]){
-      const q=questions[savePuzzle.index], choice=q.choices.some(x=>x.id===savePuzzle.choice)?savePuzzle.choice:null;
-      puzzle={index:savePuzzle.index,choice,selected:limit(savePuzzle.selected,known).slice(0,2),feedback:typeof savePuzzle.feedback==='string'?savePuzzle.feedback.slice(0,120):''};
+    function cleanPuzzle(saved){
+      if(raw.done===true||known.length!==fileIDs.length||!saved||!Number.isInteger(saved.index))return null;
+      const q=questions[saved.index];
+      if(!q)return null;
+      return {index:saved.index,choice:q.choices.some(x=>x.id===saved.choice)?saved.choice:null,
+        selected:limit(saved.selected,known).slice(0,2),feedback:typeof saved.feedback==='string'?saved.feedback.slice(0,120):''};
     }
+    const puzzle=scene?null:cleanPuzzle(raw.puzzle);
+    const puzzleDraft=puzzle?null:cleanPuzzle(raw.puzzleDraft);
     return {scene,line:scene&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
-      puzzle,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
+      puzzle,puzzleDraft,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
       offerPractice:!scene&&!practiceSave&&location==='office'&&flag.includes('cardsExplained')&&raw.offerPractice===true};
   }
   const action=(id,label,note='',done=false,disabled=false)=>({id,label,note,done,disabled});
@@ -78,7 +81,7 @@ const prizeState=(()=>{
     if(menu==='deduce'){
       if(st.opening)return [];
       const total=st.files.length;
-      return [action('deduce:start','推理を始める',total===fileIDs.length?'集めた事実を整理する':`${total} / ${fileIDs.length} 件の手がかり。展示台、道具棚、ベンチを見直そう。`,false,total!==fileIDs.length)];
+      return [action('deduce:start',st.puzzleDraft?'推理を再開':'推理を始める',total===fileIDs.length?(st.puzzleDraft?'前の選択を残しています':'集めた事実を整理する'):`${total} / ${fileIDs.length} 件の手がかり。展示台、道具棚、ベンチを見直そう。`,false,total!==fileIDs.length)];
     }
     if(menu==='stock')return !st.opening&&!has('refilled')&&st.spent.length?
       [action('refill','ニイナから札を受け取る','一度だけ「自慢する」を手札に加える。')]:[];
@@ -122,7 +125,7 @@ const prizeState=(()=>{
     if(st.puzzle){
       const q=questions[st.puzzle.index], panel=st.puzzle;
       const update=x=>({...st,puzzle:{...panel,feedback:'',...x}});
-      if(id==='deduce:exit')return {...st,puzzle:null};
+      if(id==='deduce:exit')return {...st,puzzle:null,puzzleDraft:{...panel,feedback:''}};
       if(id.startsWith('deduce:choice:')){
         const choice=id.slice('deduce:choice:'.length);
         return q.choices.some(x=>x.id===choice)?update({choice}):st;
@@ -139,13 +142,13 @@ const prizeState=(()=>{
         if(panel.choice!==q.answer||!q.evidence.every(k=>panel.selected.includes(k))){
           return update({feedback:'選んだ結論と二つの根拠がつながるか、もう一度見直そう。'});
         }
-        return panel.index+1<questions.length?{...st,puzzle:puzzleAt(panel.index+1)}:begin('solveOpen',{puzzle:null,location:'stock',visited:add(st.visited,'stock')});
+        return panel.index+1<questions.length?{...st,puzzle:puzzleAt(panel.index+1)}:begin('solveOpen',{puzzle:null,puzzleDraft:null,location:'stock',visited:add(st.visited,'stock')});
       }
       return st;
     }
     const opt=['opening','inspect','talk','interview','move','deduce','stock','offer','practice'].some(m=>actions(st,m).some(a=>a.id===id&&!a.disabled));
     if(!opt)return st;
-    if(id==='deduce:start')return {...st,puzzle:puzzleAt(0)};
+    if(id==='deduce:start')return {...st,puzzle:st.puzzleDraft??puzzleAt(0),puzzleDraft:null};
     if(id==='ticket:left'||id==='ticket:right')return begin(id==='ticket:left'?'ticketLeft':'ticketRight',{ticket:id.slice(7)});
     if(id==='practice:start')return {...st,offerPractice:false,practice:{hand:Object.keys(practice),spent:[]}};
     if(id==='practice:decline')return {...st,offerPractice:false};
