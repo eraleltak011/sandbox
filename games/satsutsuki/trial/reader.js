@@ -439,6 +439,25 @@ function investigationGoal(site,complete,routes) {
 function goalNote(text){
   return `<p class="case-goal"><b>いまの目的</b><span>${encode(text)}</span></p>`;
 }
+// These describe the attempt, never the result or its proof value.
+const recordingRoomIntents={
+  floor:'足元に回って、配線や放送卓の下を調べる。',
+  sound:'通りで聞いた音をまねて、蓮に心当たりを聞く。',
+  tea:'蓮と一息ついて話す。放送卓には大事な機材がある。',
+  spoon:'機材には触らず、放送卓の陰を反射で見る。',
+  acting:'放送が始まったとき、人がどこにいたか再現する。',
+  confess:'自分と店主の話から、蓮にとっての店主を聞く。',
+};
+function investigationCardHint(site,id){
+  if(site==='ren'){
+    if(state.flags.includes('renGuarded')){
+      if(id==='sound')return '通りの音をまねる。蓮はまだテープを手放していない。';
+      if(id==='confess')return '自分の失敗を話して、蓮と落ち着いて話し直す。';
+    }
+    return recordingRoomIntents[id]??actionCards[id].hint;
+  }
+  return actionCards[id].hint;
+}
 function investigationPanel() {
   const site=state.visit, data=investigationData[site], session=state.interviews[site];
   const {hand,remaining,exchanges,complete}=session;
@@ -459,10 +478,10 @@ function investigationPanel() {
         <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside>`:''}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
-        return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
+        return button(cardFace(card.kind,actionKinds[card.kind],card.name,encode(investigationCardHint(site,id)),selected), 'select:'+id,
           'action kind-'+card.kind,pressed(selected));
       }).join('')}</div>
-      ${selected?`<p class="card-preview"><b>選択中：</b><strong>${encode(selected.name)}</strong><span>${encode(selected.hint)} まだ行動は使っていません。</span></p>`:''}
+      ${selected?`<p class="card-preview"><b>選択中：</b><strong>${encode(selected.name)}</strong><span>${encode(investigationCardHint(site,state.selectedCard))} まだ行動は使っていません。</span></p>`:''}
       <div class="card-actions">${button('この札を切る','play','primary',selected?'':'disabled')}
       ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div>
     </div>`}
