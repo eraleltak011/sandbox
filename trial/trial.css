@@ -1,0 +1,9 @@
+#stage {max-width:900px;margin:auto}
+#stage .office {background:linear-gradient(120deg,transparent 44%,#c8975b44 45%,transparent 65%),repeating-linear-gradient(0deg,#57534a 0 6px,#b8a07c 7px 20px,#786d5a 22px 24px);border-bottom:16px solid #584334}
+#stage .options {margin:1rem 0}
+#stage details {margin:1rem 0}
+#stage .cover {min-height:45vh}
+#stage h2 {margin-top:1.3rem}
+#stage .speech-box p {max-width:38em}
+#stage .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
+#stage button[aria-pressed=true] {outline:2px solid var(--gold)}

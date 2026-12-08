@@ -3,9 +3,9 @@ const approachIcons = {eye:'◉',ear:'♫',heart:'♧'};
 const timeProof = ['timer','splice'];
 const personProof = ['witness','frame','admission'];
 const links = {
-  mio:{keys:['pin'],kind:'eye',clue:'frame',lines:[niina('花ばさみの金具、写真と比べてもいい？'),mio('この二枚です。缶を引いた手に同じ金具がある。次でマスターが倒れてます。')]},
-  ren:{keys:['track','tape'],kind:'ear',clue:'timer',lines:[shima('この音を出したリール、予約の記録に載ってる？'),ren('Ｂだね。ほら、九時十五分、自動再生。控え持ってって。')]},
-  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',lines:[koga('その資料と一緒に、妹の手紙も読んでくれる？'),niina('「姉ちゃん、最後まで聞いて」。お姉さんに宛てた録音だったんですね。')]}
+  mio:{keys:['pin'],kind:'eye',clue:'frame',lines:[niina('花ばさみの金具、写真と比べてもいい？','idea'),mio('この二枚です。缶を引いた手に同じ金具がある。次でマスターが倒れてます。')]},
+  ren:{keys:['track','tape'],kind:'ear',clue:'timer',lines:[shima('この音を出したリール、予約の記録に載ってる？','serious'),ren('Ｂだね。ほら、九時十五分、自動再生。控え持ってって。')]},
+  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',lines:[koga('その資料と一緒に、妹の手紙も読んでくれる？'),niina('「姉ちゃん、最後まで聞いて」。お姉さんに宛てた録音だったんですね。','worried')]}
 };
 let state,replaceSaveWarning=false;
 const saveKey='satsutsuki-stage:case1:v1';
@@ -215,29 +215,29 @@ function finish() {
   if(sound) {
     const soundLine = a.soundFile==='timer' ? ren('控えのとおり、十五分に機械がリールＢを流した。俺がいなくてもね。')
       : a.soundFile==='splice' ? ren('二つとも、缶が鳴ったところで音が欠ける。去年のテープの傷までおそろい。')
-      : shima('澪が覚えてた二回の咳。去年のラベルにも咳と蓋の音が書いてある。順番まで一緒だ。');
-    pages.push(['録音を止めて',soundLine,niina('手帳の一行目、埋まりました。九時十五分に鳴ったのは、放送のスピーカー。'),shima('じゃあ、店で何が起きたかは別に確かめよう。')]);
+      : shima('澪が覚えてた二回の咳。去年のラベルにも咳と蓋の音が書いてある。順番まで一緒だ。','serious');
+    pages.push(['録音を止めて',soundLine,niina('手帳の一行目、埋まりました。九時十五分に鳴ったのは、放送のスピーカー。','idea'),shima('じゃあ、店で何が起きたかは別に確かめよう。','serious')]);
   } else {
     pages.push(['もう一度、再生',ren('マイク抜いたよ。再生、押してみて。'),n('咳が二つ。缶が鳴る。マイクの先は机の上だ。'),
-      a.sound==='broadcast' ? shima('録音という読みは合ってる。でもこの資料だけじゃ、今夜流れたと示せない。') : niina('生中継じゃなくてもこの音は出せますね。放送室の記録、見直しましょう。')]);
+      a.sound==='broadcast' ? shima('録音という読みは合ってる。でもこの資料だけじゃ、今夜流れたと示せない。','serious') : niina('生中継じゃなくてもこの音は出せますね。放送室の記録、見直しましょう。','idea')]);
   }
   if(a.person!=='koga') {
     state.endTitle=a.person==='mio'?'レンズのこちら側':'留守番は機械に';
     pages.push(['指名を取り消す',...(a.person==='mio'
-      ? [mio('私が電話したから？　電話をかけた手と、缶を引いた手、別ですよ。'),shima('そうだね。戻ってきた理由だけで決めてしまった。')]
-      : [ren('俺がセットしたのは放送。下の店で缶に触ったって、どこでわかる？'),shima('音の出どころと、缶を持ってた人を混ぜてた。')]),
-      niina('二行目は鉛筆で。誰の手がどこにあったか、資料からたどりましょう。')]);
+      ? [mio('私が電話したから？　電話をかけた手と、缶を引いた手、別ですよ。'),shima('そうだね。戻ってきた理由だけで決めてしまった。','serious')]
+      : [ren('俺がセットしたのは放送。下の店で缶に触ったって、どこでわかる？'),shima('音の出どころと、缶を持ってた人を混ぜてた。','serious')]),
+      niina('二行目は鉛筆で。誰の手がどこにあったか、資料からたどりましょう。','idea')]);
   } else if(!sound || !person) {
     state.endTitle='手帳の空欄';
     pages.push(['書けたところまで',person ? koga('缶を引いたのは私。でも、十五分に聞いた音は私たちの音だったの？') : koga('私の名前を書くなら、何を見てそう思ったかも聞かせて。'),
-      person ? shima('その時刻を裏づけるものが足りません。') : shima('手がかりはある。でも、缶を引いた瞬間まで示すものが要る。'),
-      niina('書けたところに丸しときます。続きを調べるとき、ここから。')]);
+      person ? shima('その時刻を裏づけるものが足りません。','serious') : shima('手がかりはある。でも、缶を引いた瞬間まで示すものが要る。','serious'),
+      niina('書けたところに丸しときます。続きを調べるとき、ここから。','worried')]);
   } else {
     const letter=state.clues.includes('letter');
     state.endTitle=letter?'Ｂ面の終わりまで':'一杯分のつづき';
-    const proof={frame:shima('連写の一枚目に志乃さんの手と缶。次の一枚でマスターが倒れてる。'),
+    const proof={frame:shima('連写の一枚目に志乃さんの手と缶。次の一枚でマスターが倒れてる。','serious'),
       witness:mio('窓の向こうで、志乃さんが缶を引いたのを見ました。カメラを下ろしてからです。'),
-      admission:shima('志乃さんが話してくれた順番で確かめます。缶を引いた、そのあとでマスターが倒れた。')};
+      admission:shima('志乃さんが話してくれた順番で確かめます。缶を引いた、そのあとでマスターが倒れた。','serious')};
     pages.push(['青い缶',proof[a.personFile],koga('放送の前でした。妹の声が商店街じゅうに流れるのが嫌で、テープの缶を取り返しに行ったの。'),
       koga('私が缶を引いたら、蓋を持ってたあの人が後ろによろけて。怖くなって、自分の店に戻った。'),
       n('志乃は電話を借りて、病院に自分の名前を伝えた。「起きたら、私から話します」と、今度は最後まで言った。')]);
@@ -245,7 +245,7 @@ function finish() {
       sister('姉ちゃん、これ聞いたらお花一本よろしく。私が選曲して、姉ちゃんが飾る。いつものやつね。'),
       n('志乃が膝のガーベラを見た。'),koga('もう包んじゃった。ほんと、頼むの遅い。')]
       : ['翌朝',n('病院から電話。意識が戻ったマスターが、コーヒー代を払いたいなら退院まで待てと言っている。'),
-        shima('ツケのことは覚えてるんだ。'),niina('先生、一杯分でまた会えますね。'),shima('うん。今度はちゃんと、顔を見て払おう。')]);
+        shima('ツケのことは覚えてるんだ。','confused'),niina('先生、一杯分でまた会えますね。','beaming'),shima('うん。今度はちゃんと、顔を見て払おう。')]);
   }
   startReading(pages,'finale','事件簿を閉じる');
 }
@@ -253,8 +253,8 @@ function finish() {
 const rooms={street:['夜の商店街','雨の商店街'],cafe:['喫茶「夜灯」','閉店後の喫茶店'],radio:['二階の放送室','アナログ機材のある放送室'],florist:['向かいの花屋','夜の花屋']};
 const actorNames={shima:'探偵',niina:'ニイナ',mio:'水瀬 澪',ren:'久世 蓮',koga:'古賀 志乃'};
 const interviewRooms={mio:'cafe',ren:'radio',koga:'florist'};
-function sceneStage(room,actors,caption=rooms[room][0],voice=null){
-  return `<section class="scene-stage scene-${room}" aria-label="${esc(caption)}"><img class="scene-bg" src="assets/bg/${room}.webp" alt="" decoding="async"><div class="scene-cast">${actors.map(([id,pos])=>`<img class="scene-portrait ${voice===id?'is-speaking':''} portrait-${id} position-${pos}" src="assets/cast/${id}.webp" alt="${actorNames[id]}" decoding="async">`).join('')}</div><div class="scene-caption">${esc(caption)}</div></section>`;
+function sceneStage(room,actors,caption=rooms[room][0],voice=null,expression){
+  return `<section class="scene-stage scene-${room}" aria-label="${esc(caption)}"><img class="scene-bg" src="assets/bg/${room}.webp" alt="" decoding="async"><div class="scene-cast">${actors.map(([id,pos])=>`<img class="scene-portrait ${voice===id?'is-speaking':''} portrait-${id} position-${pos}" src="${portraitPath(id,id===voice?expression:undefined)}" alt="${actorNames[id]}" decoding="async">`).join('')}</div><div class="scene-caption">${esc(caption)}</div></section>`;
 }
 function interviewStage(){
   return sceneStage(interviewRooms[state.who]??'cafe',[['shima','left'],[actorNames[state.who]?state.who:'niina','right']]);
@@ -262,69 +262,17 @@ function interviewStage(){
 function readingFrame() {
   const page=state.pages[state.page];
   const lines=dialogueLines(page);
-  const {voice,text}=lines[state.line];
+  const {voice,text,expression}=lines[state.line];
   const interview=['interview','played'].includes(state.readKind);
   const room=interview?interviewRooms[state.who]:state.readKind==='finale' && (state.page===0 || page[0]==='Ｂ面')?'radio':state.readKind==='opening' && !state.page?'street':'cafe';
   const lastPartner=lines.slice(0,state.line+1).reverse().find(line=>line.voice!=='shima' && Object.hasOwn(actorNames,line.voice));
   const partner=lastPartner?.voice ?? (interview?state.who:'niina');
   const mode=Object.hasOwn(actorNames,voice)?'speech':voice==='narrator'?'narration':voice==='record'?'record':'offstage';
   const cue=state.line===lines.length-1 && state.page===state.pages.length-1?state.nextLabel:'次へ';
-  return {voice,text,room,partner,mode,cue,name:actorNames[voice]??voiceNames[voice],
+  return {voice,text,expression,room,partner,mode,cue,name:actorNames[voice]??voiceNames[voice],
     title:page[0],progress:`${state.page+1} / ${state.pages.length}`,first:!state.page && !state.line};
 }
 
-// A highlight masks the unread suffix without changing wrapping or the accessibility tree.
-let stopReveal=null;
-let instantText=false;
-try { instantText=localStorage.getItem('satsutsuki:instant-text')==='on'; } catch {}
-function finishReveal() {
-  if(!stopReveal)return false;
-  stopReveal();
-  stopReveal=null;
-  return true;
-}
-function toggleInstant(button) {
-  instantText=!instantText;
-  finishReveal();
-  button.setAttribute('aria-pressed',String(instantText));
-  try { localStorage.setItem('satsutsuki:instant-text',instantText?'on':'off'); } catch {}
-}
-function revealLine(reader) {
-  if(!reader || instantText || !window.CSS?.highlights || !window.Highlight ||
-     window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const text=reader.querySelector('.speech-box p').firstChild;
-  if(!text?.length)return;
-  const range=document.createRange();
-  range.selectNodeContents(text);
-  const cue=reader.querySelector('.advance-cue');
-  const surface=reader.querySelector('.advance-surface');
-  const next=cue.textContent, label=surface.getAttribute('aria-label');
-  cue.textContent='全文表示 ▸';
-  surface.setAttribute('aria-label','この一言を全文表示');
-  const unread='unread-dialogue';
-  window.CSS.highlights.set(unread,new window.Highlight(range));
-  const started=performance.now();
-  const chars=Array.from(text.data);
-  let cursor=0,offset=0,due=0,frame;
-  function tick(now) {
-    const elapsed=now-started;
-    while(cursor<chars.length && elapsed>=due) {
-      const character=chars[cursor++];
-      offset+=character.length;
-      due+=/[、。！？]/u.test(character)?78:21;
-    }
-    if(cursor===chars.length)return finishReveal();
-    range.setStart(text,offset);
-    frame=requestAnimationFrame(tick);
-  }
-  stopReveal=()=>{
-    cancelAnimationFrame(frame);
-    window.CSS.highlights.delete(unread);
-    cue.textContent=next;
-    surface.setAttribute('aria-label',label);
-  };
-  frame=requestAnimationFrame(tick);
-}
 function sceneFade(stage) {
   if(stage?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     stage.animate([{opacity:.4},{opacity:1}],{duration:260,easing:'ease-out'});
@@ -333,10 +281,11 @@ function sceneFade(stage) {
 function readView() {
   const f=readingFrame();
   return `<section class="visual-novel"><div class="scene-heading"><span>${esc(f.title)}</span><small>${f.progress}</small></div>
-    <div class="vn-frame" data-mode="${f.mode}">${sceneStage(f.room,[['shima','left'],[f.partner,'right']],rooms[f.room][0],f.voice)}
-      <div class="speech-box" aria-live="polite" aria-atomic="true">
+    <div class="vn-frame" data-mode="${f.mode}">${sceneStage(f.room,[['shima','left'],[f.partner,'right']],rooms[f.room][0],f.voice,f.expression)}
+      <div class="speech-box">
+        <span class="dialogue-announcement" aria-live="polite" aria-atomic="true">${esc(f.name)}　${esc(f.text)}</span>
         <strong class="nameplate">${esc(f.name)}</strong>
-        <p>${esc(f.text)}</p><span class="advance-cue">${esc(f.cue)} ▸</span>
+        <p aria-hidden="true">${esc(f.text)}</p><span class="advance-cue">${esc(f.cue)} ▸</span>
       </div>
       ${button('','stepLine(1)','advance-surface',`aria-label="${esc(f.cue)}。クリックまたはタップで進む"`)}
     </div><nav aria-label="会話操作">${button('← 一言戻る','stepLine(-1)','secondary',f.first?'disabled':'')}${button('全文を即時表示','toggleInstant(this)','secondary text-mode',`aria-pressed="${instantText}"`)}</nav></section>`;
@@ -359,15 +308,17 @@ function updateReader(reader) {
     const portrait=find('.position-'+side);
     if(!portrait.classList.contains('portrait-'+id)) {
       portrait.className='scene-portrait portrait-'+id+' position-'+side;
-      portrait.src='assets/cast/'+id+'.webp';
       portrait.alt=actorNames[id];
     }
+    const src=portraitPath(id,id===f.voice?f.expression:undefined);
+    if(portrait.getAttribute('src')!==src)portrait.src=src;
     portrait.classList.toggle('is-speaking',id===f.voice);
   }
   find('.scene-heading span').textContent=f.title;
   find('.scene-heading small').textContent=f.progress;
   find('.nameplate').textContent=f.name;
   find('.speech-box p').textContent=f.text;
+  find('.dialogue-announcement').textContent=f.name+'　'+f.text;
   find('.advance-cue').textContent=f.cue+' ▸';
   find('.advance-surface').setAttribute('aria-label',f.cue+'。クリックまたはタップで進む');
   find('nav button').disabled=f.first;
@@ -429,7 +380,7 @@ function render() {
   }
   const saved=state.screen==='title'?resumeCheckpoint():null;
   const views={
-    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>夜９時１５分、<br>何の音？</h1><p>商店街の最後の放送で、曲の代わりにガシャン。<br>相棒と４回の聞き込みで、喫茶「夜灯」の夜をたどろう。</p><div class="resume-actions">${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
+    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>夜９時１５分、<br>何の音？</h1><p>商店街の最後の放送で、曲の代わりにガシャン。<br>相棒と４回の聞き込みで、喫茶「夜灯」の夜をたどろう。</p><div class="resume-actions"><a class="trial-link" href="trial/index.html">新しい会話試作「二枚の福引券」を遊ぶ →</a>${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
     read:readView,map:mapView,hand:handView,deduce:deductionView,
     end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${esc(state.endTitle)}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p><div class="resume-actions">${button('同じ資料でもう一度推理する','deduce()','secondary')}${button('別の手札で読み直す →','restart()','primary')}</div>`
   };
@@ -441,4 +392,5 @@ function render() {
   }
   saveProgress();
 }
+if(typeof Image==='function')preloadPortraits();
 reset();

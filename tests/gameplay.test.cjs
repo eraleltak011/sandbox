@@ -12,7 +12,7 @@ function open(storage=new Map()){
     window:{scrollTo(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
   });
-  for(const file of ['dialogue.js','case.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
+  for(const file of ['dialogue.js','case.js','reader-effects.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
   const run=js=>vm.runInContext(js,ctx), get=js=>JSON.parse(run('JSON.stringify('+js+')'));
   return {run,get,app,storage};
 }
@@ -20,8 +20,8 @@ test('opening creates a recoverable reading checkpoint and visible separate back
  const first=open();assert.match(first.app.innerHTML,/事件簿を開く/);first.run('begin();turnPage(1)');
  assert.equal(first.get('state.page'),1);
  assert.match(first.app.innerHTML,/assets\/bg\/cafe\.webp/);
- assert.match(first.app.innerHTML,/assets\/cast\/shima\.webp/);
- assert.match(first.app.innerHTML,/assets\/cast\/niina\.webp/);
+ assert.match(first.app.innerHTML,/assets\/cast\/shima\/neutral\.webp/);
+ assert.match(first.app.innerHTML,/assets\/cast\/niina\/neutral\.webp/);
  const second=open(first.storage);assert.match(second.app.innerHTML,/捜査を再開する/);
  second.run('resume()');assert.equal(second.get('state.page'),1);
  second.run('turnPage(1); turnPage(1);');assert.equal(second.get('state.screen'),'map');
@@ -87,7 +87,7 @@ test('the dialogue surface advances a single line, restores it, and steps back a
  assert.match(g.app.innerHTML,/onclick="stepLine\(1\)"/);
  assert.doesNotMatch(g.app.innerHTML,/こちら夜灯/);
  g.run('stepLine(1)');
- assert.match(g.app.innerHTML,/nameplate">街頭放送<\/strong>\s*<p>こちら夜灯/);
+ assert.match(g.app.innerHTML,/nameplate">街頭放送<\/strong>\s*<p aria-hidden="true">こちら夜灯/);
  const resumed=open(g.storage);
  resumed.run('resume()');
  assert.equal(resumed.get('state.line'),1);
@@ -120,6 +120,17 @@ test('the focus follows the voice in both directions and keeps listeners in the 
  assert.equal(g.get('readingFrame().mode'),'offstage');
  g.run('while(readingFrame().voice!=="niina")stepLine(1)');
  assert.match(g.app.innerHTML,/is-speaking portrait-niina/);
+ g.run("startReading([['表情',shima('どこだ？','confused'),niina('見つけました','beaming'),n('雨が止んだ。')]],'opening','進む')");
+ assert.match(g.app.innerHTML,/assets\/cast\/shima\/confused\.webp/);
+ g.run('stepLine(1)');
+ assert.match(g.app.innerHTML,/assets\/cast\/niina\/beaming\.webp/);
+ assert.match(g.app.innerHTML,/assets\/cast\/shima\/neutral\.webp/);
+ const resumed=open(g.storage);
+ resumed.run('resume()');
+ assert.match(resumed.app.innerHTML,/assets\/cast\/niina\/beaming\.webp/);
+ resumed.run('stepLine(-1)');
+ assert.match(resumed.app.innerHTML,/assets\/cast\/shima\/confused\.webp/);
+ assert.equal(g.get("portraitPath('shima','../other')"),'assets/cast/shima/neutral.webp');
  g.run('startReading([["会話","「そこ、見てもいいか。」「音がして、戻ったら倒れてた」雨が止んだ。"]],"opening","進む")');
  assert.match(g.app.innerHTML,/is-speaking portrait-shima/);
  g.run('stepLine(1)');
@@ -135,29 +146,34 @@ test('the focus follows the voice in both directions and keeps listeners in the 
 test('a click reveals the whole line before advancing; instant text persists independently of the case',()=>{
   const g=open();
   g.run(`begin();
-    window.CSS={highlights:new Map()};
-    window.Highlight=class {};
     window.matchMedia=()=>({matches:false});
     globalThis.performance={now:()=>0};
     let pending;
     globalThis.requestAnimationFrame=fn=>{pending=fn;return 1};
     globalThis.cancelAnimationFrame=()=>{pending=null};
-    let offset=0;
-    document.createRange=()=>({selectNodeContents(){},setStart(node,n){offset=n}});
-    const text={data:'猫、🐾。',length:5};
+    document.createTextNode=data=>({data});
+    document.createElement=()=>({textContent:''});
+    const paragraph={textContent:'が、👩‍👩‍👦。',replaceChildren(visible,hidden){this.visible=visible;this.hidden=hidden}};
     const cue={textContent:'次へ ▸'};
     const surface={label:'次へ',getAttribute(){return this.label},setAttribute(_,v){this.label=v}};
-    const reader={querySelector:q=>q==='.speech-box p'?{firstChild:text}:q==='.advance-cue'?cue:surface};
-    revealLine(reader);pending(0);`);
-  assert.equal(g.get('offset'),1);
+    const reader={querySelector:q=>q==='.speech-box p'?paragraph:q==='.advance-cue'?cue:surface};
+    revealLine(reader);`);
+  assert.equal(g.get('paragraph.visible.data'),'が');
+  g.run('pending(23)');
+  assert.equal(g.get('paragraph.visible.data'),'が、');
+  g.run('pending(97)');
+  assert.equal(g.get('paragraph.hidden.textContent'),'👩‍👩‍👦。');
+  g.run('pending(98)');
+  assert.equal(g.get('paragraph.visible.data'),'が、👩‍👩‍👦');
   g.run('stepLine(1)');
   assert.equal(g.get('state.line'),0);
-  assert.equal(g.get('window.CSS.highlights.size'),0);
-  assert.equal(g.get('cue.textContent'),'次へ ▸');
-  g.run('stepLine(1);revealLine(reader);pending(2000)');
+  assert.equal(g.get('paragraph.textContent'),'が、👩‍👩‍👦。');
   assert.equal(g.get('stopReveal===null'),true);
-  g.run('revealLine(reader);toggleInstant(surface)');
-  assert.equal(g.get('window.CSS.highlights.size'),0);
+  assert.equal(g.get('cue.textContent'),'次へ ▸');
+  g.run('stepLine(1);revealLine(reader);pending(23);pending(98);pending(121)');
+  assert.equal(g.get('stopReveal===null'),true);
+  g.run('revealLine(reader);toggleInstant(surface);revealLine(reader)');
+  assert.equal(g.get('stopReveal===null'),true);
   assert.equal(open(g.storage).get('instantText'),true);
 });
 

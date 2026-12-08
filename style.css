@@ -125,6 +125,9 @@ button.advance-surface { position:absolute; z-index:3; inset:0; width:100%; heig
 button.advance-surface:hover { box-shadow:none; }
 button.advance-surface:focus-visible { outline:2px solid #ecc692; outline-offset:-3px; }
 
-::highlight(unread-dialogue) { color:transparent; text-shadow:none; }
+.unread-dialogue { visibility:hidden; }
+.dialogue-announcement { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .text-mode[aria-pressed="true"] { color:#ffe0a9; border-color:#e5b681; background:#443930; }
 .text-mode[aria-pressed="true"]::before { content:"✓ "; }
+
+.trial-link{display:inline-block;color:#ffdda2;padding:.65rem .9rem;border:1px solid #ac8757;border-radius:4px;text-decoration:none}.trial-link:hover,.trial-link:focus-visible{text-decoration:underline}

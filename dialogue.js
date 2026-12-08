@@ -126,7 +126,7 @@ function legacyLines(page) {
 }
 
 // One authored line is one advance in the reader, including silences and notebook entries.
-const say = voice => text => ({voice, text});
+const say = voice => (text, expression) => expression ? {voice, text, expression} : {voice, text};
 const n = say('narrator'), shima = say('shima'), niina = say('niina');
 const mio = say('mio'), ren = say('ren'), koga = say('koga');
 const radio = say('radio'), record = say('record'), sister = say('sister');
