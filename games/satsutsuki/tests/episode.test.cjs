@@ -118,6 +118,8 @@ test('first appearances pause the exact line and the notebook shows only introdu
   assert.match(restored.overlay.innerHTML,/志摩/);
   restored.act('close-overlay');
   assert.equal(restored.get('state.at'),0);
+  assert.match(restored.get('personAdded.textContent'),/志摩 が人物録に追加/);
+  assert.equal(open({storage:restored.storage}).get('personAdded.textContent'),'');
   restored.act('advance');
   assert.match(restored.overlay.innerHTML,/ニイナ/);
   restored.act('close-overlay');

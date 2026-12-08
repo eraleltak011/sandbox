@@ -1,5 +1,6 @@
 const host=document.querySelector('#stage');
 const dialogue=host.querySelector('.visual-novel');
+const personAdded=dialogue.querySelector('.person-added');
 const panel=host.querySelector('.episode-panel');
 const statusMessage=host.querySelector('.episode-status');
 const overlay=document.querySelector('#case-overlay');
@@ -203,16 +204,12 @@ function submitDeduction() {
 function displayProfile(id,first) {
   const person=characters[id];
   const updates=(person.updates??[]).filter(update=>state.held.includes(update.requires)||state.hypotheses.includes(update.requires));
-  if(person.portraitBackdrop){
-    return `<article class="character-sheet ${first?'character-arrival':''}" style="--backdrop:url('${person.portraitBackdrop}');--crop:${person.portraitPosition}">
+  return `<article class="character-sheet ${first?'character-arrival':''}" style="--backdrop:url('${person.portraitBackdrop}');--crop:${person.portraitPosition}">
       <div class="character-scene"><img src="${person.image}" alt=""></div>
       <div class="character-paper"><h2 id="overlay-title">${person.name}</h2><p class="character-role">${person.role}</p><p>${person.intro}</p>
+      ${person.comment?`<blockquote>${person.comment}</blockquote>`:''}
       ${updates.map(update=>`<p class="character-note"><b>追記</b> ${update.text}</p>`).join('')}</div></article>`;
-  }
-  return `<article class="profile"><div class="profile-image"><img src="${person.image}" alt=""></div>
-    <div class="profile-copy"><p class="kicker">${person.role}</p><h2 id="overlay-title">${person.name}</h2><p>${person.intro}</p>
-    ${person.comment?`<blockquote>${person.comment}</blockquote>`:''}
-    ${updates.map(update=>`<p>${update.text}</p>`).join('')}</div></article>`;
+
 }
 function showOverlay(html,control) {
   if(!overlay.open)overlayReturn=control??document.activeElement;
@@ -278,7 +275,11 @@ function closeOverlay() {
   pendingIntro=null;
   if(introduced)state.seen.push(introduced);
   overlay.close();
-  if(introduced)return render('advance');
+  if(introduced){
+    render('advance');
+    personAdded.textContent=characters[introduced].name+' が人物録に追加されました';
+    return;
+  }
   overlayReturn?.focus();
 }
 
@@ -398,7 +399,7 @@ function investigationPanel() {
         return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
           'action kind-'+card.kind,pressed(selected));
       }).join('')}</div>
-      <div class="card-actions">${button('この札を切る','play','primary',state.selectedCard?'':'disabled')}
+      <div class="card-actions">${button(state.selectedCard?'「'+actionCards[state.selectedCard].name+'」を切る':'この札を切る','play','primary',state.selectedCard?'':'disabled')}
       ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div>
     </div>`}
     ${canCombine()?`<div class="options">${button(state.combining?'照合欄を閉じる':'証拠・証言を組み合わせる','combine')}</div>`:''}
@@ -419,7 +420,7 @@ function reviewPanel() {
 function deductionPanel() {
   const missing=missingDeductionProof();
   return `<section class="deduction-panel"><p class="kicker">後半・仮シナリオ</p><h2 id="panel-heading" tabindex="-1">最終推理</h2>
-    ${goalNote('二つの問いに答えを一つ、根拠を二つずつ選ぶ。')}
+    ${goalNote('二つの問いに答えを一つ、根拠を二つずつ選ぶ。回答済み '+finalDeduction.questions.filter(answerComplete).length+' ／ '+finalDeduction.questions.length+' 問')}
     ${missing.length?`<section class="deduction-recovery" aria-label="足りない資料">
       <p>${encode(missing.map(question=>deductionTopics[question.id]).join('と'))}の資料が足りません。選んだ答えを残したまま、再調査できます。</p>
       ${button('追加質問・再調査に戻る','return-investigation')}</section>`:''}
@@ -457,6 +458,7 @@ function panelContent() {
   }
 }
 function render(focus) {
+  personAdded.textContent='';
   dialogue.hidden=state.view==='title';
   panel.dataset.mode=state.view;
   if(dialogue.hidden){
