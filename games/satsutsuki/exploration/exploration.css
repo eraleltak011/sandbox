@@ -59,3 +59,34 @@ summary{cursor:pointer;display:grid;place-items:center;border:1px solid var(--li
  .art{min-height:0}.body-panel{padding:.65rem .8rem}
 }
 .art[data-place="window"] .bg{object-position:69% center}
+/* Equal-height dock rows across dialogue, exploration and review. */
+.dock{grid-template-rows:46px 44px}
+.dock-action{display:grid;min-width:0}
+.dock-action>button,.dock-action nav{width:100%;height:100%;margin:0}
+#modes button{display:flex;align-items:center;justify-content:center;gap:.22rem}
+#modes span{font-size:1.2em;color:var(--gold)}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tools strong{color:var(--gold)}
+.tools details a{display:block;text-align:center;padding:.4rem;font-size:.82rem}
+#menu-panel .section-head{display:flex;gap:.4rem;align-items:center;justify-content:space-between;margin-bottom:.25rem}
+#menu-panel .section-head h2{margin:0}
+#menu-panel .section-head button{width:auto;margin:0;min-height:44px;font-size:.78rem;padding:.3rem .55rem}
+#menu-panel .hand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.6rem 0;align-items:stretch}
+#menu-panel .card-tile{display:grid;justify-items:center;align-content:center;gap:.25rem;min-height:99px;margin:0;padding:.3rem .2rem;text-align:center;line-height:1.15;position:relative;border:1px solid #ad834c;background:radial-gradient(ellipse at 50% 30%,#524028,#26231f 74%);color:var(--paper);border-radius:.62rem}
+#menu-panel .card-tile::before{content:none}
+.card-tile .sigil{font-size:1.37rem;color:var(--gold)}
+#menu-panel .card-tile strong{font-size:clamp(.77rem,3.55vw,.96rem)}
+#menu-panel .card-tile small{font-size:.65rem;line-height:1.2}
+#menu-panel .card-tile[aria-pressed=true]{border-color:#fff1cc;box-shadow:0 0 0 2px var(--gold);background:#59472d}
+#menu-panel .card-tile.spent{border-style:dashed;background:#27282b;color:var(--muted);opacity:.85}
+#menu-panel .card-tile.spent .sigil{color:var(--muted)}
+#menu-panel .card-focus{border-left:3px solid var(--gold);padding:.35rem .6rem;background:#332b22}
+#menu-panel .meta{font-size:.72rem;color:var(--green);font-weight:600}
+#menu-panel .record-entry p{font-size:.9rem}
+#menu-panel .person-entry img{float:left;width:3rem;height:3.75rem;object-fit:cover;object-position:50% 12%;border-radius:.35rem;margin:0 .65rem 0 0;background:#302820}
+#menu-panel .done{color:var(--green)}
+@media(max-width:350px){#modes span{display:none}.body-panel{padding:.55rem .55rem}}
+@media not ((max-width:640px) and (orientation:portrait)){
+ .frame{height:max(31rem,calc(100vh - 6rem));min-height:0;max-height:54rem;grid-template-rows:minmax(0,1fr)}
+}
+@supports(height:100dvh){@media (max-width:640px) and (orientation:portrait){main{height:100dvh}}}
