@@ -30,3 +30,14 @@ test('all authored prop cues resolve and the identifiable damaged kettle is a di
   a.ok(scenes.ticketRight.some(beat=>beat.prop==='tempura'));
   a.match(prizeProps.prizeList.description,/一等.*五等/);
 });
+test('equipment storage and rest bench are dedicated first-episode backgrounds',()=>{
+  const {locations,scenes}=require('../prize/story');
+  for(const [loc,filename] of [['stock','stock.webp'],['arcade','arcade.webp']]){
+    a.equal(locations[loc].bg,'bg/prize/'+filename);
+    a.ok(fs.statSync(path.join(__dirname,'../assets',locations[loc].bg)).size>0);
+  }
+  const end=scenes.endingClose;
+  const tea=end.findIndex(x=>x.text.includes('お茶、淹れる'));
+  a.ok(tea>=0);
+  a.equal(propAt(end,tea),null);
+});

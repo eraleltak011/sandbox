@@ -10,6 +10,8 @@ const prizeGuide=(()=>{
     planAgain:'［移動］→［福引会場］で出発できます。',
     cardsPrompt:'［札を試す］で練習。練習札は本番の手札に影響しません。',
     incident:'［調べる］で展示台を見られます。道具棚と休憩ベンチへは［移動］から。',
+    arriveStock:'［調べる］で備品を見たり、［話す］で航と話せます。',
+    arriveArcade:'［話す］ですずと話せます。事件については［聞き込み］から。',
     deduceReady:'［推理を始める］から、手帳の手がかりを組み合わせます。',
   });
   return function context({st,lines,menu='',record='',arriving=false}){

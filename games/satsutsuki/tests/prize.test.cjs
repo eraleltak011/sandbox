@@ -215,3 +215,20 @@ test('boasting with Wataru unlocks a one-off folding-table favor, not a clue or 
   a.ok(!visited.includes('solveWataruPayoff'));
   a.ok(solved.done);
 });
+
+test('first travel introduces Wataru and Suzu without granting clues or replaying a visit',()=>{
+  const caseOpen=start();
+  for(const [at,scene,person] of [['stock','arriveStock','中原航'],['arcade','arriveArcade','三浦すず']]){
+    const first=reduce(caseOpen,'travel:'+at);
+    a.equal(first.scene,scene);
+    a.ok(story.scenes[scene].some(x=>x.text.includes(person)));
+    a.deepEqual(snap(first),first);
+    a.deepEqual(actions(first,'inspect'),[]);
+    const done=drain(first);
+    a.deepEqual(done.files,caseOpen.files);
+    a.deepEqual(done.hand,caseOpen.hand);
+    const revisit=steps(done,'travel:plaza','travel:'+at);
+    a.equal(revisit.scene,null);
+    a.deepEqual(revisit.visited,done.visited);
+  }
+});
