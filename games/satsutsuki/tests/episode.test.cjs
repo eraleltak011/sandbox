@@ -6,7 +6,7 @@ const path=require('node:path');
 const source=file=>readFileSync(path.join(__dirname,'..',file),'utf8');
 const checkpoint='nightlight:mio-trial:3';
 
-function open({storage=new Map(),random=0}={}) {
+function open({storage=new Map(),random=0,portrait=false}={}) {
   function element(){
     const children=new Map();
     return {innerHTML:'',textContent:'',attrs:{},dataset:{},open:false,
@@ -27,7 +27,7 @@ function open({storage=new Map(),random=0}={}) {
   const stage=host.querySelector('.visual-novel'),panel=host.querySelector('.episode-panel');
   const ctx=vm.createContext({random,
     document:{querySelector:selector=>page.querySelector(selector)},
-    window:{scrollTo(){},confirm:()=>true,matchMedia:()=>({matches:true})},
+    window:{scrollTo(){},confirm:()=>true,matchMedia:query=>({matches:query.includes("orientation")?portrait:true})},
     localStorage:{getItem:id=>storage.get(id)??null,setItem:(id,value)=>storage.set(id,value),removeItem:id=>storage.delete(id)},
   });
   vm.runInContext('Math.random=()=>random',ctx);
@@ -735,4 +735,12 @@ test('recording-room cards preview situational intent without spending or exposi
   assert(g.get("state.flags.includes('renGuarded')"));
   assert.match(g.get("investigationCardHint('ren','sound')"),/テープを手放していない/);
   assert.equal(g.get("investigationCardHint('mio','sound')"),g.get('actionCards.sound.hint'));
+});
+
+test('portrait reading chooses its dedicated opening art while desktop keeps the existing art',()=>{
+  const phone=open({portrait:true}), desktop=open();
+  phone.act('start');desktop.act('start');
+  const source=g=>g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src;
+  assert.match(source(phone),/office-phone[.]webp$/);
+  assert.match(source(desktop),/office[.]webp$/);
 });
