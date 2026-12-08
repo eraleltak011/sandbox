@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#151a21">
   <title>消えた一等賞｜札付き探偵</title>
   <link rel="stylesheet" href="../exploration/exploration.css?v=5">
-  <link rel="stylesheet" href="prize.css?v=6">
+  <link rel="stylesheet" href="prize.css?v=7">
 </head>
 <body>
 <main>
@@ -33,6 +33,10 @@
       </div>
       <aside id="action-guide" aria-label="操作ガイド" hidden><strong>案内</strong><span></span></aside>
       <p id="deduce-feedback" role="status" aria-atomic="true" hidden></p>
+      <div id="save-conflict" hidden>
+        <span role="status">別のタブでセーブが変わりました。</span>
+        <button type="button" data-act="reload-save">最新のセーブで再開</button>
+      </div>
       <div class="dock">
         <div class="dock-action">
           <button type="button" class="advance-surface primary" data-act="advance" data-label="次へ" aria-label="次へ" hidden></button>
@@ -62,5 +66,5 @@
 </dialog>
 <script src="../reader-effects.js?v=2"></script>
 <script src="props.js?v=2"></script>
-<script src="story.js?v=6"></script><script src="state.js?v=7"></script><script src="guides.js?v=2"></script><script src="ui.js?v=8"></script>
+<script src="story.js?v=6"></script><script src="state.js?v=7"></script><script src="guides.js?v=2"></script><script src="ui.js?v=9"></script>
 </body></html>

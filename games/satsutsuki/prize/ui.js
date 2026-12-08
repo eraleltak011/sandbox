@@ -8,7 +8,21 @@
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
-  try{st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)));}catch{}
+  const saveConflict=$('#save-conflict');
+  let savedSnapshot=null;
+  try{
+    savedSnapshot=localStorage.getItem(model.saveKey);
+    st=model.clean(JSON.parse(savedSnapshot));
+  }catch{}
+  function hasNewerSave(){
+    let changed=false;
+    try{changed=localStorage.getItem(model.saveKey)!==savedSnapshot;}catch{}
+    saveConflict.hidden=!changed;
+    return changed;
+  }
+  window.addEventListener('storage',event=>{
+    if(event.storageArea===localStorage&&(event.key===model.saveKey||event.key===null))hasNewerSave();
+  });
   const name=id=>story.people[id]?.name??'語り';
   const el=(tag,text,cls)=>{
     const n=document.createElement(tag);
@@ -17,7 +31,13 @@
     return n;
   };
   function setAttr(n,k,value){if(n.getAttribute(k)!==value)n.setAttribute(k,value);}
-  function save(){try{localStorage.setItem(model.saveKey,JSON.stringify(st));}catch{notice='このブラウザでは進行を保存できません。';}}
+  function save(){
+    const snapshot=JSON.stringify(st);
+    try{
+      localStorage.setItem(model.saveKey,snapshot);
+      savedSnapshot=snapshot;
+    }catch{notice='このブラウザでは進行を保存できません。';}
+  }
   function pick(id,label,note='',done=false,disabled=false){
     const n=el('button');
     n.type='button';n.dataset.act=id;n.disabled=disabled;
@@ -307,7 +327,7 @@
   }
   function apply(id){
     const before=st, after=model.reduce(st,id);
-    if(!after||after===st)return;
+    if(!after||after===st||hasNewerSave())return;
     const wasScroll=body.scrollTop;
     const puzzlePick=/^deduce:(choice|file):/.test(id);
     const samePuzzle=before.puzzle&&after.puzzle&&before.puzzle.index===after.puzzle.index;
@@ -374,8 +394,9 @@
       else{menu='';pending='';render();focusContent();}
       return;
     }
+    if(id==='reload-save'){location.reload();return;}
     if(id==='reset'){
-      if(!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。'))return;
+      if(hasNewerSave()||!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。')||hasNewerSave())return;
       clearCut();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);return;}
