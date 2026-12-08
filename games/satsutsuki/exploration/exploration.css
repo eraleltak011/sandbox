@@ -90,3 +90,6 @@ summary{cursor:pointer;display:grid;place-items:center;border:1px solid var(--li
  .frame{height:max(31rem,calc(100vh - 6rem));min-height:0;max-height:54rem;grid-template-rows:minmax(0,1fr)}
 }
 @supports(height:100dvh){@media (max-width:640px) and (orientation:portrait){main{height:100dvh}}}
+#menu-panel .ticket-choice{min-height:3.65rem;display:flex;align-items:center;gap:.65rem}
+#menu-panel .ticket-choice img{display:block;width:4.1rem;max-height:2.65rem;object-fit:contain}
+.speech-box [data-act=listen]{margin:.4rem 0 .1rem;font-size:.84rem}
