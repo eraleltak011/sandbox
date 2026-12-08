@@ -19,7 +19,22 @@ const profiles={
   niina:['ニイナ','志摩の相棒。神様で、志摩に「札の呪い」をかけた張本人。'],
   mio:['水瀬 澪','喫茶「夜灯」の片づけを手伝う。志摩が昔座っていた席を覚えている。'],
 };
-let st=model.fresh(), menu='', record='', pending='', notice='';
+let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0;
+const cutFx=$('.cut-effect');
+function clearCut(){window.clearTimeout(cutTimer);cutFx.hidden=true;}
+function showCut(id){
+  const key=id.split(':')[1];
+  if(!story.cards[key])return;
+  const training=id.startsWith('practice:');
+  clearCut();
+  $('.cut-sigil').textContent=icons[key]??'◇';
+  $('.cut-name').textContent=story.cards[key][0];
+  $('.cut-tag').textContent=training?'練習札':'札を切った';
+  // Reflow restarts the entrance for the next committed card, not on render or reload.
+  void cutFx.offsetWidth;
+  cutFx.hidden=false;
+  cutTimer=window.setTimeout(clearCut,740);
+}
 try { st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)|| (model.legacyKey&&localStorage.getItem(model.legacyKey))||'null')); } catch {}
 function save(){
   try { localStorage.setItem(model.saveKey,JSON.stringify(st)); }
@@ -130,6 +145,7 @@ function renderOptions(context){
   const rest=options.filter(a=>!optionsCards.includes(a)&&(context!=='practice'||a.id!=='practice:exit'||!!pending));
   for(const a of rest){
     const row=choice(a.id,a.label,a.note,a.done);
+    row.disabled=!!a.disabled;
     if(a.id.startsWith('ticket:')){
       const art=el('img');
       art.alt='';
@@ -153,17 +169,28 @@ function renderPanel(){
     }
     return;
   }
-  if(st.opening){
-    heading('福引券を選ぶ','一枚選ぶと、物語は商店街へ進みます。');
-    renderOptions('opening');return;
+  if(st.offerPractice){
+    heading('札を試す？','試すかどうかは自由。本番の手札はそのまま。');
+    renderOptions('offer');return;
+  }
+  if(st.opening&&!menu){
+    if(st.ticket){
+      heading('出かける前に',st.flags.includes('planKnown')?'「移動」から商店街へ。':'「話す」でニイナに今日の予定を聞いてみよう。');
+    } else {
+      heading('福引券を選ぶ','出かける前に、ニイナと話すこともできます。');
+      renderOptions('opening');
+    }
+    return;
   }
   if(!menu){
     heading(st.flags.includes('finished')?'試遊の区切りまで到達':story.locations[st.location].label,
       st.flags.includes('finished')?'手帳や人物を見返したり、事務所に戻ったりできます。':'下のボタンから行動を選ぶ。');
     return;
   }
-  const names={inspect:'調べる',talk:'話す',interview:'聞き込み',move:'移動'};
-  heading(names[menu]||'自由探索','', '閉じる');
+  const names={inspect:'調べる',talk:st.location==='office'?'ニイナと話す':'話す',interview:'聞き込み',move:'移動'};
+  const help=menu==='move'&&st.location==='office'&&!st.flags.includes('planKnown')?'ニイナと「今日の予定について」話すと行き先が増えます。':
+    menu==='interview'&&st.location==='office'?'札の練習は「話す」から。':'';
+  heading(names[menu]||'自由探索',help,'閉じる');
   renderOptions(menu);
 }
 function render(){
@@ -194,10 +221,16 @@ function render(){
   portrait('right',blackout?null:actor,beat?.who===actor?beat.pose:'neutral',!record&&beat?.who===actor);
   speech.hidden=!showingLine;panel.hidden=showingLine;
   nextButton.hidden=!showingLine;cutButton.hidden=!!record||!pending||showingLine;
-  backButton.hidden=!record&&(!st.practice||!!beat||!!pending);
+  backButton.hidden=!record&&((!st.practice&&!st.offerPractice)||!!beat||!!pending);
   if(record)backButton.textContent=beat?'← 会話へ戻る':st.practice?'← 練習へ戻る':st.opening?'← 福引券へ戻る':'← 探索へ戻る';
   else if(st.practice)backButton.textContent=model.actions(st,'practice').find(a=>a.id==='practice:exit')?.label||'練習を終える';
-  modes.hidden=!!beat||!!record||!!pending||!!st.practice||st.opening;
+  if(!record&&st.offerPractice)backButton.textContent='← 話すに戻る';
+  modes.hidden=!!beat||!!record||!!pending||!!st.practice||st.offerPractice;
+  modes.dataset.opening=String(st.opening);
+  for(const b of modes.querySelectorAll('button')){
+    b.hidden=st.opening&&!['talk','move'].includes(b.dataset.menu);
+    b.disabled=st.opening&&b.dataset.menu==='move'&&!model.actions(st,'move').length;
+  }
   const stock=$('[data-menu="stock"]');
   stock.querySelector('strong').textContent=st.hand.length;
   stock.setAttribute('aria-label','本番の手札 '+st.hand.length+'枚');
@@ -224,18 +257,24 @@ function focusContent(){
 function apply(id){
   const before=st, next=model.reduce(st,id);
   if(before===next)return;
+  const cardUsed=next.spent.length>before.spent.length||(before.practice&&next.practice&&next.practice.spent.length>before.practice.spent.length);
+  clearCut();
   st=next;pending='';
   notice=st.scene?'':notice;
   if(st.files.length>before.files.length)notice='捜査手帳に「'+story.files[st.files.at(-1)].title+'」を記録。';
   else if(st.hand.length>before.hand.length)notice='「'+story.cards[st.hand.at(-1)][0]+'」を本番の手札に追加。';
   else if(st.spent.length>before.spent.length)notice='「'+story.cards[st.spent.at(-1)][0]+'」を使用。';
-  if((id.startsWith('move:')||id.startsWith('travel:'))||id==='practice:exit'){menu='';record='';}
-  save();render();if(id!=='advance'||!st.scene)focusContent();
+  if(!before.flags.includes('planKnown')&&st.flags.includes('planKnown'))notice='「移動」に商店街が追加されました。';
+  if(id.startsWith('move:')||id.startsWith('travel:')||id.startsWith('ticket:')){menu='';record='';}
+  if(id==='practice:exit'||id==='practice:decline'){menu='talk';record='';}
+  save();render();if(cardUsed)showCut(id);
+  if(id!=='advance'||!st.scene)focusContent();
 }
 document.querySelector('main').addEventListener('click',event=>{
   const btn=event.target.closest('button');
   if(!btn)return;
   if(btn.dataset.menu){
+    clearCut();
     const mode=btn.dataset.menu;
     if(records.includes(mode)){record=record===mode?'':mode;pending='';}
     else {menu=menu===mode?'':mode;record='';pending='';notice='';}
@@ -246,11 +285,13 @@ document.querySelector('main').addEventListener('click',event=>{
   if(id==='back'){
     if(record){record='';render();focusContent();}
     else if(st.practice){apply('practice:exit');}
+    else if(st.offerPractice){apply('practice:decline');}
     else {menu='';pending='';render();focusContent();}
     return;
   }
   if(id==='reset'){
     if(!window.confirm('自由探索版の進行だけを消します。通しプレイ版のセーブは残ります。'))return;
+    clearCut();
     st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
   }
   if(id==='instant'){toggleInstant(btn);return;}

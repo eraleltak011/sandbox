@@ -106,3 +106,19 @@ summary{cursor:pointer;display:grid;place-items:center;border:1px solid var(--li
 .frame[data-blackout=true] .speech-box p{max-width:33ch;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(1.1rem,3.7vw,1.32rem);line-height:1.9}
 @media(max-width:640px){.art[data-mode=speech] .portrait.is-speaking{scale:1.06}}
 @media(prefers-reduced-motion:reduce){.art .portrait{transition:none;scale:1!important}}
+#modes[data-opening=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modes button:disabled{cursor:default;opacity:.45}
+.cut-effect{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
+.cut-card{position:relative;display:grid;place-items:center;align-content:center;gap:.36rem;isolation:isolate;width:clamp(6.25rem,25vw,9rem);aspect-ratio:3/4;background:#302519;color:#ffebbf;border:1px solid #efc785;border-radius:.65rem;box-shadow:0 0 0 4px #e8b96855,0 0 30px #ffba6a73,0 .55rem 1.2rem #140e0ac9;animation:cut-reveal 740ms ease-out both}
+.cut-card::before{content:"";position:absolute;inset:.32rem;z-index:-1;border:1px solid #dca762;opacity:.55;border-radius:.35rem;background:radial-gradient(ellipse at 50% 20%,#ba793045,transparent 68%)}
+.cut-sigil{font-size:clamp(1.7rem,6vw,2.4rem);color:var(--gold)}
+.cut-name{font-family:serif;font-size:clamp(.9rem,3.7vw,1.25rem)}
+.cut-tag{font-size:.66rem;letter-spacing:.1em;color:#e4c394}
+@keyframes cut-reveal{
+  0%{opacity:0;transform:translateY(25%) rotate(-12deg) scale(.82)}
+  23%{opacity:1;transform:translateY(-4%) rotate(2deg) scale(1.06)}
+  43%,79%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-9%) scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.cut-card{animation:none}}
+#menu-panel button:disabled{opacity:.64;cursor:default}

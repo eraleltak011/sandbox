@@ -3,10 +3,10 @@ const explorationState=(()=>{
   const {cards,places,locations,files,scenes}=typeof module==='undefined'?explorationStory:require('./story');
   // The v1 key is retained. clean() migrates legacy café-only progress on read.
   const saveKey='satsutsuki:exploration-prototype:v1';
-  const flags=['sawCup','sawSign','warm','leftSeat','foundClasp','askedTime','heardGuest','heardCough','sharedLaugh','apologized','heardTag','refilled','finished','tutorialDone','caseOpened','metMio'];
+  const flags=['sawCup','sawSign','warm','leftSeat','foundClasp','askedTime','heardGuest','heardCough','sharedLaugh','apologized','heardTag','refilled','finished','tutorialDone','caseOpened','metMio','cardsDiscussed','planKnown'];
   const practiceCards=['soothe','joke','boast'];
   const newPractice=()=>({hand:[...practiceCards],spent:[]});
-  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'coldOpen',line:0,practice:null,opening:true,ticket:null});
+  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'coldOpen',line:0,practice:null,opening:true,ticket:null,offerPractice:false});
   const historyIds=[
     ...Object.values(locations).flatMap(loc=>[...loc.inspect,...loc.talk].map(a=>a.id)),
     ...Object.keys(cards).map(k=>'play:'+k),'ask:plain','ask:tag',
@@ -33,6 +33,7 @@ const explorationState=(()=>{
       }
       spent.forEach(key=>add(history,'play:'+key));
     }
+    if(savedFlags.includes('caseOpened')||visited.includes('street'))add(savedFlags,'planKnown');
     let practice=null;
     if(!old&&location==='office'&&raw.practice&&Array.isArray(raw.practice.hand)){
       const trainingHand=list(raw.practice.hand,practiceCards);
@@ -40,7 +41,8 @@ const explorationState=(()=>{
     }
     return {location,place,visited,history,hand,spent,flags:savedFlags,files:list(raw.files,Object.keys(files)),scene,
       line:scene&&Number.isInteger(raw.line)?Math.max(0,Math.min(raw.line,scenes[scene].length-1)):0,practice,
-      opening:!old&&raw.opening===true,ticket:['left','right'].includes(raw.ticket)?raw.ticket:null};
+      opening:!old&&raw.opening===true,ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
+      offerPractice:location==='office'&&raw.offerPractice===true&&savedFlags.includes('cardsDiscussed')};
   }
   function actions(st,menu){
     if(st.scene)return [];
@@ -58,20 +60,20 @@ const explorationState=(()=>{
         action('practice:exit',st.practice.spent.length?'練習を終える':has('tutorialDone')?'探索に戻る':'練習をスキップ'),
       ];
     }
+    if(st.offerPractice) return menu==='offer'?
+      [action('practice:start','札を試す','本番の札は減りません。'),action('practice:decline','話すに戻る')]:[];
     if(st.opening){
-      if(menu!=='opening')return [];
-      return [
-        action('ticket:left','角が折れた福引券'),
-        action('ticket:right','まっすぐな福引券'),
-        ...(!has('tutorialDone')?[action('practice:start','ニイナと札を練習する','任意・本番の札は減りません。')]:[]),
+      if(menu==='opening')return st.ticket?[]:[
+        action('ticket:left','角が折れた福引券'),action('ticket:right','まっすぐな福引券'),
       ];
+      if(menu==='move')return has('planKnown')?[{...action('travel:street','商店街',st.ticket?'福引へ向かう':'先に福引券を一枚選ぶ'),disabled:!st.ticket}]:[];
+      if(menu!=='talk')return [];
     }
     if(menu==='inspect'||menu==='talk'){
       return loc[menu].filter(t=>(!t.place||at===t.place)&&(!t.requires||has(t.requires))).map(t=>
         action(t.id,t.id==='talk:memory'&&has('warm')?'昔の椅子の続き':t.label,t.note,done(t.id)||!!(t.flag&&has(t.flag))));
     }
     if(menu==='interview'){
-      if(loc.interview==='practice')return [action('practice:start','ニイナと札を練習する','練習用の手札。事件の手札は減りません。')];
       if(loc.interview!=='mio'||at!=='counter')return [];
       return [
         ...st.hand.map(k=>action('play:'+k,...cards[k])),
@@ -94,9 +96,11 @@ const explorationState=(()=>{
       if(id==='advance'){
         if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
         if(st.scene==='coldOpen')return {...st,scene:'novelOffice',line:0};
-        if(st.scene==='novelLeft'||st.scene==='novelRight'){
-          return {...st,scene:'novelStreet',line:0,location:'street',place:locations.street.defaultPlace,
-            visited:[...new Set([...st.visited,'street'])],flags:[...new Set([...st.flags,'tutorialDone'])]};
+        if(st.scene==='cardBrief'||st.scene==='cardReminder'){
+          return {...st,scene:null,line:0,flags:[...new Set([...st.flags,'cardsDiscussed'])],offerPractice:true};
+        }
+        if(st.scene==='officePlan'||st.scene==='officePlanAgain'||st.scene==='officePlanAfter'){
+          return {...st,scene:null,line:0,flags:[...new Set([...st.flags,'planKnown'])]};
         }
         if(st.scene==='novelStreet'){
           return {...st,scene:'novelMio',line:0,location:'cafe',place:locations.cafe.defaultPlace,
@@ -107,7 +111,7 @@ const explorationState=(()=>{
       }
       return st;
     }
-    if(!['inspect','talk','interview','move','stock','practice','opening'].some(menu=>actions(st,menu).some(a=>a.id===id)))return st;
+    if(!['inspect','talk','interview','move','stock','practice','opening','offer'].some(menu=>actions(st,menu).some(a=>a.id===id&&!a.disabled)))return st;
     const next={...st,hand:[...st.hand],spent:[...st.spent],flags:[...st.flags],files:[...st.files],history:[...st.history],visited:[...st.visited],line:0};
     const has=k=>next.flags.includes(k), flag=k=>add(next.flags,k), file=k=>add(next.files,k);
     const go=k=>{next.scene=k;};
@@ -117,7 +121,8 @@ const explorationState=(()=>{
       const arrival=locations[next.location];
       next.place=arrival.defaultPlace;
       add(next.visited,next.location);
-      for(const event of arrival.events??[]){
+      if(st.opening&&next.location==='street')go('novelStreet');
+      else for(const event of arrival.events??[]){
         if(!has(event.id)){flag(event.id);go(event.scene);break;}
       }
     }
@@ -126,7 +131,8 @@ const explorationState=(()=>{
       next.ticket=id.split(':')[1];
       go(next.ticket==='left'?'novelLeft':'novelRight');
     }
-    if(id==='practice:start')next.practice=newPractice();
+    if(id==='practice:start'){next.practice=newPractice();next.offerPractice=false;}
+    else if(id==='practice:decline')next.offerPractice=false;
     else if(id==='practice:exit'){next.practice=null;flag('tutorialDone');}
     else if(id.startsWith('practice:')){
       const key=id.split(':')[1];
@@ -142,7 +148,8 @@ const explorationState=(()=>{
     }
     const topic=loc.talk.find(a=>a.id===id);
     if(topic){
-      go(topic.repeatScene&&st.history.includes(id)?topic.repeatScene:topic.scene);
+      const known=id==='talk:cards'?'cardsDiscussed':id==='talk:plan'?'planKnown':'warm';
+      go(id==='talk:plan'&&has('caseOpened')?'officePlanAfter':topic.repeatScene&&has(known)?topic.repeatScene:topic.scene);
       if(id==='talk:memory'&&!has('warm')){flag('warm');flag('leftSeat');add(next.hand,'apologize');}
     }
     if(id==='ask:plain'){flag('askedTime');file('call');go(has('sharedLaugh')?'plainWarm':'plain');}
