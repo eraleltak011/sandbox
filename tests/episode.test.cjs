@@ -538,3 +538,48 @@ test('pre-deduction dialogue stays within the evidence and leaves the fall for r
   assert.match(data.finalDeduction.questions[1].prompt,/誰に何を聞く/);
   assert.match(data.episodeScenes.resolution.lines.map(l=>l.text).join('\n'),/椅子に足を取られた/);
 });
+
+test('opening clarifies the queue with Niina’s pose and anchors the sound to Nightlight’s storefront',()=>{
+ const g=open();
+ g.act('start');
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/trial\/office\.webp$/);
+ const next=()=>g.act(g.overlay.open?'close-overlay':'advance');
+ for(let i=0;i<12&&!(g.stage.querySelector('.scene-stage').querySelector('.position-right').src??'').includes('queue-sign');i++)next();
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.position-right').src,/niina\/queue-sign\.webp$/);
+ g.throughScene();
+ g.act('ticket:ticketLeft');
+ while(g.get('state.scene')==='ticketLeft')next();
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/trial\/lottery\.webp$/);
+ for(let i=0;i<20&&!(g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src??'').includes('nightlight');i++)next();
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/trial\/nightlight\.webp$/);
+ g.act('back');
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/trial\/lottery\.webp$/);
+ g.act('advance');
+ for(let i=0;i<24&&!(g.stage.querySelector('.scene-stage').querySelector('.position-left').src??'').includes('check-watch');i++)next();
+ assert.match(g.stage.querySelector('.scene-stage').querySelector('.position-left').src,/shima\/check-watch\.webp$/);
+ assert.match(g.stage.querySelector('.speech-box p').textContent,/九時十五分/);
+ const restored=open({storage:g.storage});
+ assert.match(restored.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/trial\/nightlight\.webp$/);
+ assert.match(restored.stage.querySelector('.scene-stage').querySelector('.position-left').src,/shima\/check-watch\.webp$/);
+ restored.throughScene();
+ assert.match(restored.stage.querySelector('.scene-stage').querySelector('.scene-bg').src,/bg\/cafe\.webp$/);
+});
+
+test('old opening saves map past new dialogue inserts without skipping a story beat',()=>{
+ const g=open();
+ const base=g.get('fresh()');
+ const migrate=(scene,at)=>{
+  const raw={...base,view:'read',scene,at,seen:['shima','niina']};
+  delete raw.openingRevision;
+  const one=open({storage:new Map([[checkpoint,JSON.stringify(raw)]])});
+  const two=open({storage:one.storage});
+  assert.equal(two.get('state.at'),one.get('state.at'));
+  return one;
+ };
+ const street=migrate('street',14);
+ assert.equal(street.get('state.at'),19);
+ assert.match(street.stage.querySelector('.speech-box p').textContent,/腕時計/);
+ const office=migrate('office',10);
+ assert.equal(office.get('state.at'),12);
+ assert.match(office.stage.querySelector('.speech-box p').textContent,/撮るんですね/);
+});

@@ -8,7 +8,7 @@ const views=['title','read','ticket','investigate','review','deduce','end'];
 const fresh=()=>({
   view:'title',scene:null,at:0,seen:[],held:[],hypotheses:[],proven:[],flags:[],events:[],
   interviews:{},reaction:null,selectedCard:null,combining:false,files:[],answers:{},
-  notice:null,visit:null,event:null,returnTo:null,officeAt:null,
+  notice:null,visit:null,event:null,returnTo:null,officeAt:null,openingRevision:2,
 });
 
 function isScene(id) {return Object.hasOwn(episodeScenes,id)}
@@ -100,6 +100,12 @@ function applyEffects(state,effects={}) {
 function normalizeCheckpoint(raw) {
   if(!raw||!views.includes(raw.view)||raw.view==='title')return null;
   const state={...fresh(),...raw};
+  // These insertions are after the opening practice window. Preserve the exact old beat.
+  if(raw.openingRevision!==2&&Number.isInteger(state.at)){
+    if(state.scene==='office'&&state.at>=9)state.at+=2;
+    if(state.scene==='street')state.at+=(state.at>=7?3:0)+(state.at>=13?2:0);
+  }
+  state.openingRevision=2;
   const reaction=state.reaction;
   if(state.scene==='reaction'){
     if(state.view!=='read'||!selectedOutcome(reaction))return null;
@@ -166,7 +172,7 @@ function migrateTrial(raw) {
   if(index!==undefined){
     Object.assign(state,{view:'read',scene:'reaction',reaction:{site:'mio',card:legacyCards[Number(index)],node:'mio'}});
   }else if(isScene(raw.view)){
-    Object.assign(state,{view:'read',scene:raw.view});
+    Object.assign(state,{view:'read',scene:raw.view,openingRevision:raw.openingRevision??1});
   }else if(raw.view==='ticket'&&!isScene(raw.scene)){
     Object.assign(state,{scene:'office',at:lastLine('office')});
   }else if(raw.view==='end'&&!isScene(raw.scene)&&raw.hypothesis===true){

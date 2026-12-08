@@ -225,16 +225,16 @@ function updateStage() {
   const partner=source.lines.slice(0,frame.at+1).reverse()
     .find(row=>row.voice!=='shima'&&Object.hasOwn(characters,row.voice))?.voice??source.partner;
   const target=dialogue.querySelector('.scene-stage');
-  target.className='scene-stage '+source.background;
+  const backdrop=source.lines.slice(0,frame.at+1).findLast(beat=>beat.backdrop)?.backdrop??source.background;
+  target.className='scene-stage '+backdrop;
   const effect=line.effect??source.effect;
   if(state.view==='read'&&effect)target.dataset.effect=effect;
   else delete target.dataset.effect;
   const bg=target.querySelector('.scene-bg');
-  bg.hidden=source.background==='office';
-  if(!bg.hidden){
-    const src=`../assets/bg/${source.background}.webp`;
-    if(bg.getAttribute('src')!==src)bg.src=src;
-  }
+  const art={office:'trial/office',street:'trial/lottery',nightlight:'trial/nightlight'}[backdrop]??backdrop;
+  bg.hidden=false;
+  const src=`../assets/bg/${art}.webp`;
+  if(bg.getAttribute('src')!==src)bg.src=src;
   for(const [side,id] of [['left','shima'],['right',partner]]){
     const image=target.querySelector('.position-'+side);
     image.hidden=!state.seen.includes(id);
@@ -242,6 +242,7 @@ function updateStage() {
     const src=pose??portraitPath(id,id===actor?line.expression:undefined,'../');
     if(image.getAttribute('src')!==src)image.src=src;
     image.alt=nameFor(id);
+    image.dataset.featuredPose=pose?'true':'false';
     image.className=`scene-portrait portrait-${id} position-${side}${id===line.voice?' is-speaking':''}`;
   }
   dialogue.querySelector('.vn-frame').dataset.mode=line.voice==='thought'?'narration':line.voice==='radio'?'offstage':'speech';

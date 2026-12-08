@@ -1,6 +1,8 @@
 #stage {max-width:900px;margin-inline:auto}
 #stage [hidden] {display:none!important}
-#stage .office {background:linear-gradient(120deg,transparent 44%,#c8975b44 45%,transparent 65%),repeating-linear-gradient(0deg,#57534a 0 6px,#b8a07c 7px 20px,#786d5a 22px 24px);border-bottom:16px solid #584334}
+#stage .office .scene-bg {object-position:center 53%}
+#stage .street .scene-bg {object-position:center 54%}
+#stage .nightlight .scene-bg {object-position:center 48%}
 #stage .cover {min-height:45vh}
 #stage .speech-box p {max-width:38em}
 #stage .episode-panel:not(:empty) {margin-top:1rem}
@@ -51,3 +53,5 @@
 .tactical-cue {margin:.5rem 0 .75rem;color:var(--muted);font-size:.92rem}
 .deduction-ground {display:grid;gap:4px;margin:.65rem 0;font-weight:700}
 .deduction-ground select {width:100%;min-height:44px;font:inherit}
+
+#stage .vn-frame[data-mode="narration"] .scene-portrait[data-featured-pose="true"] {opacity:1;filter:drop-shadow(0 5px 9px #11192273)}
