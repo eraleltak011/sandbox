@@ -126,3 +126,22 @@
   @keyframes paper-arrive {from{opacity:.2;transform:translateY(.5rem)}}
   @keyframes portrait-arrive {from{opacity:.15;transform:translateX(.4rem)}}
 }
+
+.first-card-guide,.card-preview {margin:.65rem 0;padding:.55rem .75rem;background:#282d33;border:1px solid #735d47;border-radius:6px;color:var(--ink);line-height:1.55;font-size:.91rem}
+.first-card-guide p {margin:.18rem 0}
+.first-card-guide b,.card-preview>b {color:var(--gold)}
+.card-preview {border-inline-start:3px solid var(--gold);margin-block:.75rem .4rem}
+.card-preview span {display:block;color:var(--muted);font-size:.85rem}
+#investigation-feedback[data-event="card-cut"] {border-inline-start:4px solid #efbb70;background:#433225}
+#investigation-feedback[data-event="found"] {border-inline-start:4px solid #9dcea9;background:#293d32;color:#e0f2df}
+.trial-audio .audio-choices button[aria-pressed="true"]::before {content:"▂▅▃" / "";color:#ffe1a3;letter-spacing:.06em;animation:trial-meter 560ms ease-in-out infinite alternate}
+.trial-audio .audio-choices button[aria-pressed="true"]::after {content:"　停止" / "";font-size:.8em}
+@keyframes trial-meter {from{transform:scaleY(.65)}to{transform:scaleY(1)}}
+@keyframes card-pick {from{filter:brightness(1.28)}to{filter:brightness(1)}}
+@media(prefers-reduced-motion:no-preference){
+  .investigation .action[aria-pressed="true"] {animation:card-pick 225ms ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+  .investigation .action[aria-pressed="true"] {transform:none}
+  .trial-audio .audio-choices button[aria-pressed="true"]::before {animation:none}
+}

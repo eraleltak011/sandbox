@@ -2,7 +2,7 @@ const host=document.querySelector('#stage');
 const dialogue=host.querySelector('.visual-novel');
 const personAdded=dialogue.querySelector('.person-added');
 const panel=host.querySelector('.episode-panel');
-const statusMessage=host.querySelector('.episode-status');
+const statusMessage=host.querySelector('#investigation-feedback');
 const overlay=document.querySelector('#case-overlay');
 const nameFor=voice=>characters[voice]?.name??({thought:'志摩・心の声',radio:'街頭放送'}[voice]??'');
 const encode=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -355,6 +355,10 @@ function evidenceChoices() {
   return combineChoices().map(id=>button(choiceLabel(id),'combine-file:'+id,'secondary',pressed(state.files.includes(id)))).join('');
 }
 function outcomeNotice() {
+  if(state.scene==='reaction'&&state.reaction){
+    const {site,card}=state.reaction;
+    return '札を切った：'+actionCards[card].name+' ／ 残り行動 '+state.interviews[site].remaining+' 回';
+  }
   if(!state.notice)return '';
   if(state.notice.files.length){
     const names=state.seen.filter(id=>characters[id].updates?.some(update=>state.notice.files.includes(update.requires)));
@@ -388,6 +392,8 @@ function goalNote(text){
 function investigationPanel() {
   const site=state.visit, data=investigationData[site], session=state.interviews[site];
   const {hand,remaining,exchanges,complete}=session;
+  const selected=hand.includes(state.selectedCard)?actionCards[state.selectedCard]:null;
+  const firstHand=site==='mio'&&session.used.length===0;
   const cue=data.cues?.find(entry=>contextMatches(state,entry,session.used.at(-1)));
   const recipes=activeRecipes();
   const maxInputs=Math.max(0,...recipes.map(([,recipe])=>recipeInputs(recipe).length));
@@ -398,12 +404,16 @@ function investigationPanel() {
     `<div class="card-hand"><div class="card-hand-heading"><h2 id="panel-heading" tabindex="-1">${data.prompt}</h2>
       <span>残り行動 ${remaining} 回 ／ 交換 ${exchanges} 回</span></div>
       ${goalNote(investigationGoal(site,complete,routes))}
+      ${firstHand?`<aside class="first-card-guide" aria-label="最初の札の使い方"><b>初めての札</b>
+        <p>札は、志摩がその場で取る行動です。<strong>観察</strong>で物を探す、<strong>再現</strong>で記憶をたどる、<strong>対話</strong>で話を引き出す。</p>
+        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p></aside>`:''}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
         return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
           'action kind-'+card.kind,pressed(selected));
       }).join('')}</div>
-      <div class="card-actions">${button('この札を切る','play','primary',state.selectedCard?'':'disabled')}
+      ${selected?`<p class="card-preview"><b>選択中：</b><strong>${encode(selected.name)}</strong><span>${encode(selected.hint)} まだ行動は使っていません。</span></p>`:''}
+      <div class="card-actions">${button('この札を切る','play','primary',selected?'':'disabled')}
       ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div>
     </div>`}
     ${canCombine()?`<div class="options">${button(state.combining?'照合欄を閉じる':'証拠・証言を組み合わせる','combine')}</div>`:''}
@@ -472,6 +482,7 @@ function render(focus) {
   updateTrialAudio();
   const feedback=['read','investigate'].includes(state.view)?outcomeNotice():'';
   if(statusMessage.textContent!==feedback)statusMessage.textContent=feedback;
+  statusMessage.dataset.event=feedback&&state.scene==='reaction'?'card-cut':feedback&&state.notice?.files.length?'found':'';
   panel.innerHTML=panelContent();
   save();
   if(pendingIntro)return;
