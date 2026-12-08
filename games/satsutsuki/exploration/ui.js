@@ -2,13 +2,17 @@
 (()=>{
 const story=explorationStory, model=explorationState;
 const $=s=>document.querySelector(s);
-const buttonAdvance=$('.advance-surface');
-const modes=$('#modes');
-const panel=$('#menu-panel');
-const speech=$('#line');
-const bodyPanel=$('.body-panel');
-let st=model.fresh(), menu='', pending='', notice='';
-try { st=model.clean(JSON.parse(localStorage.getItem(model.saveKey))); } catch {}
+const nextButton=$('.advance-surface'), cutButton=$('[data-act="confirm"]'), backButton=$('[data-act="back"]');
+const modes=$('#modes'), panel=$('#menu-panel'), speech=$('#line'), bodyPanel=$('.body-panel');
+const records=['stock','journal','people'];
+const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
+const profiles={
+  shima:['志摩','元刑事の探偵。ニイナの札に振り回されながらも、気になったことは見過ごせない。'],
+  niina:['ニイナ','志摩の相棒。神様で、志摩に「札の呪い」をかけた張本人。'],
+  mio:['水瀬 澪','喫茶「夜灯」の片づけを手伝う。志摩が昔座っていた席を覚えている。'],
+};
+let st=model.fresh(), menu='', record='', pending='', notice='';
+try { st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)|| (model.legacyKey&&localStorage.getItem(model.legacyKey))||'null')); } catch {}
 function save(){
   try { localStorage.setItem(model.saveKey,JSON.stringify(st)); }
   catch { notice='このブラウザでは進行を保存できません。'; }
@@ -19,154 +23,209 @@ const el=(tag,text,cls)=>{
   if(cls)node.className=cls;
   return node;
 };
-function choice(id,label,detail='',card=false){
+function choice(id,label,detail='',done=false){
   const btn=el('button');
-  btn.type='button';
-  btn.dataset.act=id;
-  if(card)btn.dataset.card='true';
+  btn.type='button';btn.dataset.act=id;
   btn.append(el('strong',label));
+  if(done)btn.append(el('small','✓ 確認済み','done'));
   if(detail)btn.append(el('small',detail));
   return btn;
 }
-function section(title,help){
-  const heading=el('h2',title);
-  heading.tabIndex=-1;
-  panel.append(heading);
+function heading(title,help,close=''){
+  const bar=el('div','','section-head'), titleNode=el('h2',title);
+  titleNode.tabIndex=-1;bar.append(titleNode);
+  if(close)bar.append(choice('back',close));
+  panel.append(bar);
   if(help)panel.append(el('p',help,'help'));
 }
+function imagePath(path){return path.startsWith('../')?path:'../assets/'+path;}
+function setAttr(node,key,value){if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
 function portrait(side,actor,pose){
   const img=$('.portrait.'+side);
-  if(!actor){img.hidden=true;return;}
-  const path=portraitPath(actor,pose,'../');
-  if(img.getAttribute('src')!==path)img.src=path;
-  img.hidden=false;
+  img.hidden=!actor;
+  if(actor)setAttr(img,'src',portraitPath(actor,pose,'../'));
 }
-function renderPanel(){
-  panel.replaceChildren();
-  if(st.flags.includes('finished') && menu!=='journal'){
-    section('試作はここまで','別の順で調べたり、残しておいた札を使ったりすると会話が変わります。');
-    panel.append(choice('final-journal','捜査手帳を見返す'),choice('reset','最初から試す'));
-    return;
+function cardTile(key,id,used=false,tag=''){
+  const title=story.cards[key][0];
+  const card=el(id?'button':'div','','card-tile'+(used?' spent':''));
+  if(id){
+    card.type='button';card.dataset.act='pick:'+id;
+    card.setAttribute('aria-pressed',String(pending===id));
   }
-  if(menu==='journal'){
-    section('捜査手帳',st.files.length?'この試作で自分が見聞きしたことだけを記録。':'まだ記録はありません。');
+  const icon=el('span',icons[key]??'◇','sigil');icon.setAttribute('aria-hidden','true');
+  card.append(icon,el('strong',title));
+  if(used||tag)card.append(el('small',used?'使用済み':tag));
+  return card;
+}
+function renderRecord(){
+  if(record==='journal'){
+    heading('捜査手帳',st.files.length?st.files.length+'件の記録':'まだ記録はありません。');
     for(const key of st.files){
       const row=el('article','','record-entry'), file=story.files[key];
       if(file.art){
         const img=el('img');
-        img.src='../assets/props/journal/'+file.art+'.webp';
-        img.alt=file.title+'のイメージ';
+        img.src='../assets/props/journal/'+file.art+'.webp';img.alt=file.title+'のイメージ';
         row.append(img);
       }
-      row.append(el('strong',file.title),el('p',file.body));
+      row.append(el('span','✓ 取得済み','meta'),el('strong',' '+file.title),el('p',file.body));panel.append(row);
+    }
+    return;
+  }
+  if(record==='people'){
+    heading('人物','会った人と、確認済みの会話。');
+    const known=['shima','niina',...(st.visited?.includes('cafe')?['mio']:[])];
+    const heard={niina:st.history?.filter(k=>k==='talk:office'||(k.startsWith('talk:')&&k!=='talk:memory')).length??0,
+      mio:st.history?.filter(k=>k==='talk:memory'||k.startsWith('ask:')||k.startsWith('play:')).length??0};
+    const opportunities={niina:st.location==='office',mio:st.location==='cafe'};
+    for(const key of known){
+      const row=el('article','','record-entry person-entry'), img=el('img');
+      img.src=portraitPath(key,'neutral','../');img.alt='';
+      row.append(img,el('strong',profiles[key][0]),el('p',profiles[key][1]));
+      if(key!=='shima')row.append(el('small',heard[key]?('✓ 確認済みの会話 '+heard[key]+'件'):(opportunities[key]?'この場所で会話できる':'まだ未確認'),'meta'));
       panel.append(row);
     }
-    if(st.flags.includes('finished'))panel.append(choice('final-close','試作の結果に戻る'));
     return;
   }
-  if(menu==='stock'){
-    section('持っている札',st.hand.length?'使わなかった札は、会話や移動をまたいで残ります。':'今は手札が空です。札なしで確かめられる話もあります。');
-    const list=el('ul');
-    for(const key of st.hand){
-      const row=el('li',story.cards[key][0]);
-      row.append(el('small',story.cards[key][1]));list.append(row);
+  heading('本番の手札 '+st.hand.length+'枚',st.hand.length?'切らなかった札は移動しても残ります。':'手札が空でも、札なしの確認はできます。');
+  if(st.hand.length){
+    const held=el('div','','hand-grid');
+    for(const key of st.hand)held.append(cardTile(key,null));
+    panel.append(held);
+  }
+  if(st.spent.length){
+    panel.append(el('p','使用済み','help'));
+    const used=el('div','','hand-grid');
+    for(const key of st.spent)used.append(cardTile(key,null,true));
+    panel.append(used);
+  }
+  if(!st.scene && !st.practice)for(const a of model.actions(st,'stock'))panel.append(choice(a.id,a.label,a.note,a.done));
+}
+function renderOptions(context){
+  const options=model.actions(st,context);
+  const optionsCards=options.filter(a=>a.id.startsWith('play:')||/^practice:(joke|soothe|boast)$/.test(a.id));
+  if(optionsCards.length){
+    const tray=el('div','','hand-grid');
+    for(const a of optionsCards)tray.append(cardTile(a.id.split(':')[1],a.id,false,context==='practice'?'練習札':'手持ちの札'));
+    panel.append(tray);
+    if(pending){
+      const key=pending.split(':')[1];
+      const info=el('p','','card-focus');
+      const choice=optionsCards.find(a=>a.id===pending);
+      info.append(el('strong',story.cards[key][0]+'　'),document.createTextNode(choice?.note||story.cards[key][1]));
+      panel.append(info);
     }
-    if(st.hand.length)panel.append(list);
-    if(st.spent.length)panel.append(el('p','使用済み：'+st.spent.map(k=>story.cards[k][0]).join('、'),'help'));
-  } else if(menu==='interview'){
-    section('澪に聞き込む',st.place==='counter'?'札は一枚ずつ切れます。切らない札は温存。':'澪はカウンターにいる。');
-  } else if(menu==='talk'){
-    section('澪と話す',st.place==='counter'?'事件から離れた話。手札は減りません。':'澪はカウンターにいる。');
-  } else if(menu==='inspect'){
-    section('あたりを調べる','気になる物を選んで調べる。札は使いません。');
-  } else if(menu==='move'){
-    section('店内を移動','行き先を選んでも、手札と捜査手帳はそのまま。');
-  } else {
-    section('喫茶・夜灯','調べる、話す、聞き込み、移動。下のメニューから自由に選べます。');
+  }
+  const rest=options.filter(a=>!optionsCards.includes(a)&&(context!=='practice'||a.id!=='practice:exit'||!!pending));
+  for(const a of rest)panel.append(choice(a.id,a.label,a.note,a.done));
+  if(!options.length)panel.append(el('p',context==='inspect'?'ここには新しく調べられるものがありません。':'今はこの場所で選べるものがありません。','help'));
+}
+function renderPanel(){
+  panel.replaceChildren();
+  if(record){renderRecord();return;}
+  if(st.practice){
+    const used=st.practice.spent?.length??0;
+    heading('ニイナと札の練習',used?'もう一枚試しても、ここで終わっても大丈夫。':'一枚選んで、ニイナの反応を見てみよう。本番の手札は減りません。');
+    renderOptions('practice');
+    if(used){
+      panel.append(el('p','使用済みの練習札：'+st.practice.spent.map(k=>story.cards[k][0]).join('、'),'meta'));
+      panel.append(el('p','反応に正解はありません。切った札だけが減り、残りは移動しても持ち越せます。','help'));
+    }
     return;
   }
-  if(pending){
-    const key=pending.slice(5);
-    panel.append(el('p','「'+story.cards[key][0]+'」だけを使います。残りの札は手元に残ります。'),
-      choice('confirm','この札を切る',story.cards[key][0],true),choice('cancel','手札を選び直す'));
+  if(!menu){
+    heading(st.flags.includes('finished')?'試遊の区切りまで到達':story.locations[st.location].label,
+      st.flags.includes('finished')?'手帳や人物を見返したり、事務所に戻ったりできます。':'下のボタンから行動を選ぶ。');
     return;
   }
-  const available=model.actions(st,menu);
-  for(const a of available){
-    if(a.id.startsWith('play:'))panel.append(choice('preview:'+a.id.slice(5),a.label,a.note,true));
-    else panel.append(choice(a.id,a.label,a.note));
-  }
-  if(menu==='inspect'&&!available.length)panel.append(el('p','今のところ、このあたりで調べられるものはありません。','help'));
+  const names={inspect:'調べる',talk:'話す',interview:'聞き込み',move:'移動'};
+  heading(names[menu]||'自由探索','', '閉じる');
+  renderOptions(menu);
 }
 function render(){
   finishReveal();
-  $('.place').textContent='喫茶・夜灯 / '+story.places[st.place];
-  $('.art').dataset.place=st.place;
+  const loc=story.locations[st.location], locId=st.location;
   const beat=st.scene?story.scenes[st.scene][st.line]:null;
-  const done=!beat&&st.flags.includes('finished');
+  const showingLine=!!beat&&!record;
+  $('.place').textContent=loc.label+(locId==='cafe'?' / '+story.places[st.place]:'');
+  $('.art').dataset.place=st.place;
+  setAttr($('.bg'),'src',imagePath(loc.bg));
+  if(loc.phoneBg)setAttr($('.art source'),'srcset',imagePath(loc.phoneBg));
+  else $('.art source').removeAttribute('srcset');
+  const actor=['niina','mio'].includes(beat?.who)?beat.who:
+    (locId==='cafe'&&st.place!=='counter'?null:loc.actor);
   portrait('left','shima',beat?.who==='shima'?beat.pose:'neutral');
-  const other=beat?.who==='niina'?'niina':st.place==='counter'?'mio':null;
-  portrait('right',other,beat?.who===other?beat.pose:'neutral');
-  speech.hidden=!beat;
-  panel.hidden=!!beat;
-  modes.hidden=!!beat||done;
-  buttonAdvance.hidden=!beat;
-  $('.tools').hidden=!!beat||done;
+  portrait('right',actor,beat?.who===actor?beat.pose:'neutral');
+  speech.hidden=!showingLine;panel.hidden=showingLine;
+  nextButton.hidden=!showingLine;cutButton.hidden=!!record||!pending||showingLine;
+  backButton.hidden=!record&&(!st.practice||!!beat||!!pending);
+  if(record)backButton.textContent=beat?'← 会話へ戻る':st.practice?'← 練習へ戻る':'← 探索へ戻る';
+  else if(st.practice)backButton.textContent=model.actions(st,'practice').find(a=>a.id==='practice:exit')?.label||'練習を終える';
+  modes.hidden=showingLine||!!record||!!pending||!!st.practice;
+  const stock=$('[data-menu="stock"]');
+  stock.querySelector('strong').textContent=st.hand.length;
+  stock.setAttribute('aria-label','本番の手札 '+st.hand.length+'枚');
   for(const btn of document.querySelectorAll('[data-menu]')){
-    btn.setAttribute('aria-pressed',String(!beat && menu===btn.dataset.menu));
-    if(btn.dataset.menu==='stock')btn.textContent='手札 '+st.hand.length;
+    btn.setAttribute('aria-pressed',String((record||menu)===btn.dataset.menu));
   }
   $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
-  $('#feedback').textContent=notice;
-  if(beat){
+  $('#feedback').textContent=record?'':notice;
+  if(showingLine){
     $('.speaker').textContent=story.people[beat.who];
     $('.speech-box p').textContent=beat.text;
     $('#spoken').textContent=story.people[beat.who]+'：'+beat.text;
-    const last=st.line===story.scenes[st.scene].length-1;
-    const label=last?(st.flags.includes('finished')?'試作を終える':'探索へ戻る'):'次へ';
-    buttonAdvance.dataset.label=label;
-    buttonAdvance.setAttribute('aria-label',label);
+    const label=st.line===story.scenes[st.scene].length-1?'続ける':'次へ';
+    nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
     revealLine($('.lower'),beat.marks);
   } else renderPanel();
   bodyPanel.scrollTop=0;
 }
 function focusContent(){
-  if(st.scene)buttonAdvance.focus({preventScroll:true});
+  if(st.scene&&!record)nextButton.focus({preventScroll:true});
   else panel.querySelector('h2')?.focus({preventScroll:true});
+}
+function apply(id){
+  const before=st, next=model.reduce(st,id);
+  if(before===next)return;
+  st=next;pending='';
+  notice=st.scene?'':notice;
+  if(st.files.length>before.files.length)notice='捜査手帳に「'+story.files[st.files.at(-1)].title+'」を記録。';
+  else if(st.hand.length>before.hand.length)notice='「'+story.cards[st.hand.at(-1)][0]+'」を本番の手札に追加。';
+  else if(st.spent.length>before.spent.length)notice='「'+story.cards[st.spent.at(-1)][0]+'」を使用。';
+  if((id.startsWith('move:')||id.startsWith('travel:'))||id==='practice:exit'){menu='';record='';}
+  save();render();if(id!=='advance'||!st.scene)focusContent();
 }
 document.querySelector('main').addEventListener('click',event=>{
   const btn=event.target.closest('button');
   if(!btn)return;
   if(btn.dataset.menu){
-    menu=btn.dataset.menu; pending=''; notice=''; render();focusContent();return;
+    const mode=btn.dataset.menu;
+    if(records.includes(mode)){record=record===mode?'':mode;pending='';}
+    else {menu=menu===mode?'':mode;record='';pending='';notice='';}
+    render();focusContent();return;
   }
   const id=btn.dataset.act;
   if(!id)return;
-  if(id==='advance'&&finishReveal())return;
-  if(id==='final-journal'||id==='final-close'){menu=id==='final-journal'?'journal':'';render();focusContent();return;}
-  if(id==='instant'){toggleInstant(btn);return;}
+  if(id==='back'){
+    if(record){record='';render();focusContent();}
+    else if(st.practice){apply('practice:exit');}
+    else {menu='';pending='';render();focusContent();}
+    return;
+  }
   if(id==='reset'){
-    if(!window.confirm('この試作の進行だけを消します。通常版のセーブは残ります。'))return;
-    st=model.fresh();menu='';pending='';notice='';save();render();focusContent();return;
+    if(!window.confirm('自由探索版の進行だけを消します。通しプレイ版のセーブは残ります。'))return;
+    st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
   }
-  if(id.startsWith('preview:')){
-    const option='play:'+id.slice(8);
-    if(!model.actions(st,'interview').some(a=>a.id===option))return;
-    pending=option;render();panel.querySelector('[data-act="confirm"]').focus({preventScroll:true});return;
+  if(id==='instant'){toggleInstant(btn);return;}
+  if(id==='advance'&&finishReveal())return;
+  if(id.startsWith('pick:')){
+    const option=id.slice(5);
+    if(!model.actions(st,st.practice?'practice':'interview').some(a=>a.id===option))return;
+    pending=pending===option?'':option;render();
+    panel.querySelector('[data-act="'+id+'"]')?.focus();
+    return;
   }
-  if(id==='cancel'){
-    const key=pending.slice(5);pending='';render();panel.querySelector('[data-act="preview:'+key+'"]')?.focus({preventScroll:true});return;
-  }
-  const before=st;
-  const next=model.reduce(st,id==='confirm'?pending:id);
-  if(before===next)return;
-  st=next;pending='';
-  notice=st.files.length>before.files.length?'捜査手帳に「'+story.files[st.files.at(-1)].title+'」を記録。':
-    st.hand.length>before.hand.length?'「'+story.cards[st.hand.at(-1)][0]+'」を手札に追加。':
-    st.spent.length>before.spent.length?'「'+story.cards[st.spent.at(-1)][0]+'」を使用。':'';
-  if(id.startsWith('move:'))menu='';
-  save();render();
-  if(id!=='advance'||!st.scene)focusContent();
+  if(id==='confirm'){if(pending)apply(pending);return;}
+  apply(id);
 });
 render();
 })();

@@ -1,8 +1,8 @@
 'use strict';
 const explorationStory=(()=>{
   const beat=(who,text,pose='neutral',marks)=>({who,text,pose,marks});
-  const s=(...a)=>beat('shima',...a), n=(...a)=>beat('niina',...a), m=(...a)=>beat('mio',...a), i=(...a)=>beat('thought',...a);
-  const people={shima:'志摩',niina:'ニイナ',mio:'水瀬 澪',thought:'志摩の心の声'};
+  const s=(...a)=>beat('shima',...a), n=(...a)=>beat('niina',...a), m=(...a)=>beat('mio',...a), i=(...a)=>beat('thought',...a), r=(...a)=>beat('radio',...a);
+  const people={shima:'志摩',niina:'ニイナ',mio:'水瀬 澪',thought:'志摩の心の声',radio:'店先の放送'};
   const cards={
     joke:['ボケる','わざと的を外す。相手が乗ってくれるとは限らない。'],
     soothe:['あやす','答えを急かさず、相手のペースに合わせる。'],
@@ -10,7 +10,32 @@ const explorationStory=(()=>{
     apologize:['謝る','言いにくいことを、まず自分から言う。'],
     boast:['自慢する','得意顔で切り出す。相手が話題を奪い返すかもしれない。'],
   };
-  const places={counter:'カウンター',window:'窓ぎわ'};
+  const places={desk:'机の前',arcade:'福引会場',counter:'カウンター',window:'窓ぎわ'};
+  const locations={
+    office:{
+      label:'志摩探偵事務所',bg:'bg/trial/office.webp',phoneBg:'bg/trial/office-phone.webp',actor:'niina',positions:['desk'],defaultPlace:'desk',
+      routes:[{to:'street',requires:'tutorialDone'},{to:'cafe',requires:'caseOpened'}],
+      inspect:[{id:'inspect:desk',label:'机の上',place:'desk',scene:'officeDesk'},{id:'inspect:tickets',label:'福引券の入った封筒',place:'desk',scene:'officeTickets'}],
+      talk:[{id:'talk:office',label:'事務所の看板のこと',scene:'officeTalk'}],
+      interview:'practice',
+    },
+    street:{
+      label:'商店街',bg:'bg/street.webp',actor:'niina',positions:['arcade'],defaultPlace:'arcade',unlockedBy:'tutorialDone',
+      routes:[{to:'office'},{to:'cafe',requires:'caseOpened'}],
+      inspect:[{id:'inspect:booth',label:'福引台',place:'arcade',scene:'streetBooth'},{id:'inspect:lantern',label:'赤いひさしの看板',place:'arcade',scene:'streetSign'}],
+      talk:[{id:'talk:street',label:'福引の景品のこと',scene:'streetTalk'}],
+      events:[{id:'caseOpened',scene:'streetArrival'}],
+    },
+    cafe:{
+      label:'喫茶・夜灯',bg:'bg/cafe.webp',phoneBg:'bg/trial/cafe-phone.webp',actor:'mio',positions:['counter','window'],defaultPlace:'counter',unlockedBy:'caseOpened',
+      routes:[{to:'street'},{to:'office'}],
+      inspect:[{id:'inspect:cup',label:'カウンターのカップ',place:'counter',scene:'cup',flag:'sawCup',file:'cup'},
+        {id:'inspect:sign',label:'ガラス戸の張り紙',place:'window',scene:'sign',flag:'sawSign',file:'sign'},
+        {id:'inspect:clasp',label:'椅子の足元',note:'澪が教えてくれた昔の席。床も見られそうだ。',place:'window',requires:'leftSeat',scene:'clasp',flag:'foundClasp',file:'clasp'}],
+      talk:[{id:'talk:memory',label:'昔よく座った席のこと',place:'counter',scene:'talk',repeatScene:'talkAfter'}],
+      interview:'mio',events:[{id:'metMio',scene:'cafeArrival'}],
+    },
+  };
   const files={
     cup:{title:'片づけられていないカップ',body:'カウンターにコーヒーが二杯。片方は手つかず。誰のものかは分からない。'},
     sign:{title:'閉店のお知らせ',body:'ガラス戸の張り紙。四十年営業した喫茶「夜灯」は今日で閉店する。'},
@@ -21,6 +46,61 @@ const explorationStory=(()=>{
     tag:{title:'金具についての澪の話',body:'澪はマスターが古い音響機材の留め具を探していたという。見つけた金具がそれかは不明。'},
   };
   const scenes={
+    officeIntro:[
+      i('廊下から拍手が聞こえた。ドアを開けると、「福引　最後尾」の紙をニイナが貼っていた。'),
+      s('……うちの前に、何の列？','confused'),
+      n('福引は下の商店街です。屋根が雨漏りしたので、並ぶところだけ。お礼に福引券を二枚もらいました！','beaming'),
+      s('断る間もなく貸し出されてるな。……さっきから胸ポケットが熱いのは何だ。','exasperated'),
+      n('私の呪い。事件を聞くと、先生なら普段やらないことが札で出ます。一回、私に切ってみません？','idea',{guide:['私に切ってみません？']}),
+    ],
+    practiceSoothe:[
+      s('よしよし。ひとりでお願いできたんだね。えらいぞ。はい、こっちのお膝。','panic'),
+      n('先生。ここ三百年ほど「お膝」って呼ばれたことがないんですが。','pout'),
+      i('返事をする前に、私の手が机の飴を一つ、彼女の前へ滑らせた。'),
+      n('……いちごならもらいます。子ども扱いは、飴一個分だけですからね。','beaming'),
+    ],
+    practiceJoke:[
+      s('事務所の廊下を貸した件ですが。床板と正式に話し合いました。夕方までならいいそうです。','smug'),
+      n('あ、そっか。じゃあ帰りに階段にもお礼言っときます。','idea'),
+      s('私が変なことを言ったとき、律儀につき合わなくていいぞ。','confused'),
+    ],
+    practiceBoast:[
+      s('元刑事を甘く見るな。福引券二枚、見ただけでどっちが当たりか分かる。','smug'),
+      n('じゃ、分かった方ください。先生にはもう片方でいいですよね？','beaming'),
+      i('私は二枚を裏返した。目印になる折り目も、さっき自分で伸ばしてしまった。'),
+    ],
+    officeDesk:[
+      i('新聞が一部、開いたまま。時計の下に置いた名刺には「志摩探偵事務所」とある。'),
+      s('依頼を待っていたんだ。新聞のクロスワードは、待ってる間にたまたま全部埋まった。','smug'),
+    ],
+    officeTickets:[
+      i('商店会の名前が入った封筒に、福引券が二枚。片方の角だけ折れている。'),
+      n('お尻のポケットに入れてた方です。大事な目印みたいに見ますね、先生。','idea'),
+    ],
+    officeTalk:[
+      n('表の看板、「助手・ニイナ」も入れません？ お隣に、事務所の人か聞かれたんです。'),
+      s('助手でいいのか。神様って書かなくて。','confused'),
+      n('看板は助手で。神様は、先生が困ったときだけ思い出してくれればいいです。','beaming'),
+    ],
+    streetArrival:[
+      n('五等です。先生のは四角い石けん。私はいちご。交換しませんよ。','beaming'),
+      i('福引台の向こう、赤いひさしに「喫茶　夜灯」。ガラス戸には「本日最終日」の紙があった。'),
+      s('刑事だった頃、よく新聞を読んだ店だ。最後に一杯飲んだ分、まだ払ってない。'),
+      n('じゃあ、今なら間に合いますね。……あ、放送。'),
+      r('お帰りの方、傘をお忘れなく。本日の……'),
+      i('短い咳が二度。硬い音がして、放送が止まった。腕時計は二十一時十五分を指していた。','neutral',{clue:['二十一時十五分']}),
+      i('ほどなく店の戸が開いた。携帯を握った女性が、救急車を呼んでいる。財布を持ったまま、私は軒下へ向かった。'),
+    ],
+    streetBooth:[i('「五等　石けん」。抽選台の下に、いちごの小さな箱だけがきれいに残っている。')],
+    streetSign:[i('赤いひさしに「喫茶　夜灯」。その上のスピーカーは、入口ではなく通りの方を向いている。')],
+    streetTalk:[n('お風呂の景品は当たりませんでしたけど、いちごの石けん、事務所の流しだと匂いすぎますかね。'),s('まあ、帰ってから考えよう。')],
+    cafeArrival:[
+      i('救急車が角を曲がると、店に残ったのは冷めかけたコーヒーの匂いだった。'),
+      m('……志摩さん、ですよね。昔、奥の席で新聞を読んでた。'),
+      s('澪ちゃんか。久しぶり。今日、マスターの手伝いに？','confused'),
+      m('はい。あ、ニイナさんでしたよね。水瀬澪です。閉店の片づけ、頼まれてたんです。'),
+      n('急いで聞いたりしません。先生、見て分かることは先に見ておきましょう。','worried'),
+    ],
     intro:[
       i('救急車が角を曲がると、店に残ったのは冷めかけたコーヒーの匂いだった。'),
       m('志摩さん、ですよね。昔、奥の席で新聞を読んでた。'),
@@ -48,6 +128,6 @@ const explorationStory=(()=>{
     epilogueTogether:[m('カップ、助かりました。次に会うときはマスターのところで。'),s('そのときは、コーヒー代の話からしないようにするよ。'),n('先生、今それ言ってます。','beaming')],
     epilogue:[m('店の鍵、閉める前に窓だけ見ていいですか。'),s('うん。私は手帳を整理してから出る。'),n('先生。使わなかった札、ポケットに入れときますね。','beaming')],
   };
-  return {people,cards,places,files,scenes};
+  return {people,cards,places,locations,files,scenes};
 })();
 if(typeof module!=='undefined') module.exports=explorationStory;
