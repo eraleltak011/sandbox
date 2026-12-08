@@ -21,12 +21,12 @@
 .combine-panel h3,.deduction-panel h2,.episode-end h2 {margin-top:0}
 .deduction-panel fieldset {min-inline-size:0;margin:0 0 14px;padding:8px 12px 12px;border:1px solid #735d47}
 .deduction-panel legend {padding:0 5px;color:#ffe0b3;font-weight:700}
-#case-overlay {width:min(640px,calc(100% - 24px));max-height:min(720px,calc(100dvh - 24px));overflow:auto;padding:clamp(12px,3vw,25px);border:1px solid #c29461;border-radius:8px;background:#1b2127;color:var(--ink)}
+:is(#case-overlay,.phone-record) {width:min(640px,calc(100% - 24px));max-height:min(720px,calc(100dvh - 24px));overflow:auto;padding:clamp(12px,3vw,25px);border:1px solid #c29461;border-radius:8px;background:#1b2127;color:var(--ink)}
 #case-overlay::backdrop {background:#080c10dc}
-#case-overlay h2 {margin-top:0}
-#case-overlay dt {font-weight:700;color:#ffe0b3}
-#case-overlay dd {margin-left:0}
-#case-overlay .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
+:is(#case-overlay,.phone-record) h2 {margin-top:0}
+:is(#case-overlay,.phone-record) dt {font-weight:700;color:#ffe0b3}
+:is(#case-overlay,.phone-record) dd {margin-left:0}
+:is(#case-overlay,.phone-record) .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
 .profile {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(12px,3vw,24px);margin-bottom:14px}
 .profile-image {display:grid;place-items:center;background:radial-gradient(ellipse at center,#59544a,#23282c 73%);border:1px solid #80694f}
 .profile-image img {width:100%;height:min(40vh,360px);object-fit:contain;object-position:bottom}
@@ -67,32 +67,32 @@
 .trial-audio .audio-choices button::before {content:"▶" / "";display:inline-block;margin-inline-end:.5em;color:#f3c787}
 .trial-audio .audio-choices button[aria-pressed="true"]::before {content:"■" / ""}
 
-#case-overlay .journal-guide,#case-overlay .journal-history,#case-overlay .journal-evidence {
+:is(#case-overlay,.phone-record) .journal-guide,:is(#case-overlay,.phone-record) .journal-history,:is(#case-overlay,.phone-record) .journal-evidence {
   border:1px solid #715c4b;border-radius:7px;background:#252c32;margin:.45rem 0;
 }
-#case-overlay .journal-guide summary,#case-overlay .journal-history summary {
+:is(#case-overlay,.phone-record) .journal-guide summary,:is(#case-overlay,.phone-record) .journal-history summary {
   min-height:44px;display:list-item;align-content:center;padding:.65rem .75rem;color:#f2dfbd;cursor:pointer;
 }
-#case-overlay .journal-guide ul,#case-overlay .journal-history ol {padding:0 1rem .7rem 2.15rem}
-#case-overlay .journal-guide li {margin:.3rem 0}
-#case-overlay .journal-order,#case-overlay .journal-history>p {padding-inline:.75rem;font-size:.85rem;color:var(--muted)}
-#case-overlay .journal-history li {margin:.4rem 0}
-#case-overlay .journal-history li :is(b,span) {display:block}
-#case-overlay .journal-history li span {color:var(--muted);font-size:.91rem}
-#case-overlay .journal-evidence summary {display:flex;align-items:center;gap:.7rem;min-height:52px;padding:.4rem .65rem;cursor:pointer}
-#case-overlay .journal-evidence summary::after {content:"＋" / "";margin-inline-start:auto;color:#f3c789}
-#case-overlay .journal-evidence[open] summary::after {content:"−" / ""}
-#case-overlay .journal-evidence .journal-thumb {width:64px;height:47px;object-fit:contain;border-radius:4px;background:#15191f}
-#case-overlay .journal-evidence summary small {display:block;font-size:.79rem;color:var(--muted)}
-#case-overlay .journal-evidence figure {display:grid;justify-items:center;margin:.2rem .7rem .4rem;padding:.6rem;background:#181c22;border-radius:5px}
-#case-overlay .journal-full-image {display:block;width:min(100%,315px);height:auto;object-fit:contain}
-#case-overlay .journal-evidence figcaption {text-align:center;margin:.25rem 0;color:#f2dfbd;font-weight:600;overflow-wrap:anywhere}
-#case-overlay .journal-evidence>p {padding:.2rem .85rem .7rem;margin:0;color:#f0e4d4}
-#case-overlay .file h4 {margin:.35rem 0 .18rem}
-#case-overlay .file p {margin:0 0 .4rem}
-#case-overlay .journal-heading {position:sticky;top:0;z-index:2;display:flex;gap:.65rem;justify-content:space-between;align-items:center;background:#1b2127;padding:0 0 .5rem;border-bottom:1px solid #594b40}
-#case-overlay .journal-heading h2 {margin:0}
-#case-overlay .journal-heading button {min-height:44px;white-space:nowrap}
+:is(#case-overlay,.phone-record) .journal-guide ul,:is(#case-overlay,.phone-record) .journal-history ol {padding:0 1rem .7rem 2.15rem}
+:is(#case-overlay,.phone-record) .journal-guide li {margin:.3rem 0}
+:is(#case-overlay,.phone-record) .journal-order,:is(#case-overlay,.phone-record) .journal-history>p {padding-inline:.75rem;font-size:.85rem;color:var(--muted)}
+:is(#case-overlay,.phone-record) .journal-history li {margin:.4rem 0}
+:is(#case-overlay,.phone-record) .journal-history li :is(b,span) {display:block}
+:is(#case-overlay,.phone-record) .journal-history li span {color:var(--muted);font-size:.91rem}
+:is(#case-overlay,.phone-record) .journal-evidence summary {display:flex;align-items:center;gap:.7rem;min-height:52px;padding:.4rem .65rem;cursor:pointer}
+:is(#case-overlay,.phone-record) .journal-evidence summary::after {content:"＋" / "";margin-inline-start:auto;color:#f3c789}
+:is(#case-overlay,.phone-record) .journal-evidence[open] summary::after {content:"−" / ""}
+:is(#case-overlay,.phone-record) .journal-evidence .journal-thumb {width:64px;height:47px;object-fit:contain;border-radius:4px;background:#15191f}
+:is(#case-overlay,.phone-record) .journal-evidence summary small {display:block;font-size:.79rem;color:var(--muted)}
+:is(#case-overlay,.phone-record) .journal-evidence figure {display:grid;justify-items:center;margin:.2rem .7rem .4rem;padding:.6rem;background:#181c22;border-radius:5px}
+:is(#case-overlay,.phone-record) .journal-full-image {display:block;width:min(100%,315px);height:auto;object-fit:contain}
+:is(#case-overlay,.phone-record) .journal-evidence figcaption {text-align:center;margin:.25rem 0;color:#f2dfbd;font-weight:600;overflow-wrap:anywhere}
+:is(#case-overlay,.phone-record) .journal-evidence>p {padding:.2rem .85rem .7rem;margin:0;color:#f0e4d4}
+:is(#case-overlay,.phone-record) .file h4 {margin:.35rem 0 .18rem}
+:is(#case-overlay,.phone-record) .file p {margin:0 0 .4rem}
+:is(#case-overlay,.phone-record) .journal-heading {position:sticky;top:0;z-index:2;display:flex;gap:.65rem;justify-content:space-between;align-items:center;background:#1b2127;padding:0 0 .5rem;border-bottom:1px solid #594b40}
+:is(#case-overlay,.phone-record) .journal-heading h2 {margin:0}
+:is(#case-overlay,.phone-record) .journal-heading button {min-height:44px;white-space:nowrap}
 
 /* 福引券の選択：novel_first_test の素材を現行UIに統合 */
 #stage .ticket-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;max-width:460px}
@@ -162,7 +162,7 @@
 .deck-card p {margin:.22rem 0 0;color:#ddcdbc;font-size:.83rem;line-height:1.35}
 @media(max-width:350px){.deck-list{grid-template-columns:1fr}}
 
-.portrait-card-guide {display:none}
+.portrait-card-guide,.phone-reset {display:none}
 @media (max-width:620px) and (orientation:portrait){
   #stage {width:100%;padding:8px max(8px, env(safe-area-inset-right)) 14px max(8px, env(safe-area-inset-left));margin-block:0;border-inline:0}
   #stage .scene-heading {gap:.45rem;font-size:.89rem;margin-bottom:.35rem}
@@ -174,7 +174,7 @@
   #stage .phone-reader-menu[open] summary {color:#ffda9e;background:#44352a}
   #stage .phone-reader-menu .reader-controls {position:absolute;top:calc(100% + 4px);right:0;width:min(260px,calc(100vw - 24px));display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px;border:1px solid #9a7853;border-radius:6px;background:#1d232b;box-shadow:0 8px 24px #0009}
   #stage .phone-reader-menu .reader-controls .secondary {width:100%;margin:0}
-  body:has(#stage) > header .header-tools > span {display:none}
+  body:has(#stage) > header .header-tools {display:none}
   #stage .vn-frame .scene-stage {height:clamp(230px,47svh,430px);max-height:none;aspect-ratio:auto}
   #stage .vn-frame .scene-bg {object-position:center 47%}
   #stage .vn-frame .scene-portrait {height:86%;bottom:-5%;max-width:54%;transform:none}
@@ -187,6 +187,21 @@
   #stage .phone-last-line {grid-column:1/-1;margin:.25rem 0 0;padding:0 .4rem;border-top:1px solid #6f5944}
   #stage .phone-last-line summary {display:list-item;background:none;border:0;padding:.55rem 0;white-space:normal}
   #stage .phone-last-line p {margin:0 0 .4rem;font-size:.85rem;font-weight:400;line-height:1.5}
+  #stage .phone-quick-controls {display:flex;justify-content:flex-start;align-items:stretch;gap:6px;padding:6px 0 0;border:0}
+  #stage .phone-quick-controls > button {flex:1;min-height:44px;padding:4px 8px}
+  #stage .phone-quick-controls > button[aria-expanded="true"] {border-color:#e5b681;background:#494034;color:#ffe4bd}
+  #stage .phone-reader-menu {margin-inline-start:auto}
+  #stage .phone-reader-menu .journal-link {display:none}
+  #stage .phone-reader-menu .phone-reset {display:block;grid-column:1/-1;min-height:44px;color:#ebc6bc;background:#332a29}
+  #stage .vn-frame .advance-surface {display:block;position:static;width:calc(100% - 16px);min-height:44px;height:auto;margin:0 8px 8px;padding:6px 12px;background:#e5b681;color:#231a15;border:1px solid #edc392;border-radius:5px;font-weight:750}
+  #stage .vn-frame .advance-surface::after {content:attr(data-label) / ""}
+  #stage .vn-frame .advance-cue {display:none}
+  #stage .phone-record {margin-top:8px;padding:10px;border:1px solid #96764d;border-radius:6px;background:#1b2127;font-size:.91rem}
+  #stage .phone-record h2 {font-size:1.13rem;margin:0}
+  #stage .phone-record :is(button,.journal-evidence summary) {min-height:44px}
+  #stage .phone-record .journal-heading {position:static}
+  #stage .phone-record .profile {margin-block:.5rem}
+  #stage .phone-record .profile-image img {max-height:180px}
   #stage .stage-hand-slot {position:relative;min-width:0;padding:0 7px 7px;background:#161d25}
   #stage .stage-hand-slot .card-hand {margin:0;padding:7px;background:#171d26ee;border-color:#a78661}
   #stage .stage-hand-slot .card-hand-heading {gap:.22rem .5rem;line-height:1.25}
