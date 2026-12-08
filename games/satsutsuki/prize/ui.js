@@ -7,7 +7,7 @@
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
-  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='';
+  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
   try{st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)));}catch{}
   const name=id=>story.people[id]?.name??'語り';
   const el=(tag,text,cls)=>{
@@ -335,13 +335,28 @@
       solveButton.focus({preventScroll:true});
     }else if(id!=='advance'||!st.scene)focusContent();
   }
+  function closeRecord(){
+    const restore=recordResume;
+    record='';recordResume=null;
+    render();
+    if(restore){
+      body.scrollTop=restore.scroll;
+      if(!st.scene&&restore.trigger.isConnected){restore.trigger.focus({preventScroll:true});return;}
+    }
+    focusContent();
+  }
+  function toggleRecord(kind,trigger){
+    if(record===kind){closeRecord();return;}
+    if(!record)recordResume={scroll:body.scrollTop,trigger};
+    record=kind;render();focusContent();
+  }
   document.querySelector('main').addEventListener('click',event=>{
     if(arriving)return;
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.menu){
       const m=b.dataset.menu;clearCut();
-      if(records.includes(m))record=record===m?'':m;
-      else{menu=menu===m?'':m;record='';pending='';notice='';}
+      if(records.includes(m)){toggleRecord(m,b);return;}
+      menu=menu===m?'':m;record='';recordResume=null;pending='';notice='';
       render();focusContent();return;
     }
     const id=b.dataset.act;if(!id)return;
@@ -351,7 +366,7 @@
       panel.querySelector('[data-act="pick:'+previous+'"]')?.focus({preventScroll:true});return;
     }
     if(id==='back'){
-      if(record){record='';render();focusContent();}
+      if(record){closeRecord();}
       else if(st.practice)apply('practice:exit');
       else if(st.offerPractice)apply('practice:decline');
       else if(st.puzzle)apply('deduce:exit');
@@ -361,7 +376,7 @@
     }
     if(id==='reset'){
       if(!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。'))return;
-      clearCut();drawnDialogue='';st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
+      clearCut();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);return;}
     if(id==='advance'&&finishReveal())return;
