@@ -1,5 +1,4 @@
 #stage {max-width:900px;margin:auto}
-#stage .office {background:linear-gradient(120deg,transparent 44%,#c8975b44 45%,transparent 65%),repeating-linear-gradient(0deg,#57534a 0 6px,#b8a07c 7px 20px,#786d5a 22px 24px);border-bottom:16px solid #584334}
 #stage .options {margin:1rem 0}
 #stage details {margin:1rem 0}
 #stage .cover {min-height:45vh}
@@ -7,3 +6,9 @@
 #stage .speech-box p {max-width:38em}
 #stage .file {padding:.6rem 0;border-bottom:1px solid #8c79616b}
 #stage button[aria-pressed=true] {outline:2px solid var(--gold)}
+#stage .office .scene-bg {object-position:center 51%}
+#stage .street .scene-bg {object-position:center 54%}
+#stage .ticket-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;max-width:460px}
+#stage .ticket-options button {display:grid;justify-items:center;align-content:start;gap:.15rem;padding:.35rem .5rem .65rem;min-width:0;line-height:1.35}
+#stage .ticket-art {display:block;width:min(100%,9rem);height:auto;pointer-events:none}
+#stage .clue-art {display:block;width:min(100%,10rem);height:auto;margin:0 0 .35rem;border-radius:.5rem;background:#130d0860}
