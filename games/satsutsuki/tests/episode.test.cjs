@@ -693,3 +693,29 @@ test('the first hand explains commitment and separates selection, use and eviden
   assert.equal(restored.status.dataset.event,'found');
   assert.doesNotMatch(restored.panel.innerHTML,/初めての札/);
 });
+
+test('deck reference and committed stage card preserve the current hand and progress',()=>{
+  const g=open();
+  reachMio(g);
+  const before=g.get('state');
+  const badge=g.stage.querySelector('.scene-stage').querySelector('.stage-card');
+  assert.equal(badge.hidden,true);
+  g.act('deck');
+  assert.match(g.overlay.innerHTML,/今日の先生の札/);
+  assert.equal((g.overlay.innerHTML.match(/data-card-state="手札"/g)??[]).length,3);
+  assert.match(g.overlay.innerHTML,/data-card-state="候補"/);
+  assert.deepEqual(g.get('state'),before);
+  g.act('close-overlay');
+  g.act('select:floor');g.act('play');
+  assert.equal(badge.hidden,false);
+  assert.equal(badge.dataset.card,'floor');
+  assert.match(badge.innerHTML,/床に寝転がる/);
+  g.act('deck');
+  assert.match(g.overlay.innerHTML,/data-card-state="使用済み"/);
+  g.act('close-overlay');
+  const loaded=open({storage:g.storage});
+  assert.equal(loaded.stage.querySelector('.scene-stage').querySelector('.stage-card').dataset.card,'floor');
+  assert.equal(loaded.get('state.interviews.mio.remaining'),2);
+  loaded.throughScene();
+  assert.equal(loaded.stage.querySelector('.scene-stage').querySelector('.stage-card').hidden,true);
+});

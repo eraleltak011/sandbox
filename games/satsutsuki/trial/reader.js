@@ -10,7 +10,7 @@ const button=(label,action,style='secondary',attrs='')=>`<button type="button" c
 const pressed=value=>`aria-pressed="${value}"`;
 let {state,incompatible}=readCheckpoint();
 let drawnLine='', panelNotice='', pendingIntro=null;
-let overlayReturn=null;
+let overlayReturn=null, cardFlight=null;
 const audioPanel=dialogue.querySelector('.trial-audio');
 const trialAudio=makeTrialAudioPlayer(src=>new Audio(src),({active,message})=>{
   for(const id of Object.keys(trialAudioSamples)){
@@ -253,6 +253,22 @@ function showGallery(focusId) {
   showOverlay(`<h2 id="overlay-title" data-journal-focus tabindex="-1">人物録</h2><div class="person-list">${cards.join('')||'まだ紹介された人物はいません。'}</div>${button('捜査手帳に戻る','journal')}`);
   if(state.seen.includes(focusId))overlay.querySelector(`[data-action="profile:${focusId}"]`)?.focus();
 }
+function showDeck(control) {
+  const site=state.visit, session=state.interviews[site];
+  const candidates=session?candidatesFor(site,session.node):Object.keys(actionCards);
+  const ids=[...new Set([...(session?.hand??[]),...candidates,...(session?.used??[])])];
+  const items=ids.map(id=>{
+    const card=actionCards[id];
+    const status=session?.used.includes(id)?'使用済み':
+      !session?.complete&&session?.hand.includes(id)?'手札':session?.complete?'札の見本':'候補';
+    return `<li class="deck-card kind-${card.kind}" data-card-state="${status}">
+      <div class="deck-card-top"><span aria-hidden="true">${approachIcons[card.kind]}</span> ${actionKinds[card.kind]}<b>${status}</b></div>
+      <strong>${encode(card.name)}</strong><p>${encode(card.hint)}</p></li>`;
+  }).join('');
+  showOverlay(`<div class="journal-heading"><h2 id="overlay-title" tabindex="-1" data-journal-focus>今日の先生の札</h2>${button('閉じる','close-overlay')}</div>
+    <p>${session?.complete?'この聞き込みで使った札を見返せます。':session?'「手札」は今使える札。「候補」はこの聞き込みで引く可能性がある札です。次に引く順番は分かりません。':'聞き込みで出てくる札の見本です。実際の手札は、相手に話を聞くときに配られます。'}</p>
+    <ul class="deck-list">${items}</ul>`,control);
+}
 function showJournal(control) {
   const evidenceList=kind=>state.held.filter(id=>fileKind(id)===kind).map(journalEvidence).join('');
   const history=state.journalLog.slice().reverse().map(journalEntry).join('');
@@ -287,6 +303,39 @@ function closeOverlay() {
   overlayReturn?.focus();
 }
 
+function updateStageCard(stage) {
+  const badge=stage.querySelector('.stage-card');
+  const card=state.scene==='reaction'&&state.view==='read'?actionCards[state.reaction.card]:null;
+  if(!card){
+    badge.hidden=true;
+    badge.dataset.card='';
+    cardFlight?.cancel();
+    cardFlight=null;
+    return;
+  }
+  badge.hidden=false;
+  if(badge.dataset.card!==state.reaction.card){
+    badge.dataset.card=state.reaction.card;
+    badge.dataset.kind=card.kind;
+    badge.innerHTML=`<span class="stage-card-mark">${approachIcons[card.kind]}</span>
+      <span><small>切った札・${actionKinds[card.kind]}</small><strong>${encode(card.name)}</strong></span>`;
+  }
+}
+function animateCommittedCard(from) {
+  const badge=dialogue.querySelector('.scene-stage').querySelector('.stage-card');
+  if(!badge.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const target=badge.getBoundingClientRect();
+  if(!target.width)return;
+  const nearby=from?.width&&Math.abs(from.top-target.top)<480;
+  const dx=nearby?Math.max(-110,Math.min(110,from.left-target.left)):0;
+  const dy=nearby?Math.max(-140,Math.min(140,from.top-target.top)):35;
+  cardFlight?.cancel();
+  cardFlight=badge.animate([
+    {transform:`translate(${dx}px,${dy}px) rotate(-9deg) scale(.87)`,opacity:.25},
+    {transform:'translate(0,-3px) rotate(1deg) scale(1.035)',opacity:1,offset:.78},
+    {transform:'none',opacity:1}
+  ],{duration:310,easing:'cubic-bezier(.2,.65,.25,1)'});
+}
 function updateStage() {
   const frame=state;
   const source=currentScene(frame);
@@ -297,6 +346,7 @@ function updateStage() {
   const target=dialogue.querySelector('.scene-stage');
   const backdrop=source.lines.slice(0,frame.at+1).findLast(beat=>beat.backdrop)?.backdrop??source.background;
   target.className='scene-stage '+backdrop;
+  updateStageCard(target);
   const effect=line.effect??source.effect;
   if(state.view==='read'&&effect)target.dataset.effect=effect;
   else delete target.dataset.effect;
@@ -406,7 +456,7 @@ function investigationPanel() {
       ${goalNote(investigationGoal(site,complete,routes))}
       ${firstHand?`<aside class="first-card-guide" aria-label="最初の札の使い方"><b>初めての札</b>
         <p>札は、志摩がその場で取る行動です。<strong>観察</strong>で物を探す、<strong>再現</strong>で記憶をたどる、<strong>対話</strong>で話を引き出す。</p>
-        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p></aside>`:''}
+        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside>`:''}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
         return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
@@ -499,6 +549,7 @@ function act(action,control) {
   if(type==='gallery')return showGallery(id);
   if(type==='profile'&&state.seen.includes(id))return showProfile(id,false,control);
   if(pendingIntro)return;
+  if(type==='deck'&&state.view!=='title'){trialAudio.stop();return showDeck(control);}
   if(type==='audio')return trialAudio.toggle(id);
   if(type==='instant')return toggleInstant(control);
   if(type==='advance')return advance();
@@ -556,7 +607,15 @@ function act(action,control) {
       state.selectedCard=state.selectedCard===id?null:id;
       return render(action);
     }
-    if(type==='play'&&useCard(state,state.selectedCard))return render('advance');
+    if(type==='play'&&session.hand.includes(state.selectedCard)){
+      const picked=panel.querySelector('[data-action="select:'+state.selectedCard+'"]');
+      const from=picked?.getBoundingClientRect?.();
+      if(useCard(state,state.selectedCard)){
+        render('advance');
+        animateCommittedCard(from);
+        return;
+      }
+    }
     if(type==='exchange'&&exchangeCard(state))return render(action);
   }
   if(type==='combine'&&canCombine()){

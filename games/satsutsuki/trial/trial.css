@@ -145,3 +145,19 @@
   .investigation .action[aria-pressed="true"] {transform:none}
   .trial-audio .audio-choices button[aria-pressed="true"]::before {animation:none}
 }
+
+.stage-card {position:absolute;z-index:3;inset:.5rem auto auto .5rem;display:flex;align-items:center;gap:.46rem;max-inline-size:min(86%,19rem);padding:.33rem .64rem .33rem .4rem;background:#20232beF;color:#fff2d9;border:1px solid #e9bb74;border-radius:4px;box-shadow:0 .22rem .8rem #080a0dbb;pointer-events:none;line-height:1.2}
+.stage-card-mark {display:grid;place-items:center;block-size:1.9rem;inline-size:1.9rem;flex:none;background:#5d4b34;border:1px solid #d2a364;border-radius:3px;font-size:1.2rem}
+.stage-card[data-kind="ear"] .stage-card-mark {background:#3e5268}
+.stage-card[data-kind="heart"] .stage-card-mark {background:#77464b}
+.stage-card small,.stage-card strong {display:block}
+.stage-card small {color:#f1c998;font-size:.69rem}
+.stage-card strong {font-size:clamp(.75rem,3.7vw,1rem);overflow-wrap:anywhere}
+.deck-list {list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.deck-card {min-inline-size:0;padding:.48rem .56rem .6rem;border:1px solid #735d47;border-radius:6px;background:#2a3037;color:#fff0d3;overflow-wrap:anywhere}
+.deck-card[data-card-state="手札"] {border-color:#e5b681}
+.deck-card[data-card-state="使用済み"] {border-style:dashed}
+.deck-card-top {display:flex;align-items:center;gap:.2rem .33rem;flex-wrap:wrap;color:#f2c184;font-size:.79rem;margin-block-end:.24rem}
+.deck-card-top b {margin-inline-start:auto;font-size:.73rem;color:#f5e4ca}
+.deck-card p {margin:.22rem 0 0;color:#ddcdbc;font-size:.83rem;line-height:1.35}
+@media(max-width:350px){.deck-list{grid-template-columns:1fr}}
