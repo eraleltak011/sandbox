@@ -151,3 +151,26 @@ test('gen and wataru each get a distinct payoff, and both payoffs chain without 
   a.deepEqual(scenesFor(wataru),['solveWataruPayoff']);
   a.deepEqual(scenesFor(both),['solveGenPayoff','solveWataruPayoff']);
 });
+
+test('both tickets give a departure cue that fits the route that is actually available',()=>{
+  for(const side of ['left','right'])for(const planned of [false,true]){
+    const init=drain(fresh());
+    const office=planned?drain(reduce(init,'talk:plan')):init;
+    let st=reduce(office,'ticket:'+side);
+    while(st.scene.startsWith('ticket')&&!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
+    a.equal(st.scene,planned?'ticketGoKnown':'ticketGoPlan');
+    a.match(story.scenes[st.scene][0].text,/福引きに行きましょう/);
+    a.match(story.scenes[st.scene][0].text,planned?/移動/:/今日の予定について/);
+    st=drain(st);
+    a.equal(actions(st,'move').some(x=>x.id==='travel:plaza'&&!x.disabled),planned);
+  }
+});
+test('optional card practice has a prompt before its choices are revealed',()=>{
+  let st=reduce(drain(fresh()),'talk:cards');
+  while(st.scene==='cardsBrief')st=reduce(st,'advance');
+  a.equal(st.scene,'cardsPrompt');
+  a.deepEqual(actions(st,'offer'),[]);
+  a.deepEqual(clean(st),st);
+  st=reduce(st,'advance');
+  a.deepEqual(actions(st,'offer').map(x=>x.id),['practice:start','practice:decline']);
+});

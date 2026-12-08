@@ -25,3 +25,10 @@
 .tools [data-menu=journal].noted{color:#ffdf92;border-color:#e9ba70;animation:journal-recorded 500ms ease-out both}
 @keyframes journal-recorded{0%{box-shadow:inset 0 0 0 2px #f6c879bb}100%{box-shadow:inset 0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.tools [data-menu=journal].noted{animation:none}}
+.arrival-shade{position:absolute;inset:0;z-index:5;background:#070809;opacity:0;pointer-events:none;transition:opacity 210ms ease-in-out}
+.frame[data-arrival=out] .arrival-shade{opacity:1}
+.arrival-caption{z-index:6;position:absolute;inset:auto 0 10%;width:max-content;max-width:calc(100% - 2rem);margin:auto;padding:.48rem .95rem;text-align:center;background:#191511ec;border:1px solid #ba9865;border-radius:.3rem;box-shadow:0 .35rem 1rem #100e0ab8;pointer-events:none}
+.arrival-caption small{display:block;color:var(--gold);font-size:.68rem;letter-spacing:.2em}
+.arrival-caption strong{display:block;color:var(--paper);font-size:clamp(1rem,4vw,1.3rem)}
+.frame[data-arrival] .body-panel,.frame[data-arrival] .dock{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.arrival-shade{transition:none}}

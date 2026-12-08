@@ -95,9 +95,10 @@ const prizeState=(()=>{
       if(id!=='advance')return st;
       if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
       if(st.scene==='coldOpen')return begin('officeIntro');
-      if(st.scene==='cardsBrief'||st.scene==='cardsAgain')
-        return begin(null,{flags:add(st.flags,'cardsExplained'),offerPractice:true});
-      if(st.scene==='plan'||st.scene==='planAgain')return begin(null,{flags:add(st.flags,'plan')});
+      if(st.scene==='ticketLeft'||st.scene==='ticketRight')return begin(has('plan')?'ticketGoKnown':'ticketGoPlan');
+      if(st.scene==='cardsBrief'||st.scene==='cardsAgain')return begin('cardsPrompt');
+      if(st.scene==='cardsPrompt')return begin(null,{flags:add(st.flags,'cardsExplained'),offerPractice:true});
+      if(['plan','planAgain','planNeedTicket','planAgainNeedTicket'].includes(st.scene))return begin(null,{flags:add(st.flags,'plan')});
       if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
       if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
       if(st.scene==='solveSuzu'||st.scene==='solveShima')return begin('solveClose');
@@ -108,7 +109,9 @@ const prizeState=(()=>{
       }
       if(st.scene==='endingSuzu'||st.scene==='endingClose')return begin(null,{done:true});
       const given=grants[st.scene];
-      return begin(null,{files:given?add(st.files,given):st.files});
+      const earned=given?add(st.files,given):st.files;
+      const ready=given&&earned.length===fileIDs.length&&st.files.length<fileIDs.length;
+      return begin(ready?'deduceReady':null,{files:earned});
     }
     if(st.puzzle){
       const q=questions[st.puzzle.index], panel=st.puzzle;
@@ -159,7 +162,10 @@ const prizeState=(()=>{
       return begin(reactions[actor][key],{flags:flag,hand:st.hand.filter(k=>k!==key),spent:add(st.spent,key),history:add(st.history,'play:'+actor+':'+key)});
     }
     if(id==='talk:cards')return begin(has('cardsExplained')?'cardsAgain':'cardsBrief',{history:add(st.history,id)});
-    if(id==='talk:plan')return begin(has('plan')?'planAgain':'plan',{history:add(st.history,id)});
+    if(id==='talk:plan'){
+      const scene=st.ticket?(has('plan')?'planAgain':'plan'):(has('plan')?'planAgainNeedTicket':'planNeedTicket');
+      return begin(scene,{history:add(st.history,id)});
+    }
     const followups={'ask:gen':['genTrust','genAskAfter'],'ask:wataru':['wataruTrust','wataruAskAfter'],'ask:witness':['suzuTrust','suzuWitnessAfter']};
     const branch=followups[id];
     const response=branch&&has(branch[0])?branch[1]:
