@@ -12,7 +12,7 @@ function open(storage=new Map()){
     window:{scrollTo(){}},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
   });
-  for(const file of ['case.js','dialogue.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
+  for(const file of ['dialogue.js','case.js','app.js'])vm.runInContext(source(file),ctx,{filename:file});
   const run=js=>vm.runInContext(js,ctx), get=js=>JSON.parse(run('JSON.stringify('+js+')'));
   return {run,get,app,storage};
 }
@@ -180,4 +180,24 @@ test('every investigation approach has a voiced exchange that survives save and 
  const resumed=open(game.storage);resumed.run('resume()');
  assert.deepEqual(resumed.get('state.pages.map(dialogueLines)'),expected);
  assert.match(resumed.app.innerHTML,/人物手帳/);
+});
+
+test('identical words and quoted speech keep their authored speaker',()=>{
+ const g=open();
+ const text='「待って」と言いました。';
+ const result=g.get(`dialogueLines(['窓際',mio('${text}'),shima('${text}'),n('${text}')])`);
+ assert.deepEqual(result,['mio','shima','narrator'].map(voice=>({voice,text})));
+});
+
+test('a saved interview with legacy speaker tags restores the speaker and line',()=>{
+ const g=open();
+ g.run('begin()');
+ const save=JSON.parse(g.storage.get(key));
+ save.pages=[['以前の会話','雨。そこへ二人。','【mio】「見えました」【shima】「どこから？」']];
+ save.line=2;
+ g.storage.set(key,JSON.stringify(save));
+ const next=open(g.storage);
+ next.run('resume()');
+ assert.equal(next.get('readingFrame().voice'),'shima');
+ assert.equal(next.get('readingFrame().text'),'どこから？');
 });

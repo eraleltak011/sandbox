@@ -99,11 +99,12 @@ const voiceLines = {
 const speakers = new Map(Object.entries(voiceLines).flatMap(([id, lines]) =>
   lines.map(text => [text, id])
 ));
+speakers.set('そこ、見てもいいか。','shima');
 const voiceNames = {
   narrator:'探偵・独白', record:'捜査手帳', radio:'街頭放送', sister:'テープの声', master:'マスター'
 };
 
-function dialogueLines(page) {
+function legacyLines(page) {
   const lines=[];
   function narrate(raw) {
     const text=raw.trim().replace(/^[。、]+/u,'').trim();
@@ -113,7 +114,7 @@ function dialogueLines(page) {
     let start=0;
     for(const match of paragraph.matchAll(/(?:【(shima|niina|mio|ren|koga|radio|master|sister)】)?「([^「」]+)」/gu)) {
       const text=match[2];
-      const voice=match[1] ?? scriptedSpeakers.get(text) ?? speakers.get(text) ?? (text.startsWith('録音だったとは思う。だが『')?'ren':null);
+      const voice=match[1] ?? speakers.get(text) ?? (text.startsWith('録音だったとは思う。だが『')?'ren':null);
       if(!voice) continue;
       narrate(paragraph.slice(start,match.index));
       lines.push({voice,text});
@@ -122,4 +123,13 @@ function dialogueLines(page) {
     narrate(paragraph.slice(start));
   }
   return lines.length?lines:[{voice:'narrator',text:page[0]}];
+}
+
+// One authored line is one advance in the reader, including silences and notebook entries.
+const say = voice => text => ({voice, text});
+const n = say('narrator'), shima = say('shima'), niina = say('niina');
+const mio = say('mio'), ren = say('ren'), koga = say('koga');
+const radio = say('radio'), record = say('record'), sister = say('sister');
+function dialogueLines(page) {
+  return page.slice(1).flatMap(line => typeof line === 'string' ? legacyLines([page[0], line]) : [line]);
 }

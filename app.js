@@ -3,9 +3,9 @@ const approachIcons = {eye:'◉',ear:'♫',heart:'♧'};
 const timeProof = ['timer','splice'];
 const personProof = ['witness','frame','admission'];
 const links = {
-  mio:{keys:['pin'],kind:'eye',clue:'frame',line:conversation([['niina','この金具、写真のと同じ形ですね。'],['mio','……一枚前も見てください。私が持ってますから。']])},
-  ren:{keys:['track','tape'],kind:'ear',clue:'timer',line:conversation([['niina','澪さんも、咳が二つって言ってました。'],['ren','じゃ、リールを聞こう。ここで再生できる。']])},
-  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',line:conversation([['niina','蓮さん、最後の曲を空けて待ってました。'],['koga','……あの子の封筒、読んでもらえますか。']])}
+  mio:{keys:['pin'],kind:'eye',clue:'frame',lines:[niina('花ばさみの金具、写真と比べてもいい？'),mio('この二枚です。缶を引いた手に同じ金具がある。次でマスターが倒れてます。')]},
+  ren:{keys:['track','tape'],kind:'ear',clue:'timer',lines:[shima('この音を出したリール、予約の記録に載ってる？'),ren('Ｂだね。ほら、九時十五分、自動再生。控え持ってって。')]},
+  koga:{keys:['frame','witness','silence'],kind:'heart',clue:'letter',lines:[koga('その資料と一緒に、妹の手紙も読んでくれる？'),niina('「姉ちゃん、最後まで聞いて」。お姉さんに宛てた録音だったんですね。')]}
 };
 let state,replaceSaveWarning=false;
 const saveKey='satsutsuki-stage:case1:v1';
@@ -13,7 +13,11 @@ const screens=new Set(['read','map','hand','deduce','end']);
 const readDestinations={opening:'map',interview:'hand',played:'map',finale:'end'};
 const castIds=cast.map(p=>p.id);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const storyPages=pages=>Array.isArray(pages)&&pages.length>0&&pages.length<=12&&pages.every(page=>Array.isArray(page)&&page.length>0&&page.length<=10&&page.every(text=>typeof text==='string'&&text.length<=3000));
+const shortText = text => typeof text === 'string' && text.length <= 3000;
+const voices = new Set(['shima','niina','mio','ren','koga',...Object.keys(voiceNames)]);
+const storyPages = pages => Array.isArray(pages) && pages.length > 0 && pages.length <= 12 &&
+  pages.every(page => Array.isArray(page) && page.length >= 2 && page.length <= 32 && shortText(page[0]) &&
+    page.slice(1).every(line => shortText(line) || (voices.has(line?.voice) && shortText(line.text))));
 const cardIndex=i=>Number.isInteger(i)&&i>=0&&i<cards.length;
 const clueKey=k=>typeof k==='string'&&Object.hasOwn(evidence,k);
 function validCheckpoint(d){
@@ -174,14 +178,14 @@ function play(index) {
   const [id,...dialogue]=visit.outcomes[card.kind];
   const gained=[id];
   const heard=state.journal.some(entry=>entry.pages.some(page=>page[0]===card.name));
-  const banter=heard?[]:[cardBanter[index]];
+  const banter=heard?[]:cardBanter[index];
   const pages=[[card.name,card.act,...banter,dialogue[0]],['そのあとで',...dialogue.slice(1)]];
   if(state.selectedFile) {
     if(link.keys.includes(state.selectedFile) && card.kind===link.kind) {
       if(!gained.includes(link.clue)) gained.push(link.clue);
-      pages[1].push(link.line);
+      pages[1].push(...link.lines);
     } else {
-      pages[1].push(`ニイナは「${evidence[state.selectedFile][0]}」を手帳に戻した。「今の話とは結びつかないみたい。この一枚は取っておきましょう」`);
+      pages[1].push(niina(`「${evidence[state.selectedFile][0]}」は、別の聞き込みで使えそう。取っておきますね。`));
     }
   }
   state.discard.push(index);
@@ -193,7 +197,7 @@ function play(index) {
   state.counts[state.who]++;
   state.journal.push({title:visit.title, pages:[...visit.beats,...pages]});
   state.clues.push(...gained.filter(key=>!state.clues.includes(key)));
-  pages[1].push('手帳に記録　'+gained.map(key=>evidence[key][0]).join(' ／ '));
+  pages[1].push(record('手帳に記録　'+gained.map(key=>evidence[key][0]).join(' ／ ')));
   startReading(pages,'played',state.left?'捜査先を選ぶ':'推理を組み立てる');
 }
 function deduce() {
@@ -209,48 +213,39 @@ function finish() {
   const person=a.person==='koga' && personProof.includes(a.personFile);
   const pages=[];
   if(sound) {
-    pages.push(['放送室',conversation([
-      ['shima','十五分に聞いた缶の音、あれは去年のテープだ。'],
-      ['ren','ここ、音が飛ぶだろ。昨日流れたのと同じ場所。'],
-      ['niina','じゃあ、その時間に店で何かが起きたとは限らない。']
-    ]),'蓮は音量を落とした。店の時計が十時を打つ音が、下から聞こえた。']);
+    const soundLine = a.soundFile==='timer' ? ren('控えのとおり、十五分に機械がリールＢを流した。俺がいなくてもね。')
+      : a.soundFile==='splice' ? ren('二つとも、缶が鳴ったところで音が欠ける。去年のテープの傷までおそろい。')
+      : shima('澪が覚えてた二回の咳。去年のラベルにも咳と蓋の音が書いてある。順番まで一緒だ。');
+    pages.push(['録音を止めて',soundLine,niina('手帳の一行目、埋まりました。九時十五分に鳴ったのは、放送のスピーカー。'),shima('じゃあ、店で何が起きたかは別に確かめよう。')]);
   } else {
-    pages.push(['放送室',
-      a.sound==='broadcast'
-        ?conversation([['ren','録音だと思うなら、どの音が同じか聞かせて。'],['shima','……今ある資料じゃ、そこまで言えない。']])
-        :conversation([['ren','マイクを切ったまま、もう一度流すよ。'],['niina','……同じ音がします。'],['shima','時間の見方を間違えたか。']]),
-      '蓮はリールを止め、俺が書き込むまで待っていた。']);
+    pages.push(['もう一度、再生',ren('マイク抜いたよ。再生、押してみて。'),n('咳が二つ。缶が鳴る。マイクの先は机の上だ。'),
+      a.sound==='broadcast' ? shima('録音という読みは合ってる。でもこの資料だけじゃ、今夜流れたと示せない。') : niina('生中継じゃなくてもこの音は出せますね。放送室の記録、見直しましょう。')]);
   }
   if(a.person!=='koga') {
-    state.endTitle=a.person==='mio'?'鍵を返しに来た子':'最後の放送係';
-    pages.push(['指名のあと',closingBanter[a.person],
-      '俺はもう一度、澪の写真と放送室の記録を机に広げた。夜が明けてから、店主が目を覚ましたと連絡が来た。',
-      conversation([['master','志乃さんは？']]),
-      '俺は手帳の名前に一本、線を引いた。']);
+    state.endTitle=a.person==='mio'?'レンズのこちら側':'留守番は機械に';
+    pages.push(['指名を取り消す',...(a.person==='mio'
+      ? [mio('私が電話したから？　電話をかけた手と、缶を引いた手、別ですよ。'),shima('そうだね。戻ってきた理由だけで決めてしまった。')]
+      : [ren('俺がセットしたのは放送。下の店で缶に触ったって、どこでわかる？'),shima('音の出どころと、缶を持ってた人を混ぜてた。')]),
+      niina('二行目は鉛筆で。誰の手がどこにあったか、資料からたどりましょう。')]);
   } else if(!sound || !person) {
-    state.endTitle='余白のある調書';
-    pages.push(['書き切れない一行',
-      person
-        ?conversation([['koga','缶は引きました。でも、十五分の放送の話とどうつながるんですか。'],['shima','そこを、まだ確かめられてない。']])
-        :conversation([['koga','私の話を疑うなら、何を見たのか教えてください。'],['shima','……根拠が足りない。']]),
-      closingBanter.incomplete,'志乃は包みかけのガーベラを持って店を出た。俺は空欄のままの調書を閉じた。']);
+    state.endTitle='手帳の空欄';
+    pages.push(['書けたところまで',person ? koga('缶を引いたのは私。でも、十五分に聞いた音は私たちの音だったの？') : koga('私の名前を書くなら、何を見てそう思ったかも聞かせて。'),
+      person ? shima('その時刻を裏づけるものが足りません。') : shima('手がかりはある。でも、缶を引いた瞬間まで示すものが要る。'),
+      niina('書けたところに丸しときます。続きを調べるとき、ここから。')]);
   } else {
-    state.endTitle=state.clues.includes('letter')?'Ｂ面の終わりまで':'十五分遅れの自白';
-    const proof={
-      frame:conversation([['shima','澪の写真です。窓にあなたが映ってる。缶を引いたところも。'],['koga','……撮ってたのね。']]),
-      witness:conversation([['mio','私、見ました。志乃さんが缶を引いたの。'],['koga','澪ちゃん。あの日、怖がらせてごめん。']]),
-      admission:conversation([['shima','さっき、缶を引いたと言いましたね。もう一度、最初から聞かせてください。'],['koga','はい。']])
-    };
-    pages.push(['缶を引いた人',proof[a.personFile],
-      conversation([['koga','妹の声を流さないでって頼んだんです。マスターは缶の蓋を放さなかった。私が引いて、あの人が倒れた。'],['shima','救急車は呼ばなかった。'],['koga','……呼べなかった。ごめんなさい。']]),
-      '志乃は手帳を読み返し、震える字で名前を書いた。']);
-    pages.push(['明け方',
-      state.clues.includes('letter')?closingBanter.letter:closingBanter.together,
-      state.clues.includes('letter')
-        ?'蓮がテープを回した。咳が二つ。缶の音。そのあとに妹の笑い声が残っていた。志乃は最後まで聞き、巻き戻してくれとは言わなかった。'
-        :'病院から電話が来た。店主の声はかすれていたが、蓮が「明日もう一度かける」と言うと、長い返事があった。',
-      conversation([['niina','先生、帰りましょうか。'],['shima','ああ。その前にツケを払う。'],['niina','レジ、もう閉まってますよ。'],['shima','……じゃあ明日だ。']])
-    ]);
+    const letter=state.clues.includes('letter');
+    state.endTitle=letter?'Ｂ面の終わりまで':'一杯分のつづき';
+    const proof={frame:shima('連写の一枚目に志乃さんの手と缶。次の一枚でマスターが倒れてる。'),
+      witness:mio('窓の向こうで、志乃さんが缶を引いたのを見ました。カメラを下ろしてからです。'),
+      admission:shima('志乃さんが話してくれた順番で確かめます。缶を引いた、そのあとでマスターが倒れた。')};
+    pages.push(['青い缶',proof[a.personFile],koga('放送の前でした。妹の声が商店街じゅうに流れるのが嫌で、テープの缶を取り返しに行ったの。'),
+      koga('私が缶を引いたら、蓋を持ってたあの人が後ろによろけて。怖くなって、自分の店に戻った。'),
+      n('志乃は電話を借りて、病院に自分の名前を伝えた。「起きたら、私から話します」と、今度は最後まで言った。')]);
+    pages.push(letter ? ['Ｂ面',ren('スピーカー切った。ここにいる人にしか聞こえないよ。'),n('咳のあとに缶が鳴る。今度はそこで止めない。'),
+      sister('姉ちゃん、これ聞いたらお花一本よろしく。私が選曲して、姉ちゃんが飾る。いつものやつね。'),
+      n('志乃が膝のガーベラを見た。'),koga('もう包んじゃった。ほんと、頼むの遅い。')]
+      : ['翌朝',n('病院から電話。意識が戻ったマスターが、コーヒー代を払いたいなら退院まで待てと言っている。'),
+        shima('ツケのことは覚えてるんだ。'),niina('先生、一杯分でまた会えますね。'),shima('うん。今度はちゃんと、顔を見て払おう。')]);
   }
   startReading(pages,'finale','事件簿を閉じる');
 }
@@ -269,7 +264,7 @@ function readingFrame() {
   const lines=dialogueLines(page);
   const {voice,text}=lines[state.line];
   const interview=['interview','played'].includes(state.readKind);
-  const room=interview?interviewRooms[state.who]:(state.readKind==='opening' && !state.page?'street':'cafe');
+  const room=interview?interviewRooms[state.who]:state.readKind==='finale' && (state.page===0 || page[0]==='Ｂ面')?'radio':state.readKind==='opening' && !state.page?'street':'cafe';
   const lastPartner=lines.slice(0,state.line+1).reverse().find(line=>line.voice!=='shima' && Object.hasOwn(actorNames,line.voice));
   const partner=lastPartner?.voice ?? (interview?state.who:'niina');
   const mode=Object.hasOwn(actorNames,voice)?'speech':voice==='narrator'?'narration':voice==='record'?'record':'offstage';
@@ -390,11 +385,11 @@ function mapView() {
   }).join('')}</div>`;
 }
 function handView() {
-  const last=state.visit.beats[1];
+  const recent=state.visit.beats.flatMap(dialogueLines);
   const selected=state.hand.includes(state.selectedCard)?cards[state.selectedCard]:null;
   const file=state.selectedFile&&evidence[state.selectedFile];
-  return `<section class="hand-stage">${interviewStage()}<div class="kicker">${state.visit.title}</div><h1>俺の手が、止まった。</h1><blockquote>${last[last.length-1]}</blockquote></section>
-  <details><summary>直前の会話を読み返す</summary>${state.visit.beats.flatMap(b=>b.slice(1)).map(t=>`<p>${t}</p>`).join('')}</details>
+  return `<section class="hand-stage">${interviewStage()}<div class="kicker">${state.visit.title}</div><h1>どう聞いてみる？</h1><blockquote>${esc(recent.at(-1).text)}</blockquote></section>
+  <details><summary>直前の会話を読み返す</summary>${recent.map(({voice,text})=>`<p><b>${esc(actorNames[voice]??voiceNames[voice])}</b>　${esc(text)}</p>`).join('')}</details>
   <div class="cards" aria-label="今回の手札">${state.hand.map(i=>{
     const c=cards[i];
     return button(`<small>${kinds[c.kind]}</small>${state.keptInHand===i?'<span class="kept-badge">持ち越し</span>':''}<i aria-hidden="true">${approachIcons[c.kind]}</i><strong>${c.name}</strong><p>${c.hint}</p><b>${state.selectedCard===i?'選択中':'選ぶ'}</b>`,`selectCard(${i})`,'action kind-'+c.kind,`data-card="${i}" aria-pressed="${state.selectedCard===i}"`);
@@ -413,7 +408,7 @@ function options(key,choices) {
 }
 function deductionView() {
   const files=state.clues.map(k=>[k,evidence[k][0]]);
-  return `<div class="kicker">午後１０時 ／ 最終尋問</div><h1>空白の十五分を埋める。</h1><p>手帳を開き、二つの推理にそれぞれ根拠を添える。</p><section class="question"><h2>① 街頭で聞いた金属音は？</h2>${options('sound',[['live','その場の事故がマイクに入った'],['broadcast','過去の音が放送で流れた']])}<h3>そう言える根拠</h3>${options('soundFile',files)}</section><section class="question"><h2>② 缶を引いて店主を倒したのは？</h2>${options('person',cast.map(p=>[p.id,p.name]))}<h3>その行動を示す根拠</h3>${options('personFile',files)}</section>${button('全員の前で推理を話す →','finish()','primary',Object.values(state.answer).every(Boolean)?'':'disabled')}`;
+  return `<div class="kicker">午後１０時 ／ 最終尋問</div><h1>あの音と、店で起きたこと。</h1><p>手帳を開き、二つの推理にそれぞれ根拠を添える。</p><section class="question"><h2>① 街頭で聞いた金属音は？</h2>${options('sound',[['live','その場の事故がマイクに入った'],['broadcast','過去の音が放送で流れた']])}<h3>そう言える根拠</h3>${options('soundFile',files)}</section><section class="question"><h2>② 缶を引いて店主を倒したのは？</h2>${options('person',cast.map(p=>[p.id,p.name]))}<h3>その行動を示す根拠</h3>${options('personFile',files)}</section>${button('全員の前で推理を話す →','finish()','primary',Object.values(state.answer).every(Boolean)?'':'disabled')}`;
 }
 function notes() {
   const entries=['shima','niina',...castIds.filter(id=>state.counts[id]>0 || state.who===id)];
@@ -434,7 +429,7 @@ function render() {
   }
   const saved=state.screen==='title'?resumeCheckpoint():null;
   const views={
-    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>十五分だけ、<br>雨が覚えている。</h1><p>閉店の挨拶をかき消した、ひとつの金属音。<br>町じゅうが聞いた。だから誰も、その時間を疑わない。</p><div class="resume-actions">${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
+    title:()=>`<div class="cover"><div class="dial" aria-hidden="true">Ⅲ</div><div class="kicker">札付き探偵　第一話</div><h1>夜９時１５分、<br>何の音？</h1><p>商店街の最後の放送で、曲の代わりにガシャン。<br>相棒と４回の聞き込みで、喫茶「夜灯」の夜をたどろう。</p><div class="resume-actions">${saved&&replaceSaveWarning?'<p role="status">途中の捜査が置き換わります。新しく始めますか？</p>'+button('戻る','cancelNewCase()','secondary')+button('最初から始める →','begin()','primary'):saved?button('捜査を再開する →','resume()','primary')+button('新しい事件簿を開く','requestNewCase()','secondary'):button('事件簿を開く →','begin()','primary')}</div></div>`,
     read:readView,map:mapView,hand:handView,deduce:deductionView,
     end:()=>`<div class="kicker">喫茶「夜灯」事件簿 ／ 結末</div><h1>${esc(state.endTitle)}</h1><p>４回の聞き込みで、${state.clues.length}件の資料が手帳に残った。</p><div class="resume-actions">${button('同じ資料でもう一度推理する','deduce()','secondary')}${button('別の手札で読み直す →','restart()','primary')}</div>`
   };
