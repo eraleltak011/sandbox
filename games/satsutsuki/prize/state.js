@@ -3,6 +3,7 @@ const prizeState=(()=>{
   const story=typeof module==='undefined'?prizeStory:require('./story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
+  const scriptRevision=2;
   const initial=['soothe','joke','cry'];
   const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
   const topics={
@@ -40,7 +41,7 @@ const prizeState=(()=>{
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
   const limit=(xs,options)=>Array.isArray(xs)?[...new Set(xs.filter(k=>options.includes(k)))]:[];
   const puzzleAt=index=>({index,choice:null,selected:[],feedback:''});
-  const fresh=()=>({scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false});
+  const fresh=()=>({scriptRevision,scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false});
   function clean(raw){
     if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
     const location=raw.location, scene=sceneIDs.includes(raw.scene)?raw.scene:null;
@@ -58,7 +59,9 @@ const prizeState=(()=>{
     }
     const puzzle=scene?null:cleanPuzzle(raw.puzzle);
     const puzzleDraft=puzzle?null:cleanPuzzle(raw.puzzleDraft);
-    return {scene,line:scene&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
+    // A beat number points into one edition of a scene, not into the story state.
+    // Replay the current scene for older saves without taking the action again.
+    return {scriptRevision,scene,line:scene&&raw.scriptRevision===scriptRevision&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
       puzzle,puzzleDraft,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
       offerPractice:!scene&&!practiceSave&&location==='office'&&flag.includes('cardsExplained')&&raw.offerPractice===true};

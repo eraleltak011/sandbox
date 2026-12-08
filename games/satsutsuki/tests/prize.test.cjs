@@ -100,10 +100,10 @@ test('new case save does not touch the archived case and all authored marks matc
   a.deepEqual(clean({location:'__proto__'}),fresh());
 });
 
-test('only new starts get the phased cinematic intro; old office indices are retained',()=>{
+test('new starts get the phased cinematic intro; current edition resumes by beat',()=>{
   const initial=fresh();
   a.equal(initial.scene,'coldOpen');
-  a.deepEqual(story.scenes.coldOpen.map(beat=>beat.backdrop),['blackout','street','office']);
+  a.deepEqual(story.scenes.coldOpen.map(beat=>beat.backdrop).filter(Boolean),['blackout','street','office']);
   const prior={...initial,scene:'officeIntro',line:3};
   a.deepEqual(snap(prior),prior);
   a.equal(drain(initial).location,'office');
@@ -126,7 +126,7 @@ test('stock first never presumes the torn tag, the ledger or a prior chair conve
 });
 test('damaged kettle only appears after the solved hypothesis and the courier grants permission',()=>{
   const entry=Object.entries(story.scenes).filter(([,beats])=>beats.some(x=>x.prop==='kettleDamaged'));
-  a.deepEqual(entry.map(([scene])=>scene),['solveOpen']);
+  a.deepEqual(entry.map(([scene])=>scene),['solveOpen','solveGenPayoff']);
   const beats=story.scenes.solveOpen;
   a.ok(beats.findIndex(beat=>beat.text.includes('開けてください'))<beats.findIndex(beat=>beat.prop==='kettleDamaged'));
   a.equal(story.questions.at(-1).answer,'repair');
@@ -160,7 +160,8 @@ test('both tickets give a departure cue that fits the route that is actually ava
     let st=reduce(office,'ticket:'+side);
     while(st.scene.startsWith('ticket')&&!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
     a.equal(st.scene,planned?'ticketGoKnown':'ticketGoPlan');
-    a.match(story.scenes[st.scene][0].text,/福引きに行きましょう/);
+    a.match(story.scenes[st.scene][0].text,planned?/じゃあ行きましょう/:/福引きに行きましょう/);
+    while(st.line+1<story.scenes[st.scene].length)st=reduce(st,'advance');
     a.match(guide({st,lines:story.scenes[st.scene]}),planned?/移動/:/今日の予定について/);
     st=drain(st);
     a.equal(actions(st,'move').some(x=>x.id==='travel:plaza'&&!x.disabled),planned);
@@ -172,7 +173,7 @@ test('optional card practice has a prompt before its choices are revealed',()=>{
   a.equal(st.scene,'cardsPrompt');
   a.deepEqual(actions(st,'offer'),[]);
   a.deepEqual(clean(st),st);
-  st=reduce(st,'advance');
+  st=drain(st);
   a.deepEqual(actions(st,'offer').map(x=>x.id),['practice:start','practice:decline']);
 });
 
@@ -254,4 +255,43 @@ test('out-of-date draft entries are normalized and old saves need no new key',()
   a.equal(snap({...st,puzzleDraft:{index:1},files:[]}).puzzleDraft,null);
   const draft=snap({...st,puzzleDraft:{index:1,choice:'nonsense',selected:['tag','tag','crate','bogus'],feedback:''}}).puzzleDraft;
   a.deepEqual(draft,{index:1,choice:null,selected:['tag','crate'],feedback:''});
+});
+
+test('old scene saves restart at the scene entrance, retaining consumed cards and evidence',()=>{
+  let before=steps(start(),'inspect:tag','travel:arcade');
+  const middle=reduce(reduce(reduce(before,'play:soothe'),'advance'),'advance');
+  const {scriptRevision:_,...old}=middle;
+  const resumed=snap(old);
+  a.equal(resumed.scene,'suzuSoothe');
+  a.equal(resumed.line,0);
+  for(const key of ['hand','spent','files','flags','history','visited','ticket'])a.deepEqual(resumed[key],middle[key]);
+  a.deepEqual(drain(resumed),drain(middle));
+  a.deepEqual(snap(middle),middle);
+
+  before=steps(drain(fresh()),'talk:cards','practice:start');
+  const practice=reduce(reduce(before,'practice:soothe'),'advance');
+  const {scriptRevision:__,...oldPractice}=practice;
+  const practiceResume=snap(oldPractice);
+  a.deepEqual(practiceResume.practice,practice.practice);
+  a.equal(practiceResume.line,0);
+  a.deepEqual(drain(practiceResume),drain(practice));
+
+  const puzzle=steps(allEvidence(),'deduce:start','deduce:choice:crate','deduce:file:tag','deduce:exit');
+  const {scriptRevision:___,...oldPuzzle}=puzzle;
+  a.deepEqual(snap(oldPuzzle),puzzle);
+});
+
+test('all twelve character-card reactions work without first doing normal conversation',()=>{
+  for(const [character,location] of [['gen','plaza'],['wataru','stock'],['suzu','arcade']]){
+    const at=steps(start(),'travel:'+location);
+    for(const [card,scene] of Object.entries(story.reactions[character])){
+      const ready=card==='boast'?steps(start(),'play:cry','refill','travel:'+location):at;
+      const selected=reduce(ready,'play:'+card);
+      a.equal(selected.scene,scene);
+      a.ok(selected.spent.includes(card));
+      a.ok(!selected.hand.includes(card));
+      a.deepEqual(snap(selected),selected);
+      a.ok(drain(solve(allEvidence(drain(selected)))).done);
+    }
+  }
 });
