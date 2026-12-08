@@ -7,7 +7,7 @@
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
-  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null;
+  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false;
   try{st=model.clean(JSON.parse(localStorage.getItem(model.saveKey)));}catch{}
   const name=id=>story.people[id]?.name??'語り';
   const el=(tag,text,cls)=>{
@@ -171,7 +171,7 @@
     }
     if(st.opening&&!menu){
       if(model.actions(st,'opening').length){heading('福引券を選ぶ','出かける相談や札の練習は「話す」から。');list('opening');}
-      else heading('出かける前に','ニイナと今日の予定について話し、「移動」で福引会場へ。');
+      else heading('出かける前に',st.flags.includes('plan')?'「移動」から福引会場へ。':'「話す」からニイナに「今日の予定について」。');
       return;
     }
     if(!menu){
@@ -188,12 +188,12 @@
   function render(){
     finishReveal();
     const loc=story.locations[st.location], lines=story.scenes[st.scene]??[], beat=lines[st.line];
-    const read=!!beat&&!record, art=$('.art');
+    const read=!!beat&&!record&&!arriving, art=$('.art');
     const blackout=beat?.backdrop==='blackout';
     const establishing=beat?.backdrop==='street';
     $('.frame').dataset.blackout=String(blackout);
     art.dataset.mode=record?'record':beat?.who==='thought'||beat?.who==='narrator'?'narration':beat?'speech':'exploration';
-    $('.place').hidden=blackout;
+    $('.place').hidden=blackout||arriving;
     $('.place').textContent=establishing?'商店街':loc.label;
     $('.art picture').hidden=blackout;
     const background=establishing?'bg/street.webp':loc.bg;
@@ -202,11 +202,11 @@
     else $('.art source').removeAttribute('srcset');
     const other=beat?.who&&beat.who!=='shima'&&story.people[beat.who]?.portrait?beat.who:
       beat?.who==='niina'?'niina':loc.actor;
-    const scenery=blackout||establishing;
+    const scenery=blackout||establishing||arriving;
     portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
     portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
     renderProp(read&&!blackout?propAt(lines,st.line):null);
-    speech.hidden=!read;panel.hidden=read;nextButton.hidden=!read;
+    speech.hidden=!read;panel.hidden=read||arriving;nextButton.hidden=!read;
     cutButton.hidden=!pending||read||!!record;
     const solving=!!st.puzzle&&!record&&!beat;
     solveButton.hidden=!solving;
@@ -215,7 +215,7 @@
     const canBack=record||(!read&&(st.practice||st.offerPractice||st.puzzle||st.done));
     backButton.hidden=!canBack||(!record&&!!pending);
     backButton.textContent=record?'← 戻る':st.practice?'練習を終える':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
-    modes.hidden=!!beat||!!record||!!pending||!!st.practice||!!st.offerPractice||!!st.puzzle||st.done;
+    modes.hidden=arriving||!!beat||!!record||!!pending||!!st.practice||!!st.offerPractice||!!st.puzzle||st.done;
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
       b.hidden=!!st.opening&&!['talk','move'].includes(b.dataset.menu);
@@ -230,15 +230,42 @@
     if(read){
       const speaker=blackout?'志摩の語り':name(beat.who);
       $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
-      const label=st.line===lines.length-1?'続ける':'次へ';
+      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',deduceReady:'推理の準備へ'};
+      const label=st.line===lines.length-1?(cues[st.scene]||'続ける'):'次へ';
       nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
       revealLine($('.lower'),beat.marks);
-    }else renderPanel();
+    }else if(!arriving)renderPanel();
     body.scrollTop=0;
   }
   function focusContent(){
     if(st.scene&&!record)nextButton.focus({preventScroll:true});
     else panel.querySelector('h2')?.focus({preventScroll:true});
+  }
+  function arrive(){
+    const frame=$('.frame'), controls=$('.lower'), caption=$('.arrival-caption');
+    const announce=$('.arrival-announcement');
+    const label=story.locations[st.location].label;
+    const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    arriving=true;
+    controls.inert=true;
+    frame.dataset.arrival='out';
+    caption.hidden=true;
+    announce.textContent='';
+    window.setTimeout(()=>{
+      render();
+      caption.querySelector('strong').textContent=label;
+      caption.hidden=false;
+      frame.dataset.arrival='at';
+      announce.textContent=label+'に到着';
+      window.setTimeout(()=>{
+        arriving=false;
+        controls.inert=false;
+        delete frame.dataset.arrival;
+        caption.hidden=true;
+        announce.textContent='';
+        render();focusContent();
+      },reduced?420:720);
+    },reduced?0:215);
   }
   function apply(id){
     const before=st, after=model.reduce(st,id);
@@ -252,9 +279,11 @@
     const added=st.files.filter(k=>!before.files.includes(k));
     if(added.length)notice='捜査手帳に「'+added.map(k=>story.files[k].title).join('」「')+'」を記録。';
     else if(used&&id.startsWith('play:'))notice='「'+story.cards[id.split(':')[1]][0]+'」を使用。';
-    if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'){menu='';record='';}
+    if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'||(before.scene==='deduceReady'&&!st.scene)){menu='';record='';}
     if(id==='practice:exit'||id==='practice:decline'){menu='talk';record='';}
-    save();render();
+    save();
+    if(before.location!==after.location){arrive();return;}
+    render();
     if(used)showCut(id);
     if(added.length){
       const journal=$('[data-menu="journal"]');
@@ -268,6 +297,7 @@
     } else if(id!=='advance'||!st.scene)focusContent();
   }
   document.querySelector('main').addEventListener('click',event=>{
+    if(arriving)return;
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.menu){
       const m=b.dataset.menu;clearCut();pending='';
