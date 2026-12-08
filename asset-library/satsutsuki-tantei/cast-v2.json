@@ -1,0 +1,74 @@
+{
+  "project": "札付き探偵",
+  "revision": "dialogue-cast-v2",
+  "format": "webp",
+  "canvas_px": [
+    768,
+    1024
+  ],
+  "anchor_px": [
+    384,
+    1024
+  ],
+  "fallback": "neutral",
+  "actors": {
+    "shima": {
+      "name_ja": "志摩",
+      "expressions": {
+        "neutral": {
+          "label_ja": "通常",
+          "src": "assets/cast/shima/neutral.webp"
+        },
+        "exasperated": {
+          "label_ja": "呆れ",
+          "src": "assets/cast/shima/exasperated.webp"
+        },
+        "confused": {
+          "label_ja": "困惑",
+          "src": "assets/cast/shima/confused.webp"
+        },
+        "smug": {
+          "label_ja": "得意顔",
+          "src": "assets/cast/shima/smug.webp"
+        },
+        "panic": {
+          "label_ja": "焦り",
+          "src": "assets/cast/shima/panic.webp"
+        },
+        "serious": {
+          "label_ja": "真剣",
+          "src": "assets/cast/shima/serious.webp"
+        }
+      }
+    },
+    "niina": {
+      "name_ja": "ニイナ",
+      "expressions": {
+        "neutral": {
+          "label_ja": "通常",
+          "src": "assets/cast/niina/neutral.webp"
+        },
+        "beaming": {
+          "label_ja": "満面の笑み",
+          "src": "assets/cast/niina/beaming.webp"
+        },
+        "pout": {
+          "label_ja": "むくれ",
+          "src": "assets/cast/niina/pout.webp"
+        },
+        "surprised": {
+          "label_ja": "驚き",
+          "src": "assets/cast/niina/surprised.webp"
+        },
+        "idea": {
+          "label_ja": "ひらめき",
+          "src": "assets/cast/niina/idea.webp"
+        },
+        "worried": {
+          "label_ja": "心配",
+          "src": "assets/cast/niina/worried.webp"
+        }
+      }
+    }
+  }
+}
