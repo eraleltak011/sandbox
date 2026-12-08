@@ -156,7 +156,10 @@ const prizeState=(()=>{
     }
     if(id.startsWith('travel:')){
       const location=id.slice(7);
-      return begin(location==='plaza'&&!has('caseOpened')?'incident':null,{location,visited:add(st.visited,location)});
+      const first=!st.visited.includes(location);
+      const scene=location==='plaza'&&!has('caseOpened')?'incident':
+        first&&location==='stock'?'arriveStock':first&&location==='arcade'?'arriveArcade':null;
+      return begin(scene,{location,visited:add(st.visited,location)});
     }
     if(id==='refill')return {...st,flags:add(st.flags,'refilled'),hand:add(st.hand,'boast')};
     if(id.startsWith('play:')){

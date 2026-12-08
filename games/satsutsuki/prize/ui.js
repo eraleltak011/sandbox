@@ -61,13 +61,32 @@
     void cutFx.offsetWidth;cutFx.hidden=false;
     cutTimer=window.setTimeout(clearCut,740);
   }
+  let backdropKey='';
+  function setBackdrop(background,phone){
+    const key=background+'|'+(phone||'');
+    if(key===backdropKey)return;
+    backdropKey=key;
+    const older=$('.art picture'), picture=el('picture');
+    picture.hidden=older.hidden;
+    if(phone){
+      const source=el('source');source.media='(max-width: 640px) and (orientation: portrait)';
+      source.srcset='../assets/'+phone;picture.append(source);
+    }
+    const img=el('img','','bg');img.alt='';picture.append(img);
+    older.replaceWith(picture);
+    img.src='../assets/'+background;
+  }
   function renderProp(id){
     const obj=prizeProps[id];
     stageProp.hidden=!obj;
     if(!obj){delete stageProp.dataset.prop;return;}
+    if(stageProp.dataset.prop!==id){
+      const img=el('img');img.alt='';
+      stageProp.querySelector('img').replaceWith(img);
+      img.src='../assets/'+obj.src;
+    }
     stageProp.dataset.prop=id;
     stageProp.setAttribute('aria-label',obj.title+'を拡大');
-    setAttr(stageProp.querySelector('img'),'src','../assets/'+obj.src);
     stageProp.querySelector('span').textContent=obj.title;
   }
   function zoomProp(key,trigger){
@@ -75,7 +94,8 @@
     if(!obj||propDialog.open)return;
     propFocus=trigger;
     $('#prop-title').textContent=obj.title;
-    const img=$('#prop-large');img.src='../assets/'+obj.src;img.alt=obj.title;img.hidden=false;
+    const img=el('img');img.id='prop-large';img.alt=obj.title;
+    $('#prop-large').replaceWith(img);img.src='../assets/'+obj.src;
     $('#prop-description').textContent=obj.description;
     propDialog.showModal();
   }
@@ -197,9 +217,7 @@
     $('.place').textContent=establishing?'商店街':loc.label;
     $('.art picture').hidden=blackout;
     const background=establishing?'bg/street.webp':loc.bg;
-    setAttr($('.bg'),'src','../assets/'+background);
-    if(!establishing&&loc.phoneBg)setAttr($('.art source'),'srcset','../assets/'+loc.phoneBg);
-    else $('.art source').removeAttribute('srcset');
+    setBackdrop(background,establishing?null:loc.phoneBg);
     const other=beat?.who&&beat.who!=='shima'&&story.people[beat.who]?.portrait?beat.who:
       beat?.who==='niina'?'niina':loc.actor;
     const scenery=blackout||establishing||arriving;
@@ -234,7 +252,7 @@
     if(read){
       const speaker=blackout?'志摩の語り':name(beat.who);
       $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
-      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',deduceReady:'推理の準備へ'};
+      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
       const label=st.line===lines.length-1?(cues[st.scene]||'続ける'):'次へ';
       nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
       revealLine($('.lower'),beat.marks);
@@ -255,8 +273,14 @@
     frame.dataset.arrival='out';
     caption.hidden=true;
     announce.textContent='';
-    window.setTimeout(()=>{
+    window.setTimeout(async()=>{
       render();
+      const image=$('.art .bg');
+      if(typeof image?.decode==='function'){
+        let deadline;
+        await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{deadline=window.setTimeout(resolve,450);})]);
+        window.clearTimeout(deadline);
+      }
       caption.querySelector('strong').textContent=label;
       caption.hidden=false;
       frame.dataset.arrival='at';
