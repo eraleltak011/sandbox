@@ -45,7 +45,20 @@ const explorationStory=(()=>{
     guest:{title:'もう一人の客？',body:'澪は閉店放送の前に、椅子を引く音を奥で聞いた。人の姿は見ていない。'},
     tag:{title:'金具についての澪の話',body:'澪はマスターが古い音響機材の留め具を探していたという。見つけた金具がそれかは不明。'},
   };
+  const novelSource=typeof module==='undefined'?trialScenes:require('../trial/script');
+  const asBeat=(beat)=>({...beat,who:beat.voice,pose:beat.pose||beat.expression||'neutral'});
+  const meetScene=novelSource.mio.lines;
+  // Unlock exploration after the welcome, before Shima starts a formal interview.
+  const interviewStart=meetScene.findIndex(beat=>beat.voice==='shima'&&beat.text.startsWith('さっき電話してたの'));
+  const novelScenes={
+    novelOffice:novelSource.office.lines.map(asBeat),
+    novelLeft:novelSource.ticketLeft.lines.map(asBeat),
+    novelRight:novelSource.ticketRight.lines.map(asBeat),
+    novelStreet:novelSource.street.lines.map(asBeat),
+    novelMio:meetScene.slice(0,interviewStart<0?meetScene.length:interviewStart).map(asBeat),
+  };
   const scenes={
+    ...novelScenes,
     officeIntro:[
       i('廊下から拍手が聞こえた。ドアを開けると、「福引　最後尾」の紙をニイナが貼っていた。'),
       s('……うちの前に、何の列？','confused'),

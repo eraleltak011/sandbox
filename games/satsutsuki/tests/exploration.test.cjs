@@ -4,7 +4,8 @@ const story=require('../exploration/story');
 const {fresh,reduce,clean,actions,saveKey}=require('../exploration/state');
 function drain(st){while(st.scene)st=reduce(st,'advance');return st;}
 function run(st,...steps){return steps.reduce((prev,id)=>drain(reduce(prev,id)),st);}
-const start=()=>run(drain(fresh()),'practice:exit','travel:street','travel:cafe');
+const start=()=>run(drain(fresh()),'ticket:left');
+const legacyOffice=()=>({...fresh(),opening:false,ticket:null,scene:'officeIntro',practice:{hand:['soothe','joke','boast'],spent:[]}});
 test('novel blocks arbitrary actions, normal exploration preserves foreign state and hand',()=>{
   const intro=fresh();
   a.equal(reduce(intro,'play:joke'),intro);
@@ -59,10 +60,9 @@ test('all authored marks exist in text; every scene has a known speaker',()=>{
   }
 });
 
-test('office tutorial opens quickly and every practice card has its own branch but never spends a real card',()=>{
-  const init=fresh(), up=drain(init);
+test('optional office tutorial has distinct branches and never spends a real card',()=>{
+  const init=fresh(), up=run(drain(init),'practice:start');
   a.equal(init.location,'office');
-  a.ok(story.scenes.officeIntro.length<=6);
   a.equal(reduce(up,'travel:street'),up);
   a.deepEqual(actions(up,'practice').map(x=>x.id),['practice:soothe','practice:joke','practice:boast','practice:exit']);
   const branches={soothe:'practiceSoothe',joke:'practiceJoke',boast:'practiceBoast'};
@@ -83,7 +83,7 @@ test('office tutorial opens quickly and every practice card has its own branch b
 });
 
 test('skip, return and replay practice without repeating first guidance or spending a real card',()=>{
-  const skipped=run(drain(fresh()),'practice:exit');
+  const skipped=run(drain(legacyOffice()),'practice:exit');
   a.equal(skipped.practice,null);
   a.equal(skipped.flags.includes('tutorialDone'),true);
   const returned=run(skipped,'talk:office','travel:street','travel:cafe','play:joke','travel:office');
@@ -95,7 +95,7 @@ test('skip, return and replay practice without repeating first guidance or spend
 });
 
 test('requires street incident before cafe; locations and position are separate; scene transitions never replay on return',()=>{
-  let st=run(drain(fresh()),'practice:exit','inspect:desk');
+  let st=run(drain(legacyOffice()),'practice:exit','inspect:desk');
   a.equal(reduce(st,'travel:cafe'),st);
   let step=reduce(st,'travel:street');
   a.equal(step.scene,'streetArrival');
@@ -152,4 +152,44 @@ test('finishing the case does not block revisiting office exploration and practi
   a.equal(cafe.scene,null);
   a.ok(cafe.flags.includes('metMio'));
   a.ok(!actions(cafe,'move').some(x=>x.id==='end'));
+});
+
+test('the original novel text and both ticket branches are shared verbatim; the first exploration gate is after the welcome',()=>{
+  const source=require('../trial/script');
+  const text=lines=>lines.map(x=>x.text);
+  for(const [dest,key] of Object.entries({novelOffice:'office',novelLeft:'ticketLeft',novelRight:'ticketRight',novelStreet:'street'})){
+    a.deepEqual(text(story.scenes[dest]),text(source[key].lines));
+  }
+  a.deepEqual(text(story.scenes.novelMio),text(source.mio.lines.slice(0,story.scenes.novelMio.length)));
+  for(const side of ['left','right']){
+    const fork=drain(fresh());
+    a.deepEqual(actions(fork,'move'),[]);
+    a.deepEqual(actions(fork,'opening').slice(0,2).map(x=>x.id),['ticket:left','ticket:right']);
+    let st=reduce(fork,'ticket:'+side);
+    a.equal(st.scene,side==='left'?'novelLeft':'novelRight');
+    const novel=[st.scene];
+    while(st.scene){
+      a.deepEqual(actions(st,'move'),[]);
+      a.deepEqual(clean(JSON.parse(JSON.stringify(st))),st);
+      st=reduce(st,'advance');
+      if(st.scene&&novel.at(-1)!==st.scene)novel.push(st.scene);
+    }
+    a.deepEqual(novel.slice(1),['novelStreet','novelMio']);
+    a.ok(actions(st,'inspect').length);
+    a.ok(actions(st,'move').length);
+    a.ok(!st.opening);
+    a.equal(st.location,'cafe');
+    a.equal(st.ticket,side);
+  }
+});
+
+test('optional practice returns to the ticket choice and cannot unlock travel early',()=>{
+  let st=run(drain(fresh()),'practice:start','practice:soothe','practice:exit');
+  a.ok(st.opening);
+  a.equal(st.ticket,null);
+  a.deepEqual(st.hand,fresh().hand);
+  a.equal(reduce(st,'travel:street'),st);
+  st=run(st,'ticket:right');
+  a.equal(st.location,'cafe');
+  a.equal(run(st,'travel:office','travel:street','travel:cafe').scene,null);
 });

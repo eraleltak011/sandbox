@@ -6,7 +6,7 @@ const explorationState=(()=>{
   const flags=['sawCup','sawSign','warm','leftSeat','foundClasp','askedTime','heardGuest','heardCough','sharedLaugh','apologized','heardTag','refilled','finished','tutorialDone','caseOpened','metMio'];
   const practiceCards=['soothe','joke','boast'];
   const newPractice=()=>({hand:[...practiceCards],spent:[]});
-  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'officeIntro',line:0,practice:newPractice()});
+  const fresh=()=>({location:'office',place:'desk',visited:['office'],history:[],hand:['joke','soothe','cry'],spent:[],flags:[],files:[],scene:'novelOffice',line:0,practice:null,opening:true,ticket:null});
   const historyIds=[
     ...Object.values(locations).flatMap(loc=>[...loc.inspect,...loc.talk].map(a=>a.id)),
     ...Object.keys(cards).map(k=>'play:'+k),'ask:plain','ask:tag',
@@ -39,7 +39,8 @@ const explorationState=(()=>{
       practice={hand:trainingHand,spent:list(raw.practice.spent,practiceCards).filter(k=>!trainingHand.includes(k))};
     }
     return {location,place,visited,history,hand,spent,flags:savedFlags,files:list(raw.files,Object.keys(files)),scene,
-      line:scene&&Number.isInteger(raw.line)?Math.max(0,Math.min(raw.line,scenes[scene].length-1)):0,practice};
+      line:scene&&Number.isInteger(raw.line)?Math.max(0,Math.min(raw.line,scenes[scene].length-1)):0,practice,
+      opening:!old&&raw.opening===true,ticket:['left','right'].includes(raw.ticket)?raw.ticket:null};
   }
   function actions(st,menu){
     if(st.scene)return [];
@@ -55,6 +56,14 @@ const explorationState=(()=>{
       return [
         ...st.practice.hand.map(k=>action('practice:'+k,cards[k][0],t[k])),
         action('practice:exit',st.practice.spent.length?'練習を終える':has('tutorialDone')?'探索に戻る':'練習をスキップ'),
+      ];
+    }
+    if(st.opening){
+      if(menu!=='opening')return [];
+      return [
+        action('ticket:left','角が折れた福引券'),
+        action('ticket:right','まっすぐな福引券'),
+        ...(!has('tutorialDone')?[action('practice:start','ニイナと札を練習する','任意・本番の札は減りません。')]:[]),
       ];
     }
     if(menu==='inspect'||menu==='talk'){
@@ -82,10 +91,22 @@ const explorationState=(()=>{
   function reduce(st,id){
     if(typeof id!=='string')return st;
     if(st.scene){
-      if(id==='advance') return st.line+1<scenes[st.scene].length?{...st,line:st.line+1}:{...st,scene:null,line:0};
+      if(id==='advance'){
+        if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
+        if(st.scene==='novelLeft'||st.scene==='novelRight'){
+          return {...st,scene:'novelStreet',line:0,location:'street',place:locations.street.defaultPlace,
+            visited:[...new Set([...st.visited,'street'])],flags:[...new Set([...st.flags,'tutorialDone'])]};
+        }
+        if(st.scene==='novelStreet'){
+          return {...st,scene:'novelMio',line:0,location:'cafe',place:locations.cafe.defaultPlace,
+            visited:[...new Set([...st.visited,'cafe'])],flags:[...new Set([...st.flags,'caseOpened','metMio'])]};
+        }
+        if(st.scene==='novelMio')return {...st,scene:null,line:0,opening:false};
+        return {...st,scene:null,line:0};
+      }
       return st;
     }
-    if(!['inspect','talk','interview','move','stock','practice'].some(menu=>actions(st,menu).some(a=>a.id===id)))return st;
+    if(!['inspect','talk','interview','move','stock','practice','opening'].some(menu=>actions(st,menu).some(a=>a.id===id)))return st;
     const next={...st,hand:[...st.hand],spent:[...st.spent],flags:[...st.flags],files:[...st.files],history:[...st.history],visited:[...st.visited],line:0};
     const has=k=>next.flags.includes(k), flag=k=>add(next.flags,k), file=k=>add(next.files,k);
     const go=k=>{next.scene=k;};
@@ -100,6 +121,10 @@ const explorationState=(()=>{
       }
     }
     if(id.startsWith('move:')) next.place=id.split(':')[1];
+    if(id==='ticket:left'||id==='ticket:right'){
+      next.ticket=id.split(':')[1];
+      go(next.ticket==='left'?'novelLeft':'novelRight');
+    }
     if(id==='practice:start')next.practice=newPractice();
     else if(id==='practice:exit'){next.practice=null;flag('tutorialDone');}
     else if(id.startsWith('practice:')){

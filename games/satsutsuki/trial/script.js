@@ -134,3 +134,6 @@ const followup=scene('澪に、もう一つだけ','cafe','mio',[
 const hypothesis=scene('仮説カード獲得','cafe','mio',[
  I('昨日も咳が二回。今夜かける予定だったのはＢ。たまたまかもしれない。澪ちゃんが席を立つ前に、一つ確かめたい。')
 ],'followup');
+
+// The free-exploration reader loads these same authored scenes.
+if(typeof module!=='undefined') module.exports=trialScenes;
