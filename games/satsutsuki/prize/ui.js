@@ -5,6 +5,7 @@
   const solveButton=$('[data-act="deduce:submit"]');
   const panel=$('#menu-panel'), speech=$('#line'), modes=$('#modes'), body=$('.body-panel');
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
+  const settings=$('.tools details'), settingsToggle=settings.querySelector('summary');
   const records=['stock','journal','people'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
@@ -370,6 +371,19 @@
     if(!record)recordResume={scroll:body.scrollTop,trigger};
     record=kind;render();focusContent();
   }
+  function closeSettings(restoreFocus=false){
+    if(!settings.open)return;
+    settings.open=false;
+    if(restoreFocus)settingsToggle.focus({preventScroll:true});
+  }
+  document.addEventListener('click',event=>{
+    if(!settings.contains(event.target))closeSettings();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!settings.open||propDialog.open||event.defaultPrevented)return;
+    event.preventDefault();
+    closeSettings(true);
+  });
   document.querySelector('main').addEventListener('click',event=>{
     if(arriving)return;
     const b=event.target.closest('button');if(!b)return;
@@ -397,9 +411,9 @@
     if(id==='reload-save'){location.reload();return;}
     if(id==='reset'){
       if(hasNewerSave()||!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。')||hasNewerSave())return;
-      clearCut();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';$('.tools details').open=false;save();render();focusContent();return;
+      clearCut();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
     }
-    if(id==='instant'){toggleInstant(b);return;}
+    if(id==='instant'){toggleInstant(b);closeSettings(true);return;}
     if(id==='advance'&&finishReveal())return;
     if(id.startsWith('pick:')){
       const option=id.slice(5);
