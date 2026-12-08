@@ -2,6 +2,9 @@ const host=document.querySelector('#stage');
 const dialogue=host.querySelector('.visual-novel');
 const personAdded=dialogue.querySelector('.person-added');
 const panel=host.querySelector('.episode-panel');
+const stageFrame=dialogue.querySelector('.vn-frame');
+const stageHandSlot=stageFrame.querySelector('.stage-hand-slot');
+const portraitHandMedia=window.matchMedia('(max-width: 620px) and (orientation: portrait)');
 const statusMessage=host.querySelector('#investigation-feedback');
 const overlay=document.querySelector('#case-overlay');
 const nameFor=voice=>characters[voice]?.name??({thought:'志摩・心の声',radio:'街頭放送'}[voice]??'');
@@ -439,6 +442,25 @@ function investigationGoal(site,complete,routes) {
 function goalNote(text){
   return `<p class="case-goal"><b>いまの目的</b><span>${encode(text)}</span></p>`;
 }
+// These describe the attempt, never the result or its proof value.
+const recordingRoomIntents={
+  floor:'足元に回って、配線や放送卓の下を調べる。',
+  sound:'通りで聞いた音をまねて、蓮に心当たりを聞く。',
+  tea:'蓮と一息ついて話す。放送卓には大事な機材がある。',
+  spoon:'機材には触らず、放送卓の陰を反射で見る。',
+  acting:'放送が始まったとき、人がどこにいたか再現する。',
+  confess:'自分と店主の話から、蓮にとっての店主を聞く。',
+};
+function investigationCardHint(site,id){
+  if(site==='ren'){
+    if(state.flags.includes('renGuarded')){
+      if(id==='sound')return '通りの音をまねる。蓮はまだテープを手放していない。';
+      if(id==='confess')return '自分の失敗を話して、蓮と落ち着いて話し直す。';
+    }
+    return recordingRoomIntents[id]??actionCards[id].hint;
+  }
+  return actionCards[id].hint;
+}
 function investigationPanel() {
   const site=state.visit, data=investigationData[site], session=state.interviews[site];
   const {hand,remaining,exchanges,complete}=session;
@@ -456,13 +478,13 @@ function investigationPanel() {
       ${goalNote(investigationGoal(site,complete,routes))}
       ${firstHand?`<aside class="first-card-guide" aria-label="最初の札の使い方"><b>初めての札</b>
         <p>札は、志摩がその場で取る行動です。<strong>観察</strong>で物を探す、<strong>再現</strong>で記憶をたどる、<strong>対話</strong>で話を引き出す。</p>
-        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside>`:''}
+        <p><b>① 選ぶ</b> 何を試すか確認。選び直せます。 <b>② 切る</b> その行動を実行。ここで初めて残り行動が1回減ります。</p><p>札の種類は「札を見る」で見返せます。</p></aside><p class="portrait-card-guide">札を選ぶ →「この札を切る」で行動を1回使う。</p>`:''}
       ${cue?`<p class="tactical-cue">${encode(cue.text)}</p>`:''}<div class="cards">${hand.map(id=>{
         const card=actionCards[id], selected=state.selectedCard===id;
-        return button(cardFace(card.kind,actionKinds[card.kind],card.name,card.hint,selected), 'select:'+id,
+        return button(cardFace(card.kind,actionKinds[card.kind],card.name,encode(investigationCardHint(site,id)),selected), 'select:'+id,
           'action kind-'+card.kind,pressed(selected));
       }).join('')}</div>
-      ${selected?`<p class="card-preview"><b>選択中：</b><strong>${encode(selected.name)}</strong><span>${encode(selected.hint)} まだ行動は使っていません。</span></p>`:''}
+      ${selected?`<p class="card-preview"><b>選択中：</b><strong>${encode(selected.name)}</strong><span>${encode(investigationCardHint(site,state.selectedCard))} まだ行動は使っていません。</span></p>`:''}
       <div class="card-actions">${button('この札を切る','play','primary',selected?'':'disabled')}
       ${button('右端の札を交換','exchange','secondary',exchanges&&availableCards(site,session.node,session).length?'':'disabled')}</div>
     </div>`}
@@ -521,6 +543,25 @@ function panelContent() {
     default:return '';
   }
 }
+function mountPortraitHand() {
+  if(!stageHandSlot.replaceChildren)return;
+  stageHandSlot.replaceChildren();
+  const hand=state.view==='investigate'&&portraitHandMedia.matches?panel.querySelector('.card-hand'):null;
+  stageHandSlot.hidden=!hand;
+  stageFrame.dataset.portraitHand=String(Boolean(hand));
+  if(!hand)return;
+  const help=hand.querySelector('.first-card-guide');
+  if(help)panel.querySelector('.investigation').prepend(help);
+  stageHandSlot.append(hand);
+}
+function findPanelControl(selector){
+  return stageHandSlot.querySelector(selector)??panel.querySelector(selector);
+}
+portraitHandMedia.addEventListener?.('change',()=>{
+  const active=document.activeElement;
+  const isHandControl=active?.closest('.card-hand');
+  render(isHandControl?(active.dataset.action??'heading'):null);
+});
 function render(focus) {
   personAdded.textContent='';
   dialogue.hidden=state.view==='title';
@@ -534,12 +575,13 @@ function render(focus) {
   if(statusMessage.textContent!==feedback)statusMessage.textContent=feedback;
   statusMessage.dataset.event=feedback&&state.scene==='reaction'?'card-cut':feedback&&state.notice?.files.length?'found':'';
   panel.innerHTML=panelContent();
+  mountPortraitHand();
   save();
   if(pendingIntro)return;
-  if(focus==='heading')panel.querySelector('#panel-heading')?.focus();
+  if(focus==='heading')findPanelControl('#panel-heading')?.focus();
   else if(focus==='advance')dialogue.querySelector('.advance-surface').focus();
   else if(focus?.startsWith('ground:'))panel.querySelector(`[data-ground="${focus.slice(7)}"]`)?.focus({preventScroll:true});
-  else if(focus)panel.querySelector(`[data-action="${focus}"]`)?.focus({preventScroll:true});
+  else if(focus)findPanelControl(`[data-action="${focus}"]`)?.focus({preventScroll:true});
 }
 
 function act(action,control) {
@@ -608,7 +650,7 @@ function act(action,control) {
       return render(action);
     }
     if(type==='play'&&session.hand.includes(state.selectedCard)){
-      const picked=panel.querySelector('[data-action="select:'+state.selectedCard+'"]');
+      const picked=findPanelControl('[data-action="select:'+state.selectedCard+'"]');
       const from=picked?.getBoundingClientRect?.();
       if(useCard(state,state.selectedCard)){
         render('advance');

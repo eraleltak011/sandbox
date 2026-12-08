@@ -719,3 +719,20 @@ test('deck reference and committed stage card preserve the current hand and prog
   loaded.throughScene();
   assert.equal(loaded.stage.querySelector('.scene-stage').querySelector('.stage-card').hidden,true);
 });
+
+test('recording-room cards preview situational intent without spending or exposing an outcome',()=>{
+  const g=open();
+  reachMio(g); cut(g,'floor'); cut(g,'sound'); cut(g,'spoon');
+  move(g,'ren');
+  assert.match(g.panel.innerHTML,/放送卓には大事な機材がある/);
+  const oldHand=g.get('state.interviews.ren.hand');
+  g.act('select:tea');
+  assert.match(g.panel.innerHTML,/放送卓には大事な機材がある。 まだ行動は使っていません。/);
+  assert.deepEqual(g.get('state.interviews.ren.hand'),oldHand);
+  assert.equal(g.get('state.interviews.ren.remaining'),3);
+  assert.doesNotMatch(g.panel.innerHTML,/手帳に記録|確認灯もＢ/);
+  g.act('select:tea');cut(g,'tea');
+  assert(g.get("state.flags.includes('renGuarded')"));
+  assert.match(g.get("investigationCardHint('ren','sound')"),/テープを手放していない/);
+  assert.equal(g.get("investigationCardHint('mio','sound')"),g.get('actionCards.sound.hint'));
+});
