@@ -5,97 +5,92 @@ const fs=require('node:fs');
 const path=require('node:path');
 const D=require('../psychology-battle/dialogue');
 const E=require('../psychology-battle/state');
-const who=new Set(['thought','shima','niina','gen','suzu']);
+const actors=['niina','gen','suzu','wataru'];
+const who=new Set(['thought','shima',...actors]);
 const roles={shima:new Set(['neutral','exasperated','confused','smug','panic','serious']),
   niina:new Set(['neutral','beaming','pout','surprised','idea','worried'])};
-const seen=x=>JSON.stringify(x);
-const exemplar=(closeness,heat,overheat=false)=>({position:{closeness,heat},rawHeat:overheat?5:heat,overheat,willGain:false});
-function verifyBeats(beats){
-  assert(Array.isArray(beats)&&beats.length);
-  for(const b of beats){
-    assert(who.has(b.who),b.who);
-    assert(typeof b.text==='string'&&b.text.trim()===b.text&&b.text);
-    if(b.pose){
-      assert(roles[b.who]?.has(b.pose),b.who+':'+b.pose);
-      assert(fs.existsSync(path.join(__dirname,'../assets/cast',b.who,b.pose+'.webp')));
-    }
+function verifyBeat(b){
+  assert.ok(b&&who.has(b.who),JSON.stringify(b));
+  assert.ok(typeof b.text==='string'&&b.text.trim()===b.text&&b.text);
+  if(b.pose){
+    assert.ok(roles[b.who]?.has(b.pose),b.who+':'+b.pose);
+    assert.ok(fs.existsSync(path.join(__dirname,'../assets/cast',b.who,b.pose+'.webp')));
   }
 }
-test('all 18 normal reactions are expanded with distinct voices and available expression assets',()=>{
-  assert.equal(D.revision,2);
-  const unique=new Set();
-  for(const actor of Object.keys(E.characters))for(const card of E.ids){
-    const beats=D.reaction(actor,card,exemplar(1,1));
-    verifyBeats(beats);
-    assert.equal(D.variant(actor,card,exemplar(1,1)),'base');
-    const common=['listen','wait','press'].includes(card);
-    assert(beatCountIn(beats,common?3:5,common?5:8),actor+':'+card+' has '+beats.length);
-    assert(beats.some(b=>b.who===actor),actor+':'+card);
-    unique.add(seen(beats));
-  }
-  assert.equal(unique.size,18);
+function verifyBeats(beats){
+  assert.ok(Array.isArray(beats)&&beats.length);
+  for(const b of beats)verifyBeat(b);
+}
+test('all four introductions and all four talkers have real script and expression assets',()=>{
+  for(const actor of actors){const beats=D.intro(actor,actor);verifyBeats(beats);assert.ok(beats.some(b=>b.who===actor));}
+  assert.ok(D.revision>=3);
 });
-function beatCountIn(beats,lo,hi){return beats.length>=lo&&beats.length<=hi}
-test('post-action closeness and heat change readings deterministically, and cutoff wins despite high trust',()=>{
-  const allVariants=new Set();
-  for(const actor of Object.keys(E.characters)){
-    for(const card of E.ids){
-      const documented=new Map();
-      for(let closeness=0;closeness<=4;closeness++)for(let heat=0;heat<=4;heat++){
-        const p=exemplar(closeness,heat);
-        const v=D.variant(actor,card,p), speech=D.reaction(actor,card,p);
-        verifyBeats(speech);
-        assert(['base','close','hot','hotClose'].includes(v));
-        if(v==='close')assert(closeness>=3);
-        if(v==='hot')assert(heat>=3);
-        if(v==='hotClose')assert(closeness>=3&&heat>=3);
-        if(documented.has(v))assert.deepEqual(speech,documented.get(v),actor+':'+card+':'+v);
-        else documented.set(v,speech);
-        allVariants.add(v);
-      }
-      const cut=exemplar(4,4,true);
-      assert.equal(D.variant(actor,card,cut),'cutoff');
-      verifyBeats(D.reaction(actor,card,cut));
-      assert.notDeepEqual(D.reaction(actor,card,cut),D.reaction(actor,card,exemplar(4,4)));
-    }
+function ctx(s,event=s.pending){
+  return {...event,sceneId:s.scenario,history:s.history,lives:event?.lifeAfter??s.life,failures:s.failures,
+    previousCard:event?.type==='card'?s.used.slice(0,s.used.lastIndexOf(event.card)).at(-1):s.used.at(-1)};
+}
+function reload(s){return E.clean(JSON.parse(JSON.stringify(s)))}
+function settledCard(s,c){return E.settle(E.play(s,c))}
+const textOf=bs=>bs.map(x=>x.text).join(' ');
+test('every card has its own substantive reaction for all four characters',()=>{
+  const seen=new Set();
+  for(const id of actors)for(const k of E.ids){
+    const order=[k,...E.ids.filter(x=>x!==k)];
+    const s=E.play(E.start(id,'fixed',{order}),k),beats=D.reaction(id,k,ctx(s));
+    verifyBeats(beats);assert.ok(beats.length>=3,id+':'+k);
+    assert.ok(beats.some(b=>b.who===id),id+':'+k);
+    seen.add(textOf(beats));
   }
-  assert.deepEqual([...allVariants].sort(),['base','close','hot','hotClose']);
-});
-test('four substantive testimonies stand apart from reaction dialogue, and key gags stay in the battles',()=>{
-  for(const actor of ['gen','suzu'])for(const stage of [1,2]){
-    const speech=D.truth(actor,stage);
-    verifyBeats(speech);
-    assert(beatCountIn(speech,5,8));
-    assert(speech.filter(x=>x.who===actor).length>=2);
-  }
-  const dial=(actor,card)=>D.reaction(actor,card,exemplar(1,1)).map(x=>x.text).join(' ');
+  assert.equal(seen.size,24);
+  const dial=(id,k)=>{
+    const s=E.play(E.start(id,'fixed',{order:[k,...E.ids.filter(x=>x!==k)]}),k);
+    return textOf(D.reaction(id,k,ctx(s)));
+  };
   assert.match(dial('gen','joke'),/脚|足/);
-  assert.match(dial('gen','joke'),/押さえ|修理/);
-  assert.match(dial('suzu','joke'),/宇宙人/);
+  assert.match(dial('suzu','joke'),/宇宙/);
   assert.match(dial('suzu','soothe'),/十歳|四年生/);
-  assert.match(dial('niina','soothe'),/いちご/);
   assert.match(dial('niina','joke'),/急須/);
 });
-test('six-move exhaustion preserves reproducible beats and outcomes on save replay',()=>{
-  let witness=null;
-  function scan(s){
-    if(s.result==='exhausted'&&s.used.length===6){witness=s;return}
-    if(s.result||witness)return;
-    for(const k of s.hand){
-      const play=E.play(s,k);
-      const copy=E.clean(JSON.parse(JSON.stringify(play)));
-      assert.deepEqual(copy,play);
-      assert.deepEqual(D.reaction(s.actor,k,copy.pending.prediction),D.reaction(s.actor,k,play.pending.prediction));
-      let next=E.settle(copy);
-      if(next.phase==='truth'){
-        const same=E.clean(JSON.parse(JSON.stringify(next)));
-        assert.deepEqual(D.truth(next.actor,next.stage),D.truth(same.actor,same.stage));
-        next=E.settle(next);
+test('all question endings and observed card histories are script-safe across fixed routes and saves',()=>{
+  for(const id of actors){
+    const initial=E.start(id);
+    const pendingFailure=E.ask(initial);
+    const miss=D.question(id,ctx(pendingFailure));
+    verifyBeats(miss);
+    assert.deepEqual(D.question(id,ctx(reload(pendingFailure))),miss);
+    const recovery=E.settle(pendingFailure);
+    assert.ok(!E.canAsk(recovery));
+    const wins=[initial,recovery].map(start=>{
+      let s=start, heard=null;
+      for(const key of E.analyze(start).route){
+        if(key==='ask'){
+          s=E.ask(s);
+          assert.ok(s.pending.success,id);
+          heard=D.question(id,ctx(s));
+          verifyBeats(heard);
+          assert.ok(heard.filter(b=>b.who===id).length>=2,id);
+          assert.deepEqual(D.question(id,ctx(reload(s))),heard);
+        }else{
+          s=E.play(s,key);const a=D.reaction(id,key,ctx(s));
+          verifyBeats(a);assert.deepEqual(D.reaction(id,key,ctx(reload(s))),a);
+        }
+        s=E.settle(s);
       }
-      scan(next);
-    }
+      assert.equal(s.result,'success',id);return heard;
+    });
+    assert.notEqual(textOf(wins[0]),textOf(miss),id);
+    verifyBeats(D.ending(id,'withdrawn',ctx(E.withdraw(initial))));
   }
-  scan(E.start('suzu','fixed'));
-  assert(witness,'fixed active routes permit a six-use finish');
-  assert.deepEqual(E.clean(JSON.parse(JSON.stringify(witness))),witness);
+});
+test('a callback is not replayed as if an unplayed card occurred',()=>{
+  const s=E.start('gen');
+  const a=E.play(settledCard(s,'boast'),'wait');
+  // Use a custom opening hand when Wait is not yet in the fixed hand.
+  const custom=E.start('gen','fixed',{order:['listen','boast','wait','press','joke','soothe']});
+  const after=E.play(settledCard(custom,'boast'),'wait');
+  const fresh=E.play(custom,'wait');
+  assert.equal(a.phase,'ready');assert.equal(after.phase,'reaction');
+  assert.match(textOf(D.reaction('gen','wait',ctx(after))),/十分/);
+  assert.doesNotMatch(textOf(D.reaction('gen','wait',ctx(fresh))),/十分/);
+  assert.notEqual(D.variant('gen','wait',ctx(after)),D.variant('gen','wait',ctx(fresh)));
 });

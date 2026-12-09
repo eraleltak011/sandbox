@@ -1,33 +1,12 @@
 'use strict';
 const psychState=(()=>{
-  const cards={
-    listen:{label:'聞く',icon:'◌',description:'相手の言葉を遮らず聞く。',effect:{closeness:1,heat:0}},
-    wait:{label:'待つ',icon:'☾',description:'口を挟まず、落ち着くまで待つ。',effect:{closeness:0,heat:-1}},
-    press:{label:'詰める',icon:'◇',description:'聞きたいことを正面から問いかける。',effect:{closeness:2,heat:1}},
-    soothe:{label:'あやす',icon:'✿',description:'なだめるように言い聞かせる。',effect:{closeness:1,heat:-2}},
-    joke:{label:'ボケる',icon:'◜',description:'思いがけない一言で空気を変える。',effect:{closeness:-1,heat:0,resetHeat:true}},
-    boast:{label:'自慢する',icon:'✦',description:'自分の腕や経験を大げさに語る。',effect:{closeness:1,heat:2}},
-  };
-  const ids=Object.keys(cards);
-  const characters={
-    niina:{name:'ニイナ',initial:{closeness:1,heat:2},goals:[
-      {closenessMin:1,heatMin:0,heatMax:1},{closenessMin:2,heatMin:0,heatMax:1}],
-      fixed:['wait','press','soothe','listen','joke','boast'],effects:{}},
-    gen:{name:'小野源吉',initial:{closeness:1,heat:3},goals:[
-      {closenessMin:2,heatMin:0,heatMax:2},{closenessMin:3,heatMin:0,heatMax:1}],
-      fixed:['press','joke','boast','listen','soothe','wait'],
-      effects:{soothe:{closeness:-1,heat:-2},joke:{closeness:1,heat:0,resetHeat:true}}},
-    suzu:{name:'三浦すず',initial:{closeness:1,heat:1},goals:[
-      {closenessMin:2,heatMin:1,heatMax:3},{closenessMin:3,heatMin:2,heatMax:3}],
-      fixed:['soothe','wait','boast','listen','joke','press'],
-      effects:{press:{closeness:-1,heat:1},soothe:{closeness:-2,heat:2},joke:{closeness:1,heat:-1},boast:{closeness:2,heat:1}}},
-  };
-  const saveKey='satsutsuki:psychology-battle:beta:v1';
-  const clamp=(x,min=0,max=4)=>Math.max(min,Math.min(max,x));
+  const {cards,states,characters,scenarios}=typeof module==='undefined'?psychData:require('./psych-data');
+  const ids=Object.keys(cards), saveKey='satsutsuki:psychology-battle:approach-a:v1';
   const own=(o,k)=>Object.hasOwn(o,k);
   const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  const validSeed=n=>integer(n,0,4294967295);
   const validOrder=o=>Array.isArray(o)&&o.length===ids.length&&new Set(o).size===ids.length&&o.every(k=>ids.includes(k));
-  const freshSeed=()=>Math.floor(Math.random()*4294967296);
+  const pickSeed=()=>Math.floor(Math.random()*4294967296);
   function randomOrder(seed){
     let x=seed>>>0;
     const random=()=>{
@@ -36,109 +15,163 @@ const psychState=(()=>{
       t^=t+Math.imul(t^(t>>>7),t|61);
       return ((t^(t>>>14))>>>0)/4294967296;
     };
-    const o=[...ids];
-    for(let i=o.length-1;i>0;i--){
+    const order=[...ids];
+    for(let i=order.length-1;i>0;i--){
       const j=Math.floor(random()*(i+1));
-      [o[i],o[j]]=[o[j],o[i]];
+      [order[i],order[j]]=[order[j],order[i]];
     }
-    return o;
+    return order;
   }
-  function safeConfig(raw){
-    if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
-    const config={};
-    if(integer(raw.initial?.closeness,0,4)&&integer(raw.initial?.heat,0,4))config.initial={closeness:raw.initial.closeness,heat:raw.initial.heat};
-    if(integer(raw.handSize,1,6))config.handSize=raw.handSize;
-    if(Array.isArray(raw.goals)&&raw.goals.length===2&&raw.goals.every(g=>g&&integer(g.closenessMin,0,4)&&integer(g.heatMin,0,4)&&integer(g.heatMax,g.heatMin,4))){
-      config.goals=raw.goals.map(g=>({closenessMin:g.closenessMin,heatMin:g.heatMin,heatMax:g.heatMax}));
+  function safeConfig(scenarioId,raw){
+    if(!own(scenarios,scenarioId)||!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+    const scenario=scenarios[scenarioId], allowed=scenario.states;
+    const out={};
+    for(const name of ['initial','failure'])if(allowed.includes(raw[name]))out[name]=raw[name];
+    if(integer(raw.life,1,5))out.life=raw.life;
+    if(Array.isArray(raw.success)){
+      const goals=[...new Set(raw.success.filter(x=>x!=='neutral'&&allowed.includes(x)))];
+      if(goals.length)out.success=goals;
     }
-    for(const key of ['baseEffects','effects']){
-      const effects={};
-      for(const id of ids){
-        const x=raw[key]?.[id];
-        if(x&&integer(x.closeness,-4,4)&&integer(x.heat,-4,4)){
-          effects[id]={closeness:x.closeness,heat:x.heat,...(x.resetHeat===true?{resetHeat:true}:{})};
-        }
-      }
-      if(Object.keys(effects).length)config[key]=effects;
+    const transitions={};
+    for(const from of allowed){
+      const row=Object.fromEntries(ids.flatMap(id=>allowed.includes(raw.transitions?.[from]?.[id])?[[id,raw.transitions[from][id]]]:[]));
+      if(Object.keys(row).length)transitions[from]=row;
     }
-    return config;
+    if(Object.keys(transitions).length)out.transitions=transitions;
+    return out;
   }
-  function deal(actor,mode,{seed,order,config}={}){
-    if(!own(characters,actor)||!['fixed','random'].includes(mode))return null;
-    const options=safeConfig(config);
-    const rngSeed=integer(seed,0,4294967295)?seed:mode==='random'?freshSeed():null;
-    const all=validOrder(order)?[...order]:mode==='random'?randomOrder(rngSeed):[...characters[actor].fixed];
-    const split=options.handSize??3;
-    return {order:all, hand:all.slice(0,split),draw:all.slice(split),seed:rngSeed};
+  function deal(scenarioId,mode='fixed',{seed,order}={}){
+    if(!own(scenarios,scenarioId)||!['fixed','random'].includes(mode))return null;
+    const s=validSeed(seed)?seed:mode==='random'?pickSeed():null;
+    const all=validOrder(order)?[...order]:mode==='random'?randomOrder(s):[...scenarios[scenarioId].fixed];
+    return {seed:s,order:all,hand:all.slice(0,3),draw:all.slice(3)};
   }
-  function start(actor,mode='fixed',options={}){
-    const pile=deal(actor,mode,options);
+  function start(scenarioId,mode='fixed',options={}){
+    const pile=deal(scenarioId,mode,options);
     if(!pile)return null;
-    const config=safeConfig(options.config);
-    return {...pile,actor,mode,config,used:[],position:{...(config.initial??characters[actor].initial)},stage:0,
-      phase:'ready',pending:null,history:[],result:null};
+    const scenario=scenarios[scenarioId], config=safeConfig(scenarioId,options.config);
+    return {...pile,actor:scenario.actor,scenario:scenarioId,mode,config,psyche:config.initial??scenario.initial,
+      used:[],life:config.life??2,failures:0,questionLocked:false,phase:'ready',pending:null,history:[],result:null,reason:null};
   }
-  function effect(actorOrState,card){
-    const actor=typeof actorOrState==='string'?actorOrState:actorOrState?.actor;
-    const config=typeof actorOrState==='string'?{}:actorOrState?.config??{};
-    if(!own(cards,card)||!own(characters,actor))return null;
-    return config.effects?.[card]??characters[actor].effects[card]??config.baseEffects?.[card]??cards[card].effect;
+  const canAsk=st=>!!st&&st.phase==='ready'&&!st.result&&!st.questionLocked;
+  const successAt=st=>st.psyche!=='neutral'&&(st.config.success??scenarios[st.scenario].success).includes(st.psyche);
+  function transition(st,from,id){
+    if(!st||!own(cards,id))return null;
+    return st.config?.transitions?.[from]?.[id]??scenarios[st.scenario]?.transitions[from]?.[id]??null;
   }
-  const goal=(st)=> (st.config?.goals??characters[st.actor].goals)[st.stage]??null;
-  const checkGoal=(g,p)=>!!g&&p.closeness>=g.closenessMin&&p.heat>=g.heatMin&&p.heat<=g.heatMax;
   function preview(st,card){
-    if(!st||st.phase!=='ready'||st.result||!st.hand.includes(card))return null;
-    const delta=effect(st,card);
-    if(!delta)return null;
-    const rawHeat=delta.resetHeat?0:st.position.heat+delta.heat;
-    const position={closeness:clamp(st.position.closeness+delta.closeness),heat:clamp(rawHeat)};
-    const overheat=rawHeat>4;
-    return {position,rawHeat,overheat,willGain:!overheat&&checkGoal(goal(st),position)};
+    if(!st||st.phase!=='ready'||!st.hand.includes(card))return null;
+    const to=transition(st,st.psyche,card);
+    return to?{from:st.psyche,to}:null;
   }
   function play(st,card){
-    const prediction=preview(st,card);
-    if(!prediction)return st;
-    return {...st,hand:st.hand.filter(x=>x!==card),used:[...st.used,card],pending:{card,prediction},phase:'reaction'};
+    const change=preview(st,card);
+    if(!change)return st;
+    const pending={type:'card',card,...change,hadFailure:st.failures>0,lifeBefore:st.life,lifeAfter:st.life};
+    return {...st,hand:st.hand.filter(x=>x!==card),used:[...st.used,card],phase:'reaction',pending};
+  }
+  function ask(st){
+    if(!canAsk(st))return st;
+    const success=successAt(st);
+    const life=st.life-Number(!success);
+    const reason=success?'truth':life===0?'lives':st.hand.length+st.draw.length===0?'no-cards':null;
+    const to=success?st.psyche:st.config.failure??scenarios[st.scenario].failure;
+    const pending={type:'question',from:st.psyche,to,success,hadFailure:st.failures>0,lifeBefore:st.life,lifeAfter:life,reason};
+    return {...st,life,failures:st.failures+Number(!success),questionLocked:!success,phase:'question',pending};
   }
   function settle(st){
-    if(!st)return st;
-    if(st.phase==='truth')return {...st,phase:st.result?'ended':'ready',pending:null};
-    if(st.phase!=='reaction')return st;
-    const {card,prediction:p}=st.pending;
-    const gained=p.willGain;
-    const stage=st.stage+(gained?1:0);
-    let result=p.overheat?'cutoff':stage===2?'success':null;
-    const willDraw=!result&&st.draw.length>0;
-    const hand=willDraw?[...st.hand,st.draw[0]]:st.hand;
-    const draw=willDraw?st.draw.slice(1):st.draw;
-    if(!result&&!hand.length)result='exhausted';
-    const entry={card,from:st.position,to:p.position,stage,gained,overheat:p.overheat,result};
-    return {...st,position:p.position,stage,hand,draw,
-      phase:gained?'truth':result?'ended':'ready',pending:gained?{card,prediction:p,gainedStage:stage,result}:null,
-      history:[...st.history,entry],result};
+    if(!st||!st.pending)return st;
+    const p=st.pending, common={...st,psyche:p.to,pending:null,history:[...st.history,p]};
+    if(st.phase==='reaction'){
+      const hand=st.draw.length?[...st.hand,st.draw[0]]:st.hand;
+      return {...common,hand,draw:st.draw.slice(1),phase:'ready',questionLocked:false};
+    }
+    if(st.phase==='question'){
+      const result=p.success?'success':p.reason?'failed':null;
+      return {...common,phase:result?'ended':'ready',result,reason:p.reason};
+    }
+    return st;
   }
   function withdraw(st){
-    return st?.phase==='ready'?{...st,result:'withdrawn',phase:'ended'}:st;
+    if(st?.phase!=='ready')return st;
+    const entry={type:'withdraw',from:st.psyche,to:st.psyche,hadFailure:st.failures>0,lifeBefore:st.life,lifeAfter:st.life,reason:'withdrawal'};
+    return {...st,result:'withdrawn',reason:'withdrawal',phase:'ended',history:[...st.history,entry]};
   }
   function clean(raw){
-    if(!raw||!validOrder(raw.order)||!Array.isArray(raw.used)||raw.used.length>ids.length||
-       !['ready','reaction','truth','ended'].includes(raw.phase)||!own(characters,raw.actor)||!['fixed','random'].includes(raw.mode))return null;
-    if(raw.mode==='random'&&!integer(raw.seed,0,4294967295))return null;
-    if(raw.seed!==null&&!integer(raw.seed,0,4294967295))return null;
-    let st=start(raw.actor,raw.mode,{seed:raw.seed,order:raw.order,config:raw.config});
-    if(!st)return null;
-    for(const [i,id] of raw.used.entries()){
-      const played=play(st,id);
-      if(played===st)return null;
-      const last=i===raw.used.length-1;
-      if(last&&raw.phase==='reaction'){st=played;break;}
-      st=settle(played);
-      if(st.phase==='truth'&&!(last&&raw.phase==='truth'))st=settle(st);
+    if(!raw||!own(scenarios,raw.scenario)||!validOrder(raw.order)||!Array.isArray(raw.history)||raw.history.length>12||
+       !['ready','reaction','question','ended'].includes(raw.phase)||!['fixed','random'].includes(raw.mode))return null;
+    if(raw.seed!==null&&!validSeed(raw.seed)||raw.mode==='random'&&!validSeed(raw.seed))return null;
+    let st=start(raw.scenario,raw.mode,{order:raw.order,seed:raw.seed,config:raw.config});
+    const apply=(state,event)=>{
+      if(!event||typeof event!=='object')return state;
+      if(event.type==='card')return play(state,event.card);
+      if(event.type==='question')return ask(state);
+      if(event.type==='withdraw')return withdraw(state);
+      return state;
+    };
+    for(const event of raw.history){
+      const next=apply(st,event);
+      if(next===st)return null;
+      st=settle(next);
     }
-    if(raw.result==='withdrawn'&&st.phase==='ready')st=withdraw(st);
+    if(raw.pending){
+      const next=apply(st,raw.pending);
+      if(next===st)return null;
+      st=next;
+    }
     if(st.phase!==raw.phase||st.result!==raw.result)return null;
     return st;
   }
-  return {cards,characters,ids,saveKey,deal,start,preview,play,settle,withdraw,clean,effect,goal,checkGoal,safeConfig};
+  function summary(st){
+    if(!st)return null;
+    return {scenario:st.scenario,actor:st.actor,result:st.result,reason:st.reason,psyche:st.psyche,
+      successPsyche:st.result==='success'?st.psyche:null,life:st.life,failures:st.failures,
+      used:[...st.used],history:st.history.map(row=>({...row}))};
+  }
+  function analyze(started){
+    const none={possible:false,minCards:null,route:[]};
+    if(!started)return none;
+    const ready=settle(started);
+    if(ready.result)return ready.result==='success'?{possible:true,minCards:0,route:[]}:none;
+    // An intentional failed question is allowed as a route, but least questions wins ties.
+    const memo=new Map;
+    function search(st){
+      const key=[st.psyche,st.life,Number(st.questionLocked),st.hand.join(','),st.draw.join(',')].join('|');
+      if(memo.has(key))return memo.get(key);
+      let best=null;
+      const choose=(route,extra)=>{const candidate={route:route.concat(extra.route),minCards:extra.minCards+Number(route[0]!=='ask')};
+        if(!best||candidate.minCards<best.minCards||candidate.minCards===best.minCards&&candidate.route.length<best.route.length)best=candidate;};
+      if(canAsk(st)){
+        const next=settle(ask(st));
+        if(next.result==='success'){const win={route:['ask'],minCards:0};memo.set(key,win);return win;}
+        if(!next.result){const suffix=search(next);if(suffix)choose(['ask'],suffix);}
+      }
+      for(const card of st.hand){const suffix=search(settle(play(st,card)));if(suffix)choose([card],suffix);}
+      memo.set(key,best);
+      return best;
+    }
+    const best=search(ready);
+    return best?{possible:true,...best}:none;
+  }
+  const orders=xs=>xs.length?xs.flatMap((x,i)=>orders(xs.filter((_,j)=>j!==i)).map(tail=>[x,...tail])):[[]];
+  function balance(scenarioId,{config}={}){
+    if(!own(scenarios,scenarioId))return null;
+    const shortest={}, routes={};let possible=0,recovered=0,oneMove=0;
+    for(const order of orders(ids)){
+      const s=start(scenarioId,'fixed',{order,config});
+      const a=analyze(s);
+      if(a.possible){
+        possible++;
+        shortest[a.minCards]=(shortest[a.minCards]??0)+1;
+        if(a.minCards===1)oneMove++;
+        for(const step of a.route.filter(id=>id!=='ask'))routes[step]=(routes[step]??0)+1;
+      }
+      const first=settle(ask(s));
+      if(first.result==='success'||analyze(first).possible)recovered++;
+    }
+    return {deals:720,possible,shortest,recovered,oneMove,routes};
+  }
+  return {cards,states,characters,scenarios,ids,saveKey,deal,start,preview,play,ask,settle,withdraw,clean,
+    canAsk,transition,safeConfig,summary,analyze,balance};
 })();
 if(typeof module!=='undefined')module.exports=psychState;
