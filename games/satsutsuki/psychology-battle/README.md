@@ -35,3 +35,26 @@
 一般画面では心理名を表示しない。現在の心理は聞き込み相手の顔・姿勢と会話から読む。ニイナ、源吉、すず、航の各3状態に立ち絵を割り当て、ニュートラルでは既存の立ち絵を使う。新しい差分は `art/psy-<actor>-<state>.webp`。素材を読み込めない場合は既存の立ち絵を残す。行動を決める前に反応は見せず、プレイヤーが札を確定してから立ち絵を切り替える。
 
 信頼、残り行動、質問機会とシャッフルの表示は維持。手札は札の印と名前を載せたカードとして並べ、選ぶだけでは消費しない。従来のB案セーブをそのまま開ける。攻略用の心理名と遷移は開発者向けの画面だけに表示する。
+
+## エピソードから聞き込みを登録する
+
+カード・勝敗のルールはこのディレクトリ、聞き込みの内容は各エピソードの
+`battles.js` と `battle-dialogue.js` に置きます。第一話の実例は
+[`episodes/01-prize/battles.js`](../episodes/01-prize/battles.js) です。
+
+- `psychData.defineInterview(id, actor, question, fixed, rows, overrides)` で聞き込みを定義します。
+  `id` は聞き込み固有、`actor` は人物ID。同じ人物の別の聞き込みにも別IDを付けます。
+  札の並びは共通の `Object.keys(psychData.cards)` 順、心理ごとの行には
+  `[遷移先の心理, 信頼増減]` を指定します。初期心理や信頼、成功閾値は `overrides` で指定できます。
+- `psychData.registerEpisode({id, characters, scenarios, dialogue, lab})` で登録します。
+  `dialogue` は `intro`・`reaction`・`question`・`ending` などを返す実装です。
+  `reaction`・`question` 等のコンテキストの `sceneId` は現在の聞き込みIDです。
+  段落を変更する際は、そのエピソードの `dialogue.revision` を上げると、保存途中の反応／質問を先頭から読み直せます。
+- 人物の `portrait`・`background` は `assets/` 起点のパスです。
+  `expressions` は `hostile`・`friendly` の画像を `psychology-battle/` 起点で参照します。
+  特定の聞き込みだけ背景・立ち絵・表情を変える場合は、聞き込み定義側で上書きできます。
+- 練習場の `lab.entries` には聞き込みIDと表示文言を、`lab.series.ids` には連続試遊の順番を指定します。
+  開発用入口で複数のエピソードを登録した場合は選択欄が出ます。HTMLのテンプレートに
+  `data-psych-episode="エピソードID"` を指定すると、初期表示と練習場のセーブがその入口専用になります。
+
+通常の公開練習場は第一話だけを登録し、本編や他の実験版のセーブを読み書きしません。

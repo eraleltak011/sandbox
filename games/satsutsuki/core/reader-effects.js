@@ -1,27 +1,14 @@
-const portraitExpressions = {
-  shima:['neutral','exasperated','confused','smug','panic','serious'],
-  niina:['neutral','beaming','pout','surprised','idea','worried'],
-};
-
-function portraitPath(actor, expression, base='') {
-  const poses=Object.hasOwn(portraitExpressions,actor)?portraitExpressions[actor]:null;
-  const file=poses?`${actor}/${poses.includes(expression)?expression:'neutral'}`:actor;
-  return `${base}assets/cast/${file}.webp`;
-}
-
-function preloadPortraits(base='') {
-  for(const [actor,poses] of Object.entries(portraitExpressions)) {
-    for(const pose of poses) {
-      const image=new Image();
-      image.src=portraitPath(actor,pose,base);
-    }
-  }
-}
-
+'use strict';
 let stopReveal=null;
 let instantText=false;
-const readerKey=(typeof document!=='undefined'?document.documentElement?.dataset?.readerKey:null)||'satsutsuki:instant-text';
-try { instantText=localStorage.getItem(readerKey)==='on'; } catch {}
+let readerKey;
+function setReaderPreferenceKey(key){
+  if(readerKey===key)return;
+  readerKey=key;
+  instantText=false;
+  try { instantText=localStorage.getItem(readerKey)==='on'; } catch {}
+}
+setReaderPreferenceKey((typeof document!=='undefined'?document.documentElement?.dataset?.readerKey:null)||'satsutsuki:instant-text');
 
 function finishReveal() {
   if(!stopReveal)return false;

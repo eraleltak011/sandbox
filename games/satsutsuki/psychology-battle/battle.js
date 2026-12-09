@@ -12,26 +12,28 @@
   const originalArt=(who,pose)=>portraitPath(who,pose,asset('../'));
   let retries=0,finished=false,destroyed=false,readingObserver=null;
   const snapshotVersion=1;
-  const meta={
-    niina:{name:'ニイナ',place:'志摩探偵事務所',bg:'bg/trial/office.webp',portrait:'cast/niina/neutral.webp'},
-    gen:{name:'小野源吉',place:'福引会場',bg:'bg/trial/lottery.webp',portrait:'cast/prize/gen.webp'},
-    suzu:{name:'三浦すず',place:'休憩ベンチ',bg:'bg/prize/arcade.webp',portrait:'cast/prize/suzu.webp'},
-    wataru:{name:'中原航',place:'片づけ場',bg:'bg/prize/stock.webp',portrait:'cast/prize/wataru.webp'},
-  };
-  const sequence=['gen','suzu','wataru'];
-  const actorDetails=id=>E.characters[id]??meta[id]??{};
+  const labEpisodes=Object.values(psychData.episodes).filter(ep=>ep.lab.entries?.length);
+  const labDefault=labEpisodes.find(ep=>ep.id===landing?.dataset.psychEpisode)??labEpisodes[0];
+  let labEpisode=labDefault;
+  const labSaveKey=landing?.dataset.psychEpisode?E.saveKey+':episode:'+labDefault?.id:E.saveKey;
+  const chain=id=>((id?psychData.episodes[id]:labDefault)?.lab.series);
+  const seriesChain=()=>chain(series?.episode);
+  const actorDetails=id=>E.characters[id]??{};
   const scenery=()=>E.scenarios[st.scenario]??{};
+  const isPractice=()=>scenery().practice===true;
   const outcomes={success:'本音を聞き出した',failed:'聞き込みは不成立',withdrawn:'聞き込みを切り上げた'};
   const canRetry=()=>!embedded||allowRetry&&
     (st.result==='failed'||!!attemptUI&&st.result==='withdrawn')&&(!attemptUI||attemptUI().remaining>0);
   const reasons={truth:'本音を得ました。',lives:'踏み込んで尋ねる機会を使い切りました。','no-cards':'立て直すための行動回数か札が残っていません。',withdrawal:'自分から聞き込みを切り上げました。'};
   const label=id=>E.states[id]?.label??id;
   const scenarioName=id=>actorDetails(E.scenarios[id].actor).name??id;
+  const scenarioDisplay=id=>Object.values(E.scenarios).filter(bout=>bout.actor===E.scenarios[id].actor).length>1
+    ?scenarioName(id)+' ｜ '+E.scenarios[id].question:scenarioName(id);
   let st=null, selected=null, cursor=0, intro=true, closing=true, practiced=false, showLanding=true, historyOpen=false,
     flash='', notice='', warning='', resumeNotice='', series=null, seriesDone=false;
-  const revision=D.revision??1, readReactions=new Set();
-  const devDrafts=new Map(),devSaveKey=E.saveKey+':lab-config';
-  let devScene='gen',devOpen=false,devTest=false;
+  const revision=()=>D.revisionFor?.(st.scenario,st.actor)??D.revision??1, readReactions=new Set();
+  const devDrafts=new Map(),devSaveKey=labSaveKey+':lab-config';
+  let devScene=labDefault?.lab.initial??Object.keys(E.scenarios)[0],devOpen=false,devTest=false;
   const count=(n,max=99)=>Number.isSafeInteger(n)?Math.max(0,Math.min(max,n)):0;
   const signed=n=>n>0?'＋'+n:n<0?'−'+Math.abs(n):'±0';
   const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n};
@@ -53,25 +55,26 @@
     trust:st.trust,psyche:st.psyche,actionsLeft:st.actionsLeft,shufflesLeft:st.shufflesLeft,canSucceed:E.canSucceed(st),
     previousCard:action?.type==='card'?st.used.slice(0,st.used.lastIndexOf(action.card)).at(-1):st.used.at(-1),
   });
-  function snapshot(){return structuredClone({version:snapshotVersion,st,selected,cursor,intro,closing,practiced,showLanding,historyOpen,revision,readReactions:[...readReactions],series,seriesDone,devTest,retries})}
+  function snapshot(){return structuredClone({version:snapshotVersion,st,selected,cursor,intro,closing,practiced,showLanding,historyOpen,revision:revision(),readReactions:[...readReactions],series,seriesDone,devTest,retries})}
   function save(){
     if(destroyed||finished)return;
     try{
       if(embedded){if(onSave?.(snapshot())===false)throw new Error('save')}
-      else localStorage.setItem(E.saveKey,JSON.stringify(snapshot()));
+      else localStorage.setItem(labSaveKey,JSON.stringify(snapshot()));
       warning='';
     }
     catch{warning='進行を保存できません。このページを閉じると失われます。'}
   }
   function validateSeries(raw){
-    if(!raw||!['fixed','random'].includes(raw.mode)||!Number.isInteger(raw.index)||raw.index<0||raw.index>2
+    const sequence=chain(raw?.episode)?.ids??[];
+    if(!raw||!['fixed','random'].includes(raw.mode)||!Number.isInteger(raw.index)||raw.index<0||raw.index>=sequence.length
       ||sequence[raw.index]!==st.scenario||!Array.isArray(raw.results)||raw.results.length!==raw.index)return null;
     const results=raw.results.map((r,i)=>r&&r.scenario===sequence[i]&&Object.hasOwn(outcomes,r.result)?{
       scenario:r.scenario,result:r.result,reason:Object.hasOwn(reasons,r.reason)?r.reason:null,
       life:count(r.life),trust:count(r.trust),psyche:Object.hasOwn(E.states,r.psyche)?r.psyche:'neutral',
       retries:count(r.retries,99999),shuffles:count(r.shuffles),used:Array.isArray(r.used)?[...new Set(r.used.filter(id=>E.ids.includes(id)))]:[],
     }:null);
-    return results.includes(null)?null:{mode:raw.mode,index:raw.index,results,retries:count(raw.retries,99999)};
+    return results.includes(null)?null:{mode:raw.mode,index:raw.index,results,retries:count(raw.retries,99999),...(raw.episode?{episode:raw.episode}:{})};
   }
   function load(raw){
     try{
@@ -84,12 +87,12 @@
       cursor=Number.isSafeInteger(raw.cursor)?Math.max(0,raw.cursor):0;
       intro=st.phase==='ready'&&!st.history.length&&raw.intro===true;
       closing=raw.closing!==false;showLanding=!embedded&&raw.showLanding===true;historyOpen=raw.historyOpen===true;
-      series=!embedded?validateSeries(raw.series):null;seriesDone=!!series&&series.index===2&&st.phase==='ended'&&raw.seriesDone===true;
-      if(raw.revision===revision&&Array.isArray(raw.readReactions)){
+      series=!embedded?validateSeries(raw.series):null;seriesDone=!!series&&series.index===seriesChain().ids.length-1&&st.phase==='ended'&&raw.seriesDone===true;
+      if(raw.revision===revision()&&Array.isArray(raw.readReactions)){
         for(const id of raw.readReactions.slice(-96))if(typeof id==='string'&&id.length<=120)readReactions.add(id);
       }
       const ctx=beatContext();
-      if(ctx&&raw.revision!==revision&&['reaction','question'].includes(ctx.kind)){
+      if(ctx&&raw.revision!==revision()&&['reaction','question'].includes(ctx.kind)){
         cursor=0;resumeNotice='台本が更新されたため、進行中の会話の先頭から再開しました。';
       }else cursor=Math.min(cursor,Math.max(0,(ctx?.beats.length??0)-1));
       return true;
@@ -119,12 +122,14 @@
   }
   const cutPath=id=>asset('art/cut-'+id+'.webp');
   const alternateStates=['hostile','friendly'];
-  const partnerPath=(actor,psyche)=>alternateStates.includes(psyche)&&Object.hasOwn(meta,actor)
-    ?asset('art/psy-'+actor+'-'+psyche+'.webp'):null;
-  function warmCutArt(actor){
+  const partnerPath=(actor,psyche,bout=scenery())=>{
+    const path=(bout.expressions??actorDetails(actor).expressions)?.[psyche];
+    return alternateStates.includes(psyche)&&path?asset(path):null;
+  };
+  function warmCutArt(bout){
     for(const id of ['stage','shima'])readArt(cutPath(id));
     for(const psyche of alternateStates){
-      const src=partnerPath(actor,psyche);
+      const src=partnerPath(bout.actor,psyche,bout);
       if(src)readArt(src);
     }
   }
@@ -163,7 +168,7 @@
   function start(scenario,mode,opts={},keepSeries=false){
     const next=E.start(scenario,mode,opts);if(!next)return;
     if(!keepSeries){series=null;seriesDone=false}
-    warmCutArt(next.actor);
+    warmCutArt(E.scenarios[next.scenario]);
     st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;flash='';notice='';resumeNotice='';save();render(true);
   }
   function guideStatus(){
@@ -182,7 +187,7 @@
     trust.append(el('strong','','信頼'),bar,el('span','trust-count',st.trust+' / '+st.rules.maxTrust));
     const actions=el('p','action-line','残り行動 '+st.actionsLeft+' / '+st.rules.actions);
     if(series){
-      actions.title='連続試遊 '+(series.index+1)+' / '+sequence.length+' 戦';
+      actions.title='連続試遊 '+(series.index+1)+' / '+seriesChain().ids.length+' 戦';
       actions.prepend(el('span','series-mark',series.index+1+'戦目 '));
     }
     section.append(trust,meter,actions);
@@ -198,7 +203,9 @@
   }
   function makeStage(beat,ctx){
     const revealingTruth=ctx?.kind==='question'&&st.pending?.success&&beat.who===st.actor;
-    const art=el('section','stage'+(revealingTruth?' focus':''));art.style.setProperty('--landscape','url("'+asset('../assets/'+(scenery().background??meta[st.actor]?.bg??'bg/trial/office.webp'))+'")');
+    const art=el('section','stage'+(revealingTruth?' focus':''));
+    const background=scenery().background??actorDetails(st.actor).background;
+    art.style.setProperty('--landscape',background?'url("'+asset('../assets/'+background)+'")':'none');
     art.dataset.scene=st.actor;if(flash)art.dataset.flash=flash;
     const cutting=ctx?.kind==='reaction';
     const inBattle=!intro&&st.phase!=='ended';
@@ -222,7 +229,9 @@
       const partner=who===st.actor, speaking=who===speaker, expressive=who==='shima'||who==='niina';
       const pose=expressive&&speaking&&(!partner||!inBattle)&&portraitExpressions[who].includes(beat.pose)&&beat.pose!=='neutral'?beat.pose:null;
       const img=el('img','portrait'+(partner?' partner':'')+(speaking?' speaking':''));
-      img.alt='';img.src=expressive?originalArt(who,'neutral'):asset('../assets/'+(actorDetails(who).portrait??meta[who]?.portrait??'cast/shima/neutral.webp'));
+      const portrait=partner?scenery().portrait:undefined;
+      img.alt='';img.src=portrait?asset('../assets/'+portrait):expressive?originalArt(who,'neutral'):
+        asset('../assets/'+(actorDetails(who).portrait??'cast/shima/neutral.webp'));
       if(partner&&inBattle){
         img.classList.add('battle-partner');
         const src=partnerPath(who,partnerState);
@@ -245,7 +254,7 @@
       showArt(originalArt('niina',beat.pose),src=>{portrait.src=src});
       inset.append(portrait);art.append(inset);
     }
-    art.append(el('span','scene-label',cutting?'札を切る ｜ '+E.cards[st.pending.card].label:(scenery().place??meta[st.actor]?.place??'聞き込み')+(ctx?.kind==='question'?(revealingTruth?' ｜ 本音':' ｜ 核心を尋ねる'):'')));
+    art.append(el('span','scene-label',cutting?'札を切る ｜ '+E.cards[st.pending.card].label:(scenery().place??actorDetails(st.actor).place??'聞き込み')+(ctx?.kind==='question'?(revealingTruth?' ｜ 本音':' ｜ 核心を尋ねる'):'')));
     const speech=el('div','dialogue speech-box'+(beat.who==='thought'?' thought':''));
     speech.append(el('span','speaker',beat.who==='thought'?'志摩の心の声':beat.who==='shima'?'志摩':actorDetails(beat.who).name??'語り'),el('p','',beat.text),el('span','advance-cue visually-hidden','次へ'));
     let tap=null;
@@ -374,7 +383,7 @@
       };
       const stateRows=stateIds.map(key=>[key,label(key)]);
       const header=el('div','dev-grid');
-      const scene=combo(Object.keys(E.scenarios).map(id=>[id,scenarioName(id)]),devScene,id=>{devScene=id;message.textContent='';form();body.querySelector('#dev-scenario')?.focus()},'聞き込み');
+      const scene=combo(Object.keys(E.scenarios).map(id=>[id,scenarioDisplay(id)]),devScene,id=>{devScene=id;message.textContent='';form();body.querySelector('#dev-scenario')?.focus()},'聞き込み');
       scene.id='dev-scenario';
       header.append(wrap('聞き込み',scene),
         wrap('配札モード',combo([['fixed','固定配札'],['random','ランダム']],draft.mode,value=>{draft.mode=value},'配札モード')));
@@ -482,7 +491,7 @@
   };
   function seriesScreen(){
     const section=el('section','series-results');
-    section.append(el('h2','result-title','連続試遊の結果'),el('p','result-copy','源吉 → すず → 航の３戦。戦ごとに手札と質問機会を補充しました。'));
+    section.append(el('h2','result-title','連続試遊の結果'),el('p','result-copy',seriesChain().results??'戦ごとに手札と質問機会を補充しました。'));
     const rows=el('ol','series-result-list');
     for(const r of [...series.results,summaryRow()]){
       const n=el('li','series-result');n.append(el('strong','',scenarioName(r.scenario)),el('span','',' '+outcomes[r.result]),el('small','',reasons[r.reason]??''),
@@ -490,8 +499,54 @@
         el('small','','使用札：'+(r.used.map(id=>E.cards[id].label).join(' → ')||'なし')));rows.append(n);
     }
     const foot=el('div','actions');
-    const again=b('連続でまた遊ぶ','series','primary');again.dataset.mode=series.mode;
+    const again=b('連続でまた遊ぶ','series','primary');again.dataset.mode=series.mode;if(series.episode)again.dataset.episode=series.episode;
     foot.append(again,b('練習相手を選び直す','home','quiet'));section.append(rows,foot);return section;
+  }
+  function drawLabChoices(){
+    const choices=app.querySelector('.start-choices');
+    if(!choices||!labEpisode)return;
+    if(labEpisodes.length>1){
+      // The ordinary public entry registers one episode; developers can register
+      // more in a separate entry without changing the main or lab save.
+      const label=el('label','lab-episode','エピソード ');
+      const pick=el('select');pick.setAttribute('aria-label','エピソード');
+      for(const ep of labEpisodes){
+        const option=el('option','',ep.lab.label??ep.id);option.value=ep.id;pick.append(option);
+      }
+      pick.value=labEpisode.id;
+      pick.addEventListener('change',()=>{
+        const next=labEpisodes.find(ep=>ep.id===pick.value);
+        if(!next)return;labEpisode=next;devScene=next.lab.initial??next.lab.entries[0].id;render();
+        app.querySelector('.lab-episode select')?.focus();
+      });
+      label.append(pick);choices.append(label);
+    }
+    const buttons=(action,id,practice=false)=>{
+      const wrap=el('div','choice-buttons');
+      for(const mode of ['fixed','random']){
+        const text=mode==='random'?'ランダム':practice?(practiced?'もう一度練習':'練習する'):'固定配札';
+        const btn=b(text,action,practice&&mode==='fixed'?'primary':'');
+        btn.dataset.mode=mode;
+        if(id)btn.dataset.actor=id; // Retain the existing UI selector; the value is an interview ID.
+        if(action==='series'&&labEpisode!==labDefault)btn.dataset.episode=labEpisode.id;
+        wrap.append(btn);
+      }
+      return wrap;
+    };
+    for(const entry of labEpisode.lab.entries){
+      const bout=E.scenarios[entry.id],person=actorDetails(bout.actor);
+      const row=el('div','choice-row'),details=el('div'),photo=el('img');
+      photo.alt='';photo.width=64;photo.height=72;
+      photo.src=asset('../assets/'+(bout.portrait??person.portrait??'cast/shima/neutral.webp'));
+      details.append(el('h3','',entry.title??person.name),el('p','',entry.description??bout.question));
+      row.append(photo,details,buttons('start',entry.id,bout.practice===true));choices.append(row);
+    }
+    const set=labEpisode.lab.series;
+    if(set?.ids?.length){
+      const row=el('div','choice-row series-choice'),details=el('div');
+      details.append(el('h3','',set.title??'連続で遊ぶ'),el('p','',set.description??'戦ごとに札と質問機会を補充します。'));
+      row.append(details,buttons('series'));choices.append(row);
+    }
   }
   function render(animate=false,focus=''){
     finishReveal();readingObserver?.disconnect();
@@ -502,7 +557,7 @@
         const resume=b(series?'前の連続試遊に戻る':'前のバトルに戻る','resume','primary resume');
         app.querySelector('.start-choices').prepend(resume);
       }
-      if(practiced)app.querySelector('[data-actor="niina"]').textContent='もう一度練習';
+      drawLabChoices();
       app.querySelector('.landing').append(makeAdjustments());
       if(warning)app.querySelector('.landing').append(el('p','message',warning));
       if(focus)drawFocus(app,focus);return;
@@ -515,7 +570,7 @@
     if(resumeNotice)consolePanel.append(el('p','message resume-notice',resumeNotice));
     if(st.phase==='ended'&&!ctx){
       consolePanel.append(el('h2','result-title',outcomes[st.result]??'結果'),el('p','result-copy',reasons[st.reason]??''));
-      if(series)consolePanel.append(b(series.index===sequence.length-1?'３戦の結果を見る':'次の聞き込みへ','series-next','primary'));
+      if(series)consolePanel.append(b(series.index===seriesChain().ids.length-1?(seriesChain().finish??'結果を見る'):'次の聞き込みへ','series-next','primary'));
       if(attemptUI&&st.result!=='success'){
         const {label,remaining,max}=attemptUI();
         consolePanel.append(el('p','message',label+'が1減りました。残り '+remaining+' / '+max+'。'));
@@ -538,7 +593,7 @@
       const help=el('span','visually-hidden',shuffleHelp);help.id='shuffle-help';
       redraw.title=shuffleHelp;redraw.setAttribute('aria-describedby','shuffle-help');
       impact.append(info,redraw,help);consolePanel.append(impact);
-      const guidance=st.actor==='niina'&&st.phase==='ready'&&!intro?D.guidance?.(st.actor,st.failures?2:st.used.length?1:0):'';
+      const guidance=isPractice()&&st.phase==='ready'&&!intro?D.guidance?.(st.actor,st.failures?2:st.used.length?1:0,dialogContext()):'';
       if(guidance)consolePanel.append(el('p','guidance',guidance));
       if(st.hand.length&&(ctx||st.actionsLeft>0)){
         for(const id of st.hand){
@@ -557,7 +612,7 @@
       }else if(!ctx)consolePanel.append(el('p','guidance',st.actionsLeft===0?'行動はここまで。残っている質問機会は使えます。':'札は残っていません。残っている質問機会は使えます。'));
       if(ctx){
         const go=b('次へ','advance','primary advance-surface');go.dataset.label=go.textContent;go.setAttribute('aria-label',go.textContent);foot.append(go);
-        if(st.actor==='niina'&&intro)foot.append(b('練習を飛ばす','skip','quiet'));
+        if(isPractice()&&intro)foot.append(b('練習を飛ばす','skip','quiet'));
         if(readReactions.has(readId(ctx)))foot.append(b('既読の反応を飛ばす','skip-reaction','quiet'));
       }else{
         const description=selected?E.cards[selected].description:notice;
@@ -607,7 +662,7 @@
     if(!skipSeen&&cursor+1<ctx.beats.length){cursor++;save();render(true,'advance');return}
     cursor=0;
     if(ctx.kind==='intro'){intro=false;flash='start';announce('聞き込み開始。使う札を選べます。')}
-    else if(ctx.kind==='ending'){closing=false;if(st.actor==='niina')practiced=true}
+    else if(ctx.kind==='ending'){closing=false;if(isPractice())practiced=true}
     else{
       const old=st;st=E.settle(st);if(st===old)return;
       if(ctx.kind==='reaction'){
@@ -622,7 +677,7 @@
       }else{
         flash=old.pending.success?'truth':st.phase==='ended'?'cutoff':'shift';
         notice=old.pending.success?'':['質問機会が１回減りました。',...(st.trust!==old.trust?['信頼 '+signed(st.trust-old.trust)]:[])].join(' ');
-        if(st.actor==='niina'&&st.phase==='ended')practiced=true;
+        if(isPractice()&&st.phase==='ended')practiced=true;
         announce(old.pending.success?'本音を聞き出しました。':'聞けませんでした。残りの質問機会 '+st.life+'回。');
       }
     }
@@ -637,17 +692,23 @@
     if(!n.isConnected||n.disabled||finished||destroyed)return;
     const action=n.dataset.action;
     if(action==='start'){devTest=false;start(n.dataset.actor,n.dataset.mode);return}
-    if(action==='series'){devTest=false;series={mode:n.dataset.mode,index:0,results:[],retries:0};seriesDone=false;start(sequence[0],series.mode,{},true);return}
+    if(action==='series'){
+      const episode=n.dataset.episode, sequence=chain(episode)?.ids;
+      if(!sequence?.length)return;
+      devTest=false;series={mode:n.dataset.mode,index:0,results:[],retries:0,...(episode?{episode}:{})};
+      seriesDone=false;start(sequence[0],series.mode,{},true);return;
+    }
     if(!st)return;
     if(action==='finish'&&embedded&&st.phase==='ended'&&!beatContext()){
       finished=true;n.disabled=true;onFinish?.({...E.summary(st),retries});return;
     }
     if(action==='home'||action==='resume'){showLanding=action==='home';save();render(false,showLanding?'resume':beatContext()?'advance':'');return}
-    if(action==='skip'&&st.actor==='niina'&&intro){
+    if(action==='skip'&&isPractice()&&intro){
       // Preserve the terminal result on reload until the player explicitly returns.
       st=E.withdraw(st);practiced=true;showLanding=!embedded;intro=false;closing=false;selected=null;save();render(false,embedded?'finish':'');return;
     }
     if(action==='series-next'&&series&&st.phase==='ended'){
+      const sequence=seriesChain().ids;
       if(series.index+1===sequence.length){seriesDone=true;save();render(false,'series');return}
       const result=summaryRow();series={...series,index:series.index+1,results:[...series.results,result],retries:0};start(sequence[series.index],series.mode,{},true);return;
     }
@@ -685,7 +746,7 @@
     }
     if(action==='withdraw'){
       if(attemptUI&&!window.confirm(attemptUI().label+'を1消費して撤退しますか？'))return;
-      st=E.withdraw(st);if(st.actor==='niina')practiced=true;closing=true;cursor=0;selected=null;save();render(true,'advance');
+      st=E.withdraw(st);if(isPractice())practiced=true;closing=true;cursor=0;selected=null;save();render(true,'advance');
     }
   }
   root.addEventListener('keydown',e=>{
@@ -697,10 +758,10 @@
     if(!load(resume)){
       start(scenario,options.mode??'random',options);
       if(resume){resumeNotice='保存されたバトルの版を読み込めなかったため、この聞き込みだけやり直します。';render(false,'advance')}
-    }else{warmCutArt(st.actor);render(true,'advance')}
+    }else{warmCutArt(scenery());render(true,'advance')}
   }else{
-    try{load(JSON.parse(localStorage.getItem(E.saveKey)))}catch{}
-    loadDevDrafts();if(st)warmCutArt(st.actor);render(!!st&&!showLanding);
+    try{load(JSON.parse(localStorage.getItem(labSaveKey)))}catch{}
+    loadDevDrafts();if(st)warmCutArt(scenery());render(!!st&&!showLanding);
   }
   return {snapshot,destroy(){
     if(destroyed)return;destroyed=true;events.abort();readingObserver?.disconnect();finishReveal();

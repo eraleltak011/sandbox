@@ -1,4 +1,5 @@
 'use strict';
+require('../episodes/01-prize/register-node.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const E=require('../psychology-battle/state');

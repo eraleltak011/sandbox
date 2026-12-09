@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const M=require('../prize/integration-state');
 const E=require('../psychology-battle/state');
-const Base=require('../prize/state');
+const Base=require('./legacy/prize-state');
 const restore=s=>M.clean(JSON.parse(JSON.stringify(s)));
 const act=(s,id)=>M.reduce(s,id);
 const exhaust=st=>{
