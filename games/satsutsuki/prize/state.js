@@ -3,10 +3,11 @@ const prizeState=(()=>{
   const story=typeof module==='undefined'?prizeStory:require('./story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
-  const scriptRevision=5;
+  const scriptRevision=6;
   const backlogLimit=600;
   const editedSince3=new Set(['stockCrate','stockCrateAfter','suzuPromise','wataruCarry']);
   const editedSince4=new Set(['cardsPrompt','endingClose','endingSuzu','genTalk','incident','officeCase','officeIntro','officeTalkAgain','solveGenPayoff','solveSuzu','solveSuzuRecall','suzuJoke','suzuRibbons','suzuSoothe','suzuTalk','ticketGoKnown','ticketGoPlan','wataruShift']);
+  const editedSince5=new Set(['officeIntro','plazaPrizeList','stockGloves','arcadeTube','cardsBrief','cardsPrompt','solveGenPayoff','solveWinnerResolved']);
   const preIncidentPlans=new Set(['plan','planAgain','planNeedTicket','planAgainNeedTicket']);
   const initial=['soothe','joke','cry'];
   const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
@@ -63,7 +64,8 @@ const prizeState=(()=>{
     const scene=location==='office'&&flag.includes('caseOpened')&&preIncidentPlans.has(raw.scene)
       ?'officeCase':sceneIDs.includes(raw.scene)?raw.scene:null;
     const sameLines=scene===raw.scene&&(raw.scriptRevision===scriptRevision||
-      !editedSince4.has(scene)&&(raw.scriptRevision===4||raw.scriptRevision===3&&!editedSince3.has(scene)));
+      !editedSince5.has(scene)&&(raw.scriptRevision===5||
+        !editedSince4.has(scene)&&(raw.scriptRevision===4||raw.scriptRevision===3&&!editedSince3.has(scene))));
     const spent=limit(raw.spent,cardIDs).filter(k=>!hand.includes(k));
     const trainingKeys=Object.keys(practice);
     const training=raw.practice&&location==='office'&&Array.isArray(raw.practice.hand)?limit(raw.practice.hand,trainingKeys):null;
@@ -78,7 +80,7 @@ const prizeState=(()=>{
     const puzzle=scene?null:cleanPuzzle(raw.puzzle);
     const puzzleDraft=puzzle?null:cleanPuzzle(raw.puzzleDraft);
     // A beat number points into one edition of a scene, not into the story state.
-    // Preserve the beat in unchanged v3 and v4 scenes; restart revised scenes without retaking the action.
+    // Preserve the beat in unchanged recent scenes; restart revised scenes without retaking the action.
     return {scriptRevision,scene,line:scene&&sameLines&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
       puzzle,puzzleDraft,backlog:cleanBacklog(raw.backlog),done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
