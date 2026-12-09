@@ -49,6 +49,7 @@
 ```
 
 - これは `rules.interviews` の項目です。札を使わない聞き込みは `scenario` の代わりに `scene` を指定します。前提となる証拠が「いずれか一つ」の場合は `any`、例外条件は `unlock.when` を使えます。
+- 任意の練習を用意する場合は、定義を `rules.tutorial` に一つだけ置きます。本編と画面はこの定義を共通で参照します。
 - `scenario` はバトル登録のIDです。人物IDと別に管理するので、同じ人物の二戦を別の難易度・別の反応にできます。複数話を同じ練習場に登録する場合、バトルIDと新規人物IDは話番号などで名前空間を分けます。
 - `rules.knownFlags` に保存するカスタムフラグを含めます。完了・失敗・撤退は共通の結果。証拠や本音を失敗時に渡す専用シナリオは不要です。
 - `psychData.defineInterview` に初手順・三つの心理状態×六札の遷移・閾値などを渡し、`psychData.registerEpisode` で `characters`、`scenarios`、`dialogue`、`lab` を登録します。実例は [仮の第二話のバトル定義](../tests/fixture-episode/battles.js)。練習場で選ぶ相手は `lab.entries`、連戦順は `lab.series.ids` です。練習場の編集・JSON入出力はその試遊の設定だけに反映されます。採用する値は話の `battles.js` に戻してください。

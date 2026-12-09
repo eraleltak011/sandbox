@@ -21,7 +21,6 @@ const prizeEpisode=(()=>{
     presentation,battleAdapter,script,intelContent:content,
     story:{...narrative,scenes:content.annotate({...original.scenes,...script.scenes})},
     battles:data.episodes[id],
-    tutorial:local.tutorial,
     rules:{...local,practiceLabel:'ニイナと心理バトルを試す'},
   };
 })();

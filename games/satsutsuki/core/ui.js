@@ -589,7 +589,7 @@ function mountEpisodeUI(model){
     mountedQuestion=active.question;
     $('#psychology-restart-notice').hidden=!active.restarted;
     const sameBattle=()=>battleDialog.open&&st.psychology.active?.attempt===active.attempt;
-    const isPractice=active.question===episode.tutorial?.id;
+    const isPractice=active.question===episode.rules.tutorial?.id;
     try{
       mountedBattle=model.mountBattle(battleHost,{
         active,
