@@ -3,7 +3,7 @@ const prizeState=(()=>{
   const story=typeof module==='undefined'?prizeStory:require('./story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
-  const scriptRevision=2;
+  const scriptRevision=3;
   const initial=['soothe','joke','cry'];
   const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
   const topics={
@@ -101,6 +101,9 @@ const prizeState=(()=>{
     if(typeof id!=='string')return st;
     const has=k=>st.flags.includes(k);
     const begin=(scene,extra={})=>({...st,...extra,scene,line:0});
+    const at=(scene,location)=>begin(scene,{location,visited:add(st.visited,location)});
+    const ending=()=>at(has('suzuTrust')?'endingSuzu':'endingClose','office');
+    const afterWataru=()=>st.history.includes('talk:wataruShift')?at('solveWataruRecall','stock'):ending();
     if(st.scene){
       if(id!=='advance')return st;
       if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
@@ -111,12 +114,16 @@ const prizeState=(()=>{
       if(['plan','planAgain','planNeedTicket','planAgainNeedTicket'].includes(st.scene))return begin(null,{flags:add(st.flags,'plan')});
       if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
       if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
-      if(st.scene==='solveSuzu'||st.scene==='solveShima')return begin('solveClose');
-      if(['solveClose','solveGenPayoff','solveWataruPayoff','solveWataruCarryPayoff'].includes(st.scene)){
-        if(st.scene==='solveClose'&&has('genTrust'))return begin('solveGenPayoff',{location:'plaza',visited:add(st.visited,'plaza')});
-        if((st.scene==='solveClose'||st.scene==='solveGenPayoff')&&has('wataruTrust'))return begin(has('wataruCarried')?'solveWataruCarryPayoff':'solveWataruPayoff',{location:'stock',visited:add(st.visited,'stock')});
-        return begin(has('suzuTrust')?'endingSuzu':'endingClose',{location:'office',visited:add(st.visited,'office')});
+      if(st.scene==='solveSuzu'||st.scene==='solveShima'){
+        return begin(st.history.includes('talk:suzu')?'solveSuzuRecall':'solveClose');
       }
+      if(st.scene==='solveSuzuRecall')return begin('solveClose');
+      if(st.scene==='solveClose')return at(has('genTrust')?'solveGenPayoff':'solveWinnerResolved','plaza');
+      if(st.scene==='solveGenPayoff'||st.scene==='solveWinnerResolved'){
+        return has('wataruTrust')?at(has('wataruCarried')?'solveWataruCarryPayoff':'solveWataruPayoff','stock'):afterWataru();
+      }
+      if(st.scene==='solveWataruPayoff'||st.scene==='solveWataruCarryPayoff')return afterWataru();
+      if(st.scene==='solveWataruRecall')return ending();
       if(st.scene==='endingSuzu'||st.scene==='endingClose')return begin(null,{done:true});
       if(st.scene==='wataruBoast')return begin(null,{flags:add(st.flags,'wataruHelp')});
       if(st.scene==='wataruCarry')return begin(null,{flags:add(st.flags,'wataruCarried')});

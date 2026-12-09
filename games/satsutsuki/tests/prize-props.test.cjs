@@ -41,3 +41,17 @@ test('equipment storage and rest bench are dedicated first-episode backgrounds',
   a.ok(tea>=0);
   a.equal(propAt(end,tea),null);
 });
+
+test('only the matching soap is shown, and the small bell gesture precedes the winning bell',()=>{
+  const {scenes}=require('../prize/story');
+  const plain= scenes.endingClose.findIndex(b=>b.text.includes('いちごじゃない'));
+  a.ok(plain>=0);
+  a.equal(propAt(scenes.endingClose,plain),null);
+  const strawberry=scenes.endingSuzu.findIndex(b=>b.text.includes('いちごの方'));
+  a.ok(strawberry>=0);
+  a.equal(propAt(scenes.endingSuzu,strawberry),'soap');
+  const incident=scenes.incident.map(b=>b.text);
+  const reach=incident.findIndex(t=>t.includes('鐘に手を伸ばした'));
+  a.ok(reach>=0);a.match(incident[reach+1],/鐘はいい/);
+  a.ok(incident.findIndex(t=>t.includes('大きな鐘の音'))>reach+1);
+});
