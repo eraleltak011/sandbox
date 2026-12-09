@@ -23,6 +23,17 @@
   const signed=n=>n>0?'＋'+n:n<0?'−'+Math.abs(n):'±0';
   const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n};
   const b=(value,action,cls='')=>{const n=el('button',cls,value);n.type='button';n.dataset.action=action;return n};
+  // Decorative line engravings. The button's accessible name comes from the card data.
+  const engravings={
+    listen:'<path d="M11 13a9 9 0 0 1 18 0c0 7-5 9-6 14-1 4-5 5-8 2m3-10c-1-3 1-6 4-6 3 0 5 4 2 6-3 2-4 4-4 6"/><path d="M8 8c-3 1-5 4-5 8m7-3c-2 1-2 3-2 5"/>',
+    wait:'<path d="M26 4a14 14 0 1 0 7 21A15 15 0 0 1 26 4Z"/><path d="m14 12 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
+    press:'<circle cx="18" cy="18" r="12"/><path d="M18 2v9m0 14v9M2 18h9m14 0h9m-16-5 5 5-5 5-5-5Z"/>',
+    rely:'<path d="m18 5 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z"/><path d="M18 0v4m0 28v4M0 18h4m28 0h4m-9-9 4-4M5 31l4-4m0-18L5 5m26 26-4-4"/>',
+    joke:'<path d="M4 10c6 4 22 4 28 0v7c0 9-7 15-14 15S4 26 4 17Z"/><path d="M9 17c2-2 4-2 6 0m6 0c2-2 4-2 6 0m-15 4c2 5 10 5 12 0m-6-11V4m-6 7-3-6m15 6 3-6"/>',
+    boast:'<path d="m5 11 7 6 6-10 6 10 7-6-3 16H8Z"/><path d="M8 31h20m-10-6 2-3-2-3-2 3Z"/><circle cx="18" cy="4" r="1"/><circle cx="4" cy="9" r="1"/><circle cx="32" cy="9" r="1"/>',
+  };
+  const cardEmblems=Object.fromEntries(Object.entries(engravings).map(([id,mark])=>[id,
+    '<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+mark+'</svg>']));
   const announce=t=>{status.textContent=t};
   const dialogContext=(action=st.pending)=>({
     ...action,sceneId:st.scenario,history:st.history,lives:action?.lifeAfter??st.life,failures:st.failures,
@@ -86,7 +97,22 @@
     else asset.loading.then(ready=>{if(ready)apply(asset.src)});
   }
   const cutPath=id=>'art/cut-'+id+'.webp';
-  function warmCutArt(actor){for(const id of ['stage','shima',...(actor==='wataru'?[]:[actor])])readArt(cutPath(id))}
+  const alternateStates=['hostile','friendly'];
+  const partnerPath=(actor,psyche)=>alternateStates.includes(psyche)&&Object.hasOwn(meta,actor)
+    ?'art/psy-'+actor+'-'+psyche+'.webp':null;
+  function warmCutArt(actor){
+    for(const id of ['stage','shima'])readArt(cutPath(id));
+    for(const psyche of alternateStates){
+      const src=partnerPath(actor,psyche);
+      if(src)readArt(src);
+    }
+  }
+  function shownPartnerState(ctx){
+    if(intro||st.phase==='ended')return null;
+    if(st.pending&&(ctx?.kind==='reaction'||ctx?.kind==='question')&&
+      ctx.beats.slice(0,cursor+1).some(beat=>beat.who===st.actor))return st.pending.to;
+    return st.psyche;
+  }
   const allOf=(kind,...args)=>D[kind]?.(...args)??[];
   function readId(ctx){
     if(ctx?.kind!=='reaction')return '';
@@ -120,9 +146,8 @@
     st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;flash='';notice='';resumeNotice='';save();render(true);
   }
   function guideStatus(){
-    const section=el('section','psych-panel'),title=el('div','psych-heading'),meter=el('div','life-line');
-    const state=el('strong','psyche-label',label(st.psyche));state.dataset.psyche=st.psyche;
-    title.append(el('h2','','相手の心理'),state);
+    const section=el('section','psych-panel'),meter=el('div','life-line');
+    section.setAttribute('aria-label','聞き込みの状況');
     const token=el('span','life-pips');token.setAttribute('aria-hidden','true');
     const max=st.rules.life, chance=st.phase==='question'?st.pending.lifeBefore:st.life;
     // Avoid crowding small displays in long sandbox runs.
@@ -139,7 +164,7 @@
       actions.title='連続試遊 '+(series.index+1)+' / '+sequence.length+' 戦';
       actions.prepend(el('span','series-mark',series.index+1+'戦目 '));
     }
-    section.append(title,meter,trust,actions);
+    section.append(trust,meter,actions);
     return section;
   }
   function makeStage(beat,ctx){
@@ -162,19 +187,26 @@
       art.append(cue);
     }
     const speaker=beat.who==='thought'?'shima':beat.who;
+    const partnerState=shownPartnerState(ctx);
     art.dataset.speaker=speaker;
     for(const who of ['shima',st.actor]){
-      const speaking=who===speaker, expressive=who==='shima'||who==='niina';
-      const pose=expressive&&speaking&&portraitExpressions[who].includes(beat.pose)&&beat.pose!=='neutral'?beat.pose:null;
-      const img=el('img','portrait'+(who==='shima'?'':' partner')+(speaking?' speaking':''));
+      const partner=who===st.actor, speaking=who===speaker, expressive=who==='shima'||who==='niina';
+      const pose=expressive&&speaking&&(!partner||!inBattle)&&portraitExpressions[who].includes(beat.pose)&&beat.pose!=='neutral'?beat.pose:null;
+      const img=el('img','portrait'+(partner?' partner':'')+(speaking?' speaking':''));
       img.alt='';img.src=expressive?portraitPath(who,'neutral','../'):'../assets/'+(actorDetails(who).portrait??meta[who]?.portrait??'cast/shima/neutral.webp');
-      let expressionLoaded=false;
-      if(cutting&&who!=='wataru')showArt(cutPath(who),src=>{
-        if(!expressionLoaded){img.src=src;img.classList.add('cut-portrait')}
-      });
-      if(pose)showArt(portraitPath(who,pose,'../'),src=>{
-        expressionLoaded=true;img.src=src;img.classList.remove('cut-portrait');
-      });
+      if(partner&&inBattle){
+        img.classList.add('battle-partner');
+        const src=partnerPath(who,partnerState);
+        if(src)showArt(src,decoded=>{img.src=decoded});
+      }else{
+        let expressionLoaded=false;
+        if(cutting&&!partner)showArt(cutPath(who),src=>{
+          if(!expressionLoaded){img.src=src;img.classList.add('cut-portrait')}
+        });
+        if(pose)showArt(portraitPath(who,pose,'../'),src=>{
+          expressionLoaded=true;img.src=src;img.classList.remove('cut-portrait');
+        });
+      }
       art.append(img);
     }
     if(st.actor!=='niina'&&beat.who==='niina'){
@@ -202,12 +234,11 @@
     art.append(speech);return art;
   }
   function recordText(h){
-    const changed=label(h.from)+(h.to&&h.to!==h.from?' → '+label(h.to):'');
     const trust=Number.isFinite(h.trustAfter)?' ｜ 信頼 '+h.trustAfter+(h.trustDelta?'（'+signed(h.trustDelta)+'）':''):'';
-    if(h.type==='question')return '核心を尋ねる：'+(h.success?'本音を聞き出した':'聞けなかった')+' ｜ '+changed+trust+' ｜ 機会 '+h.lifeAfter+'回';
-    if(h.type==='withdraw')return '撤退：'+changed+trust;
+    if(h.type==='question')return '核心を尋ねる：'+(h.success?'本音を聞き出した':'聞けなかった')+trust+' ｜ 機会 '+h.lifeAfter+'回';
+    if(h.type==='withdraw')return '撤退'+trust;
     if(h.type==='shuffle')return 'シャッフル：手札を引き直した';
-    return (E.cards[h.card]?.label??'札')+'：'+changed+trust;
+    return (E.cards[h.card]?.label??'札')+trust;
   }
   function makeHistory(){
     const details=el('details','battle-history');details.open=historyOpen;
@@ -398,7 +429,7 @@
     const rows=el('ol','series-result-list');
     for(const r of [...series.results,summaryRow()]){
       const n=el('li','series-result');n.append(el('strong','',scenarioName(r.scenario)),el('span','',' '+outcomes[r.result]),el('small','',reasons[r.reason]??''),
-        el('small','','信頼 '+r.trust+' ｜ '+label(r.psyche)+' ｜ 再挑戦 '+r.retries+'回 ｜ シャッフル '+r.shuffles+'回'),
+        el('small','','信頼 '+r.trust+' ｜ 再挑戦 '+r.retries+'回 ｜ シャッフル '+r.shuffles+'回'),
         el('small','','使用札：'+(r.used.map(id=>E.cards[id].label).join(' → ')||'なし')));rows.append(n);
     }
     const foot=el('div','actions');
@@ -448,7 +479,14 @@
         for(const id of st.hand){
           const card=E.cards[id],tile=b('','card','tile');tile.dataset.card=id;tile.disabled=!!ctx||!E.canPlay(st,id);
           tile.setAttribute('aria-pressed',String(id===selected));tile.setAttribute('aria-label',card.label+'。'+card.description);
-          tile.append(el('span','sigil',card.icon),el('strong','',card.label));hand.append(tile);
+          const number=el('span','card-index',String(E.ids.indexOf(id)+1).padStart(2,'0'));
+          const emblem=el('span','card-emblem');
+          const ornament=el('span','card-ornament','◆');
+          number.setAttribute('aria-hidden','true');
+          ornament.setAttribute('aria-hidden','true');
+          emblem.setAttribute('aria-hidden','true');
+          emblem.innerHTML=cardEmblems[id]??'';
+          tile.append(number,emblem,el('strong','card-name',card.label),ornament);hand.append(tile);
         }
         consolePanel.append(hand);
       }else if(!ctx)consolePanel.append(el('p','guidance',st.actionsLeft===0?'行動はここまで。残っている質問機会は使えます。':'札は残っていません。残っている質問機会は使えます。'));
@@ -495,16 +533,15 @@
       if(ctx.kind==='reaction'){
         if(id){readReactions.add(id);if(readReactions.size>96)readReactions.delete(readReactions.values().next().value)}
         const delta=st.trust-old.trust;
-        flash=delta>=2?'trust':old.psyche!==st.psyche?'shift':'';
+        flash=delta>=2?'trust':'';
         const changes=[];
         if(delta)changes.push('信頼 '+signed(delta));
-        if(old.psyche!==st.psyche)changes.push(label(old.psyche)+' → '+label(st.psyche));
-        if(!changes.length)changes.push('信頼・心理は変化なし');
+        if(!changes.length)changes.push('信頼は変化なし');
         notice=changes.join(' ｜ ');
-        announce((notice?notice+'。':'')+'信頼 '+st.trust+'、現在の心理 '+label(st.psyche)+'。');
+        announce((notice?notice+'。':'')+'現在の信頼 '+st.trust+'。');
       }else{
         flash=old.pending.success?'truth':st.phase==='ended'?'cutoff':'shift';
-        notice=old.pending.success?'':['質問機会が１回減りました。',...(st.trust!==old.trust?['信頼 '+signed(st.trust-old.trust)]:[]),...(st.psyche!==old.psyche?[label(old.psyche)+' → '+label(st.psyche)]:[])].join(' ');
+        notice=old.pending.success?'':['質問機会が１回減りました。',...(st.trust!==old.trust?['信頼 '+signed(st.trust-old.trust)]:[])].join(' ');
         if(st.actor==='niina'&&st.phase==='ended')practiced=true;
         announce(old.pending.success?'本音を聞き出しました。':'聞けませんでした。残りの質問機会 '+st.life+'回。');
       }
