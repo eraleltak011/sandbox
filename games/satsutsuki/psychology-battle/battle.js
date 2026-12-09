@@ -11,20 +11,25 @@
   const actorDetails=id=>E.characters[id]??meta[id]??{};
   const scenery=()=>E.scenarios[st.scenario]??{};
   const outcomes={success:'本音を聞き出した',failed:'聞き込みは不成立',withdrawn:'聞き込みを切り上げた'};
-  const reasons={truth:'本音を得ました。',lives:'踏み込んで尋ねる機会を使い切りました。','no-cards':'立て直す札が残っていません。',withdrawal:'自分から聞き込みを切り上げました。'};
+  const reasons={truth:'本音を得ました。',lives:'踏み込んで尋ねる機会を使い切りました。','no-cards':'立て直すための行動回数か札が残っていません。',withdrawal:'自分から聞き込みを切り上げました。'};
   const label=id=>E.states[id]?.label??id;
   const scenarioName=id=>actorDetails(E.scenarios[id].actor).name??id;
   let st=null, selected=null, cursor=0, intro=true, closing=true, practiced=false, showLanding=true, historyOpen=false,
-    flash='', notice='', warning='', resumeNotice='', developer=false, series=null, seriesDone=false;
+    flash='', notice='', warning='', resumeNotice='', series=null, seriesDone=false;
   const revision=D.revision??1, readReactions=new Set();
+  const devDrafts=new Map();
+  let devScene='gen',devOpen=false,devTest=false;
+  const count=(n,max=99)=>Number.isSafeInteger(n)?Math.max(0,Math.min(max,n)):0;
+  const signed=n=>n>0?'＋'+n:n<0?'−'+Math.abs(n):'±0';
   const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n};
   const b=(value,action,cls='')=>{const n=el('button',cls,value);n.type='button';n.dataset.action=action;return n};
   const announce=t=>{status.textContent=t};
   const dialogContext=(action=st.pending)=>({
     ...action,sceneId:st.scenario,history:st.history,lives:action?.lifeAfter??st.life,failures:st.failures,
+    trust:st.trust,psyche:st.psyche,actionsLeft:st.actionsLeft,shufflesLeft:st.shufflesLeft,
     previousCard:action?.type==='card'?st.used.slice(0,st.used.lastIndexOf(action.card)).at(-1):st.used.at(-1),
   });
-  function snapshot(){return {st,selected,cursor,intro,closing,practiced,showLanding,historyOpen,revision,readReactions:[...readReactions],series,seriesDone}}
+  function snapshot(){return {st,selected,cursor,intro,closing,practiced,showLanding,historyOpen,revision,readReactions:[...readReactions],series,seriesDone,devTest}}
   function save(){
     try{localStorage.setItem(E.saveKey,JSON.stringify(snapshot()));warning=''}
     catch{warning='進行を保存できません。このページを閉じると失われます。'}
@@ -34,15 +39,17 @@
       ||sequence[raw.index]!==st.scenario||!Array.isArray(raw.results)||raw.results.length!==raw.index)return null;
     const results=raw.results.map((r,i)=>r&&r.scenario===sequence[i]&&Object.hasOwn(outcomes,r.result)?{
       scenario:r.scenario,result:r.result,reason:Object.hasOwn(reasons,r.reason)?r.reason:null,
-      life:Number.isInteger(r.life)?Math.max(0,Math.min(2,r.life)):0,
+      life:count(r.life),trust:count(r.trust),psyche:Object.hasOwn(E.states,r.psyche)?r.psyche:'neutral',
+      retries:count(r.retries,99999),shuffles:count(r.shuffles),used:Array.isArray(r.used)?[...new Set(r.used.filter(id=>E.ids.includes(id)))]:[],
     }:null);
-    return results.includes(null)?null:{mode:raw.mode,index:raw.index,results};
+    return results.includes(null)?null:{mode:raw.mode,index:raw.index,results,retries:count(raw.retries,99999)};
   }
   function load(){
     try{
       const raw=JSON.parse(localStorage.getItem(E.saveKey));if(!raw)return;
       st=E.clean(raw.st);practiced=raw.practiced===true;if(!st)return;
-      selected=st.phase==='ready'&&st.hand.includes(raw.selected)?raw.selected:null;
+      devTest=raw.devTest===true;
+      selected=E.canPlay(st,raw.selected)&&typeof raw.selected==='string'?raw.selected:null;
       cursor=Number.isSafeInteger(raw.cursor)?Math.max(0,raw.cursor):0;
       intro=st.phase==='ready'&&!st.history.length&&raw.intro===true;
       closing=raw.closing!==false;showLanding=raw.showLanding===true;historyOpen=raw.historyOpen===true;
@@ -117,12 +124,22 @@
     const state=el('strong','psyche-label',label(st.psyche));state.dataset.psyche=st.psyche;
     title.append(el('h2','','相手の心理'),state);
     const token=el('span','life-pips');token.setAttribute('aria-hidden','true');
-    const max=st.config?.life??2, chance=st.phase==='question'?st.pending.lifeBefore:st.life;
-    for(let i=0;i<max;i++)token.append(el('i',i<chance?'available':'','◆'));
+    const max=st.rules.life, chance=st.phase==='question'?st.pending.lifeBefore:st.life;
+    // Avoid crowding small displays in long sandbox runs.
+    if(max<=4)for(let i=0;i<max;i++)token.append(el('i',i<chance?'available':'','◆'));
     meter.append(el('strong','','質問機会'),token,el('span','life-count',chance+' / '+max));
     meter.setAttribute('aria-label','残りの質問機会 '+chance+'回');
-    section.append(title,meter);
-    if(series)section.append(el('p','series-position','連続試遊 '+(series.index+1)+' / '+sequence.length+' 戦'));
+    const trust=el('div','trust-line'),bar=el('meter','trust-meter');
+    bar.setAttribute('aria-label','信頼');
+    bar.min=0;bar.max=st.rules.maxTrust;bar.value=st.trust;
+    if(flash==='trust')trust.dataset.gain='high';
+    trust.append(el('strong','','信頼'),bar,el('span','trust-count',st.trust+' / '+st.rules.maxTrust));
+    const actions=el('p','action-line','残り行動 '+st.actionsLeft+' / '+st.rules.actions);
+    if(series){
+      actions.title='連続試遊 '+(series.index+1)+' / '+sequence.length+' 戦';
+      actions.prepend(el('span','series-mark',series.index+1+'戦目 '));
+    }
+    section.append(title,meter,trust,actions);
     return section;
   }
   function makeStage(beat,ctx){
@@ -186,9 +203,11 @@
   }
   function recordText(h){
     const changed=label(h.from)+(h.to&&h.to!==h.from?' → '+label(h.to):'');
-    if(h.type==='question')return '核心を尋ねる：'+(h.success?'本音を聞き出した':'聞けなかった')+' ｜ '+changed+' ｜ 機会 '+h.lifeAfter+'回';
-    if(h.type==='withdraw')return '撤退：'+changed;
-    return (E.cards[h.card]?.label??'札')+'：'+changed;
+    const trust=Number.isFinite(h.trustAfter)?' ｜ 信頼 '+h.trustAfter+(h.trustDelta?'（'+signed(h.trustDelta)+'）':''):'';
+    if(h.type==='question')return '核心を尋ねる：'+(h.success?'本音を聞き出した':'聞けなかった')+' ｜ '+changed+trust+' ｜ 機会 '+h.lifeAfter+'回';
+    if(h.type==='withdraw')return '撤退：'+changed+trust;
+    if(h.type==='shuffle')return 'シャッフル：手札を引き直した';
+    return (E.cards[h.card]?.label??'札')+'：'+changed+trust;
   }
   function makeHistory(){
     const details=el('details','battle-history');details.open=historyOpen;
@@ -199,45 +218,169 @@
     for(const h of st.history)list.append(el('li','',recordText(h)));
     details.append(list);return details;
   }
+  const devFields=[
+    ['initialTrust','初期信頼',0,12],['maxTrust','信頼上限',1,12],
+    ['threshold','基準成功閾値',0,12],['actions','行動回数',3,6],
+    ['life','質問機会',1,5],['shuffles','シャッフル回数',0,3],
+    ['shuffleAfter','シャッフル解放（使った札）',0,6],
+  ];
+  const stateIds=Object.keys(E.states),configKeys=[...devFields.map(x=>x[0]),'initial','modifiers','failure','transitions'];
+  function newDevDraft(id){
+    const rules=E.rulesFor(id);
+    return {mode:'fixed',order:rules.fixed.join(', '),seed:'',config:Object.fromEntries(configKeys.map(k=>[k,structuredClone(rules[k])]))};
+  }
+  function validateDevConfig(id,config){
+    if(!config||typeof config!=='object'||Array.isArray(config))throw new Error('設定はJSONオブジェクトで指定してください。');
+    const clean=E.safeConfig(id,config);
+    const matches=(raw,out)=>raw&&typeof raw==='object'&&!Array.isArray(raw)
+      ?!!out&&typeof out==='object'&&Object.keys(raw).every(k=>Object.hasOwn(out,k)&&matches(raw[k],out[k]))
+      :Object.is(raw,out);
+    if(!matches(config,clean))throw new Error('設定名・入力範囲・札や心理のIDを確認してください。');
+    const rules=E.rulesFor(id,clean);
+    if((clean.initialTrust??rules.initialTrust)>rules.maxTrust)throw new Error('初期信頼は信頼上限以下にしてください。');
+    return clean;
+  }
+  function dealOptions(draft){
+    const options={};
+    if(draft.order.trim()){
+      const order=draft.order.trim().split(/[,、\s]+/).filter(Boolean);
+      if(order.length!==E.ids.length||new Set(order).size!==E.ids.length||!order.every(id=>E.ids.includes(id)))throw new Error('固定配札順に６種類の札IDを１つずつ指定してください。');
+      if(draft.mode==='fixed')options.order=order;
+    }
+    if(draft.seed.trim()){
+      const seed=Number(draft.seed);
+      if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw new Error('シードは 0〜4294967295 の整数にしてください。');
+      if(draft.mode==='random')options.seed=seed;
+    }
+    return options;
+  }
   function makeAdjustments(){
-    const details=el('details','dev-panel');details.open=developer;
-    details.append(el('summary','','開発者向け：配札・心理ルール調整（攻略情報あり）'));
-    const field=(tag,id,labelText,placeholder)=>{
-      const title=el('label','dev-label',labelText);title.htmlFor=id;
-      const input=el(tag);input.id=id;input.placeholder=placeholder;details.append(title,input);return input;
-    };
-    const seed=field('input','dev-seed','ランダム配札のシード','空欄ならランダム');seed.type='number';seed.min='0';seed.max='4294967295';
-    field('input','dev-order','山札順（省略可、６種をカンマ区切り）','press,joke,boast,listen,soothe,wait');
-    const config=field('textarea','dev-config','心理ルール上書き（JSON）','{"initial":"neutral","success":["resolve"]}');
-    config.rows=3;
-    details.append(el('p','config-note','カードID：listen / wait / press / soothe / joke / boast。設定は次の個別試遊から適用。連続試遊は既定ルール。'));
-    const inspector=el('label','dev-label dev-confirm'),check=el('input');check.id='dev-inspector';check.type='checkbox';check.checked=developer;
-    inspector.append(check,document.createTextNode(' このセッションだけバトル中に検証ツールを表示'));details.append(inspector);
-    check.addEventListener('change',()=>{developer=check.checked});
+    const details=el('details','dev-panel');details.open=devOpen;
+    details.addEventListener('toggle',()=>{if(details.isConnected)devOpen=details.open});
+    const title=el('summary','','開発者向け：バランス調整（攻略情報あり）');
+    const text=el('p','config-note','設定は「調整版を試す」から始めた個別試遊だけに適用します。');
+    const body=el('div','dev-body'),message=el('p','message dev-message');
+    message.setAttribute('role','status');
+    details.append(title,text,body,message);
+    function form(json=''){
+      body.replaceChildren();
+      const draft=devDrafts.get(devScene)??newDevDraft(devScene),config=draft.config;
+      devDrafts.set(devScene,draft);
+      const combo=(rows,value,onInput,title)=>{
+        const field=el('select');field.setAttribute('aria-label',title);
+        for(const [id,display] of rows){const opt=el('option','',display);opt.value=id;field.append(opt)}
+        field.value=value;
+        field.addEventListener('change',()=>onInput(field.value));
+        return field;
+      };
+      const textField=(value,onInput,type='text')=>{
+        const field=el('input');field.type=type;field.value=value;field.addEventListener('input',()=>onInput(field.value));return field;
+      };
+      const wrap=(title,field)=>{
+        const caption=el('label','dev-field');caption.append(el('span','',title),field);return caption;
+      };
+      const number=(value,onInput,min,max,nullable=false)=>{
+        const input=textField(value??'',raw=>onInput(raw===''?(nullable?null:NaN):Number(raw)),'number');
+        if(nullable)input.placeholder='不可';
+        input.min=String(min);input.max=String(max);input.step='1';return input;
+      };
+      const stateRows=stateIds.map(key=>[key,label(key)]);
+      const header=el('div','dev-grid');
+      const scene=combo(Object.keys(E.scenarios).map(id=>[id,scenarioName(id)]),devScene,id=>{devScene=id;message.textContent='';form();body.querySelector('#dev-scenario')?.focus()},'聞き込み');
+      scene.id='dev-scenario';
+      header.append(wrap('聞き込み',scene),
+        wrap('配札モード',combo([['fixed','固定配札'],['random','ランダム']],draft.mode,value=>{draft.mode=value},'配札モード')));
+      const seed=textField(draft.seed,v=>{draft.seed=v},'number');seed.id='dev-seed';seed.min='0';seed.max='4294967295';seed.placeholder='空欄なら自動';
+      const order=textField(draft.order,v=>{draft.order=v});order.id='dev-order';order.placeholder=E.ids.join(', ');
+      header.append(wrap('ランダムシード',seed),wrap('固定配札順（札ID）',order));
+      body.append(header);
+      const basic=el('div','dev-grid');
+      for(const [key,title,min,max] of devFields){
+        const input=number(config[key],value=>{config[key]=value},min,max);input.id='dev-'+key;
+        basic.append(wrap(title,input));
+      }
+      basic.append(wrap('初期心理',combo(stateRows,config.initial,v=>{config.initial=v},'初期心理')));
+      for(const id of stateIds){
+        const side=label(id)+'の補正';
+        basic.append(wrap(side,number(config.modifiers[id],v=>{config.modifiers[id]=v},-12,12,true)));
+      }
+      const failure=[['','変えない'],...stateRows];
+      basic.append(wrap('質問失敗：心理',combo(failure,config.failure.to??'',v=>{config.failure.to=v||null},'質問失敗：心理')),
+        wrap('質問失敗：信頼増減',number(config.failure.delta,v=>{config.failure.delta=v},-12,12)));
+      body.append(basic,el('p','config-note','心理補正を空欄にすると、その心理では答えを聞き出せません。'));
+      const table=el('table','dev-table dev-edit-table'),head=el('tr');
+      head.append(el('th','','使用前'),...E.ids.map(id=>el('th','',E.cards[id].label)));
+      table.append(head);
+      for(const from of stateIds){
+        const row=el('tr'),heading=el('th','',label(from));heading.scope='row';row.append(heading);
+        for(const id of E.ids){
+          const item=config.transitions[from][id],cell=el('td'),itemLabel=label(from)+'で「'+E.cards[id].label+'」';
+          const dest=combo(stateRows,item.to,v=>{item.to=v},itemLabel+'の心理遷移先');
+          const delta=number(item.delta,v=>{item.delta=v},-12,12);delta.setAttribute('aria-label',itemLabel+'の信頼増減');
+          cell.append(dest,delta);row.append(cell);
+        }
+        table.append(row);
+      }
+      const tableWrap=el('div','dev-table-scroll');tableWrap.tabIndex=0;tableWrap.setAttribute('aria-label','札の遷移表。横にスクロールできます。');
+      tableWrap.append(table);body.append(tableWrap);
+      const launch=b('調整版を試す','dev-play','primary');
+      const panel=el('div','dev-buttons');
+      panel.append(launch,b('JSON出力','dev-export','quiet'),b('JSONを読み込む','dev-import','quiet'),b('標準に戻す','dev-reset','quiet'));
+      const area=el('textarea');area.id='dev-config';area.rows=5;area.value=json;area.placeholder='出力・読み込み用。設定のJSONをここに貼り付けられます。';
+      body.append(panel,wrap('設定JSON',area));
+      const getOptions=()=>({...dealOptions(draft),config:validateDevConfig(devScene,config)});
+      const report=(fn)=>{
+        try{fn();message.dataset.error='false'}
+        catch(err){message.dataset.error='true';message.textContent=err.message}
+      };
+      launch.addEventListener('click',()=>report(()=>{
+        const opts=getOptions();devTest=true;start(devScene,draft.mode,opts);
+      }));
+      panel.querySelector('[data-action=dev-export]').addEventListener('click',()=>report(()=>{
+        getOptions();
+        area.value=JSON.stringify({version:1,scenario:devScene,mode:draft.mode,
+          order:draft.order.trim().split(/[,、\s]+/).filter(Boolean),seed:draft.seed.trim()===''?null:Number(draft.seed),config},null,2);
+        area.focus();area.select();message.textContent='設定をJSONに出力しました。コピーして保存できます。';
+      }));
+      panel.querySelector('[data-action=dev-import]').addEventListener('click',()=>report(()=>{
+        let parsed;
+        try{parsed=JSON.parse(area.value)}catch{throw new Error('読み込むJSONの記述を確認してください。')}
+        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('設定のJSONを指定してください。');
+        const packed=Object.hasOwn(parsed,'config');
+        if(packed&&(parsed.version!==1||!Object.hasOwn(E.scenarios,parsed.scenario)||!['fixed','random'].includes(parsed.mode)))throw new Error('設定ファイルの版、聞き込みID、配札モードを確認してください。');
+        const id=packed?parsed.scenario:devScene,clean=validateDevConfig(id,packed?parsed.config:parsed);
+        const d=newDevDraft(id);
+        const rules=E.rulesFor(id,clean);
+        d.config=Object.fromEntries(configKeys.map(k=>[k,structuredClone(rules[k])]));
+        if(packed){
+          if(parsed.order!=null&&(!Array.isArray(parsed.order)||!parsed.order.every(x=>typeof x==='string')))throw new Error('固定配札順は札IDの配列で指定してください。');
+          d.mode=parsed.mode;d.order=(parsed.order??[]).join(', ');d.seed=parsed.seed==null?'':String(parsed.seed);
+        }
+        dealOptions(d);
+        const old=area.value;devScene=id;devDrafts.set(id,d);form(old);
+        message.textContent='設定を読み込みました。調整版を始めるまで進行には影響しません。';
+        body.querySelector('[data-action=dev-play]')?.focus();
+      }));
+      panel.querySelector('[data-action=dev-reset]').addEventListener('click',()=>report(()=>{
+        devDrafts.delete(devScene);form();message.textContent='この聞き込みを標準設定に戻しました。';
+        body.querySelector('[data-action=dev-reset]')?.focus();
+      }));
+    }
+    // Do not materialize or display developer-only thresholds on ordinary landing.
+    if(details.open)form();
+    details.addEventListener('toggle',()=>{if(details.open&&!body.children.length)form()});
     return details;
   }
   function developerPanel(){
-    const panel=el('details','dev-panel game-dev');panel.append(el('summary','','開発者用データ（攻略情報あり）'));
+    const panel=el('details','dev-panel game-dev');panel.append(el('summary','','調整版の検証（攻略情報あり）'));
     const rows=el('dl','dev-info'),info=(name,text)=>rows.append(el('dt','',name),el('dd','',String(text)));
-    const scenario=E.scenarios[st.scenario],resolved=st.config??{};
     info('人物 / 聞き込みID',st.actor+' / '+st.scenario);
-    info('初期 / 現在',(resolved.initial??scenario.initial)+' / '+st.psyche);
-    info('成功条件',(resolved.success??scenario.success).join(', '));
-    info('失敗時遷移',JSON.stringify(resolved.failure??scenario.failure));
+    info('初期 / 現在',label(st.rules.initial)+' '+st.rules.initialTrust+' / '+label(st.psyche)+' '+st.trust);
+    info('成功閾値',stateIds.map(id=>label(id)+': '+(st.rules.modifiers[id]===null?'不可':st.rules.threshold+st.rules.modifiers[id])).join('・'));
     info('シード / 配札順',(st.seed??'固定')+' / '+st.order.join(', '));
-    info('質問機会 / 失敗回数',st.life+' / '+st.failures);
+    info('残り行動 / 質問機会 / シャッフル',st.actionsLeft+' / '+st.life+' / '+st.shufflesLeft);
     panel.append(rows);
-    const table=el('table','dev-table'),head=el('tr');head.append(el('th','','心理状態'),...E.ids.map(id=>el('th','',E.cards[id].label)));table.append(head);
-    for(const from of scenario.states){
-      const row=el('tr');row.append(el('th','',label(from)));
-      for(const id of E.ids){
-        const t=E.preview({...st,psyche:from,hand:[id],phase:'ready'},id)?.to;
-        row.append(el('td','',t?label(t):'—'));
-      }
-      table.append(row);
-    }
-    const wrap=el('div','dev-table-scroll');wrap.append(table);panel.append(wrap);
-    panel.append(b('この配札の攻略可能性を検証','analyze','quiet'),el('p','analysis-result'));
+    panel.append(b('現在地からの攻略を検証','analyze','quiet'),el('p','analysis-result'));
     return panel;
   }
   function drawFocus(c,id){
@@ -245,14 +388,18 @@
   }
   const summaryRow=()=>{
     const out=E.summary?.(st);
-    return {scenario:st.scenario,result:out?.result??st.result,reason:out?.reason??st.reason,life:st.life};
+    return {scenario:st.scenario,result:out?.result??st.result,reason:out?.reason??st.reason,life:st.life,
+      trust:st.trust,psyche:st.psyche,retries:series?.retries??0,used:[...st.used],
+      shuffles:st.history.filter(event=>event.type==='shuffle').length};
   };
   function seriesScreen(){
     const section=el('section','series-results');
     section.append(el('h2','result-title','連続試遊の結果'),el('p','result-copy','源吉 → すず → 航の３戦。戦ごとに手札と質問機会を補充しました。'));
     const rows=el('ol','series-result-list');
     for(const r of [...series.results,summaryRow()]){
-      const n=el('li','series-result');n.append(el('strong','',scenarioName(r.scenario)),el('span','',' '+outcomes[r.result]),el('small','',reasons[r.reason]??''));rows.append(n);
+      const n=el('li','series-result');n.append(el('strong','',scenarioName(r.scenario)),el('span','',' '+outcomes[r.result]),el('small','',reasons[r.reason]??''),
+        el('small','','信頼 '+r.trust+' ｜ '+label(r.psyche)+' ｜ 再挑戦 '+r.retries+'回 ｜ シャッフル '+r.shuffles+'回'),
+        el('small','','使用札：'+(r.used.map(id=>E.cards[id].label).join(' → ')||'なし')));rows.append(n);
     }
     const foot=el('div','actions');
     const again=b('連続でまた遊ぶ','series','primary');again.dataset.mode=series.mode;
@@ -280,26 +427,31 @@
     if(resumeNotice)consolePanel.append(el('p','message resume-notice',resumeNotice));
     if(st.phase==='ended'&&!ctx){
       consolePanel.append(el('h2','result-title',outcomes[st.result]??'結果'),el('p','result-copy',reasons[st.reason]??''));
-      if(series){
-        foot.append(b(series.index===sequence.length-1?'３戦の結果を見る':'次の聞き込みへ','series-next','primary'));
-      }else{
-        foot.append(b('同じ配札でもう一度','retry','primary'),b('新しい配札で試す','shuffle'));
-      }
-      consolePanel.append(foot,makeHistory());
-      if(!series)consolePanel.append(b('練習相手を選び直す','home','quiet'));
+      if(series)consolePanel.append(b(series.index===sequence.length-1?'３戦の結果を見る':'次の聞き込みへ','series-next','primary'));
+      foot.append(b('同じ配札でもう一度','retry',series?'':'primary'),b('新しい配札で試す','shuffle'));
+      consolePanel.append(foot,b('聞き込みを終了','home','quiet'),makeHistory());
     }else{
-      const impact=el('div','impact');impact.append(el('h2','','手札'),el('p','resource','山札 '+st.draw.length+'枚 ｜ 残り '+(st.hand.length+st.draw.length)+'枚'));
-      consolePanel.append(impact);
-      const guidance=st.actor==='niina'&&st.phase==='ready'&&!intro&&!st.used.length?D.guidance?.(st.actor,0):'';
+      const impact=el('div','impact');
+      const info=el('div','hand-heading');info.append(el('h2','','手札'),el('p','resource','山札 '+st.draw.length+'枚'));
+      const redraw=b('シャッフル '+st.shufflesLeft+'回','redraw','quiet redraw');
+      redraw.disabled=!!ctx||!E.canShuffle(st);
+      const shuffleHelp=st.shufflesLeft===0?'残りのシャッフル機会がありません。'
+        :st.actionsLeft===0?'残りの行動回数がありません。'
+        :!st.draw.length?'山札が空です。'
+        :st.used.length<st.rules.shuffleAfter?'札を'+st.rules.shuffleAfter+'枚使うと解放。':'山札を優先して手札を入れ替えます。行動回数は消費しません。';
+      const help=el('span','visually-hidden',shuffleHelp);help.id='shuffle-help';
+      redraw.title=shuffleHelp;redraw.setAttribute('aria-describedby','shuffle-help');
+      impact.append(info,redraw,help);consolePanel.append(impact);
+      const guidance=st.actor==='niina'&&st.phase==='ready'&&!intro?D.guidance?.(st.actor,st.failures?2:st.used.length?1:0):'';
       if(guidance)consolePanel.append(el('p','guidance',guidance));
-      if(st.hand.length){
+      if(st.hand.length&&(ctx||st.actionsLeft>0)){
         for(const id of st.hand){
-          const card=E.cards[id],tile=b('','card','tile');tile.dataset.card=id;tile.disabled=!!ctx;
+          const card=E.cards[id],tile=b('','card','tile');tile.dataset.card=id;tile.disabled=!!ctx||!E.canPlay(st,id);
           tile.setAttribute('aria-pressed',String(id===selected));tile.setAttribute('aria-label',card.label+'。'+card.description);
           tile.append(el('span','sigil',card.icon),el('strong','',card.label));hand.append(tile);
         }
         consolePanel.append(hand);
-      }else if(!ctx)consolePanel.append(el('p','guidance','札は残っていません。残っている質問機会は使えます。'));
+      }else if(!ctx)consolePanel.append(el('p','guidance',st.actionsLeft===0?'行動はここまで。残っている質問機会は使えます。':'札は残っていません。残っている質問機会は使えます。'));
       if(ctx){
         const go=b('次へ','advance','primary advance-surface');go.dataset.label=go.textContent;go.setAttribute('aria-label',go.textContent);foot.append(go);
         if(st.actor==='niina'&&intro)foot.append(b('練習を飛ばす','skip','quiet'));
@@ -320,7 +472,7 @@
       if(ctx)consolePanel.append(foot);
       consolePanel.append(makeHistory());
     }
-    if(developer)consolePanel.append(developerPanel());
+    if(devTest)consolePanel.append(developerPanel());
     if(warning)consolePanel.append(el('p','message',warning));
     game.append(consolePanel);app.replaceChildren(game);flash='';
     if(ctx&&animate)revealLine(game,beat.marks);
@@ -342,71 +494,53 @@
       const old=st;st=E.settle(st);if(st===old)return;
       if(ctx.kind==='reaction'){
         if(id){readReactions.add(id);if(readReactions.size>96)readReactions.delete(readReactions.values().next().value)}
-        flash=old.psyche===st.psyche?'':'shift';
-        notice=st.draw.length<old.draw.length?'山札から１枚補充しました。':'';
-        announce('現在の心理：'+label(st.psyche)+'。');
+        const delta=st.trust-old.trust;
+        flash=delta>=2?'trust':old.psyche!==st.psyche?'shift':'';
+        const changes=[];
+        if(delta)changes.push('信頼 '+signed(delta));
+        if(old.psyche!==st.psyche)changes.push(label(old.psyche)+' → '+label(st.psyche));
+        if(!changes.length)changes.push('信頼・心理は変化なし');
+        notice=changes.join(' ｜ ');
+        announce((notice?notice+'。':'')+'信頼 '+st.trust+'、現在の心理 '+label(st.psyche)+'。');
       }else{
         flash=old.pending.success?'truth':st.phase==='ended'?'cutoff':'shift';
-        notice=old.pending.success?'':'質問機会が１回減りました。';
+        notice=old.pending.success?'':['質問機会が１回減りました。',...(st.trust!==old.trust?['信頼 '+signed(st.trust-old.trust)]:[]),...(st.psyche!==old.psyche?[label(old.psyche)+' → '+label(st.psyche)]:[])].join(' ');
         if(st.actor==='niina'&&st.phase==='ended')practiced=true;
         announce(old.pending.success?'本音を聞き出しました。':'聞けませんでした。残りの質問機会 '+st.life+'回。');
       }
     }
-    save();render(true,beatContext()?'advance':st.phase==='ended'?(series?'series-next':'retry'):st.hand.length?'card':'ask');
-  }
-  function customOptions(mode){
-    const options={};
-    const panel=app.querySelector('.landing .dev-panel');
-    if(!panel?.open)return options;
-    const seed=panel.querySelector('#dev-seed').value.trim(),order=panel.querySelector('#dev-order').value.trim(),config=panel.querySelector('#dev-config').value.trim();
-    if(seed&&mode==='random'){
-      const n=Number(seed);if(!Number.isInteger(n)||n<0||n>4294967295)throw new Error('シードは 0〜4294967295 の整数にしてください。');options.seed=n;
-    }
-    if(order){
-      const values=order.split(/[,、\s]+/).filter(Boolean);
-      if(values.length!==E.ids.length||new Set(values).size!==E.ids.length||!values.every(x=>E.ids.includes(x)))throw new Error('山札順は６種類の札IDを１つずつ指定してください。');
-      options.order=values;
-    }
-    if(config){
-      const raw=JSON.parse(config);
-      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('調整項目はJSONオブジェクトにしてください。');
-      options.config=raw;
-    }
-    return options;
+    save();render(true,beatContext()?'advance':st.phase==='ended'?(series?'series-next':'retry'):E.canPlay(st)?'card':'ask');
   }
   document.addEventListener('click',e=>{
     const n=e.target.closest('button[data-action]');if(!n||n.disabled)return;
     const action=n.dataset.action;
-    if(action==='start'){
-      try{
-        const options=customOptions(n.dataset.mode);
-        if(options.config){
-          const config=E.safeConfig(n.dataset.actor,options.config);
-          if(Object.keys(options.config).some(k=>!Object.hasOwn(config,k)))throw new Error('調整項目を確認してください。利用可能：initial、life、success、failure、transitions。');
-          options.config=config;
-        }
-        start(n.dataset.actor,n.dataset.mode,options);
-      }
-      catch(err){const panel=app.querySelector('.dev-panel');panel?.querySelector('.message')?.remove();panel?.append(el('p','message',err.message))}
-      return;
-    }
-    if(action==='series'){series={mode:n.dataset.mode,index:0,results:[]};seriesDone=false;start(sequence[0],series.mode,{},true);return}
+    if(action==='start'){devTest=false;start(n.dataset.actor,n.dataset.mode);return}
+    if(action==='series'){devTest=false;series={mode:n.dataset.mode,index:0,results:[],retries:0};seriesDone=false;start(sequence[0],series.mode,{},true);return}
     if(!st)return;
     if(action==='home'||action==='resume'){showLanding=action==='home';save();render(false,showLanding?'resume':beatContext()?'advance':'');return}
     if(action==='skip'&&st.actor==='niina'&&intro){st=E.withdraw(st);practiced=true;showLanding=true;intro=false;closing=false;selected=null;save();render();return}
     if(action==='series-next'&&series&&st.phase==='ended'){
       if(series.index+1===sequence.length){seriesDone=true;save();render(false,'series');return}
-      const result=summaryRow();series={...series,index:series.index+1,results:[...series.results,result]};start(sequence[series.index],series.mode,{},true);return;
+      const result=summaryRow();series={...series,index:series.index+1,results:[...series.results,result],retries:0};start(sequence[series.index],series.mode,{},true);return;
     }
-    if(action==='retry'||action==='shuffle'){start(st.scenario,action==='retry'?st.mode:'random',{...(action==='retry'?{order:st.order,seed:st.seed}:{}),config:st.config});return}
-    if(action==='analyze'&&developer){
+    if((action==='retry'||action==='shuffle')&&st.phase==='ended'&&!beatContext()){
+      if(series)series={...series,retries:series.retries+1};
+      start(st.scenario,action==='retry'?st.mode:'random',{...(action==='retry'?{order:st.order,seed:st.seed,shuffleSeed:st.shuffleSeed}:{}),config:st.config},!!series);
+      return;
+    }
+    if(action==='analyze'&&devTest){
       const result=E.analyze?.(st),node=app.querySelector('.analysis-result');
-      node.textContent=result===undefined?'検証 API が利用できません。':result.possible?'攻略可能。最短 '+result.minCards+'札：'+result.route.map(id=>E.cards[id]?.label??'核心を尋ねる').join(' → '):'この状態・配札では到達不可。';return;
+      node.textContent=result===undefined?'検証 API が利用できません。':result.possible?'攻略可能。最短 '+result.minCards+'札：'+result.route.map(id=>E.cards[id]?.label??(id==='shuffle'?'シャッフル':'核心を尋ねる')).join(' → '):'この状態・配札では到達不可。';return;
     }
     if(action==='advance'||action==='skip-reaction'){advance(action==='skip-reaction');return}
     if(beatContext()||st.phase!=='ready')return;
+    if(action==='redraw'&&E.canShuffle(st)){
+      const next=E.shuffle(st);if(!next||next===st)return;
+      st=next;selected=null;notice='手札を入れ替えました。';save();render(false,st.actionsLeft?'card':'ask');
+      announce(notice+' 残りのシャッフル '+st.shufflesLeft+'回。');return;
+    }
     if(action==='card'){
-      const id=n.dataset.card;if(!st.hand.includes(id))return;
+      const id=n.dataset.card;if(!E.canPlay(st,id))return;
       selected=id;save();render();app.querySelector('[data-card="'+id+'"]').focus({preventScroll:true});
       announce('「'+E.cards[id].label+'」を選択。まだ札は使っていません。');
     }
