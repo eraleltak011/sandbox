@@ -20,7 +20,8 @@ function preloadPortraits(base='') {
 
 let stopReveal=null;
 let instantText=false;
-try { instantText=localStorage.getItem('satsutsuki:instant-text')==='on'; } catch {}
+const readerKey=(typeof document!=='undefined'?document.documentElement?.dataset?.readerKey:null)||'satsutsuki:instant-text';
+try { instantText=localStorage.getItem(readerKey)==='on'; } catch {}
 
 function finishReveal() {
   if(!stopReveal)return false;
@@ -33,7 +34,7 @@ function toggleInstant(button) {
   instantText=!instantText;
   finishReveal();
   button.setAttribute('aria-pressed',String(instantText));
-  try { localStorage.setItem('satsutsuki:instant-text',instantText?'on':'off'); } catch {}
+  try { localStorage.setItem(readerKey,instantText?'on':'off'); } catch {}
 }
 
 const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja'):null;
