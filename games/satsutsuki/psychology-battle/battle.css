@@ -17,7 +17,7 @@ button:hover:not(:disabled){border-color:var(--gold);background:#41372a}button:d
 .dialogue{width:100%;background:#17181ce6;border-top:1px solid #83735b;padding:.34rem .6rem .45rem;min-width:0}.speech-box p{margin:.12rem 0 0;min-height:1.5em;max-height:5.2em;overflow:auto;overflow-wrap:anywhere;font-size:1rem;line-height:1.42}.speaker{color:var(--gold);font-size:.84rem;font-weight:750}.unread-dialogue{visibility:hidden}.focus .dialogue{border-color:#d3b484;background:#271e16ec}
 .psych-panel{padding:.42rem .58rem;display:grid;gap:.22rem;grid-template-columns:1fr;align-content:start}.psych-heading{display:flex;justify-content:space-between;align-items:center;gap:.38rem;flex-wrap:wrap}.psych-heading h2,.console h2{font-size:1rem;margin:0}.count{font-size:.8rem;color:var(--gold);padding:.12rem .35rem;border:1px solid #8a7352;border-radius:.3rem}.goal-text,.axes,.config-note,.guidance,.resource{margin:0;color:var(--muted);font-size:.83rem}
 .console{padding:.46rem .55rem;display:grid;align-content:start;gap:.32rem}.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.29rem}.tile{padding:.25rem .24rem;min-height:64px;display:grid;justify-items:center;align-content:center;text-align:center;background:linear-gradient(137deg,#4a3927,#2d2720 60%);border:1px solid #b39362}.tile[aria-pressed=true]{border-color:#ffdc9b;background:#54412b;box-shadow:inset 0 0 0 1px #fccf8a}.tile strong{font-size:.91rem}.sigil{font-size:1rem;color:var(--gold);font-weight:750;line-height:1}.tile span:last-child{font-size:.73rem;color:#f4dfb9;white-space:nowrap}
-.actions{display:flex;gap:.35rem}.actions button{flex:1;min-width:0}.impact{display:flex;align-items:center;justify-content:space-between;gap:.35rem;flex-wrap:wrap}.preview{margin:0;min-height:1.2em;font-size:.84rem;color:#ffe4b2}.preview.cutoff{color:var(--warning);font-weight:750}.preview.gain{color:#cfebc6;font-weight:750}.message{color:var(--warning);font-size:.88rem;margin:0}
+.actions{display:flex;gap:.35rem}.actions button{flex:1;min-width:0}.impact{display:flex;align-items:center;justify-content:space-between;gap:.35rem;flex-wrap:wrap}.preview{margin:0;min-height:1.2em;font-size:.84rem;color:#ffe4b2}.message{color:var(--warning);font-size:.88rem;margin:0}
 details{border:1px solid #544b40;background:#211e1b;border-radius:.4rem;padding:.26rem .45rem;color:var(--muted);font-size:.84rem}summary{cursor:pointer;min-height:2rem;display:list-item;align-content:center;touch-action:manipulation}details h3{font-size:1rem;margin:.25rem 0}.history{padding-left:1.35rem;margin:.2rem 0}.history li{margin:.15rem 0}.truth-list{padding-left:1.37rem;margin:.25rem 0}.result-title{color:var(--gold);font-size:1.25rem;margin:0}.result-copy{color:var(--muted);font-size:.9rem;margin:0}.rules{padding:.25rem 0}.rules p{margin:.22rem 0}
 @media(max-width:460px) and (orientation:portrait){.choice-row{grid-template-columns:42px 1fr auto}.choice-buttons{flex-direction:column}.choice-buttons button{min-height:39px}.landscape-rules{display:none}}
 @media(min-width:680px){.game{grid-template-columns:minmax(0,1.16fr) minmax(0,.95fr)}.stage{grid-column:1;grid-row:1 / 3;min-height:420px}.psych-panel,.console{grid-column:2}}
@@ -73,20 +73,12 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
 .gauge-heading{display:flex;align-items:baseline;gap:.36rem;line-height:1.14;font-size:.82rem}
 .gauge-heading strong:first-child{margin-right:auto}
 .gauge-value{color:#fff0d4;font-weight:760;font-variant-numeric:tabular-nums}
-.gauge-forecast{color:#ffdf9c;font-variant-numeric:tabular-nums;white-space:nowrap}
-.gauge-forecast.over{color:#ffc0ad}
 .gauge-rail{
   height:.43rem;border-radius:100vw;background:#3b3731;margin-top:.3rem;position:relative;
   box-shadow:inset 0 0 0 1px #696156;
 }
 .gauge-fill{display:block;height:100%;width:var(--value);border-radius:inherit;background:var(--meter)}
 .gauge-fill.changed{animation:gauge-change .32s ease-out both}
-.gauge-marker{
-  position:absolute;width:3px;height:calc(100% + 6px);background:#ffe4a4;
-  left:clamp(0px,var(--destination),calc(100% - 3px));top:-3px;border-radius:2px;
-  box-shadow:0 0 0 1px #201810;
-}
-.gauge-marker.over{background:#ffad99}
 @keyframes gauge-change{from{width:var(--previous)}}
 .goal-text{font-size:.76rem;color:#e6d3b1}
 .preview{min-height:1.3em}
@@ -116,3 +108,21 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
   .stage .speech-box p{max-height:3.1em}
   .console{min-height:0;overflow:auto;scrollbar-width:thin}
 }
+
+/* Cut-in art sits above the ordinary scene only once it has decoded.
+   The underlying image remains a useful fallback for each unavailable asset. */
+.stage[data-cut-ready]{
+  background-image:var(--cut-backdrop),var(--landscape);background-position:center 45%;
+}
+.stage[data-cut-ready]::after{
+  background:linear-gradient(0deg,#100f14d9 1%,#15131a32 42%,#16131a00 75%);
+}
+.stage[data-cut] .cut-portrait{left:-3%;width:58%;height:108%;bottom:-17px}
+.stage[data-cut] .cut-portrait.partner{left:auto;right:-2%;width:60%;height:111%}
+.stage[data-cut] .scene-label{border-color:#c3a77c;background:#21191beb;color:#ffebc8}
+@media(orientation:landscape) and (max-height:520px){
+  .stage[data-cut] .cut-portrait{left:-14%;width:72%;height:103%;bottom:-16px}
+  .stage[data-cut] .cut-portrait.partner{left:auto;right:-10%;width:76%}
+}
+/* Compact button sizing must not unhide the text duplicated by the cue. */
+.console .actions button.advance-surface{font-size:0}
