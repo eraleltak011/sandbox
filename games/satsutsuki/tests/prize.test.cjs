@@ -559,3 +559,44 @@ test('the four approved optional inspections can be explored without altering ev
  a.ok(!scenes.includes('solveSuzuRecall')&&!scenes.includes('solveWataruRecall'));
  a.equal(story.scenes.plazaPrizeList[0].prop,'prizeList');
 });
+
+test('on v5 saves the new edit restarts only the affected scene without replaying log or progress',()=>{
+  const begin=reduce(steps(start(),'travel:stock'),'inspect:gloves');
+  const log=[...begin.backlog,{who:'shima',text:'保存済みの台詞。'}];
+  const revised=snap({...begin,scriptRevision:5,scene:'stockGloves',line:1,backlog:log});
+  a.equal(revised.scene,'stockGloves');a.equal(revised.line,0);
+  for(const key of ['files','flags','history','spent','hand'])a.deepEqual(revised[key],begin[key]);
+  a.deepEqual(revised.backlog,log);
+  const same=snap({...begin,scriptRevision:5,scene:'solveOpen',line:5,backlog:log});
+  a.equal(same.line,5);a.deepEqual(same.backlog,log);
+  a.deepEqual(snap(reduce(revised,'advance')).backlog.slice(0,log.length),log);
+});
+
+test('first or repeat practice reaches the shared choice, and opting out or stopping leaves the real hand unchanged',()=>{
+  let st=reduce(drain(fresh()),'talk:cards');
+  a.match(story.scenes.cardsBrief.at(-1).text,/私で少し練習/);
+  while(st.scene==='cardsBrief')st=reduce(st,'advance');
+  a.equal(st.scene,'cardsPrompt');
+  a.match(story.scenes.cardsPrompt.at(-1).text,/今の二つ/);
+  const offer=drain(st);
+  const declined=reduce(offer,'practice:decline');
+  a.equal(declined.offerPractice,false);
+  const again=reduce(declined,'talk:cards');
+  a.equal(again.scene,'cardsAgain');
+  st=steps(again,'practice:start','practice:soothe','practice:exit');
+  a.equal(st.practice,null);
+  a.deepEqual(st.hand,fresh().hand);a.deepEqual(st.spent,[]);
+  a.ok(st.flags.includes('cardsExplained'));
+});
+
+test('both winner routes include the courier taking responsibility without identifying the person who pulled the ribbon',()=>{
+  const trusted=story.scenes.solveGenPayoff;
+  const apology=trusted.findIndex(b=>b.who==='wataru'&&b.text.includes('報告しなかった'));
+  a.ok(apology>0);
+  const {propAt}=require('../prize/props');
+  a.equal(propAt(trusted,apology),'kettleDamaged');
+  a.equal(propAt(trusted,trusted.length-1),null);
+  a.match(story.scenes.solveWinnerResolved[0].text,/航も、報告が遅れたことを自分の言葉で謝っていた/);
+  for(const beats of [trusted,story.scenes.solveWinnerResolved])a.ok(beats.every(b=>!b.text.includes('すず')));
+  a.equal(propAt(story.scenes.plazaPrizeList,0),'prizeList');
+});
