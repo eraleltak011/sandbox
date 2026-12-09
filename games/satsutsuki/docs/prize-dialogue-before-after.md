@@ -1,7 +1,7 @@
 # 「消えた一等賞」台詞・演出の変更前／変更後
 
 **開発用・事件の結末を含みます。初回プレイ前は閲覧非推奨。**
-対象は新しい第一話の `prize/story.js` と `prize/state.js`。従来の喫茶「夜灯」編は変更していません。比較元は改稿前の新第一話の同シーン。旧版から引き継いだやり取りの出典は `trial/script.js` 内の `ticketRight` と `street` です。
+対象は新しい第一話の `prize/story.js` と `prize/state.js`。従来の喫茶「夜灯」編は変更していません。比較元は改稿前の新第一話の同シーン。旧版から引き継いだやり取りの出典は [旧版の台本（Git履歴）](https://github.com/eraleltak011/sandbox/blob/144804628f4c9f369cd10c2b71fcef3b28c0f780/games/satsutsuki/trial/script.js) 内の `ticketRight` と `street` です。
 
 ## 冒頭・福引券
 - **前**：事務所の前に列ができている地の文から開始。折れていない方では、ニイナが帳面で伸ばしたと告白。

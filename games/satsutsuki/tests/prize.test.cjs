@@ -92,7 +92,7 @@ test('same card has a different character reaction, hand spans locations, and ch
   a.ok(endings[0].includes('endingClose'));a.ok(endings[1].includes('endingSuzu'));
 });
 test('new case save does not touch the archived case and all authored marks match the rendered lines',()=>{
-  a.notEqual(saveKey,require('../exploration/state').saveKey);
+  a.equal(saveKey,'satsutsuki:missing-prize:v1');
   for(const beats of Object.values(story.scenes))for(const beat of beats){
     a.ok(story.people[beat.who]);
     for(const mark of Object.values(beat.marks??{}).flat())a.ok(beat.text.includes(mark));
