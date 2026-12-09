@@ -20,7 +20,8 @@ function preloadPortraits(base='') {
 
 let stopReveal=null;
 let instantText=false;
-try { instantText=localStorage.getItem('satsutsuki:instant-text')==='on'; } catch {}
+const readerKey=(typeof document!=='undefined'?document.documentElement?.dataset?.readerKey:null)||'satsutsuki:instant-text';
+try { instantText=localStorage.getItem(readerKey)==='on'; } catch {}
 
 function finishReveal() {
   if(!stopReveal)return false;
@@ -33,7 +34,7 @@ function toggleInstant(button) {
   instantText=!instantText;
   finishReveal();
   button.setAttribute('aria-pressed',String(instantText));
-  try { localStorage.setItem('satsutsuki:instant-text',instantText?'on':'off'); } catch {}
+  try { localStorage.setItem(readerKey,instantText?'on':'off'); } catch {}
 }
 
 const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja'):null;
@@ -41,7 +42,7 @@ const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja'):null
 // Match authored literal phrases only; never parse dialogue as markup.
 function dialogueMarkRuns(text,marks){
   const hits=[];
-  for(const tone of ['clue','guide']){
+  for(const tone of ['clue','investigation','guide']){
     for(const phrase of marks?.[tone]??[]){
       if(typeof phrase!=='string'||!phrase.length)continue;
       const at=text.indexOf(phrase);
@@ -87,12 +88,12 @@ function markedDialogueReveal(paragraph,text,marks){
   };
 }
 
-function revealLine(reader,marks) {
+function revealLine(reader,marks,overrideInstant) {
   if(!reader)return;
   const paragraph=reader.querySelector('.speech-box p');
   const fullText=paragraph.textContent;
   const renderMarked=markedDialogueReveal(paragraph,fullText,marks);
-  if(instantText || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+  if((overrideInstant??instantText) || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
     renderMarked?.(fullText.length);
     return;
   }
@@ -137,3 +138,5 @@ function revealLine(reader,marks) {
   };
   tick(due);
 }
+
+if(typeof module!=='undefined')module.exports={dialogueMarkRuns};

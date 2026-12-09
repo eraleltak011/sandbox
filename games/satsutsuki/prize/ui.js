@@ -1,16 +1,21 @@
 'use strict';
 (()=>{
-  const story=prizeStory, model=prizeState, $=s=>document.querySelector(s);
-  const nextButton=$('.advance-surface'), cutButton=$('[data-act="confirm"]'), backButton=$('[data-act="back"]');
+  const model=prizeIntegratedState, story=model.story, $=s=>document.querySelector(s);
+  const nextButton=$('.advance-surface'), backButton=$('[data-act="back"]');
+  const intelToast=$('#intel-toast'), battleDialog=$('#psychology-dialog'), battleHost=$('#psychology-host');
   const solveButton=$('[data-act="deduce:submit"]');
   const panel=$('#menu-panel'), speech=$('#line'), modes=$('#modes'), body=$('.body-panel');
-  const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
+  const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog');
   const settings=$('.tools details'), settingsToggle=settings.querySelector('summary');
-  const records=['stock','journal','people','log'];
-  const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
-  let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
-  let cutting=false, pendingCardScroll=0;
-  const unreadEvidence=new Set(), unreadKey=model.saveKey+':journal-unread';
+  const records=['journal','people','log'];
+  let st=model.fresh(), menu='', record='', notice='', propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
+  let mountedBattle=null, mountedQuestion=null;
+  let journalTab='files', logImportant=false, toastTimer=0;
+  let queuedEvents=[], shownEvents=[], badges={};
+  const intel=()=>model.intel(st);
+  const tabs={files:'証拠',notes:'着眼点',questions:'聞き込み状況'};
+  const activeQuestion=()=>model.questions.find(q=>q.id===st.psychology.active?.question);
+  const casePeople=model.briefing?.people??Object.fromEntries(model.questions.map(q=>[q.actor,story.people[q.actor]]));
   const reducedMotion=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const saveConflict=$('#save-conflict'), saveWarning=$('#save-warning');
   let savedSnapshot=null;
@@ -18,25 +23,24 @@
     const message=failed?'このブラウザでは進行を保存できません。画面を閉じると未保存の進行は失われます。':'';
     if(saveWarning.textContent!==message)saveWarning.textContent=message;
     saveWarning.hidden=!failed;
+    const battleWarning=$('#psychology-save-warning');
+    battleWarning.textContent=message;battleWarning.hidden=!failed;
   }
-  try{savedSnapshot=localStorage.getItem(model.saveKey);}
-  catch{showSaveWarning(true);}
-  try{st=model.clean(JSON.parse(savedSnapshot));}catch{}
   try{
-    const unread=JSON.parse(sessionStorage.getItem(unreadKey));
-    if(Array.isArray(unread))for(const k of unread)if(st.files.includes(k))unreadEvidence.add(k);
-  }catch{}
-  function keepUnread(){
-    try{
-      if(unreadEvidence.size)sessionStorage.setItem(unreadKey,JSON.stringify([...unreadEvidence]));
-      else sessionStorage.removeItem(unreadKey);
-    }catch{}
+    savedSnapshot=localStorage.getItem(model.saveKey);
+    const hasPrevious=!savedSnapshot&&['satsutsuki:missing-prize:v1','satsutsuki:missing-prize:card-system-v2:v1'].some(key=>localStorage.getItem(key)!==null);
+    $('#legacy-save-notice').hidden=!hasPrevious;
   }
-  function clearUnread(){unreadEvidence.clear();keepUnread();}
+  catch{showSaveWarning(true);}
+  let legacyUnread;
+  try{legacyUnread=JSON.parse(sessionStorage.getItem(model.saveKey+':journal-unread'));}catch{}
+  try{st=model.clean(JSON.parse(savedSnapshot),legacyUnread);}catch{}
   function hasNewerSave(){
     let changed=false;
     try{changed=localStorage.getItem(model.saveKey)!==savedSnapshot;}catch{}
     saveConflict.hidden=!changed;
+    $('#psychology-save-conflict').hidden=!changed;
+    battleHost.inert=changed;
     return changed;
   }
   window.addEventListener('storage',event=>{
@@ -55,8 +59,88 @@
     try{
       localStorage.setItem(model.saveKey,snapshot);
       savedSnapshot=snapshot;
-      showSaveWarning(false);
-    }catch{showSaveWarning(true);}
+      showSaveWarning(false);return true;
+    }catch{showSaveWarning(true);return false;}
+  }
+  function queueIntel(events){
+    for(const event of events){
+      const match=queuedEvents.find(v=>v.kind===event.kind&&v.title===event.title);
+      if(match)match.lines=[...new Set([...match.lines,...event.lines])];
+      else queuedEvents.push({...event,lines:[...event.lines]});
+    }
+    showIntel();
+  }
+  function updateToast(){
+    const compact=window.matchMedia?.('(max-height: 380px) and (orientation: landscape)').matches;
+    const first=shownEvents[0];
+    const title=shownEvents.map(x=>x.title).filter(Boolean).join(' ／ ');
+    if(first)intelToast.dataset.kind=first.kind;
+    intelToast.replaceChildren();
+    if(!first)return;
+    intelToast.append(el('strong',title));
+    const lines=shownEvents.flatMap(x=>x.lines);
+    if(lines.length)intelToast.append(el('span',compact&&lines.length>1?lines[0]+' ほか'+(lines.length-1)+'件':lines.join(' ／ ')));
+  }
+  function showIntel(){
+    if(!shownEvents.length&&!queuedEvents.length)return;
+    const blocked=arriving||battleDialog.open||st.puzzle||record||propDialog.open||!stageProp.hidden;
+    if(blocked){
+      if(shownEvents.length){
+        // A displayed notice is already delivered; dismiss it instead of repeating it.
+        shownEvents=[];
+        clearTimeout(toastTimer);
+        updateToast();
+      }
+      return;
+    }
+    if(shownEvents.length)return;
+    // A fast reader can already have reached a queued destination before the notice is visible.
+    const here=story.locations[st.location].label+'：';
+    queuedEvents=queuedEvents.flatMap(event=>{
+      const lines=event.kind==='destinations'?event.lines.filter(text=>!text.startsWith(here)):event.lines;
+      return lines.length?[{...event,lines}]:[];
+    });
+    shownEvents=queuedEvents.splice(0,1);
+    updateToast();
+    if(!shownEvents.length)return;
+    const entries=shownEvents[0].lines.length;
+    toastTimer=setTimeout(()=>{
+      shownEvents=[];
+      updateToast();
+      showIntel();
+    },Math.min(4200,2100+entries*450));
+  }
+  function clearIntelEvents(){
+    clearTimeout(toastTimer);
+    queuedEvents=[];shownEvents=[];updateToast();
+  }
+  function oldUnread(kind){
+    const ids=intel().unread[kind]??[];
+    return new Set([...(badges[kind]??[]),...ids]);
+  }
+  function badge(label,id){
+    const b=$('[data-menu="'+id+'"]'), count=id==='journal'?
+      intel().unread.files.length+intel().unread.notes.length+intel().unread.questions.length:intel().unread[id==='interview'?'questions':id==='move'?'destinations':id].length;
+    b.dataset.unread=String(count>0);
+    b.setAttribute('aria-label',label+(count?'、新着 '+count+'件':''));
+  }
+  function acknowledge(kind,ids){
+    const current=intel().unread[kind]??[];
+    const matching=ids===undefined?current:current.filter(id=>ids.includes(id));
+    if(!matching.length)return;
+    badges[kind]=new Set(matching);
+    if(hasNewerSave())return;
+    const after=model.readIntel(st,kind,matching);
+    if(after&&after!==st){st=after;save();}
+  }
+  function annotateText(node,beat){
+    if(typeof dialogueMarkRuns!=='function'){node.textContent=beat.text;return;}
+    for(const run of dialogueMarkRuns(beat.text,beat.marks)){
+      node.append(run.tone?el('strong',run.text,'dialogue-mark dialogue-mark-'+run.tone):document.createTextNode(run.text));
+    }
+  }
+  function scopedQuestions(id){
+    return intel().questions.filter(q=>q.location===id);
   }
   function pick(id,label,note='',done=false,disabled=false,doneLabel='確認済み'){
     const n=el('button');
@@ -72,14 +156,6 @@
     if(close)bar.append(pick('back','閉じる'));
     panel.append(bar);
     if(help)panel.append(el('p',help,'help'));
-  }
-  function card(key,id,spent=false){
-    const n=el(id?'button':'div','','card-tile'+(spent?' spent':''));
-    if(id){n.type='button';n.dataset.act='pick:'+id;n.setAttribute('aria-pressed',String(id===pending));}
-    const mark=el('span',icons[key]??'◇','sigil');mark.setAttribute('aria-hidden','true');
-    n.append(mark,el('strong',story.cards[key][0]));
-    if(spent)n.append(el('small','使用済み'));
-    return n;
   }
   const portraitSrc=(id,pose='neutral')=>{
     const featured={niina:{queueSign:'cast/niina/queue-sign.webp'},shima:{checkWatch:'cast/shima/check-watch.webp'}}[id]?.[pose];
@@ -112,18 +188,6 @@
     inset.dataset.actor=id;
     replacePortraitImage(inset.querySelector('img'),portraitSrc(id));
     inset.querySelector('.cast-name').textContent=name(id);
-  }
-  function clearCut(){window.clearTimeout(cutTimer);cutFx.hidden=true;}
-  function showCut(id){
-    const key=id.split(':')[1];
-    if(!story.cards[key])return;
-    $('.cut-sigil').textContent=icons[key]??'◇';$('.cut-name').textContent=story.cards[key][0];
-    $('.cut-tag').textContent=id.startsWith('practice:')?'練習札':'札を切った';
-    void cutFx.offsetWidth;cutFx.hidden=false;
-    cutting=true;
-    cutTimer=window.setTimeout(()=>{
-      clearCut();cutting=false;render();focusContent();
-    },440);
   }
   let backdropKey='';
   function setBackdrop(background,phone){
@@ -161,59 +225,26 @@
     const img=el('img');img.id='prop-large';img.alt=obj.title;
     $('#prop-large').replaceWith(img);img.src='../assets/'+obj.src;
     $('#prop-description').textContent=obj.description;
-    propDialog.showModal();
+    propDialog.showModal();showIntel();
   }
   propDialog.addEventListener('close',()=>{
     if(propFocus?.isConnected&&!propFocus.hidden)propFocus.focus({preventScroll:true});
-    propFocus=null;
+    propFocus=null;showIntel();
   });
-  const currentCard=()=>pending&&model.actions(st,st.practice?'practice':'interview')
-    .find(x=>x.id===pending&&!x.disabled);
-  function cardTarget(){return name(st.practice?'niina':story.locations[st.location].actor);}
-  function renderCardConfirm(choice){
-    const key=choice.id.split(':')[1];
-    const preview=el('section','','card-confirm');
-    preview.id='card-confirm';
-    const sigil=el('span',icons[key]??'◇','confirm-sigil');
-    sigil.setAttribute('aria-hidden','true');
-    const copy=el('div','','confirm-copy');
-    const h=el('h2',choice.label);
-    h.tabIndex=-1;
-    const count=st.practice?st.practice.hand.length:st.hand.length;
-    const price=el('small','','card-price');
-    price.append(el('strong',(st.practice?'練習札':'本番の手札')+' '+count+'枚 → '+(count-1)+'枚'),
-      el('span',st.practice?'練習札のみ1枚消費 ／ 本番 '+st.hand.length+'枚のまま':'この札を1枚消費'));
-    copy.append(el('small',(st.practice?'練習札':'呪いの札')+' ／ 相手：'+cardTarget()),
-      h,el('p',choice.note),price);
-    preview.append(sigil,copy);
-    panel.append(preview);
-  }
   function list(menuName){
     const options=model.actions(st,menuName);
-    const cards=options.filter(x=>x.id.startsWith('play:')||/^practice:(joke|soothe|cry|boast|apologize)$/.test(x.id));
     if(menuName==='interview'){
-      const standard=el('section','','interview-group');
-      standard.append(el('h3','普通に尋ねる'),el('p','札を使わず事件のことを聞けます。','help'));
-      for(const x of options.filter(x=>!cards.includes(x))){
-        standard.append(pick(x.id,x.label,x.note,x.done,x.disabled));
+      if(!options.length)panel.append(el('p','今は尋ねられる話題がありません。','help'));
+      for(const x of options.filter(x=>x.id.startsWith('ask:'))){
+        const row=pick(x.id,x.label,x.note,x.done,x.disabled,'聞き込み済み');
+        if(!x.done&&oldUnread('questions').has(x.id.slice(4)))row.append(el('small','新着','new-intel'));
+        if(!x.done&&model.questions.find(q=>q.id===x.id.slice(4))?.scenario)row.append(el('small','心理バトル','battle-topic'));
+        panel.append(row);
       }
-      if(standard.children.length===2)standard.append(el('p','今は尋ねられる話題がありません。','help'));
-      const cursed=el('section','','interview-group cursed-group');
-      cursed.append(el('h3','呪いの札を使う'),el('p',cards.length?'手札 '+st.hand.length+'枚。使わない札は次の相手にも持ち越せます。':'手札 0枚。札がなくても、普通に尋ねられます。','help'));
-      if(cards.length){
-        const tray=el('div','','hand-grid');
-        for(const x of cards)tray.append(card(x.id.split(':')[1],x.id));
-        cursed.append(tray);
-      }
-      panel.append(standard,cursed);
+      panel.append(pick('review:questions','全員の聞き込み状況','ほかの場所にいる人への質問を確認する。'));
       return options.length;
     }
-    if(cards.length){
-      const tray=el('div','','hand-grid');
-      for(const x of cards)tray.append(card(x.id.split(':')[1],x.id));
-      panel.append(tray);
-    }
-    for(const x of options.filter(x=>!cards.includes(x)&&(menuName!=='practice'||x.id!=='practice:exit'))){
+    for(const x of options){
       const n=pick(x.id,x.label,x.note,x.done,x.disabled,menuName==='talk'?'会話済み':undefined);
       if(x.id==='ticket:left'||x.id==='ticket:right'){
         const icon=el('img');icon.alt='';icon.src='../assets/'+prizeProps[x.id==='ticket:left'?'ticketFolded':'ticketStraight'].src;
@@ -224,6 +255,14 @@
         const thumb=el('img','','place-thumb');
         thumb.alt='';thumb.loading='lazy';thumb.src='../assets/'+loc.bg;
         const copy=el('span','','place-copy');copy.append(...n.children);
+        const destId=x.id.slice(7), dest=intel().destinations.find(p=>p.id===destId);
+        const ready=scopedQuestions(destId).filter(q=>!q.done);
+        const unseen=oldUnread('questions');
+        if(ready.length){
+          const count=ready.filter(q=>unseen.has(q.id)).length;
+          copy.append(el('small',name(loc.actor)+' ｜ 聞ける質問 '+ready.length+'件'+(count?'（新着 '+count+'件）':'')));
+        }else if(loc.actor&&dest)copy.append(el('small',name(loc.actor)+' ｜ '+dest.purpose));
+        if(dest&&oldUnread('destinations').has(destId))copy.append(el('small','新しい行き先','new-intel'));
         n.classList.add('travel-choice');n.append(thumb,copy);
       }
       panel.append(n);
@@ -231,60 +270,117 @@
     if(!options.length)panel.append(el('p','今はこの場所で選べるものがありません。','help'));
     return options.length;
   }
+  function renderNotebook(){
+    heading('捜査手帳');
+    const nav=el('nav','','prep-steps intel-tabs');nav.setAttribute('aria-label','捜査手帳の分類');
+    for(const [id,label] of Object.entries(tabs)){
+      const tab=pick('journal:'+id,label);
+      tab.dataset.journalTab=id;tab.setAttribute('aria-current',journalTab===id?'true':'false');
+      tab.dataset.unread=String(intel().unread[id].length>0);
+      nav.append(tab);
+    }
+    panel.append(nav);
+    if(journalTab==='notes'){
+      const notes=intel().notes;
+      if(!notes.length)panel.append(el('p','志摩が整理したことをここで読み返せます。','help'));
+      for(const note of notes){
+        const row=el('article','','record-entry focus-entry');
+        row.append(el('strong',note.title),el('p',note.text));
+        if(oldUnread('notes').has(note.id))row.append(el('small','新着','new-intel'));
+        panel.append(row);
+      }
+      return;
+    }
+    if(journalTab==='questions'){
+      const qs=intel().questions;
+      if(st.opening){panel.append(el('p','捜査を始めると、聞ける質問を確認できます。','help'));return;}
+      panel.append(el('p','聞き込み済み '+Object.keys(st.psychology.completed).length+' / '+model.questions.length+' 件','help'));
+      for(const actor of Object.keys(casePeople)){
+        const location=Object.keys(story.locations).find(key=>story.locations[key].actor===actor);
+        const qGroup=qs.filter(q=>q.actor===actor), row=el('article','','record-entry question-status');
+        row.append(el('strong',name(actor)),el('small',story.locations[location].label));
+        for(const q of qGroup){
+          const info=el('p');
+          info.append(el('small',q.done?'完了':oldUnread('questions').has(q.id)?'新着':'質問可能',q.done?'done':oldUnread('questions').has(q.id)?'new-intel':''),document.createTextNode(q.label));
+          row.append(info);
+        }
+        if(model.questions.filter(q=>q.actor===actor).length>qGroup.length)row.append(el('p','未発見の話題あり','help'));
+        if(model.actions(st,'move').some(o=>o.id==='travel:'+location&&!o.disabled))row.append(pick('travel:'+location,story.locations[location].label+'へ移動'));
+        panel.append(row);
+      }
+      return;
+    }
+    if(!st.files.length)panel.append(el('p','まだ手帳に登録したものはありません。','help'));
+    for(const id of st.files){
+      const data=story.files[id];if(!data)continue;
+      const row=el('article','','record-entry');
+      row.append(el('strong',data.title),el('p',data.body));
+      if(oldUnread('files').has(id))row.append(el('small','新着','new-intel'));
+      if(prizeProps[data.prop]){
+        const btn=pick('zoom:'+data.prop,'画像を拡大');
+        btn.classList.add('journal-zoom');btn.setAttribute('aria-haspopup','dialog');row.append(btn);
+      }
+      panel.append(row);
+    }
+  }
   function renderRecords(){
     if(record==='log'){
       heading('会話ログ',st.backlog.length?'最近読み進めた台詞と地の文です。':'読み進めた台詞と地の文がここに残ります。');
       if(st.backlog.length>=600)panel.append(el('p','過去の記録は直近600件までです。','help'));
+      const filter=pick('log:filter',logImportant?'すべての会話を表示':'重要な情報だけ表示');
+      filter.setAttribute('aria-pressed',String(logImportant));panel.append(filter);
       const list=el('ol','','conversation-log');
+      let lastSection='';
       const append=(beat,current=false)=>{
+        if(logImportant&&!beat.focus&&!beat.evidence&&!Object.values(beat.marks??{}).some(array=>array?.length))return;
         const item=el('li','','log-entry'+(current?' current-log-line':''));
-        item.append(el('strong',(current?'現在 ｜ ':'')+name(beat.who)),el('p',beat.text));
+        const section=beat.location?[beat.location,beat.question??'',beat.scene??''].join(':'):'';
+        if(section&&section!==lastSection){
+          const topic=model.questions.find(q=>q.id===beat.question)?.label;
+          item.append(el('div',story.locations[beat.location]?.label+(topic?' ｜ '+topic:''),'log-scene'));
+        }
+        lastSection=section;
+        const copy=el('p');annotateText(copy,beat);
+        item.append(el('strong',(current?'現在 ｜ ':'')+name(beat.who)),copy);
+        if(beat.focus)item.append(el('small','着眼点','new-intel'));
+        if(beat.evidence)item.append(el('small','捜査手帳を更新','new-intel'));
         list.append(item);
       };
       for(const beat of st.backlog)append(beat);
       const active=story.scenes[st.scene]?.[st.line];
-      if(active)append(active,true);
+      if(active)append({...active,location:st.location,scene:st.scene,question:activeQuestion()?.id??st.psychology.topic},true);
       if(list.children.length)panel.append(list);
+      else if(logImportant)panel.append(el('p','重要箇所として記録された台詞はまだありません。','help'));
       return;
     }
-    if(record==='journal'){
-      heading('捜査手帳',st.files.length?st.files.length+'件の記録':'まだ手帳に登録したものはありません。');
-      for(const id of st.files){
-        const data=story.files[id];if(!data)continue;
-        const row=el('article','','record-entry');
-        row.append(el('strong',data.title),el('p',data.body));
-        if(prizeProps[data.prop]){
-          const btn=pick('zoom:'+data.prop,'画像を拡大');
-          btn.classList.add('journal-zoom');btn.setAttribute('aria-haspopup','dialog');row.append(btn);
+    if(record==='journal'){renderNotebook();return;}
+    if(record==='people'){
+      const visiblePeople=st.opening?{}:casePeople;
+      heading('人物',st.opening?'会った人物だけを掲載。':'志摩とニイナ、事件関係者。');
+      const encountered=new Set(['shima','niina',...Object.keys(visiblePeople)]);
+      for(const id of encountered){
+        const data=story.people[id];if(!data)continue;
+        const row=el('article','','record-entry person-entry');
+        const photo=el('img');photo.src=portraitSrc(id);photo.alt='';
+        row.append(photo,el('strong',name(id)));
+        if(visiblePeople[id]){
+          const person=visiblePeople[id];
+          if(person.age&&person.role)row.append(el('small',person.age+'歳 ｜ '+person.role));
+          row.append(el('p',person.impression??data.bio));
+        }else row.append(el('p',data.bio));
+        const details=intel().people.filter(note=>note.actor===id);
+        if(details.length){
+          const notes=el('ul','','discovered-person');
+          for(const note of details){
+            const node=el('li',note.text);
+            if(oldUnread('people').has(note.id))node.append(el('small','新着','new-intel'));
+            notes.append(node);
+          }
+          row.append(notes);
         }
         panel.append(row);
       }
       return;
-    }
-    if(record==='people'){
-      heading('人物','会った人物だけを掲載。');
-      const encountered=new Set(['shima','niina',...st.visited.map(k=>story.locations[k]?.actor).filter(Boolean),...(st.seen??[])]);
-      for(const id of encountered){
-        const data=story.people[id];if(!data)continue;
-        const row=el('article','','record-entry person-entry'), photo=el('img');
-        photo.src=portraitSrc(id);photo.alt='';row.append(photo,el('strong',name(id)),el('p',data.bio));
-        panel.append(row);
-      }
-      return;
-    }
-    heading('本番の手札 '+st.hand.length+'枚','切らなかった札は、人や場所をまたいで持ち越せます。');
-    for(const [stack,spent] of [[st.hand,false],[st.spent,true]])if(stack.length){
-      if(spent)panel.append(el('p','使用済み','help'));
-      const tray=el('div','','hand-inventory');
-      for(const id of stack){
-        const row=el('div','','inventory-entry');row.append(card(id,null,spent),el('p',story.cards[id][1]));
-        tray.append(row);
-      }
-      panel.append(tray);
-    }
-    for(const x of model.actions(st,'stock')){
-      const button=pick(x.id,x.label,x.note,x.done,x.disabled);
-      button.classList.add('refill-ready');panel.append(button);
     }
   }
   function renderLocation(loc){
@@ -297,7 +393,11 @@
     if(loc.actor)row('ここにいる人',name(loc.actor));
     if(inspect.length)row('調べる',inspect.map(x=>x.label).join('、'));
     if(talk.length)row('話す',talk.some(x=>!x.done)?'まだ話していない話題 '+talk.filter(x=>!x.done).length+'件':'会話済みの話題あり');
-    if(ask.length)row('聞き込み','質問できます');
+    if(!st.opening&&loc.actor&&loc.actor!=='niina'){
+      const count=model.questions.filter(q=>q.actor===loc.actor&&Object.hasOwn(st.psychology.completed,q.id)).length;
+      if(ask.length||count)row('聞き込み',(ask.length?'聞ける質問 '+ask.length+'件':'新しい質問はありません')+
+        (count?' ／ 聞き込み済み '+count+'件':''));
+    }
     panel.append(summary);
   }
   function renderPuzzle(){
@@ -346,13 +446,8 @@
   function renderPanel(){
     panel.replaceChildren();
     if(record){renderRecords();return;}
-    const choice=currentCard();
-    if(choice){renderCardConfirm(choice);return;}
     if(st.puzzle){renderPuzzle();return;}
-    if(st.practice){
-      heading('ニイナと札の練習','練習札は本番の手札に影響しません。');list('practice');return;
-    }
-    if(st.offerPractice){heading('ニイナの札');list('offer');return;}
+    if(st.offerPractice){heading('ニイナと練習','練習の結果は、事件の聞き込みには影響しません。');list('offer');return;}
     if(st.done){
       heading('第一話　おしまい','捜査手帳や人物は、ここから見返せます。');
       const back=el('a','ゲーム一覧へ');back.href='../../../';panel.append(back);return;
@@ -365,12 +460,17 @@
     if(!menu){
       const loc=story.locations[st.location];
       heading(loc.label);renderLocation(loc);
+      if(model.actions(st,'deduce').some(x=>!x.disabled)){
+        const review=el('section','','case-brief');
+        review.append(el('h3','推理の前に'),el('p','手帳で証拠や着眼点を見直せます。'),pick('review:notes','着眼点を見直す'));
+        panel.append(review);
+      }
       list('deduce');return;
     }
     const names={inspect:'調べる',talk:'話す',interview:'聞き込み',move:'移動'};
     const loc=story.locations[st.location];
     heading(menu==='interview'?'聞き込み：'+name(loc.actor):names[menu]??'自由探索',
-      menu==='move'?'現在地：'+loc.label:'',true);
+      menu==='move'?'現在地：'+loc.label:menu==='interview'?'事件について、ここにいる人に尋ねます。':'',true);
     list(menu);
     if(!st.opening&&menu!=='move'){
       for(const x of model.actions(st,'deduce'))panel.append(pick(x.id,x.label,x.note,x.done,x.disabled));
@@ -386,7 +486,7 @@
     if(!speech.hidden)setAttr(nextButton,'aria-label',label);
   }
   function advanceReading(){
-    if(arriving||cutting||record||speech.hidden||propDialog.open)return;
+    if(arriving||battleDialog.open||record||speech.hidden||propDialog.open)return;
     if(finishReveal()){syncReadingScroll();return;}
     if(body.scrollHeight-body.clientHeight-body.scrollTop>3){
       body.scrollTop+=Math.max(32,body.clientHeight-30);
@@ -429,12 +529,82 @@
     const ro=new ResizeObserver(syncReadingScroll);
     ro.observe(body);ro.observe(speech);
   }
+  battleDialog.addEventListener('cancel',event=>event.preventDefault());
+  $('#psychology-save-conflict button').addEventListener('click',()=>location.reload());
+
+  function syncBattle(){
+    const active=st.psychology.active;
+    if(!active||active.status!=='battle'||st.scene||arriving){
+      if(mountedBattle){mountedBattle.destroy();mountedBattle=null;}
+      mountedQuestion=null;
+      if(battleDialog.open){battleDialog.close();battleHost.replaceChildren();}
+      return;
+    }
+    if(battleDialog.open&&mountedQuestion===active.question)return;
+    closeSettings();
+    if(propDialog.open)propDialog.close();
+    battleDialog.showModal(); // Browser top layer keeps chapter controls inert, even for keyboard navigation.
+    mountedQuestion=active.question;
+    $('#psychology-restart-notice').hidden=!active.restarted;
+    const sameBattle=()=>battleDialog.open&&st.psychology.active?.question===active.question;
+    try{
+      mountedBattle=window.psychBattle.mount(battleHost,{
+        scenario:active.scenario,
+        options:active.options??{},
+        resume:active.snapshot,
+        allowRetry:active.allowRetry??true,
+        instantText,
+        dialogue:prizePsychStory.dialogue(psychDialogue,{wataruHeard:active.wataruHeard}),
+        onBeat(beat){
+          if(sameBattle()&&!hasNewerSave())st=model.recordBattleBeat(st,beat);
+        },
+        onSave(snapshot){
+          if(!sameBattle()||hasNewerSave())return false;
+          const after=model.saveBattle(st,snapshot);
+          if(after&&after!==st){st=after;return save();}
+          return true;
+        },
+        onFinish(result){
+          if(!sameBattle()||hasNewerSave())return;
+          const before=st, after=model.finishBattle(st,result);
+          if(!after||after===st){
+            const warn=$('#psychology-save-warning');
+            warn.hidden=false;
+            warn.textContent='結果を確定できませんでした。再読み込みして直前の状態から再開してください。';
+            return;
+          }
+          st=after;menu='';notice='';record='';recordResume=null;
+          save();render();queueIntel(model.intelEvents(before,after));focusContent();
+        },
+      });
+    }catch(error){
+      console.error('Unable to mount psychology battle',error);
+      const retry=el('button','ページを再読み込み');
+      retry.type='button';retry.addEventListener('click',()=>location.reload());
+      const restart=el('button','この聞き込みだけやり直す');
+      restart.type='button';
+      restart.disabled=!!active.restarted||!active.snapshot;
+      restart.addEventListener('click',()=>{
+        if(hasNewerSave())return;
+        const after=model.reduce(st,'battle:restart');
+        if(after===st)return;
+        st=after;save();mountedQuestion=null;battleDialog.close();battleHost.replaceChildren();syncBattle();
+      });
+      battleHost.replaceChildren(el('p','心理バトルを開けませんでした。本編のセーブは残っています。'),restart,retry);
+      retry.focus();
+    }
+  }
   function render(){
     const loc=story.locations[st.location], lines=story.scenes[st.scene]??[], beat=lines[st.line];
-    const read=!!beat&&!record&&!arriving&&!cutting, art=$('.art');
+    const read=!!beat&&!record&&!arriving, art=$('.art');
     const blackout=beat?.backdrop==='blackout';
     const establishing=beat?.backdrop==='street';
     $('.frame').dataset.blackout=String(blackout);
+    $('.frame').toggleAttribute('data-intel-open',record==='journal');
+    const focus=read&&!!beat.focus&&!st.investigation.notes.includes(beat.focus);
+    art.toggleAttribute('data-focus',focus);
+    speech.toggleAttribute('data-focus',focus);
+    $('.focus-tag').hidden=!focus;
     art.dataset.mode=record?'record':beat?.who==='thought'||beat?.who==='narrator'?'narration':beat?'speech':'exploration';
     $('.place').hidden=blackout||arriving;
     $('.place').textContent=establishing?'商店街':loc.label;
@@ -456,45 +626,31 @@
     portrait('right',scenery?null:right,beat?.who===right?beat.pose:'neutral',read&&beat.who===right);
     renderCastInset(layout?.inset);
     renderProp(read&&!blackout?propAt(lines,st.line):null);
-    speech.hidden=!read;panel.hidden=read||arriving||cutting;nextButton.hidden=!read;
-    cutButton.hidden=!pending||read||!!record;
-    const solving=!!st.puzzle&&!record&&!beat&&!cutting;
+    speech.hidden=!read;panel.hidden=read||arriving;nextButton.hidden=!read;
+    const solving=!!st.puzzle&&!record&&!beat;
     solveButton.hidden=!solving;
     renderPuzzleSelection(solving);
     solveButton.disabled=!solving||!st.puzzle.choice||st.puzzle.selected.length!==2;
     $('.dock-action').dataset.puzzle=String(solving);
-    const choosingCard=!!pending&&!record&&!read&&!cutting;
-    $('.dock-action').dataset.cardChoice=String(choosingCard);
-    const choice=choosingCard?currentCard():null;
-    cutButton.textContent=choice?cardTarget()+'に「'+choice.label+'」を使う':'この札を切る';
-    cutButton.disabled=choosingCard&&!choice;
-    if(choice)cutButton.setAttribute('aria-describedby','card-confirm');
-    else cutButton.removeAttribute('aria-describedby');
     body.tabIndex=read?0:-1;
     body.dataset.reading=String(read);
-    const canBack=record||choosingCard||(!read&&(st.practice||st.offerPractice||st.puzzle||st.done));
+    const canBack=record||(!read&&(st.offerPractice||st.puzzle||st.done));
     backButton.hidden=!canBack;
-    backButton.dataset.act=choosingCard?'cancel-card':'back';
-    backButton.textContent=record?'← 戻る':choosingCard?'選び直す':st.practice?'練習を終える':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
-    modes.hidden=arriving||!!beat||!!record||!!pending||!!st.practice||!!st.offerPractice||!!st.puzzle||st.done;
+    backButton.textContent=record?'← 戻る':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
+    modes.hidden=arriving||!!beat||!!record||!!st.offerPractice||!!st.puzzle||st.done;
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
       b.hidden=!!st.opening&&b.dataset.menu==='interview';
-      b.disabled=!modes.hidden&&!model.actions(st,b.dataset.menu).some(x=>!x.disabled);
-      b.title=b.disabled?({inspect:'この場所には調べられる物がありません',interview:'この場所に聞き込み相手はいません'}[b.dataset.menu]??''):'';
+      const options=modes.hidden?[]:model.actions(st,b.dataset.menu);
+      b.disabled=!modes.hidden&&!options.some(x=>!x.disabled||(b.dataset.menu==='interview'&&x.done))&&
+        !(b.dataset.menu==='interview'&&intel().unread.questions.length&&!st.opening);
+      b.title=b.disabled?({inspect:'この場所には調べられる物がありません',interview:'今は尋ねられる質問がありません'}[b.dataset.menu]??''):'';
     }
-    const stock=$('[data-menu="stock"]');
-    stock.querySelector('strong').textContent=st.hand.length;
-    const canRefill=model.actions(st,'stock').length>0;
-    stock.dataset.canRefill=String(canRefill);
-    stock.setAttribute('aria-label','本番の手札 '+st.hand.length+'枚'+(canRefill?'、札を受け取れます':''));
-    const journal=$('[data-menu="journal"]');
-    journal.dataset.unread=String(unreadEvidence.size>0);
-    journal.setAttribute('aria-label','捜査手帳'+(unreadEvidence.size?'、新しい証拠 '+unreadEvidence.size+'件':''));
+    badge('捜査手帳','journal');badge('人物','people');badge('聞き込み','interview');badge('移動','move');
     for(const n of document.querySelectorAll('[data-menu]'))n.setAttribute('aria-pressed',String((record||menu)===n.dataset.menu));
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
-    const guide=prizeGuide({st,lines,menu,record,arriving});
+    const guide=st.psychology.active||record?'':prizeGuide({st,lines,menu,record,arriving});
     const guideNode=$('#action-guide');
     guideNode.hidden=!guide;
     if(guideNode.lastElementChild.textContent!==guide)guideNode.lastElementChild.textContent=guide;
@@ -510,8 +666,8 @@
         finishReveal();
         $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
       }
-      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
-      const label=st.line===lines.length-1?(cues[st.scene]||'続ける'):'次へ';
+      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',psychTutorialOffer:'練習を始める',incident:'捜査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
+      const label=st.line===lines.length-1?(cues[st.scene]||(st.psychology.active?.status==='entry'?'聞き込みへ':'続ける')):'次へ';
       if(drawnDialogue!==key){
         nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
         revealLine($('.lower'),beat.marks);
@@ -520,9 +676,12 @@
     }else if(!arriving)renderPanel();
     body.scrollTop=0;
     syncReadingScroll();
+    syncBattle();
+    showIntel();
   }
   function focusContent(){
-    if(st.scene&&!record)nextButton.focus({preventScroll:true});
+    if(battleDialog.open)return;
+    if(st.scene&&!record&&!arriving)nextButton.focus({preventScroll:true});
     else panel.querySelector('h2')?.focus({preventScroll:true});
   }
   function arrive(first,important){
@@ -567,27 +726,15 @@
     const wasScroll=body.scrollTop;
     const puzzlePick=/^deduce:(choice|file):/.test(id);
     const samePuzzle=before.puzzle&&after.puzzle&&before.puzzle.index===after.puzzle.index;
-    const used=after.spent.length>before.spent.length||(before.practice&&after.practice&&after.practice.spent.length>before.practice.spent.length);
-    clearCut();st=after;pending='';pendingCardScroll=0;
+    st=after;
     notice=st.scene?'':notice;
-    const added=st.files.filter(k=>!before.files.includes(k));
-    for(const k of added)unreadEvidence.add(k);
-    if(added.length)keepUnread();
-    if(added.length)notice='捜査手帳に「'+added.map(k=>story.files[k].title).join('」「')+'」を記録。';
-    else if(used&&id.startsWith('play:'))notice='「'+story.cards[id.split(':')[1]][0]+'」を使用。';
+    const events=model.intelEvents(before,after);
     if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'||(before.scene==='deduceReady'&&!st.scene)){menu='';record='';}
-    if(id==='practice:exit'||id==='practice:decline'){menu='talk';record='';}
+    if(id==='practice:decline'){menu='talk';record='';}
     save();
-    if(before.location!==after.location){arrive(!before.visited.includes(after.location),!id.startsWith('travel:'));return;}
-    if(used&&!reducedMotion()){
-      showCut(id);render();return;
-    }
+    if(before.location!==after.location){arrive(!before.visited.includes(after.location),!id.startsWith('travel:'));queueIntel(events);return;}
     render();
-    if(added.length){
-      const journal=$('[data-menu="journal"]');
-      window.clearTimeout(noteTimer);journal.classList.remove('noted');void journal.offsetWidth;
-      journal.classList.add('noted');noteTimer=window.setTimeout(()=>journal.classList.remove('noted'),1200);
-    }
+    queueIntel(events);
     if(puzzlePick&&samePuzzle){
       body.scrollTop=wasScroll;
       const target=fromProofChip?puzzleSelection.querySelector('button')??panel.querySelector('[data-act="'+id+'"]'):panel.querySelector('[data-act="'+id+'"]');
@@ -599,7 +746,7 @@
   }
   function closeRecord(){
     const restore=recordResume;
-    record='';recordResume=null;
+    record='';recordResume=null;badges={};
     render();
     if(restore){
       body.scrollTop=restore.scroll;
@@ -608,11 +755,18 @@
     }
     focusContent();
   }
-  function toggleRecord(kind,trigger){
-    if(record===kind){closeRecord();return;}
+  function toggleRecord(kind,trigger,explicitTab){
+    if(record===kind&&!explicitTab){closeRecord();return;}
     if(!record)recordResume={scroll:body.scrollTop,trigger};
-    if(kind==='journal')clearUnread();
-    record=kind;render();
+    badges={};
+    record=kind;
+    if(kind==='journal'){
+      journalTab=explicitTab??'files';
+      acknowledge(journalTab);
+    }
+    if(kind==='people')acknowledge('people');
+    if(kind==='log')logImportant=false;
+    render();
     if(kind==='log')body.scrollTop=body.scrollHeight;
     focusContent();
   }
@@ -625,55 +779,48 @@
     if(!settings.contains(event.target))closeSettings();
   });
   document.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||!settings.open||propDialog.open||event.defaultPrevented)return;
+    if(event.key!=='Escape'||battleDialog.open||!settings.open||propDialog.open||event.defaultPrevented)return;
     event.preventDefault();
     closeSettings(true);
   });
   document.querySelector('main').addEventListener('click',event=>{
-    if(arriving||cutting)return;
+    if(arriving||battleDialog.open)return;
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.menu){
-      const m=b.dataset.menu;clearCut();
+      const m=b.dataset.menu;
       if(records.includes(m)){toggleRecord(m,b);return;}
-      menu=menu===m?'':m;record='';recordResume=null;pending='';notice='';
+      if(st.psychology.active)return;
+      menu=menu===m?'':m;record='';recordResume=null;notice='';badges={};
+      if(menu==='interview')acknowledge('questions',scopedQuestions(st.location).map(q=>q.id));
+      if(menu==='move')acknowledge('destinations',model.actions(st,'move').filter(x=>!x.disabled).map(x=>x.id.slice(7)));
       render();focusContent();return;
     }
     const id=b.dataset.act;if(!id)return;
-    if(id.startsWith('zoom:')){zoomProp(id==='zoom:stage'?stageProp.dataset.prop:id.slice(5),b);return;}
-    if(id==='cancel-card'){
-      const previous=pending, scroll=pendingCardScroll;pending='';pendingCardScroll=0;render();
-      const tile=panel.querySelector('[data-act="pick:'+previous+'"]');
-      body.scrollTop=scroll;
-      if(tile){
-        tile.focus({preventScroll:true});
-        const item=tile.getBoundingClientRect(), pane=body.getBoundingClientRect();
-        if(item.top<pane.top)body.scrollTop+=item.top-pane.top-3;
-        else if(item.bottom>pane.bottom)body.scrollTop+=item.bottom-pane.bottom+3;
-      }
-      return;
+    if(id.startsWith('review:')){toggleRecord('journal',b,id.slice(7));return;}
+    if(id.startsWith('journal:')&&record==='journal'&&Object.hasOwn(tabs,id.slice(8))){
+      journalTab=id.slice(8);acknowledge(journalTab);render();
+      panel.querySelector('[data-act="'+id+'"]')?.focus({preventScroll:true});return;
     }
+    if(id==='log:filter'&&record==='log'){
+      logImportant=!logImportant;render();panel.querySelector('[data-act="log:filter"]')?.focus({preventScroll:true});return;
+    }
+    if(id.startsWith('zoom:')){zoomProp(id==='zoom:stage'?stageProp.dataset.prop:id.slice(5),b);return;}
     if(id==='back'){
       if(record){closeRecord();}
-      else if(st.practice)apply('practice:exit');
       else if(st.offerPractice)apply('practice:decline');
       else if(st.puzzle)apply('deduce:exit');
       else if(st.done)location.href='../../../';
-      else{menu='';pending='';render();focusContent();}
+      else{menu='';render();focusContent();}
       return;
     }
+    if(id==='dismiss-legacy'){$('#legacy-save-notice').hidden=true;focusContent();return;}
     if(id==='reload-save'){location.reload();return;}
     if(id==='reset'){
-      if(hasNewerSave()||!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。')||hasNewerSave())return;
-      clearCut();cutting=false;clearUnread();pendingCardScroll=0;drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
+      if(hasNewerSave()||!confirm('この版の進行だけを最初に戻します。以前の版と独立練習場のセーブは残ります。')||hasNewerSave())return;
+      badges={};drawnDialogue='';recordResume=null;clearIntelEvents();st=model.fresh();menu='';record='';notice='';closeSettings();save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);closeSettings(true);return;}
     if(id==='advance'){advanceReading();return;}
-    if(id.startsWith('pick:')){
-      const option=id.slice(5);
-      if(!model.actions(st,st.practice?'practice':'interview').some(x=>x.id===option&&!x.disabled))return;
-      pendingCardScroll=body.scrollTop;pending=option;render();focusContent();return;
-    }
-    if(id==='confirm'){if(pending)apply(pending);return;}
     apply(id,b.dataset.proofChip==='true');
   });
   render();
