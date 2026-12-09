@@ -15,11 +15,12 @@ function registerFixtureBattles(data){
   };
   const beat=text=>({who:curator,text});
   const answer={[one]:'目録は私が閲覧室に運びました。',[two]:'その署名は私の字です。'};
+  const refusal={[one]:'目録のことは、今はお答えできません。',[two]:'その署名については、まだ何も申し上げられません。'};
   const dialogue={
-    revision:1,
+    revision:2,
     intro:(actor,scenario)=>[beat(scenarios[scenario].question)],
     reaction:(actor,card,ctx)=>[beat(ctx.sceneId===one?'目録が気になりますか。':'筆跡まで見たんですね。')],
-    question:(actor,ctx)=>[beat(answer[ctx.sceneId]??'どの記録のことですか？')],
+    question:(actor,ctx)=>[beat((ctx.success===true?answer:refusal)[ctx.sceneId]??'どの記録のことですか？')],
     truth:(actor,scenario)=>[beat(answer[scenario])],
     ending:(actor,result,ctx)=>[beat(result==='success'?answer[ctx.sceneId]:'それ以上は話せません。')],
     idle:()=>beat('どうしました？'),
