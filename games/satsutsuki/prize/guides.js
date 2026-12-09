@@ -4,7 +4,7 @@ const prizeGuide=(()=>{
     officeIntro:'福引券を一枚選べます。',
     ticketGoPlan:'［話す］→［今日の予定について］で行き先を聞けます。',
     ticketGoKnown:'［移動］→［福引会場］で出発できます。',
-    planNeedTicket:'［閉じる］で話題を閉じ、福引券を一枚選びます。',
+    planNeedTicket:'話を終えたら、福引券を一枚選びます。',
     planAgainNeedTicket:'出発する前に、福引券を一枚選びましょう。',
     plan:'［移動］→［福引会場］で出発できます。',
     planAgain:'［移動］→［福引会場］で出発できます。',
@@ -17,6 +17,9 @@ const prizeGuide=(()=>{
   return function context({st,lines,menu='',record='',arriving=false}){
     if(arriving||record||st.done||st.puzzle)return '';
     if(st.scene==='planAgain'&&!st.opening)return '';
+    if(menu==='talk'&&['planNeedTicket','planAgainNeedTicket'].includes(st.scene)&&st.line===lines.length-1){
+      return '話を終えたら［閉じる］で話題を閉じ、福引券を一枚選びます。';
+    }
     if(st.scene)return st.line===lines.length-1&&Object.hasOwn(before,st.scene)?before[st.scene]:'';
     if(st.offerPractice)return before.cardsPrompt;
     if(st.practice||menu)return '';

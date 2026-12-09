@@ -50,3 +50,17 @@ test('revisiting the office after the incident does not show the departure guide
  a.equal(st.scene,'officeCase');
  a.equal(render(last(st)),'');
 });
+
+test('planning before choosing a ticket only refers to closing Talk when that menu is open',()=>{
+ let st=finish(fresh());
+ for(const scene of ['planNeedTicket','planAgainNeedTicket']){
+  st=reduce(st,'talk:plan');
+  a.equal(st.scene,scene);
+  st=last(st);
+  a.match(render(st,{menu:'talk'}),/話を終えたら.*閉じる.*福引券/);
+  a.match(render(st),/福引券を一枚/);
+  a.doesNotMatch(render(st),/閉じる/);
+  st=finish(st);
+  a.equal(actions(st,'opening').length,2);
+ }
+});
