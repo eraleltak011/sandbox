@@ -265,7 +265,8 @@ test('old scene saves restart at the scene entrance, retaining consumed cards an
   a.equal(resumed.scene,'suzuSoothe');
   a.equal(resumed.line,0);
   for(const key of ['hand','spent','files','flags','history','visited','ticket'])a.deepEqual(resumed[key],middle[key]);
-  a.deepEqual(drain(resumed),drain(middle));
+  const progress=({backlog,...rest})=>rest;
+  a.deepEqual(progress(drain(resumed)),progress(drain(middle)));
   a.deepEqual(snap(middle),middle);
 
   before=steps(drain(fresh()),'talk:cards','practice:start');
@@ -274,7 +275,7 @@ test('old scene saves restart at the scene entrance, retaining consumed cards an
   const practiceResume=snap(oldPractice);
   a.deepEqual(practiceResume.practice,practice.practice);
   a.equal(practiceResume.line,0);
-  a.deepEqual(drain(practiceResume),drain(practice));
+  a.deepEqual(progress(drain(practiceResume)),progress(drain(practice)));
 
   const puzzle=steps(allEvidence(),'deduce:start','deduce:choice:crate','deduce:file:tag','deduce:exit');
   const {scriptRevision:___,...oldPuzzle}=puzzle;
@@ -433,4 +434,68 @@ test('helping with the table concludes without an explicit promise about persona
   for(const k of ['stockCrate','stockCrateAfter']){
     a.match(story.scenes[k].at(-1).text,/どうしてそこに入れたか/);
   }
+});
+
+test('backlog records only advanced beats, retains names and text across saves, and starts empty for old saves',()=>{
+  const old=fresh();delete old.backlog;
+  let st=snap(old);
+  a.deepEqual(st.backlog,[]);
+  const first=story.scenes.coldOpen[0];
+  a.equal(reduce(st,'log'),st);
+  st=reduce(st,'advance');
+  a.deepEqual(st.backlog,[{who:first.who,text:first.text}]);
+  a.equal(st.scene,'coldOpen');a.equal(st.line,1);
+  const kept=st.backlog;
+  a.deepEqual(snap(st).backlog,kept);
+  const scene=reduce(start(),'inspect:tag');
+  const advanced=reduce(scene,'advance');
+  a.deepEqual(scene.files,[]);
+  a.deepEqual(advanced.files,[]);
+  const fetched=drain(advanced);
+  a.deepEqual(fetched.files,['tag']);
+  a.equal(reduce(fetched,'log'),fetched);
+  a.deepEqual(snap(fetched).files,['tag']);
+});
+
+test('backlog is bounded, keeps the latest entries, and normalizes malformed saves',()=>{
+  const backlog=Array.from({length:610},(_,i)=>({who:'shima',text:'記録'+i}));
+  let st=snap({...fresh(),backlog});
+  a.equal(st.backlog.length,600);a.equal(st.backlog[0].text,'記録10');
+  st=reduce(st,'advance');
+  a.equal(st.backlog.length,600);a.equal(st.backlog[0].text,'記録11');
+  a.deepEqual(snap({...fresh(),backlog:[null,{who:'constructor',text:'x'},{who:'shima',text:{}},{who:'niina',text:'  '}]}).backlog,[]);
+});
+
+test('all 360 allowed evidence orders and 253 card assignments still resolve the first case',()=>{
+  const collect={
+    tag:['plaza','inspect:tag'],chip:['plaza','inspect:chip'],
+    crate:['stock','inspect:crate'],record:['stock','inspect:record'],
+    witness:['arcade','ask:witness'],promise:['arcade','ask:promise'],
+  };
+  let evidenceOrders=0,cardPlans=0;
+  function orders(todo,st){
+    if(!todo.length){a.ok(drain(solve(st)).done);evidenceOrders++;return;}
+    for(const k of todo){
+      if(k==='promise'&&todo.includes('witness'))continue;
+      const [loc,act]=collect[k];
+      const next=steps(st,...(st.location===loc?[]:['travel:'+loc]),act);
+      a.ok(next.files.includes(k));
+      orders(todo.filter(x=>x!==k),next);
+    }
+  }
+  orders(Object.keys(collect),start());
+  const targets=[null,'plaza','stock','arcade'];
+  for(const soothe of targets)for(const joke of targets)for(const cry of targets){
+    let st=start();
+    for(const [loc,card] of [[soothe,'soothe'],[joke,'joke'],[cry,'cry']]){
+      if(loc)st=steps(st,...(st.location===loc?[]:['travel:'+loc]),'play:'+card);
+    }
+    for(const last of st.spent.length?targets:[null]){
+      let end=st;
+      if(last)end=steps(end,'refill',...(end.location===last?[]:['travel:'+last]),'play:boast');
+      a.ok(drain(solve(allEvidence(end))).done);
+      cardPlans++;
+    }
+  }
+  a.equal(evidenceOrders,360);a.equal(cardPlans,253);
 });

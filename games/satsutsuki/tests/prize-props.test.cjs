@@ -46,7 +46,7 @@ test('only the matching soap is shown, and the small bell gesture precedes the w
   const {scenes}=require('../prize/story');
   const plain= scenes.endingClose.findIndex(b=>b.text.includes('いちごじゃない'));
   a.ok(plain>=0);
-  a.equal(propAt(scenes.endingClose,plain),null);
+  a.equal(propAt(scenes.endingClose,plain),'soapPlain');
   const strawberry=scenes.endingSuzu.findIndex(b=>b.text.includes('いちごの方'));
   a.ok(strawberry>=0);
   a.equal(propAt(scenes.endingSuzu,strawberry),'soap');

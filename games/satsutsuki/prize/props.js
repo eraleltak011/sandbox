@@ -7,6 +7,7 @@ const prizeProps={
   officeSign:{title:'志摩探偵事務所の看板',src:'props/prize/office-sign.svg',description:'階段を上がった先の、小さな事務所の看板。'},
   prizeList:{title:'福引の景品表',src:'props/prize/prize-list.svg',description:'一等は赤いケトル、五等は石けん。この二つの欄が目に入った。'},
   soap:{title:'いちごの石けん',src:'props/prize/soap.svg',description:'福引の景品。いちごの形をした小さな石けん。'},
+  soapPlain:{title:'四角い石けん',src:'props/prize/soap-plain.svg',description:'五等賞でもらった、四角いほうの石けん。'},
   kettle:{title:'一等のケトル',src:'props/prize/kettle.svg',description:'景品の見本。赤いホーローに、明るい色の持ち手。'},
   kettleDamaged:{title:'見つかったケトル',src:'props/prize/kettle-damaged.svg',description:'赤いホーローの前側に、小さく欠けた黒いところがある。無傷の見本とは別の絵。'},
   tag:{title:'台に残った札の切れ端',src:'props/prize/tag.svg',description:'白い厚紙の切れ端。切れ目に、三角に出っ張ったところがある。'},
