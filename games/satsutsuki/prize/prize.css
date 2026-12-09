@@ -18,6 +18,7 @@
 #menu-panel .puzzle-section [aria-pressed=true] strong::before{content:'✓ ';color:var(--gold)}
 #deduce-feedback{flex:none;margin:0;padding:.4rem .7rem;border-left:3px solid var(--gold);background:#352a1e;color:var(--paper);font-size:.76rem;line-height:1.45}
 #menu-panel .found-meta{display:inline-block;margin:.45rem 0 .1rem;color:var(--green);font-size:.77rem}
+#modes[data-opening=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dock-action .primary:disabled{opacity:.55;cursor:default}
 .art[data-mode=exploration] .portrait{opacity:.87}
 @media(max-width:640px) and (orientation:portrait){.stage-prop{bottom:4%;width:25%;min-width:5.6rem;max-width:7rem}}

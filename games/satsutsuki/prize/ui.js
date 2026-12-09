@@ -44,11 +44,11 @@
       showSaveWarning(false);
     }catch{showSaveWarning(true);}
   }
-  function pick(id,label,note='',done=false,disabled=false){
+  function pick(id,label,note='',done=false,disabled=false,doneLabel='確認済み'){
     const n=el('button');
     n.type='button';n.dataset.act=id;n.disabled=disabled;
     n.append(el('strong',label));
-    if(done)n.append(el('small','✓ 確認済み','done'));
+    if(done)n.append(el('small','✓ '+doneLabel,'done'));
     if(note)n.append(el('small',note));
     return n;
   }
@@ -142,7 +142,7 @@
       }
     }
     for(const x of options.filter(x=>!cards.includes(x)&&(menuName!=='practice'||x.id!=='practice:exit'))){
-      const n=pick(x.id,x.label,x.note,x.done,x.disabled);
+      const n=pick(x.id,x.label,x.note,x.done,x.disabled,menuName==='talk'?'会話済み':undefined);
       if(x.id==='ticket:left'||x.id==='ticket:right'){
         const icon=el('img');icon.alt='';icon.src='../assets/'+prizeProps[x.id==='ticket:left'?'ticketFolded':'ticketStraight'].src;
         n.prepend(icon);n.classList.add('ticket-choice');
@@ -264,7 +264,7 @@
     modes.hidden=arriving||!!beat||!!record||!!pending||!!st.practice||!!st.offerPractice||!!st.puzzle||st.done;
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
-      b.hidden=!!st.opening&&!['talk','move'].includes(b.dataset.menu);
+      b.hidden=!!st.opening&&b.dataset.menu==='interview';
       b.disabled=!!st.opening&&b.dataset.menu==='move'&&!model.actions(st,'move').some(x=>!x.disabled);
     }
     const stock=$('[data-menu="stock"]');
