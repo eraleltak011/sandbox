@@ -78,7 +78,17 @@
     const img=$('.portrait.'+side);
     img.hidden=!id;
     img.classList.toggle('is-speaking',!!id&&speaking);
+    if(id)img.dataset.actor=id;else delete img.dataset.actor;
     if(id)setAttr(img,'src',portraitSrc(id,pose));
+  }
+  function renderCastInset(id){
+    const inset=$('.cast-inset');
+    inset.hidden=!id;
+    if(!id){delete inset.dataset.actor;return;}
+    if(inset.dataset.actor===id)return;
+    inset.dataset.actor=id;
+    setAttr(inset.querySelector('img'),'src',portraitSrc(id));
+    inset.querySelector('.cast-name').textContent=name(id);
   }
   function clearCut(){window.clearTimeout(cutTimer);cutFx.hidden=true;}
   function showCut(id){
@@ -411,8 +421,11 @@
     const conversationPartner=st.scene==='solveSuzuRecall'?'suzu':loc.actor;
     const other=canStandRight(beat?.who)?beat.who:prior??conversationPartner;
     const scenery=blackout||establishing||arriving;
-    portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
-    portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
+    const layout=!scenery&&beat?prizeCastLayout(lines,st.line,loc.actor,story.people):null;
+    const left=layout?.left??'shima', right=layout?.right??other;
+    portrait('left',scenery?null:left,beat?.who===left?beat.pose:'neutral',read&&beat.who===left);
+    portrait('right',scenery?null:right,beat?.who===right?beat.pose:'neutral',read&&beat.who===right);
+    renderCastInset(layout?.inset);
     renderProp(read&&!blackout?propAt(lines,st.line):null);
     speech.hidden=!read;panel.hidden=read||arriving||cutting;nextButton.hidden=!read;
     cutButton.hidden=!pending||read||!!record;
