@@ -242,8 +242,9 @@
     $('.art picture').hidden=blackout;
     const background=establishing?'bg/street.webp':loc.bg;
     setBackdrop(background,establishing?null:loc.phoneBg);
+    const conversationPartner=st.scene==='solveSuzuRecall'?'suzu':loc.actor;
     const other=beat?.who&&beat.who!=='shima'&&story.people[beat.who]?.portrait?beat.who:
-      beat?.who==='niina'?'niina':loc.actor;
+      beat?.who==='niina'?'niina':conversationPartner;
     const scenery=blackout||establishing||arriving;
     portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
     portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);

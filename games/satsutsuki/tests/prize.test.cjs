@@ -160,7 +160,7 @@ test('both tickets give a departure cue that fits the route that is actually ava
     let st=reduce(office,'ticket:'+side);
     while(st.scene.startsWith('ticket')&&!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
     a.equal(st.scene,planned?'ticketGoKnown':'ticketGoPlan');
-    a.match(story.scenes[st.scene][0].text,planned?/じゃあ行きましょう/:/福引きに行きましょう/);
+    a.match(story.scenes[st.scene][0].text,planned?/じゃあ、行きましょう/:/福引きに行きましょう/);
     while(st.line+1<story.scenes[st.scene].length)st=reduce(st,'advance');
     a.match(guide({st,lines:story.scenes[st.scene]}),planned?/移動/:/今日の予定について/);
     st=drain(st);
@@ -294,4 +294,67 @@ test('all twelve character-card reactions work without first doing normal conver
       a.ok(drain(solve(allEvidence(drain(selected)))).done);
     }
   }
+});
+
+test('the two conversation callbacks are independent of trust, each plays once and resumes at the right beat',()=>{
+  const ready=allEvidence();
+  for(const learnedSuzu of [false,true])for(const learnedWataru of [false,true])
+  for(const trustSuzu of [false,true])for(const trustGen of [false,true])
+  for(const wataru of ['none','trust','helped']){
+    const seed={...ready,history:[...ready.history,...(learnedSuzu?['talk:suzu']:[]),...(learnedWataru?['talk:wataruShift']:[])],
+      flags:[...ready.flags,...(trustSuzu?['suzuTrust']:[]),...(trustGen?['genTrust']:[]),
+        ...(wataru==='none'?[]:wataru==='helped'?['wataruTrust','wataruHelp','wataruCarried']:['wataruTrust'])]};
+    const expected=['solveOpen',trustSuzu?'solveSuzu':'solveShima',
+      ...(learnedSuzu?['solveSuzuRecall']:[]),'solveClose',trustGen?'solveGenPayoff':'solveWinnerResolved',
+      ...(wataru==='none'?[]:[wataru==='helped'?'solveWataruCarryPayoff':'solveWataruPayoff']),
+      ...(learnedWataru?['solveWataruRecall']:[]),trustSuzu?'endingSuzu':'endingClose'];
+    let st=solve(seed), walked=[];
+    for(let i=0;st.scene;i++){
+      a.ok(i<90);
+      if(st.line===0)walked.push(st.scene);
+      a.equal(st.location,/^ending/.test(st.scene)?'office':/^solve(?:GenPayoff|WinnerResolved)$/.test(st.scene)?'plaza':'stock');
+      st=snap(st);
+      a.deepEqual(st.files,ready.files);a.deepEqual(st.hand,ready.hand);a.deepEqual(st.spent,ready.spent);
+      const next=reduce(st,'advance');
+      if(next.scene===st.scene)a.equal(next.line,st.line+1);
+      st=next;
+    }
+    a.deepEqual(walked,expected);a.ok(st.done);
+    a.deepEqual(snap({...st,scriptRevision:2}),st);
+  }
+});
+
+test('actual no-card play can get both callbacks, and v2 saves do not replay passed callbacks',()=>{
+  const evidence=allEvidence();
+  const chatted=steps(evidence,'talk:suzu','travel:stock','talk:wataruShift');
+  a.deepEqual(chatted.spent,[]);
+  a.ok(chatted.history.includes('talk:suzu'));a.ok(chatted.history.includes('talk:wataruShift'));
+  let st=solve(chatted),scenes=[];
+  while(st.scene){if(st.line===0)scenes.push(st.scene);st=reduce(st,'advance');}
+  a.ok(scenes.includes('solveSuzuRecall')&&scenes.includes('solveWataruRecall'));
+  a.equal(st.location,'office');a.ok(st.done);a.deepEqual(st.hand,fresh().hand);
+
+  for(const id of ['solveClose','solveWataruPayoff','endingClose']){
+    const location=id==='endingClose'?'office':'stock';
+    let resumed=snap({...chatted,scriptRevision:2,scene:id,location,line:1});
+    a.equal(resumed.line,0);
+    a.equal(resumed.scene,id);
+    const visited=new Set();
+    while(resumed.scene){visited.add(resumed.scene);resumed=reduce(resumed,'advance');}
+    a.ok(!visited.has('solveSuzuRecall'));
+    a.equal(visited.has('solveWataruRecall'),id!=='endingClose');
+    a.ok(resumed.done);
+  }
+});
+
+test('a confidence during the investigation still earns only the original clue at the end',()=>{
+  const {files}=story;
+  const startOf=reduce(steps(start(),'travel:arcade','ask:witness'),'ask:promise');
+  a.equal(startOf.scene,'suzuPromise');
+  const lines=story.scenes.suzuPromise;
+  a.ok(lines.some(b=>b.text.includes('わたしが言ったって')));
+  for(let st=startOf;st.scene==='suzuPromise';st=reduce(st,'advance'))a.ok(!st.files.includes('promise'));
+  a.deepEqual(drain(startOf).files,['witness','promise']);
+  a.match(files.promise.body,/僕が会長に話す。一人のせいにはさせない/);
+  a.doesNotMatch(files.promise.body,/泣いちゃう/);
 });
