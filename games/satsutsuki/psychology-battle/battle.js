@@ -3,7 +3,7 @@
   const E=psychState;
   const scriptRoot=new URL('./',document.currentScript?.src||location.href);
   function createBattle({app,home,status,landing=null,shadow=null,scenario=null,options={},resume=null,
-    onSave,onFinish,onBeat,allowRetry=true,assetRoot=scriptRoot,instantText:readInstant,
+    onSave,onFinish,onBeat,allowRetry=true,attemptUI,dispatch,assetRoot=scriptRoot,instantText:readInstant,
     dialogue=psychDialogue,dialogueContext:extraContext={}}){
   const D=dialogue;
   const embedded=!!shadow,root=embedded?shadow:document,events=new AbortController();
@@ -22,6 +22,8 @@
   const actorDetails=id=>E.characters[id]??meta[id]??{};
   const scenery=()=>E.scenarios[st.scenario]??{};
   const outcomes={success:'本音を聞き出した',failed:'聞き込みは不成立',withdrawn:'聞き込みを切り上げた'};
+  const canRetry=()=>!embedded||allowRetry&&
+    (st.result==='failed'||!!attemptUI&&st.result==='withdrawn')&&(!attemptUI||attemptUI().remaining>0);
   const reasons={truth:'本音を得ました。',lives:'踏み込んで尋ねる機会を使い切りました。','no-cards':'立て直すための行動回数か札が残っていません。',withdrawal:'自分から聞き込みを切り上げました。'};
   const label=id=>E.states[id]?.label??id;
   const scenarioName=id=>actorDetails(E.scenarios[id].actor).name??id;
@@ -142,7 +144,7 @@
     if(intro)return {kind:'intro',beats:allOf('intro',st.actor,st.scenario,dialogContext())};
     if(st.phase==='reaction')return {kind:'reaction',beats:allOf('reaction',st.actor,st.pending.card,dialogContext())};
     if(st.phase==='question')return {kind:'question',beats:allOf('question',st.actor,dialogContext())};
-    if(st.phase==='ended'&&closing){
+    if(st.phase==='ended'&&closing&&(!attemptUI||st.result==='success')){
       const beats=allOf('ending',st.actor,st.result,dialogContext(st.history.at(-1)));
       if(beats.length)return {kind:'ending',beats};
     }
@@ -151,7 +153,7 @@
   function idleBeat(){
     const last=st.history.at(-1);
     if(st.phase==='ended'){
-      const finish=allOf('ending',st.actor,st.result,dialogContext(last));
+      const finish=attemptUI&&st.result!=='success'?[]:allOf('ending',st.actor,st.result,dialogContext(last));
       if(finish.length)return finish.at(-1);
       const beats=last?.type==='question'?allOf('question',st.actor,dialogContext(last)):[];
       if(beats.length)return beats.at(-1);
@@ -184,6 +186,14 @@
       actions.prepend(el('span','series-mark',series.index+1+'戦目 '));
     }
     section.append(trust,meter,actions);
+    if(attemptUI){
+      const {label,remaining,max}=attemptUI();
+      const lives=el('p','case-attempt-life');
+      const hearts=el('span','','♥'.repeat(remaining)+'♡'.repeat(max-remaining));
+      hearts.setAttribute('aria-hidden','true');
+      lives.append(el('strong','',label),hearts,el('span','',remaining+' / '+max));
+      section.append(lives);
+    }
     return section;
   }
   function makeStage(beat,ctx){
@@ -248,7 +258,7 @@
       const started=tap;tap=null;
       if(!started||started.id!==e.pointerId||!speech.isConnected||
         Math.hypot(e.clientX-started.x,e.clientY-started.y)>8||String(getSelection()))return;
-      advance();
+      if(dispatch)dispatch(()=>{if(speech.isConnected)advance();});else advance();
     });
     art.append(speech);return art;
   }
@@ -261,7 +271,7 @@
   }
   function makeHistory(){
     const details=el('details','battle-history');details.open=historyOpen;
-    details.addEventListener('toggle',()=>{if(details.isConnected&&historyOpen!==details.open){historyOpen=details.open;save()}});
+    details.addEventListener('toggle',()=>{const update=()=>{if(details.isConnected&&historyOpen!==details.open){historyOpen=details.open;save()}};if(dispatch)dispatch(update);else update()});
     details.append(el('summary','','行動履歴（'+st.history.length+'件）'));
     if(!st.history.length){details.append(el('p','','まだ行動していません。'));return details}
     const list=el('ol','history');
@@ -506,11 +516,15 @@
     if(st.phase==='ended'&&!ctx){
       consolePanel.append(el('h2','result-title',outcomes[st.result]??'結果'),el('p','result-copy',reasons[st.reason]??''));
       if(series)consolePanel.append(b(series.index===sequence.length-1?'３戦の結果を見る':'次の聞き込みへ','series-next','primary'));
-      if(!embedded||allowRetry&&st.result==='failed'){
+      if(attemptUI&&st.result!=='success'){
+        const {label,remaining,max}=attemptUI();
+        consolePanel.append(el('p','message',label+'が1減りました。残り '+remaining+' / '+max+'。'));
+      }
+      if(canRetry()){
         foot.append(b('同じ配札でもう一度','retry',series?'':'primary'),b('新しい配札で試す','shuffle'));
         consolePanel.append(foot);
       }
-      consolePanel.append(embedded?b('物語に戻る','finish',st.result==='failed'&&allowRetry?'quiet':'primary')
+      consolePanel.append(embedded?b(attemptUI&&st.result!=='success'?'探索に戻る':'物語に戻る','finish',canRetry()?'quiet':'primary')
         :b('聞き込みを終了','home','quiet'),makeHistory());
     }else{
       const impact=el('div','impact');
@@ -556,7 +570,7 @@
         ask.disabled=!E.canAsk(st);
         if(ask.disabled){ask.setAttribute('aria-describedby','ask-note');const note=el('p','ask-note','再質問の前に、札を１枚使う必要があります。');note.id='ask-note';consolePanel.append(note);}
         const bottom=el('div','ask-actions');
-        bottom.append(ask,b('撤退','withdraw','quiet'));consolePanel.append(bottom);
+        bottom.append(ask,b(attemptUI?'撤退（ライフ−1）':'撤退','withdraw','quiet'));consolePanel.append(bottom);
       }
       if(ctx)consolePanel.append(foot);
       consolePanel.append(makeHistory());
@@ -615,7 +629,12 @@
     save();render(true,beatContext()?'advance':st.phase==='ended'?(embedded?'finish':series?'series-next':'retry'):E.canPlay(st)?'card':'ask');
   }
   root.addEventListener('click',e=>{
-    const n=e.target.closest?.('button[data-action]');if(!n||n.disabled||finished||destroyed)return;
+    const n=e.target.closest?.('button[data-action]');
+    if(!n)return;
+    if(dispatch)dispatch(()=>handleAction(n));else handleAction(n);
+  },{signal:events.signal});
+  function handleAction(n){
+    if(!n.isConnected||n.disabled||finished||destroyed)return;
     const action=n.dataset.action;
     if(action==='start'){devTest=false;start(n.dataset.actor,n.dataset.mode);return}
     if(action==='series'){devTest=false;series={mode:n.dataset.mode,index:0,results:[],retries:0};seriesDone=false;start(sequence[0],series.mode,{},true);return}
@@ -632,7 +651,7 @@
       if(series.index+1===sequence.length){seriesDone=true;save();render(false,'series');return}
       const result=summaryRow();series={...series,index:series.index+1,results:[...series.results,result],retries:0};start(sequence[series.index],series.mode,{},true);return;
     }
-    if((action==='retry'||action==='shuffle')&&st.phase==='ended'&&!beatContext()&&(!embedded||allowRetry&&st.result==='failed')){
+    if((action==='retry'||action==='shuffle')&&st.phase==='ended'&&!beatContext()&&canRetry()){
       if(series)series={...series,retries:series.retries+1};
       if(embedded)retries++;
       start(st.scenario,action==='retry'?st.mode:'random',{...(action==='retry'?{order:st.order,seed:st.seed,shuffleSeed:st.shuffleSeed}:{}),
@@ -665,9 +684,10 @@
       st=next;selected=null;cursor=0;save();render(true,'advance');
     }
     if(action==='withdraw'){
+      if(attemptUI&&!window.confirm(attemptUI().label+'を1消費して撤退しますか？'))return;
       st=E.withdraw(st);if(st.actor==='niina')practiced=true;closing=true;cursor=0;selected=null;save();render(true,'advance');
     }
-  },{signal:events.signal});
+  }
   root.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&selected&&!beatContext()){
       e.preventDefault();if(embedded)e.stopPropagation();app.querySelector('[data-action=cancel]')?.click()
@@ -697,7 +717,7 @@
       const wrapper=document.createElement('div');wrapper.className='battle-shell';host.append(wrapper);
       const shadow=wrapper.attachShadow({mode:'open'});
       const style=document.createElement('link');style.rel='stylesheet';
-      style.href=new URL('battle.css?v=psy-integrate1',new URL('./',new URL(settings.assetRoot??scriptRoot,scriptRoot))).href;
+      style.href=new URL('battle.css?v=case-life1',new URL('./',new URL(settings.assetRoot??scriptRoot,scriptRoot))).href;
       const app=document.createElement('section');app.id='app';app.tabIndex=-1;app.setAttribute('aria-label','心理バトル');
       const status=document.createElement('p');status.className='visually-hidden';status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
       wrapper.style.visibility='hidden';

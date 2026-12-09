@@ -21,6 +21,8 @@ const prizePsychStory=(()=>{
       n('入れたというより、出てきたんですよ。先生が誰かの話を聞きたいときに。'),
       s('聞き方まで勝手に出てくるのは困るんだが。'),
       n('札はきっかけです。相手の気分がほぐれても、信用してくれたとは限らない。どこで踏み込むかは、先生が決めるんですよ。',{pose:'idea'}),
+      n('何度も聞き込みをしくじったら、この辺じゃ誰も話してくれなくなりますよ。'),
+      s('耳が痛いな。札がなくても、その通りだ。'),
       n('出かける前に、私で試してみます？　ここで使った札や質問の機会は、本番とは別です。'),
     ],
     cardsAgain:[
@@ -68,9 +70,6 @@ const prizePsychStory=(()=>{
     psychGenExit:[
       i('源吉さんは列へ戻った。次の客に声をかける背中を、私は呼び止めなかった。'),
     ],
-    psychGenMiss:[
-      i('誰の指示だったかは、まだ聞けなかった。今分かっていることと、確かめていないことを分けておこう。'),
-    ],
     psychSuzuEntry:[
       i('すずが見たことは手帳に書いてある。今度は、箱が運ばれるより前のことだ。'),
       s('航さん、箱を運ぶ前に何か言ってた？'),
@@ -80,14 +79,6 @@ const prizePsychStory=(()=>{
       promiseNote(),
     ],
     psychSuzuExitAfterWataru:[
-      promiseNote(),
-    ],
-    psychSuzuFallback:[
-      i('すずの返事を待ったが、紙の筒を抱えたまま、口を開かなかった。話させるのはやめよう。'),
-      i('そのとき、備品を返しに来た航がベンチの前を通りかかった。私はすずに聞こえないくらいの声で呼び止めた。'),
-      s('一つだけ確認したい。会長へは君から話す、という約束を誰かとしたかい？'),
-      w('しました。何かが落ちたすぐあとに、すずさんに。僕が会長に話す。一人のせいにはさせない、と。',clue(promiseWords)),
-      s('ありがとう。約束した事実だけ、先に控えさせてくれ。何を話すかは、会長と君がそろってからでいい。'),
       promiseNote(),
     ],
     psychWataruEntry:[
@@ -106,10 +97,6 @@ const prizePsychStory=(()=>{
     ],
     psychWataruExit:[
       i('航が自分の言葉で説明できるよう、箱のふたは開けずに棚を離れた。'),
-    ],
-    psychWataruMiss:[
-      s('ここまででいい。箱を確認するなら、君にも会長にも声をかけるよ。'),
-      w('……お願いします。'),
     ],
     // Unlike the old branch, this is an independent manual help action and
     // never talks as if a card or a battle victory has already offered to help.
@@ -130,9 +117,9 @@ const prizePsychStory=(()=>{
   function exit(questionId,{outcome,wataruHeard=false}={}){
     const success=outcome==='success';
     switch(questionId){
-      case 'genSetup':return success?'psychGenExit':'psychGenMiss';
-      case 'suzuPromise':return success?(wataruHeard?'psychSuzuExitAfterWataru':'psychSuzuExit'):'psychSuzuFallback';
-      case 'wataruCrate':return success?'psychWataruExit':'psychWataruMiss';
+      case 'genSetup':return success?'psychGenExit':null;
+      case 'suzuPromise':return success?(wataruHeard?'psychSuzuExitAfterWataru':'psychSuzuExit'):null;
+      case 'wataruCrate':return success?'psychWataruExit':null;
       case 'niina':case 'tutorial':return success?'psychTutorialExit':'psychTutorialMiss';
       default:return null;
     }

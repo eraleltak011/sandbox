@@ -13,11 +13,11 @@ const prizeIntegratedState=(()=>{
   const option=(id,label,note='',done=false,disabled=false)=>({id,label,note,done,disabled});
   const questions=[
     {id:'genSituation',actor:'gen',label:'一等が出る前の会場の様子',scene:'psychGenSituation'},
-    {id:'genSetup',actor:'gen',label:'展示台の設営と留め具について',any:['tag','chip'],scenario:'gen',allowRetry:true},
+    {id:'genSetup',actor:'gen',label:'展示台の設営と留め具について',any:['tag','chip'],scenario:'gen',required:true,allowRetry:true},
     {id:'wataruWork',actor:'wataru',label:'当日は何を担当していたか',scene:'psychWataruWork'},
-    {id:'wataruCrate',actor:'wataru',label:'黄色い箱について',any:['crate','record'],scenario:'wataru',allowRetry:true},
+    {id:'wataruCrate',actor:'wataru',label:'黄色い箱について',any:['crate','record'],scenario:'wataru',required:true,allowRetry:true},
     {id:'suzuWitness',actor:'suzu',label:'会場で何を見たか',scene:'suzuWitness'},
-    {id:'suzuPromise',actor:'suzu',label:'航との約束について',any:['witness'],scenario:'suzu',allowRetry:true},
+    {id:'suzuPromise',actor:'suzu',label:'航との約束について',any:['witness'],scenario:'suzu',required:true,allowRetry:true},
   ];
   const tutorial={id:'tutorial',actor:'niina',scenario:'niina',allowRetry:true};
   const byId=Object.fromEntries([...questions,tutorial].map(q=>[q.id,q]));
@@ -26,16 +26,25 @@ const prizeIntegratedState=(()=>{
   // The chapter consumes neither the old cards nor their effect/replenish catalogs.
   const {cards:oldCards,reactions:oldReactions,practice:oldPractice,...narrative}=original;
   const story={...narrative,scenes};
-  const questionDone=(st,id)=>own(st.psychology?.completed,id);
+  const required=questions.filter(q=>q.required);
+  const maxLife=3; // Episode setting; shared battle runs know nothing about it.
+  const emptyCase=()=>({version:1,serial:0,losses:[]});
+  const life=st=>Math.max(0,maxLife-st.caseLife.losses.length);
+  const gameOver=st=>life(st)===0;
+  const resolvedScene=id=>typeof id==='string'&&/^(solve|ending)/.test(id);
+  const progress=st=>({evidence:st.files.length,evidenceTotal:Object.keys(story.files).length,
+    required:required.length,won:required.filter(q=>questionDone(st,q.id)).length,
+    missing:required.filter(q=>!questionDone(st,q.id)).map(q=>({...q,open:questionOpen(st,q)}))});
+  const questionDone=(st,id)=>byId[id]?.scenario?st.psychology?.completed?.[id]?.result==='success':st.psychology?.completed?.[id]===true;
   const questionOpen=(st,q)=>!st.opening&&(!q.any||q.any.some(id=>st.files.includes(id))||questionDone(st,q.id));
   const intel=makeIntel({story,content,questions,questionOpen,questionDone});
-  const ready=st=>!st.opening&&Object.keys(story.files).every(id=>st.files.includes(id));
+  const ready=st=>!gameOver(st)&&!st.opening&&Object.keys(story.files).every(id=>st.files.includes(id))&&required.every(q=>questionDone(st,q.id));
   const chapter=st=>{
     // The older reducer still supplies the neutral novel/deduction path, not its card state.
     const {hand,spent,practice,...rest}=st;
     return {...rest,flags:rest.flags.filter(id=>id!=='refilled')};
   };
-  const fresh=()=>({...chapter(base.fresh()),chapterVersion,psychology:empty(),investigation:intel.empty()});
+  const fresh=()=>({...chapter(base.fresh()),chapterVersion,caseLife:emptyCase(),psychology:empty(),investigation:intel.empty()});
   const begin=(st,scene,p={})=>({...st,...p,scene,line:0});
   const setPsych=(st,patch)=>({...st,psychology:{...st.psychology,...patch}});
   const has=(st,id)=>st.flags.includes(id);
@@ -102,21 +111,48 @@ const prizeIntegratedState=(()=>{
       const value=own(saved.completed,q.id)?saved.completed[q.id]:null;
       if(q.scenario){
         const packed=packedResult(value,q);
-        if(packed)psych.completed[q.id]=packed;
+        if(packed?.result==='success')psych.completed[q.id]=packed;
       }else if(value===true)psych.completed[q.id]=true;
     }
     psych.tutorial=packedResult(saved.tutorial,tutorial)??(saved.tutorial?.result==='skipped'?{result:'skipped'}:null);
+    const migrated=raw.caseLife?.version!==1;
+    const losses=[];
+    const savedLife=emptyCase();
+    if(!migrated){
+      for(const row of list(raw.caseLife.losses)){
+        if(losses.length===maxLife)break;
+        if(!byId[row?.question]?.scenario||row.question===tutorial.id||!['failed','withdrawn'].includes(row.result)
+          ||!Number.isSafeInteger(row.attempt)||row.attempt<1||!Number.isSafeInteger(row.retry)||row.retry<0
+          ||losses.some(x=>x.attempt===row.attempt&&x.retry===row.retry))continue;
+        losses.push({question:row.question,result:row.result,attempt:row.attempt,retry:row.retry});
+      }
+      savedLife.serial=Math.max(Number.isSafeInteger(raw.caseLife.serial)?raw.caseLife.serial:0,...losses.map(x=>x.attempt));
+    }
+    savedLife.losses=losses;
+    st={...st,caseLife:savedLife,psychology:psych};
+    if(!ready(st)&&!st.done&&!resolvedScene(st.scene)){
+      st={...st,puzzleDraft:st.puzzle??st.puzzleDraft,puzzle:null,
+        ...(st.scene==='deduceReady'?{scene:null,line:0}:{})};
+    }
     const candidate=own(byId,saved.active?.question)?byId[saved.active.question]:null;
-    if(!st.done&&!st.puzzle&&candidate?.scenario&&candidate.actor===story.locations[st.location].actor&&
+    if(!gameOver(st)&&!st.done&&!st.puzzle&&!resolvedScene(st.scene)&&candidate?.scenario&&candidate.actor===story.locations[st.location].actor&&
       (candidate===tutorial||!own(psych.completed,candidate.id)&&questionOpen({...st,psychology:psych},candidate))){
       const mode=saved.active.status==='entry'?'entry':'battle';
       const snapshot=mode==='battle'?saveData(saved.active.snapshot,candidate):null;
-      psych.active={question:candidate.id,scenario:candidate.scenario,status:mode,
-        snapshot,allowRetry:candidate.allowRetry,wataruHeard:saved.active.wataruHeard===true,
-        entryScene:mode==='entry'?entryScene(st,candidate):null,
-        restarted:mode==='battle'&&(saved.active.restarted===true||!!saved.active.snapshot&&!snapshot),
-        beats:snapshot?list(saved.active.beats).slice(-200).map(safeBeat).filter(Boolean):[],staged:null};
-      st={...st,scene:mode==='entry'?psych.active.entryScene:null,line:0,puzzle:null};
+      // Do not count a pre-update terminal loss against the new life pool.
+      if(!(migrated&&candidate!==tutorial&&snapshot?.st.phase==='ended'&&snapshot.st.result!=='success')){
+        const previousAttempt=saved.active.attempt;
+        const brokenSnapshot=mode==='battle'&&!!saved.active.snapshot&&!snapshot;
+        const attempt=!brokenSnapshot&&Number.isSafeInteger(previousAttempt)&&previousAttempt>0
+          ?previousAttempt:Math.max(savedLife.serial,Number.isSafeInteger(previousAttempt)?previousAttempt:0)+1;
+        savedLife.serial=Math.max(savedLife.serial,attempt);
+        psych.active={attempt,question:candidate.id,scenario:candidate.scenario,status:mode,
+          snapshot,allowRetry:candidate.allowRetry,wataruHeard:saved.active.wataruHeard===true,
+          entryScene:mode==='entry'?entryScene(st,candidate):null,
+          restarted:mode==='battle'&&(saved.active.restarted===true||brokenSnapshot),
+          beats:snapshot?list(saved.active.beats).slice(-200).map(safeBeat).filter(Boolean):[],staged:null};
+        st={...st,scene:mode==='entry'?psych.active.entryScene:null,line:0,puzzle:null};
+      }
     }
     if(!psych.active){
       if(own(byId,saved.topic)){
@@ -130,24 +166,38 @@ const prizeIntegratedState=(()=>{
       if(psych.topic&&raw.scene===byId[psych.topic].scene)st={...st,scene:raw.scene,line:0,puzzle:null};
     }
     if(st.scene&&st.scene===raw.scene&&own(scenes,st.scene)&&Number.isSafeInteger(raw.line)){
-      st={...st,line:Math.min(Math.max(0,raw.line),scenes[st.scene].length-1)};
+      const line=migrated&&st.scene==='cardsBrief'&&raw.line>=4?raw.line+2:raw.line;
+      st={...st,line:Math.min(Math.max(0,line),scenes[st.scene].length-1)};
     }
-    const history=st.history.filter(k=>!k.startsWith('play:'));
+    const legacyWataruMiss=st.psychology.completed.wataruCrate?.result!=='success'&&
+      ['failed','withdrawn'].includes(saved.completed?.wataruCrate?.result)&&!st.done&&!resolvedScene(st.scene);
+    const staleHistory=k=>k==='ask:wataru'&&legacyWataruMiss;
+    const history=st.history.filter(k=>!k.startsWith('play:')&&!staleHistory(k));
     const wrapped=[...questions.map(q=>'ask:'+q.id),'ask:wataru','heard:genFixture'];
-    for(const k of list(raw.history))if(wrapped.includes(k)&&!history.includes(k))history.push(k);
-    const offerPractice=!st.done&&!st.puzzle&&!st.scene&&!psych.active&&st.location==='office'&&has(st,'cardsExplained')&&raw.offerPractice===true;
-    return intel.clean({...st,history,offerPractice,chapterVersion,psychology:psych},raw,legacyUnread);
+    for(const k of list(raw.history)){
+      const oldFailure=typeof k==='string'&&k.startsWith('ask:')&&byId[k.slice(4)]?.scenario&&!questionDone(st,k.slice(4));
+      if(wrapped.includes(k)&&!history.includes(k)&&!oldFailure&&!staleHistory(k))history.push(k);
+    }
+    if(gameOver(st))st={...st,scene:null,line:0,puzzle:null,puzzleDraft:null};
+    if(migrated&&!st.done&&!resolvedScene(st.scene)){
+      // The old fallback can no longer run. Previously obtained evidence and its log are not erased.
+      if(['psychSuzuFallback','psychGenMiss','psychWataruMiss'].includes(raw.scene))st={...st,scene:null,line:0};
+    }
+    const offerPractice=!gameOver(st)&&!st.done&&!st.puzzle&&!st.scene&&!psych.active&&st.location==='office'&&has(st,'cardsExplained')&&raw.offerPractice===true;
+    const restored=intel.clean({...st,history,offerPractice,chapterVersion,psychology:psych},raw,legacyUnread);
+    return settleAttempt(restored);
   }
   function entryScene(st,q){
     // The office card explanation is the chapter's tutorial lead-in.
     return q===tutorial?null:script.entry(q.id,context(st));
   }
   function startBattle(st,q){
-    if(!q?.scenario||st.psychology.active)return st;
+    if(!q?.scenario||st.psychology.active||gameOver(st))return st;
     const scene=entryScene(st,q);
-    const active={question:q.id,scenario:q.scenario,status:scene?'entry':'battle',snapshot:null,allowRetry:q.allowRetry,
+    const attempt=st.caseLife.serial+1;
+    const active={attempt,question:q.id,scenario:q.scenario,status:scene?'entry':'battle',snapshot:null,allowRetry:q.allowRetry,
       wataruHeard:context(st).wataruHeard,entryScene:scene,restarted:false,beats:[],staged:null};
-    return begin(setPsych(st,{active}),scene,{offerPractice:false});
+    return begin(setPsych(st,{active}),scene,{offerPractice:false,caseLife:{...st.caseLife,serial:attempt}});
   }
   function stableInput(st){
     return {...st,hand:[],spent:[],practice:null,offerPractice:false};
@@ -158,8 +208,15 @@ const prizeIntegratedState=(()=>{
     return next===input?st:chapter(next);
   }
   function actions(st,menu){
-    if(st.scene||st.puzzle||st.done||st.psychology.active)return [];
+    if(gameOver(st)||st.scene||st.puzzle||st.done||st.psychology.active)return [];
     if(st.offerPractice)return menu==='offer'?[option('practice:start','ニイナと心理バトルを試す','練習の勝敗は本番に影響しません。'),option('practice:decline','練習を飛ばす')]:[];
+    if(menu==='deduce'&&!st.opening){
+      const p=progress(st);
+      return [option('deduce:start',st.puzzleDraft?'推理を再開':'推理を始める',
+        ready(st)?(st.puzzleDraft?'前の選択を残しています':'集めた事実を整理する'):
+          '証拠 '+p.evidence+' / '+p.evidenceTotal+'　・　重要な聞き込み '+p.won+' / '+p.required,
+        false,!ready(st))];
+    }
     if(['stock','practice','prepare','offer'].includes(menu))return [];
     if(menu==='interview'){
       const actor=story.locations[st.location].actor;
@@ -181,9 +238,10 @@ const prizeIntegratedState=(()=>{
     return begin(setPsych(st,{topic:q.id}),q.scene);
   }
   function rules(st,id){
-    if(typeof id!=='string')return st;
+    if(typeof id!=='string'||gameOver(st))return st;
     const psych=st.psychology, active=psych.active;
     if(st.scene){
+      if(id==='battle:cancel-entry'&&active?.status==='entry')return begin(setPsych(st,{active:null}),null);
       if(id!=='advance')return st;
       if(active?.status==='entry'){
         if(st.line+1<scenes[st.scene].length)return {...st,line:st.line+1};
@@ -201,11 +259,7 @@ const prizeIntegratedState=(()=>{
         if(st.scene==='psychTutorialOffer'){
           return {...next,flags:add(st.flags,'cardsExplained'),offerPractice:true};
         }
-        if(st.scene==='psychSuzuFallback'){
-          const clue=grant(next,'promise');
-          return begin(clue,!ready(st)&&ready(clue)?'deduceReady':null);
-        }
-        if(st.scene==='psychSuzuExit'||st.scene==='psychSuzuExitAfterWataru'){
+        if(['psychGenExit','psychSuzuExit','psychSuzuExitAfterWataru','psychWataruExit'].includes(st.scene)){
           return begin(next,ready(next)?'deduceReady':null);
         }
         return next;
@@ -213,17 +267,19 @@ const prizeIntegratedState=(()=>{
       if(st.line+1===scenes[st.scene].length&&['solveGenPayoff','solveWinnerResolved'].includes(st.scene)&&has(st,'wataruCarried')&&!has(st,'wataruTrust')){
         return begin(st,'solveWataruCarryPayoff',{location:'stock',visited:add(st.visited,'stock')});
       }
-      const next=stableReduce(st,id);
+      const result=stableReduce(st,id);
+      const next=result.scene==='deduceReady'&&!ready(result)?begin(result,null):result;
       const q=own(byId,psych.topic)?byId[psych.topic]:null;
       return q&&!q.scenario&&st.line+1===scenes[st.scene].length
         ?setPsych(next,{topic:null,completed:{...psych.completed,[q.id]:true}}):next;
     }
     if(active){
-      return id==='battle:restart'&&active.status==='battle'
-        ?setPsych(st,{active:{...active,snapshot:null,restarted:true,beats:[],staged:null}})
-        :st;
+      if(id!=='battle:restart'||active.status!=='battle'||active.snapshot?.st.phase==='ended')return st;
+      const attempt=st.caseLife.serial+1;
+      return setPsych({...st,caseLife:{...st.caseLife,serial:attempt}},
+        {active:{...active,attempt,snapshot:null,restarted:true,beats:[],staged:null}});
     }
-    if(st.puzzle)return stableReduce(st,id);
+    if(st.puzzle)return ready(st)?stableReduce(st,id):st;
     if(st.offerPractice){
       if(id==='practice:start')return startBattle(st,tutorial);
       if(id==='practice:decline')return setPsych({...st,offerPractice:false},{tutorial:psych.tutorial??{result:'skipped'}});
@@ -247,18 +303,19 @@ const prizeIntegratedState=(()=>{
   const reduce=(st,id)=>intel.advance(st,rules(st,id),id,st.psychology.active?.question??st.psychology.topic);
   function recordBattleBeat(st,beat){
     const a=st.psychology.active;
-    if(a?.status!=='battle'||!a.snapshot||beat?.sceneId!==a.scenario)return st;
+    if(gameOver(st)||a?.status!=='battle'||!a.snapshot||beat?.sceneId!==a.scenario)return st;
     const staged=safeBeat(beat);
     return staged?setPsych(st,{active:{...a,staged}}):st;
   }
   function saveBattle(st,snapshot){
     const a=st.psychology.active;
-    if(a?.status!=='battle'||!own(byId,a.question))return st;
+    if(gameOver(st)||a?.status!=='battle'||!own(byId,a.question))return st;
     const next=saveData(snapshot,byId[a.question]);
     if(!next)return st;
     if(a.snapshot&&next.retries<a.snapshot.retries)return st;
     const retry=a.snapshot&&next.retries>a.snapshot.retries;
-    if(retry&&(!a.allowRetry||a.snapshot.st.phase!=='ended'||next.st.history.length||next.st.pending))return st;
+    if(retry&&(!a.allowRetry||a.snapshot.st.phase!=='ended'||a.snapshot.st.result==='success'||
+      next.retries!==a.snapshot.retries+1||next.st.history.length||next.st.pending))return st;
     if(a.snapshot&&!retry){
       const before=a.snapshot.st, after=next.st;
       // Ignore a late callback from an older frame; it cannot refill a spent
@@ -275,16 +332,28 @@ const prizeIntegratedState=(()=>{
       }
     }
     const beats=retry?[]:a.staged?[...a.beats.slice(-199),a.staged]:a.beats;
-    return setPsych(st,{active:{...a,snapshot:next,beats,staged:null}});
+    return settleAttempt(setPsych(st,{active:{...a,snapshot:next,beats,staged:null}}));
+  }
+  // One charge per terminal engine attempt, before any retry can begin.
+  // The same save write records both the terminal snapshot and the charge.
+  function settleAttempt(st){
+    const a=st.psychology.active, e=a?.snapshot?.st;
+    if(!e||a.question===tutorial.id||e.phase!=='ended'||!['failed','withdrawn'].includes(e.result)||gameOver(st))return st;
+    const retry=a.snapshot.retries;
+    if(st.caseLife.losses.some(row=>row.attempt===a.attempt&&row.retry===retry))return st;
+    const losses=[...st.caseLife.losses,{question:a.question,result:e.result,attempt:a.attempt,retry}];
+    const charged={...st,caseLife:{...st.caseLife,losses}};
+    return gameOver(charged)?begin(setPsych(charged,{active:null}),null,{puzzle:null,puzzleDraft:null,offerPractice:false}):charged;
   }
   function finishBattle(st,result){
     const a=st.psychology.active;
-    if(a?.status!=='battle'||a.snapshot?.st.phase!=='ended'||!own(byId,a.question))return st;
+    if(gameOver(st)||a?.status!=='battle'||a.snapshot?.st.phase!=='ended'||!own(byId,a.question))return st;
     const engineResult=battle.summary(a.snapshot.st), q=byId[a.question];
     if(!result||result.scenario!==engineResult.scenario||result.actor!==engineResult.actor||result.result!==engineResult.result)return st;
     if(q!==tutorial&&questionDone(st,q.id))return st;
     const packed=packedResult({...engineResult,retries:a.snapshot.retries},q);
     if(!packed)return st;
+    if(q!==tutorial&&packed.result!=='success')return begin(setPsych(st,{active:null}),null);
     let next=setPsych(st,q===tutorial?{active:null,tutorial:packed}:{active:null,completed:{...st.psychology.completed,[q.id]:packed}});
     const success=packed.result==='success';
     for(const beat of a.beats)next=intel.record(next,beat,{scene:'psychology',question:q.id});
@@ -309,7 +378,7 @@ const prizeIntegratedState=(()=>{
     }
     return next;
   }
-  return {fresh,clean,actions,reduce,saveBattle,finishBattle,recordBattleBeat,ready,saveKey,chapterVersion,
-    story,questions,intel:intel.visible,intelEvents:intel.events,readIntel:intel.mark};
+  return {fresh,clean,actions,reduce,saveBattle,finishBattle,recordBattleBeat,ready,progress,life,maxLife,gameOver,saveKey,chapterVersion,
+    story,questions,intel:intel.visible,intelEvents:intel.events,readIntel:(st,...args)=>gameOver(st)?st:intel.mark(st,...args)};
 })();
 if(typeof module!=='undefined')module.exports=prizeIntegratedState;
