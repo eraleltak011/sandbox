@@ -111,6 +111,7 @@
   #deduce-rail{position:absolute;z-index:2;bottom:0;left:0;width:var(--puzzle-art-share);background:#29241ef2}
   #deduce-selection{padding:.25rem .38rem;background:transparent}
   .proof-chips button{min-height:38px}
+  #menu-panel .puzzle-section{margin:.32rem 0}
   #deduce-feedback{padding:.2rem .55rem}
 }
 

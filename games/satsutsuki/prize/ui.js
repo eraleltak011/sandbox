@@ -292,7 +292,7 @@
   function renderPuzzle(){
     const puzzle=st.puzzle, q=story.questions[puzzle.index];
     if(!q)return;
-    heading('志摩の推理 '+(puzzle.index+1)+' / '+story.questions.length,'答えを一つと、その根拠を手帳から二つ選ぶ。');
+    heading('志摩の推理 '+(puzzle.index+1)+' / '+story.questions.length,'答えを1つ、根拠を2つ選ぶ。');
     const choices=el('section','','puzzle-section');choices.append(el('h3',q.prompt));
     for(const x of q.choices){
       const n=pick('deduce:choice:'+x.id,x.label);n.setAttribute('aria-pressed',String(puzzle.choice===x.id));choices.append(n);
