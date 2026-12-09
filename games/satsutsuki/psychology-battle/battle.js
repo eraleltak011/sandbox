@@ -8,7 +8,7 @@
   };
   const outcomes={success:'本音を２つ取得',cutoff:'聞き込み打ち切り',exhausted:'札切れ',withdrawn:'聞き込みを切り上げた'};
   let st=null, selected=null, cursor=0, intro=true, closing=true, practiced=false, showLanding=true, historyOpen=false,
-    shift=null, notice='', warning='', developer=false;
+    shift=null, flash='', notice='', warning='', developer=false;
   const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n};
   const b=(label,action,cls='')=>{const n=el('button',cls,label);n.type='button';n.dataset.action=action;return n};
   const announce=t=>{status.textContent=t};
@@ -52,49 +52,48 @@
   }
   function start(actor,mode,opts={}){
     const next=E.start(actor,mode,opts);if(!next)return;
-    st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;shift=null;notice='';save();render(true);
+    st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;shift=null;flash='';notice='';save();render(true);
   }
-  const boardPos=p=>({x:10+p.closeness*20,y:90-p.heat*20});
-  function makeMarker(label,cls,p){
-    const n=el('span',cls,label),q=boardPos(p);
-    n.style.setProperty('--x',q.x+'%');n.style.setProperty('--y',q.y+'%');n.setAttribute('aria-hidden','true');return n;
+  function gauge(label,kind,current,forecast,previous){
+    const row=el('div','gauge gauge-'+kind), head=el('div','gauge-heading');
+    head.append(el('strong','',label),el('span','gauge-value',String(current)));
+    if(forecast!==undefined&&forecast!==current){
+      const next=el('strong','gauge-forecast',(forecast>4?' › ':' → ')+forecast);
+      if(forecast>4)next.classList.add('over');
+      head.append(next);
+    }
+    const rail=el('div','gauge-rail');
+    rail.setAttribute('aria-hidden','true');
+    const fill=el('span','gauge-fill');
+    fill.style.setProperty('--value',current*25+'%');
+    if(previous!==undefined&&current!==previous){
+      fill.style.setProperty('--previous',previous*25+'%');
+      fill.classList.add('changed');
+    }
+    rail.append(fill);
+    if(forecast!==undefined&&forecast!==current){
+      const ghost=el('span','gauge-marker'+(forecast>4?' over':''));
+      ghost.style.setProperty('--destination',Math.min(4,Math.max(0,forecast))*25+'%');
+      rail.append(ghost);
+    }
+    row.append(head,rail);
+    return row;
   }
-  function drawBoard(prediction){
-    const wrap=el('div','board-wrap'), ylabels=el('div','heat-labels'), xlabels=el('div','close-labels'), board=el('div','board');
-    const target=E.goal(st),p=st.position;
-    board.setAttribute('role','img');
-    board.setAttribute('aria-label','心理盤面。現在 近さ'+p.closeness+'・熱'+p.heat+(prediction?'、予定 近さ'+prediction.position.closeness+'・熱'+prediction.rawHeat:''));
-    ylabels.setAttribute('aria-hidden','true');xlabels.setAttribute('aria-hidden','true');
-    for(let y=4;y>=0;y--){ylabels.append(el('span','',String(y)));for(let x=0;x<5;x++){
-      const cell=el('span','cell'+(target&&E.checkGoal(target,{closeness:x,heat:y})?' goal':''));cell.dataset.x=x;cell.dataset.y=y;cell.setAttribute('aria-hidden','true');board.append(cell);
-    }}
-    for(let x=0;x<=4;x++)xlabels.append(el('span','',String(x)));
-    const token=makeMarker('●','token',p);
-    if(shift){
-      const previous=boardPos(shift);token.style.setProperty('--from-x',previous.x+'%');token.style.setProperty('--from-y',previous.y+'%');token.classList.add('shift');
-    }
-    board.append(token);
-    if(prediction){
-      const a=boardPos(p), z=boardPos(prediction.position),same=a.x===z.x&&a.y===z.y;
-      if(!same){
-        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-        svg.setAttribute('class','trace');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
-        const line=document.createElementNS(svg.namespaceURI,'path');
-        line.setAttribute('d','M '+a.x+' '+a.y+' L '+z.x+' '+z.y);
-        line.setAttribute('vector-effect','non-scaling-stroke');line.setAttribute('stroke',prediction.overheat?'#ffb7a3':'#ffe3a5');
-        line.setAttribute('stroke-width','2.5');line.setAttribute('stroke-dasharray','5 3');
-        const angle=Math.atan2(z.y-a.y,z.x-a.x),arrow=document.createElementNS(svg.namespaceURI,'path');
-        arrow.setAttribute('d','M '+(z.x-9*Math.cos(angle-.5))+' '+(z.y-9*Math.sin(angle-.5))+' L '+z.x+' '+z.y+' L '+(z.x-9*Math.cos(angle+.5))+' '+(z.y-9*Math.sin(angle+.5)));
-        arrow.setAttribute('fill','none');arrow.setAttribute('stroke',prediction.overheat?'#ffb7a3':'#ffe3a5');arrow.setAttribute('stroke-width','1.35');
-        svg.append(line,arrow);board.append(svg);
-      }
-      board.append(makeMarker(prediction.overheat?'!':'◇','ghost'+(same?' still':'')+(prediction.overheat?' cutoff':''),prediction.position));
-    }
-    wrap.append(ylabels,board,xlabels);
-    return wrap;
+  function guideStatus(prediction){
+    const section=el('section','psych-panel'), title=el('div','psych-heading'), meters=el('div','gauges');
+    title.append(el('h2','','相手の状態'),el('span','count','本音 '+st.stage+' / 2'));
+    meters.append(gauge('心の近さ','close',st.position.closeness,prediction?.position.closeness,shift?.closeness),
+      gauge('感情の熱','heat',st.position.heat,prediction?.rawHeat,shift?.heat));
+    const goal=st.result?null:E.goal(st);
+    const target=goal?'本音の目安：近さ '+goal.closenessMin+(goal.closenessMin===4?'':'以上')+' ／ 熱 '+goal.heatMin+(goal.heatMin===goal.heatMax?'':'–'+goal.heatMax):
+      st.stage===2?'本音を２つ取得しました。':'';
+    section.append(title,meters);
+    if(target)section.append(el('p','goal-text',target));
+    return section;
   }
   function makeStage(beat,ctx){
     const art=el('section','stage'+(ctx?.kind==='truth'?' focus':''));art.style.setProperty('--landscape','url("../assets/'+meta[st.actor].bg+'")');
+    art.dataset.scene=st.actor;if(flash)art.dataset.flash=flash;
     for(const who of ['shima',st.actor]){
       const img=el('img','portrait'+(who==='shima'?'':' partner')+(who===beat.who?' speaking':''));
       img.alt='';img.src=who==='shima'||who==='niina'?portraitPath(who,who===beat.who?beat.pose:'neutral','../'):'../assets/'+meta[who].portrait;
@@ -146,14 +145,8 @@
     }
     const ctx=beatContext(), beat=ctx?.beats[Math.min(cursor,Math.max(0,ctx.beats.length-1))]??idleBeat(),
       predicted=!ctx&&selected?E.preview(st,selected):null;
-    const game=el('div','game'), psych=el('section','psych-panel'), consolePanel=el('section','console');
-    game.append(makeStage(beat,ctx));
-    const title=el('div','psych-heading');
-    title.append(el('h2','','心理盤面'),el('span','count','本音 '+st.stage+' / 2'));
-    psych.append(title,el('p','axes','横：心の近さ　縦：感情の熱'));
-    const target=E.goal(st);
-    psych.append(el('p','current-coordinates','● 現在：近さ '+st.position.closeness+' ／ 熱 '+st.position.heat),drawBoard(predicted),el('p','goal-text',target?'目標：近さ '+target.closenessMin+'–4 ／ 熱 '+target.heatMin+'–'+target.heatMax:'目標達成'));
-    game.append(psych);
+    const game=el('div','game'), consolePanel=el('section','console');
+    game.append(makeStage(beat,ctx),guideStatus(predicted));
     const foot=el('div','actions'),hand=el('div','hand');
     hand.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,st.config?.handSize??3))+',minmax(0,1fr))';
     if(st.phase==='ended'&&!ctx){
@@ -187,10 +180,11 @@
         go.dataset.label=go.textContent;go.setAttribute('aria-label',go.textContent);foot.append(go);
         if(st.actor==='niina'&&st.phase==='ready')foot.append(b('練習を飛ばす','skip','quiet'));
       }else{
-        const description=predicted?'近 '+predicted.position.closeness+'・熱 '+predicted.rawHeat+
-          (predicted.overheat?'：打ち切り':predicted.willGain?'：本音を１つ取得':''):(notice||'札を選ぶと、移動先を確認できます。');
+        const description=predicted?(predicted.overheat?'熱が４を超え、聞き込み打ち切り':predicted.willGain?'この一手で本音を１つ聞ける':
+          predicted.position.closeness===st.position.closeness&&predicted.rawHeat===st.position.heat?'近さ・熱は変わりません':'ゲージの数字がこの札で変わります。'):
+          (notice||'札を選ぶと、近さと熱の変化が見えます。');
         consolePanel.append(el('p','preview'+(predicted?.overheat?' cutoff':predicted?.willGain?' gain':''),description));
-        const use=b(selected?E.cards[selected].label+'を切る':'札を切る','confirm','primary');use.disabled=!predicted;
+        const use=b(selected?'「'+E.cards[selected].label+'」を切る':'札を切る','confirm','primary');use.disabled=!predicted;
         foot.append(use);
         if(selected)foot.append(b('選び直す','cancel','quiet'));
         else foot.append(b('切り上げる','withdraw','quiet'));
@@ -198,7 +192,7 @@
       consolePanel.append(foot,makeHistory());
     }
     if(warning)consolePanel.append(el('p','message',warning));
-    game.append(consolePanel);app.replaceChildren(game);shift=null;
+    game.append(consolePanel);app.replaceChildren(game);shift=null;flash='';
     if(ctx&&animate&&typeof revealLine==='function'){
       revealLine(game,beat.marks);
     }
@@ -218,8 +212,9 @@
       if(ctx.kind==='reaction'){
         shift=old.position;
         const last=st.history.at(-1);
+        flash=last?.overheat?'cutoff':last?.gained?'truth':'shift';
         notice=last?.gained?'本音を１つ得ました。':st.draw.length<old.draw.length?'山札から１枚補充しました。':'';
-        announce(last?.overheat?'熱が４を越え、聞き込み打ち切り。':last?.gained?'本音を取得。現在 '+st.stage+' / 2。':'心理位置を更新。近さ '+st.position.closeness+'、熱 '+st.position.heat+'。');
+        announce(last?.overheat?'熱が４を越え、聞き込み打ち切り。':last?.gained?'本音を取得。現在 '+st.stage+' / 2。':'相手の状態が変わりました。近さ '+st.position.closeness+'、熱 '+st.position.heat+'。');
       }
     }
     save();render(true,beatContext()?'advance':'');
@@ -275,7 +270,7 @@
     if(action==='cancel'){selected=null;save();render();app.querySelector('.hand button')?.focus({preventScroll:true})}
     if(action==='confirm'&&selected){
       const next=E.play(st,selected);if(!next||next===st)return;
-      st=next;selected=null;cursor=0;save();render(true,'advance');
+      st=next;selected=null;cursor=0;flash='card';save();render(true,'advance');
     }
     if(action==='withdraw'){st=E.withdraw(st);if(st.actor==='niina')practiced=true;closing=true;cursor=0;save();render(true,'advance')}
   });
