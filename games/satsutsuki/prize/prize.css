@@ -211,8 +211,8 @@
   .intel-toast span{-webkit-line-clamp:2}
   .frame:has(#deduce-rail:not([hidden])) .intel-toast{visibility:hidden}
 }
-.art[data-focus] picture,.art[data-focus] .portrait,.art[data-focus] .cast-inset{filter:brightness(.69)}
-.art[data-focus] picture,.art[data-focus] .portrait{transition:filter 155ms ease-out}
+.art[data-focus] .bg,.art[data-focus] .portrait,.art[data-focus] .cast-inset{filter:brightness(.69)}
+.art[data-focus] .bg,.art[data-focus] .portrait{transition:filter 155ms ease-out}
 .speech-box[data-focus]{border-color:#bc925a;background:#29231df2;box-shadow:inset 3px 0 #bc925a}
 .speech-box .focus-tag{display:inline-block;margin-right:.5rem;padding:.08rem .36rem;border:1px solid #c4a16c;border-radius:.25rem;color:#ffe2ab;letter-spacing:.06em;font-weight:650;font-size:.72rem}
 .speech-box .focus-tag[hidden]{display:none}
@@ -236,7 +236,7 @@
 .log-scene{color:#ecd09e;border-top:1px solid #746149;margin:.38rem 0 .28rem;padding-top:.45rem;font-size:.73rem;font-weight:650}
 @media(prefers-reduced-motion:reduce){
   .intel-toast:not(:empty){animation:none}
-  .art[data-focus] picture,.art[data-focus] .portrait{transition:none}
+  .art[data-focus] .bg,.art[data-focus] .portrait{transition:none}
 }
 
 @media (orientation:landscape) and (max-height:360px){
