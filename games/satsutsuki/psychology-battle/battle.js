@@ -8,11 +8,12 @@
   };
   const outcomes={success:'本音を２つ取得',cutoff:'聞き込み打ち切り',exhausted:'札切れ',withdrawn:'聞き込みを切り上げた'};
   let st=null, selected=null, cursor=0, intro=true, closing=true, practiced=false, showLanding=true, historyOpen=false,
-    shift=null, flash='', notice='', warning='', developer=false;
+    shift=null, flash='', notice='', warning='', resumeNotice='', developer=false;
+  const revision=D.revision??1, readReactions=new Set();
   const el=(tag,cls='',value='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n};
   const b=(label,action,cls='')=>{const n=el('button',cls,label);n.type='button';n.dataset.action=action;return n};
   const announce=t=>{status.textContent=t};
-  const snapshot=()=>({st,selected,cursor,intro,closing,practiced,showLanding,historyOpen});
+  const snapshot=()=>({st,selected,cursor,intro,closing,practiced,showLanding,historyOpen,revision,readReactions:[...readReactions]});
   function save(){
     try{localStorage.setItem(E.saveKey,JSON.stringify(snapshot()));warning=''}
     catch{warning='進行を保存できません。このページを閉じると失われます。'}
@@ -29,14 +30,21 @@
       closing=raw.closing!==false;
       showLanding=raw.showLanding===true;
       historyOpen=raw.historyOpen===true;
+      if(raw.revision===revision&&Array.isArray(raw.readReactions)){
+        for(const id of raw.readReactions.slice(-96))if(typeof id==='string'&&id.length<=80)readReactions.add(id);
+      }
+      const ctx=beatContext();
+      if(ctx&&raw.revision!==revision&&['reaction','truth'].includes(ctx.kind)){
+        cursor=0;
+        resumeNotice='台本が更新されたため、進行中の会話の最初から再開しました。';
+      }else cursor=Math.min(cursor,Math.max(0,(ctx?.beats.length??0)-1));
     }catch{}
   }
   // Decode the special art in advance, without blanking the ordinary scene
   // on slow connections or if a cut-in asset is temporarily unavailable.
   const cutAssets=new Map();
-  function readArt(id){
-    if(cutAssets.has(id))return cutAssets.get(id);
-    const src='art/cut-'+id+'.webp';
+  function readArt(src){
+    if(cutAssets.has(src))return cutAssets.get(src);
     const image=new Image();
     const item={src,ready:false,loading:new Promise(resolve=>{
       image.onload=async()=>{
@@ -45,16 +53,22 @@
       };
       image.onerror=()=>resolve(false);
     })};
-    cutAssets.set(id,item);
+    cutAssets.set(src,item);
     image.src=src;
     return item;
   }
-  function showCutArt(id,apply){
-    const asset=readArt(id);
+  function showArt(src,apply){
+    const asset=readArt(src);
     if(asset.ready)apply(asset.src);
     else asset.loading.then(ready=>{if(ready)apply(asset.src)});
   }
-  function warmCutArt(actor){for(const id of ['stage','shima',actor])readArt(id)}
+  const cutPath=id=>'art/cut-'+id+'.webp';
+  function warmCutArt(actor){for(const id of ['stage','shima',actor])readArt(cutPath(id))}
+  function readId(ctx){
+    if(ctx?.kind!=='reaction')return '';
+    const card=st.pending.card, variant=D.variant?.(st.actor,card,st.pending.prediction);
+    return typeof variant==='string'?st.actor+'/'+card+'/'+variant:'';
+  }
   const allOf=(kind,...args)=>D[kind]?.(...args)??[];
   function beatContext(){
     if(intro)return {kind:'intro',beats:allOf('intro',st.actor)};
@@ -74,7 +88,7 @@
   function start(actor,mode,opts={}){
     const next=E.start(actor,mode,opts);if(!next)return;
     warmCutArt(actor);
-    st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;shift=null;flash='';notice='';save();render(true);
+    st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;shift=null;flash='';notice='';resumeNotice='';save();render(true);
   }
   function gauge(label,kind,current,previous){
     const row=el('div','gauge gauge-'+kind), head=el('div','gauge-heading');
@@ -111,7 +125,7 @@
     if(cutting)art.dataset.cut='true';
     if(inBattle){
       art.dataset.battle='true';
-      showCutArt('stage',src=>{
+      showArt(cutPath('stage'),src=>{
         art.style.setProperty('--battle-backdrop','url("'+src+'")');
         art.dataset.battleReady='true';
       });
@@ -121,15 +135,44 @@
       cue.setAttribute('aria-hidden','true');
       art.append(cue);
     }
+    const speaker=beat.who==='thought'?'shima':beat.who;
+    art.dataset.speaker=speaker;
     for(const who of ['shima',st.actor]){
-      const img=el('img','portrait'+(who==='shima'?'':' partner')+(who===beat.who?' speaking':''));
-      img.alt='';img.src=who==='shima'||who==='niina'?portraitPath(who,who===beat.who?beat.pose:'neutral','../'):'../assets/'+meta[who].portrait;
-      if(cutting)showCutArt(who,src=>{img.src=src;img.classList.add('cut-portrait')});
+      const speaking=who===speaker, expressive=who==='shima'||who==='niina';
+      const pose=expressive&&speaking&&portraitExpressions[who].includes(beat.pose)&&beat.pose!=='neutral'?beat.pose:null;
+      const img=el('img','portrait'+(who==='shima'?'':' partner')+(speaking?' speaking':''));
+      img.alt='';img.src=expressive?portraitPath(who,'neutral','../'):'../assets/'+meta[who].portrait;
+      let expressionLoaded=false;
+      if(cutting)showArt(cutPath(who),src=>{
+        if(!expressionLoaded){img.src=src;img.classList.add('cut-portrait')}
+      });
+      if(pose)showArt(portraitPath(who,pose,'../'),src=>{
+        expressionLoaded=true;img.src=src;img.classList.remove('cut-portrait');
+      });
       art.append(img);
     }
+    if(st.actor!=='niina'&&beat.who==='niina'){
+      const inset=el('span','assistant-cut-in');
+      const portrait=el('img');
+      portrait.alt='';portrait.src=portraitPath('niina','neutral','../');
+      showArt(portraitPath('niina',beat.pose,'../'),src=>{portrait.src=src});
+      inset.append(portrait);art.append(inset);
+    }
     art.append(el('span','scene-label',cutting?'札を切る ｜ '+E.cards[st.pending.card].label:meta[st.actor].place+(ctx?.kind==='truth'?' ｜ 本音':'')));
-    const speech=el('div','dialogue speech-box');
+    const speech=el('div','dialogue speech-box'+(beat.who==='thought'?' thought':''));
     speech.append(el('span','speaker',beat.who==='thought'?'志摩の心の声':beat.who==='shima'?'志摩':meta[beat.who]?.name??'語り'),el('p','',beat.text),el('span','advance-cue visually-hidden','次へ'));
+    let tap=null;
+    speech.addEventListener('pointerdown',e=>{
+      if(e.isPrimary&&e.button===0&&ctx)tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+    });
+    speech.addEventListener('pointercancel',()=>{tap=null});
+    speech.addEventListener('pointerleave',()=>{tap=null});
+    speech.addEventListener('pointerup',e=>{
+      const started=tap;tap=null;
+      if(!started||started.id!==e.pointerId||!speech.isConnected||
+        Math.hypot(e.clientX-started.x,e.clientY-started.y)>8||String(getSelection()))return;
+      advance();
+    });
     art.append(speech);return art;
   }
   function makeHistory(){
@@ -175,6 +218,7 @@
     const game=el('div','game'), consolePanel=el('section','console');
     game.append(makeStage(beat,ctx),guideStatus());
     const foot=el('div','actions'),hand=el('div','hand');
+    if(resumeNotice)consolePanel.append(el('p','message resume-notice',resumeNotice));
     hand.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,st.config?.handSize??3))+',minmax(0,1fr))';
     if(st.phase==='ended'&&!ctx){
       consolePanel.append(el('h2','result-title',outcomes[st.result]??'結果'),el('p','result-copy',meta[st.actor].name+' ｜ 本音 '+st.stage+' / 2'));
@@ -206,6 +250,7 @@
         const go=b(ctx.kind==='truth'?'本音を確認した':'次へ','advance','primary advance-surface');
         go.dataset.label=go.textContent;go.setAttribute('aria-label',go.textContent);foot.append(go);
         if(st.actor==='niina'&&st.phase==='ready')foot.append(b('練習を飛ばす','skip','quiet'));
+        if(readReactions.has(readId(ctx)))foot.append(b('既読の反応を飛ばす','skip-reaction','quiet'));
       }else{
         const description=selected?E.cards[selected].description:(notice||'相手の様子を見て、どう話すか選びます。');
         consolePanel.append(el('p','preview',description));
@@ -223,12 +268,15 @@
     }
     if(focus)drawFocus(app,focus);
   }
-  function advance(){
-    if(typeof finishReveal==='function'&&finishReveal())return;
+  function advance(skipSeen=false){
     const ctx=beatContext();if(!ctx)return;
+    const id=readId(ctx);
+    if(skipSeen&&(!id||!readReactions.has(id)))return;
+    if(typeof finishReveal==='function'&&finishReveal()&&!skipSeen)return;
+    resumeNotice='';
     const body=app.querySelector('.speech-box p');
-    if(body&&body.scrollHeight-body.clientHeight-body.scrollTop>3){body.scrollBy({top:body.clientHeight-12});return}
-    if(cursor+1<ctx.beats.length){cursor++;save();render(true,'advance');return}
+    if(!skipSeen&&body&&body.scrollHeight-body.clientHeight-body.scrollTop>3){body.scrollBy({top:body.clientHeight-12});return}
+    if(!skipSeen&&cursor+1<ctx.beats.length){cursor++;save();render(true,'advance');return}
     cursor=0;
     if(ctx.kind==='intro'){
       intro=false;
@@ -239,6 +287,7 @@
     else{
       const old=st;st=E.settle(st);if(st===old)return;
       if(ctx.kind==='reaction'){
+        if(id){readReactions.add(id);if(readReactions.size>96)readReactions.delete(readReactions.values().next().value)}
         shift=old.position;
         const last=st.history.at(-1);
         flash=last?.overheat?'cutoff':last?.gained?'truth':'shift';
@@ -288,7 +337,7 @@
     if(action==='retry'||action==='shuffle'){
       start(st.actor,action==='retry'?st.mode:'random',{...(action==='retry'?{order:st.order,seed:st.seed}:{}),config:st.config});return;
     }
-    if(action==='advance'){advance();return}
+    if(action==='advance'||action==='skip-reaction'){advance(action==='skip-reaction');return}
     if(beatContext()||st.phase!=='ready')return;
     if(action==='card'){
       const id=n.dataset.card;if(!st.hand.includes(id))return;

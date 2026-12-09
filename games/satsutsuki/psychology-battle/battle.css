@@ -147,3 +147,22 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
   18%,62%{opacity:1;transform:translate(-50%,0)}
   100%{opacity:0;transform:translate(-50%,0)}
 }
+
+/* Keep both sides of the conversation in frame even when Niina chimes in. */
+.stage .portrait:not(.speaking){filter:brightness(.73) saturate(.85)}
+.stage .portrait.speaking{filter:brightness(1.05) drop-shadow(0 3px 10px #130e12a0)}
+.assistant-cut-in{
+  position:absolute;top:.38rem;right:.42rem;z-index:1;pointer-events:none;
+  width:clamp(3.05rem,15%,5rem);aspect-ratio:1;border:1px solid #f0c78c;
+  border-radius:47% 47% 44% 44%;overflow:hidden;background:#372732e8;
+  box-shadow:0 2px 9px #150d18ba;
+}
+.assistant-cut-in img{width:100%;height:170%;object-fit:cover;object-position:center 12%}
+.stage .dialogue.thought{background:linear-gradient(180deg,#212b34e8,#151a24f6);border-color:#889da8}
+.thought .speaker{color:#bfd6e0}
+.resume-notice{margin:0;font-size:.78rem}
+@media(orientation:landscape) and (max-height:520px){
+  .assistant-cut-in{top:.22rem;right:.2rem;width:2.55rem}
+  .stage:has(.assistant-cut-in) .scene-label{max-width:calc(100% - 3rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.speech-box{touch-action:pan-y}
