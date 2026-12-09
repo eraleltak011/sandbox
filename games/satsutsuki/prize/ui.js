@@ -9,6 +9,8 @@
   const records=['stock','journal','people','log'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
+  let cutting=false, unreadEvidence=new Set();
+  const reducedMotion=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const saveConflict=$('#save-conflict'), saveWarning=$('#save-warning');
   let savedSnapshot=null;
   function showSaveWarning(failed){
@@ -85,7 +87,10 @@
     $('.cut-sigil').textContent=icons[key]??'◇';$('.cut-name').textContent=story.cards[key][0];
     $('.cut-tag').textContent=id.startsWith('practice:')?'練習札':'札を切った';
     void cutFx.offsetWidth;cutFx.hidden=false;
-    cutTimer=window.setTimeout(clearCut,740);
+    cutting=true;
+    cutTimer=window.setTimeout(()=>{
+      clearCut();cutting=false;render();focusContent();
+    },440);
   }
   let backdropKey='';
   function setBackdrop(background,phone){
@@ -129,23 +134,61 @@
     if(propFocus?.isConnected&&!propFocus.hidden)propFocus.focus({preventScroll:true});
     propFocus=null;
   });
+  const currentCard=()=>pending&&model.actions(st,st.practice?'practice':'interview')
+    .find(x=>x.id===pending&&!x.disabled);
+  function cardTarget(){return name(st.practice?'niina':story.locations[st.location].actor);}
+  function renderCardConfirm(choice){
+    const key=choice.id.split(':')[1];
+    const preview=el('section','','card-confirm');
+    preview.id='card-confirm';
+    const sigil=el('span',icons[key]??'◇','confirm-sigil');
+    sigil.setAttribute('aria-hidden','true');
+    const copy=el('div','','confirm-copy');
+    const h=el('h2',choice.label);
+    h.tabIndex=-1;
+    copy.append(el('small',(st.practice?'練習札':'呪いの札')+' ／ 相手：'+cardTarget()),
+      h,el('p',choice.note),
+      el('small',st.practice?'練習札のみ消費。本番の手札は減りません。':'この札を1枚消費します。'));
+    preview.append(sigil,copy);
+    panel.append(preview);
+  }
   function list(menuName){
     const options=model.actions(st,menuName);
     const cards=options.filter(x=>x.id.startsWith('play:')||/^practice:(joke|soothe|cry|boast|apologize)$/.test(x.id));
+    if(menuName==='interview'){
+      const standard=el('section','','interview-group');
+      standard.append(el('h3','普通に尋ねる'),el('p','札を使わず事件のことを聞けます。','help'));
+      for(const x of options.filter(x=>!cards.includes(x))){
+        standard.append(pick(x.id,x.label,x.note,x.done,x.disabled));
+      }
+      if(standard.children.length===2)standard.append(el('p','今は尋ねられる話題がありません。','help'));
+      const cursed=el('section','','interview-group cursed-group');
+      cursed.append(el('h3','呪いの札を使う'),el('p',cards.length?'手札 '+st.hand.length+'枚。使わない札は次の相手にも持ち越せます。':'手札 0枚。札がなくても、普通に尋ねられます。','help'));
+      if(cards.length){
+        const tray=el('div','','hand-grid');
+        for(const x of cards)tray.append(card(x.id.split(':')[1],x.id));
+        cursed.append(tray);
+      }
+      panel.append(standard,cursed);
+      return options.length;
+    }
     if(cards.length){
       const tray=el('div','','hand-grid');
       for(const x of cards)tray.append(card(x.id.split(':')[1],x.id));
       panel.append(tray);
-      if(pending){
-        const x=cards.find(x=>x.id===pending);
-        if(x)panel.append(el('p',x.label+'：'+x.note,'card-focus'));
-      }
     }
     for(const x of options.filter(x=>!cards.includes(x)&&(menuName!=='practice'||x.id!=='practice:exit'))){
       const n=pick(x.id,x.label,x.note,x.done,x.disabled,menuName==='talk'?'会話済み':undefined);
       if(x.id==='ticket:left'||x.id==='ticket:right'){
         const icon=el('img');icon.alt='';icon.src='../assets/'+prizeProps[x.id==='ticket:left'?'ticketFolded':'ticketStraight'].src;
         n.prepend(icon);n.classList.add('ticket-choice');
+      }
+      if(menuName==='move'){
+        const loc=story.locations[x.id.slice(7)];
+        const thumb=el('img','','place-thumb');
+        thumb.alt='';thumb.loading='lazy';thumb.src='../assets/'+loc.bg;
+        const copy=el('span','','place-copy');copy.append(...n.children);
+        n.classList.add('travel-choice');n.append(thumb,copy);
       }
       panel.append(n);
     }
@@ -155,14 +198,17 @@
   function renderRecords(){
     if(record==='log'){
       heading('会話ログ',st.backlog.length?'最近読み進めた台詞と地の文です。':'読み進めた台詞と地の文がここに残ります。');
-      if(!st.backlog.length)return;
+      if(st.backlog.length>=600)panel.append(el('p','表示は直近600件までです。','help'));
       const list=el('ol','','conversation-log');
-      for(const beat of st.backlog){
-        const item=el('li','','log-entry');
-        item.append(el('strong',name(beat.who)),el('p',beat.text));
+      const append=(beat,current=false)=>{
+        const item=el('li','','log-entry'+(current?' current-log-line':''));
+        item.append(el('strong',(current?'現在 ｜ ':'')+name(beat.who)),el('p',beat.text));
         list.append(item);
-      }
-      panel.append(list);
+      };
+      for(const beat of st.backlog)append(beat);
+      const active=story.scenes[st.scene]?.[st.line];
+      if(active)append(active,true);
+      if(list.children.length)panel.append(list);
       return;
     }
     if(record==='journal'){
@@ -170,7 +216,7 @@
       for(const id of st.files){
         const data=story.files[id];if(!data)continue;
         const row=el('article','','record-entry');
-        row.append(el('span','✓ 取得済み　','meta'),el('strong',data.title),el('p',data.body));
+        row.append(el('strong',data.title),el('p',data.body));
         if(prizeProps[data.prop]){
           const btn=pick('zoom:'+data.prop,'画像を拡大');
           btn.classList.add('journal-zoom');btn.setAttribute('aria-haspopup','dialog');row.append(btn);
@@ -193,9 +239,30 @@
     heading('本番の手札 '+st.hand.length+'枚','切らなかった札は、人や場所をまたいで持ち越せます。');
     for(const [stack,spent] of [[st.hand,false],[st.spent,true]])if(stack.length){
       if(spent)panel.append(el('p','使用済み','help'));
-      const tray=el('div','','hand-grid');for(const id of stack)tray.append(card(id,null,spent));panel.append(tray);
+      const tray=el('div','','hand-inventory');
+      for(const id of stack){
+        const row=el('div','','inventory-entry');row.append(card(id,null,spent),el('p',story.cards[id][1]));
+        tray.append(row);
+      }
+      panel.append(tray);
     }
-    for(const x of model.actions(st,'stock'))panel.append(pick(x.id,x.label,x.note,x.done,x.disabled));
+    for(const x of model.actions(st,'stock')){
+      const button=pick(x.id,x.label,x.note,x.done,x.disabled);
+      button.classList.add('refill-ready');panel.append(button);
+    }
+  }
+  function renderLocation(loc){
+    const usable=kind=>model.actions(st,kind).filter(x=>!x.disabled);
+    const inspect=usable('inspect'), talk=usable('talk'), ask=usable('interview').filter(x=>x.id.startsWith('ask:'));
+    const summary=el('dl','','location-summary');
+    const row=(term,value)=>{
+      const div=el('div');div.append(el('dt',term),el('dd',value));summary.append(div);
+    };
+    if(loc.actor)row('ここにいる人',name(loc.actor));
+    if(inspect.length)row('調べる',inspect.map(x=>x.label).join('、'));
+    if(talk.length)row('話す',talk.some(x=>!x.done)?'まだ話していない話題 '+talk.filter(x=>!x.done).length+'件':'会話済みの話題あり');
+    if(ask.length)row('聞き込み','質問できます');
+    panel.append(summary);
   }
   function renderPuzzle(){
     const puzzle=st.puzzle, q=story.questions[puzzle.index];
@@ -209,13 +276,42 @@
     const proof=el('section','','puzzle-section');proof.append(el('h3','根拠 '+puzzle.selected.length+' / 2'));
     for(const id of st.files){
       const n=pick('deduce:file:'+id,story.files[id].title,story.files[id].body);
-      n.setAttribute('aria-pressed',String(puzzle.selected.includes(id)));proof.append(n);
+      n.setAttribute('aria-pressed',String(puzzle.selected.includes(id)));
+      const entry=el('div','','proof-entry');entry.append(n);
+      const prop=story.files[id].prop;
+      if(prizeProps[prop]){
+        const zoom=pick('zoom:'+prop,'画像');
+        zoom.setAttribute('aria-label',story.files[id].title+'の画像を拡大');
+        zoom.setAttribute('aria-haspopup','dialog');
+        entry.append(zoom);
+      }
+      proof.append(entry);
     }
     panel.append(proof);
+  }
+  const puzzleSelection=$('#deduce-selection');
+  function renderPuzzleSelection(solving){
+    puzzleSelection.hidden=!solving;
+    if(!solving)return;
+    const p=st.puzzle,q=story.questions[p.index];
+    const choice=q.choices.find(x=>x.id===p.choice);
+    const summary=el('p','','puzzle-answer');
+    summary.append(el('strong','答え '),document.createTextNode(choice?.label??'未選択'));
+    const chips=el('div','','proof-chips');
+    for(let idx=0;idx<2;idx++){
+      const id=p.selected[idx];
+      if(!id){chips.append(el('span','根拠 '+(idx+1)+'：未選択'));continue;}
+      const chip=el('button');chip.type='button';chip.dataset.act='deduce:file:'+id;chip.dataset.proofChip='true';
+      chip.textContent='× '+story.files[id].title;chip.setAttribute('aria-label',story.files[id].title+'の選択を取り消す');
+      chips.append(chip);
+    }
+    puzzleSelection.replaceChildren(summary,chips);
   }
   function renderPanel(){
     panel.replaceChildren();
     if(record){renderRecords();return;}
+    const choice=currentCard();
+    if(choice){renderCardConfirm(choice);return;}
     if(st.puzzle){renderPuzzle();return;}
     if(st.practice){
       heading('ニイナと札の練習','練習札は本番の手札に影響しません。');list('practice');return;
@@ -227,24 +323,76 @@
     }
     if(st.opening&&!menu){
       if(model.actions(st,'opening').length){heading('福引券を選ぶ');list('opening');}
-      else heading('出かける前に');
+      else {heading('出かける前に');renderLocation(story.locations[st.location]);}
       return;
     }
     if(!menu){
-      heading(story.locations[st.location].label,'景品が運ばれた場所と、関わった人を確かめる。');
+      const loc=story.locations[st.location];
+      heading(loc.label);renderLocation(loc);
       list('deduce');return;
     }
     const names={inspect:'調べる',talk:'話す',interview:'聞き込み',move:'移動'};
-    heading(names[menu]??'自由探索','',true);
+    const loc=story.locations[st.location];
+    heading(menu==='interview'?'聞き込み：'+name(loc.actor):names[menu]??'自由探索',
+      menu==='move'?'現在地：'+loc.label:'',true);
     list(menu);
     if(!st.opening&&menu!=='move'){
       for(const x of model.actions(st,'deduce'))panel.append(pick(x.id,x.label,x.note,x.done,x.disabled));
     }
   }
+  const readingMore=$('#reading-more');
+  let readingGesture=null, suppressReadingClick=0;
+  function syncReadingScroll(){
+    const remaining=body.scrollHeight-body.clientHeight-body.scrollTop;
+    const more=!speech.hidden&&remaining>3;
+    readingMore.hidden=!more;
+    nextButton.toggleAttribute('data-reading-more',more);
+    if(more)nextButton.setAttribute('aria-describedby',readingMore.id);
+    else nextButton.removeAttribute('aria-describedby');
+  }
+  function advanceReading(){
+    if(arriving||cutting||record||speech.hidden||propDialog.open)return;
+    if(finishReveal()){syncReadingScroll();return;}
+    if(body.scrollHeight-body.clientHeight-body.scrollTop>3){
+      body.scrollTop+=Math.max(32,body.clientHeight-30);
+      syncReadingScroll();
+      return;
+    }
+    apply('advance');
+  }
+  speech.addEventListener('pointerdown',event=>{
+    readingGesture=event.isPrimary?{id:event.pointerId,x:event.clientX,y:event.clientY,top:body.scrollTop}:null;
+    suppressReadingClick=0;
+  });
+  function movedReadingGesture(event){
+    const g=readingGesture;
+    return g&&g.id===event.pointerId&&
+      (Math.hypot(event.clientX-g.x,event.clientY-g.y)>9||Math.abs(body.scrollTop-g.top)>3);
+  }
+  speech.addEventListener('pointermove',event=>{
+    if(movedReadingGesture(event))suppressReadingClick=performance.now()+500;
+  });
+  speech.addEventListener('pointerup',event=>{
+    if(movedReadingGesture(event))suppressReadingClick=performance.now()+500;
+    readingGesture=null;
+  });
+  speech.addEventListener('pointercancel',()=>{
+    readingGesture=null;suppressReadingClick=performance.now()+500;
+  });
+  speech.addEventListener('click',event=>{
+    if(suppressReadingClick>performance.now()||(window.getSelection()?.type==='Range'))return;
+    if(event.target.closest('button,a,input'))return;
+    advanceReading();
+  });
+  body.addEventListener('scroll',syncReadingScroll,{passive:true});
+  window.addEventListener('resize',syncReadingScroll);
+  if(typeof ResizeObserver==='function'){
+    const ro=new ResizeObserver(syncReadingScroll);
+    ro.observe(body);ro.observe(speech);
+  }
   function render(){
-    finishReveal();
     const loc=story.locations[st.location], lines=story.scenes[st.scene]??[], beat=lines[st.line];
-    const read=!!beat&&!record&&!arriving, art=$('.art');
+    const read=!!beat&&!record&&!arriving&&!cutting, art=$('.art');
     const blackout=beat?.backdrop==='blackout';
     const establishing=beat?.backdrop==='street';
     $('.frame').dataset.blackout=String(blackout);
@@ -266,14 +414,22 @@
     portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
     portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
     renderProp(read&&!blackout?propAt(lines,st.line):null);
-    speech.hidden=!read;panel.hidden=read||arriving;nextButton.hidden=!read;
+    speech.hidden=!read;panel.hidden=read||arriving||cutting;nextButton.hidden=!read;
     cutButton.hidden=!pending||read||!!record;
-    const solving=!!st.puzzle&&!record&&!beat;
+    const solving=!!st.puzzle&&!record&&!beat&&!cutting;
     solveButton.hidden=!solving;
+    renderPuzzleSelection(solving);
     solveButton.disabled=!solving||!st.puzzle.choice||st.puzzle.selected.length!==2;
     $('.dock-action').dataset.puzzle=String(solving);
-    const choosingCard=!!pending&&!record&&!read;
+    const choosingCard=!!pending&&!record&&!read&&!cutting;
     $('.dock-action').dataset.cardChoice=String(choosingCard);
+    const choice=choosingCard?currentCard():null;
+    cutButton.textContent=choice?cardTarget()+'に「'+choice.label+'」を使う':'この札を切る';
+    cutButton.disabled=choosingCard&&!choice;
+    if(choice)cutButton.setAttribute('aria-describedby','card-confirm');
+    else cutButton.removeAttribute('aria-describedby');
+    body.tabIndex=read?0:-1;
+    body.dataset.reading=String(read);
     const canBack=record||choosingCard||(!read&&(st.practice||st.offerPractice||st.puzzle||st.done));
     backButton.hidden=!canBack;
     backButton.dataset.act=choosingCard?'cancel-card':'back';
@@ -287,7 +443,12 @@
     }
     const stock=$('[data-menu="stock"]');
     stock.querySelector('strong').textContent=st.hand.length;
-    stock.setAttribute('aria-label','本番の手札 '+st.hand.length+'枚');
+    const canRefill=model.actions(st,'stock').length>0;
+    stock.dataset.canRefill=String(canRefill);
+    stock.setAttribute('aria-label','本番の手札 '+st.hand.length+'枚'+(canRefill?'、札を受け取れます':''));
+    const journal=$('[data-menu="journal"]');
+    journal.dataset.unread=String(unreadEvidence.size>0);
+    journal.setAttribute('aria-label','捜査手帳'+(unreadEvidence.size?'、新しい証拠 '+unreadEvidence.size+'件':''));
     for(const n of document.querySelectorAll('[data-menu]'))n.setAttribute('aria-pressed',String((record||menu)===n.dataset.menu));
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
@@ -299,30 +460,36 @@
     const feedbackNode=$('#deduce-feedback');
     feedbackNode.hidden=!feedback;
     if(feedbackNode.textContent!==feedback)feedbackNode.textContent=feedback;
-    if(!beat)drawnDialogue='';
+    if(!beat){finishReveal();drawnDialogue='';}
     if(read){
       const speaker=blackout?'志摩の語り':name(beat.who);
       const key=st.scene+':'+st.line;
       if(drawnDialogue!==key){
+        finishReveal();
         $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
       }
       const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',incident:'調査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
       const label=st.line===lines.length-1?(cues[st.scene]||'続ける'):'次へ';
-      nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
-      if(drawnDialogue!==key)revealLine($('.lower'),beat.marks);
+      if(drawnDialogue!==key){
+        nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
+        revealLine($('.lower'),beat.marks);
+      }
       drawnDialogue=key;
     }else if(!arriving)renderPanel();
     body.scrollTop=0;
+    syncReadingScroll();
   }
   function focusContent(){
     if(st.scene&&!record)nextButton.focus({preventScroll:true});
     else panel.querySelector('h2')?.focus({preventScroll:true});
   }
-  function arrive(){
+  function arrive(first,important){
     const frame=$('.frame'), controls=$('.lower'), caption=$('.arrival-caption');
     const announce=$('.arrival-announcement');
     const label=story.locations[st.location].label;
-    const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduced=reducedMotion();
+    const full=first||important;
+    frame.dataset.arrivalStyle=full?'full':'short';
     arriving=true;
     controls.inert=true;
     frame.dataset.arrival='out';
@@ -333,24 +500,26 @@
       const image=$('.art .bg');
       if(typeof image?.decode==='function'){
         let deadline;
-        await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{deadline=window.setTimeout(resolve,450);})]);
+        await Promise.race([image.decode().catch(()=>{}),new Promise(resolve=>{// Cached revisits usually decode immediately; wait for cold images, with a network timeout.
+          deadline=window.setTimeout(resolve,2000);})]);
         window.clearTimeout(deadline);
       }
       caption.querySelector('strong').textContent=label;
-      caption.hidden=false;
+      caption.hidden=!full||reduced;
       frame.dataset.arrival='at';
       announce.textContent=label+'に到着';
       window.setTimeout(()=>{
         arriving=false;
         controls.inert=false;
         delete frame.dataset.arrival;
+        delete frame.dataset.arrivalStyle;
         caption.hidden=true;
         announce.textContent='';
         render();focusContent();
-      },reduced?420:720);
-    },reduced?0:215);
+      },reduced?0:full?720:150);
+    },reduced?0:full?215:115);
   }
-  function apply(id){
+  function apply(id,fromProofChip=false){
     const before=st, after=model.reduce(st,id);
     if(!after||after===st||hasNewerSave())return;
     const wasScroll=body.scrollTop;
@@ -360,21 +529,26 @@
     clearCut();st=after;pending='';
     notice=st.scene?'':notice;
     const added=st.files.filter(k=>!before.files.includes(k));
+    for(const k of added)unreadEvidence.add(k);
     if(added.length)notice='捜査手帳に「'+added.map(k=>story.files[k].title).join('」「')+'」を記録。';
     else if(used&&id.startsWith('play:'))notice='「'+story.cards[id.split(':')[1]][0]+'」を使用。';
     if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'||(before.scene==='deduceReady'&&!st.scene)){menu='';record='';}
     if(id==='practice:exit'||id==='practice:decline'){menu='talk';record='';}
     save();
-    if(before.location!==after.location){arrive();return;}
+    if(before.location!==after.location){arrive(!before.visited.includes(after.location),!id.startsWith('travel:'));return;}
+    if(used&&!reducedMotion()){
+      showCut(id);render();return;
+    }
     render();
-    if(used)showCut(id);
     if(added.length){
       const journal=$('[data-menu="journal"]');
       window.clearTimeout(noteTimer);journal.classList.remove('noted');void journal.offsetWidth;
       journal.classList.add('noted');noteTimer=window.setTimeout(()=>journal.classList.remove('noted'),1200);
     }
     if(puzzlePick&&samePuzzle){
-      body.scrollTop=wasScroll;panel.querySelector('[data-act="'+id+'"]')?.focus({preventScroll:true});
+      body.scrollTop=wasScroll;
+      const target=fromProofChip?puzzleSelection.querySelector('button')??panel.querySelector('[data-act="'+id+'"]'):panel.querySelector('[data-act="'+id+'"]');
+      target?.focus({preventScroll:true});
     }else if(id==='deduce:submit'&&st.puzzle?.feedback){
       body.scrollTop=wasScroll;
       solveButton.focus({preventScroll:true});
@@ -386,6 +560,7 @@
     render();
     if(restore){
       body.scrollTop=restore.scroll;
+      syncReadingScroll();
       if(!st.scene&&restore.trigger.isConnected){restore.trigger.focus({preventScroll:true});return;}
     }
     focusContent();
@@ -393,6 +568,7 @@
   function toggleRecord(kind,trigger){
     if(record===kind){closeRecord();return;}
     if(!record)recordResume={scroll:body.scrollTop,trigger};
+    if(kind==='journal')unreadEvidence.clear();
     record=kind;render();
     if(kind==='log')body.scrollTop=body.scrollHeight;
     focusContent();
@@ -411,7 +587,7 @@
     closeSettings(true);
   });
   document.querySelector('main').addEventListener('click',event=>{
-    if(arriving)return;
+    if(arriving||cutting)return;
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.menu){
       const m=b.dataset.menu;clearCut();
@@ -437,18 +613,17 @@
     if(id==='reload-save'){location.reload();return;}
     if(id==='reset'){
       if(hasNewerSave()||!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。')||hasNewerSave())return;
-      clearCut();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
+      clearCut();cutting=false;unreadEvidence.clear();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);closeSettings(true);return;}
-    if(id==='advance'&&finishReveal())return;
+    if(id==='advance'){advanceReading();return;}
     if(id.startsWith('pick:')){
       const option=id.slice(5);
       if(!model.actions(st,st.practice?'practice':'interview').some(x=>x.id===option&&!x.disabled))return;
-      pending=pending===option?'':option;render();
-      panel.querySelector('[data-act="'+id+'"]')?.focus();return;
+      pending=option;render();focusContent();return;
     }
     if(id==='confirm'){if(pending)apply(pending);return;}
-    apply(id);
+    apply(id,b.dataset.proofChip==='true');
   });
   render();
 })();
