@@ -31,9 +31,30 @@
       historyOpen=raw.historyOpen===true;
     }catch{}
   }
-  const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'±0';
-  const effectsOf=id=>E.effect(st,id);
-  const effectText=id=>{const e=effectsOf(id);return '近'+signed(e.closeness)+'　熱'+(e.resetHeat?'→0':signed(e.heat))};
+  // Decode the special art in advance, without blanking the ordinary scene
+  // on slow connections or if a cut-in asset is temporarily unavailable.
+  const cutAssets=new Map();
+  function readArt(id){
+    if(cutAssets.has(id))return cutAssets.get(id);
+    const src='art/cut-'+id+'.webp';
+    const image=new Image();
+    const item={src,ready:false,loading:new Promise(resolve=>{
+      image.onload=async()=>{
+        try{if(typeof image.decode==='function')await image.decode();item.ready=true;}catch{}
+        resolve(item.ready);
+      };
+      image.onerror=()=>resolve(false);
+    })};
+    cutAssets.set(id,item);
+    image.src=src;
+    return item;
+  }
+  function showCutArt(id,apply){
+    const asset=readArt(id);
+    if(asset.ready)apply(asset.src);
+    else asset.loading.then(ready=>{if(ready)apply(asset.src)});
+  }
+  function warmCutArt(actor){for(const id of ['stage','shima',actor])readArt(id)}
   const allOf=(kind,...args)=>D[kind]?.(...args)??[];
   function beatContext(){
     if(intro)return {kind:'intro',beats:allOf('intro',st.actor)};
@@ -52,16 +73,12 @@
   }
   function start(actor,mode,opts={}){
     const next=E.start(actor,mode,opts);if(!next)return;
+    warmCutArt(actor);
     st=next;selected=null;intro=true;cursor=0;closing=true;showLanding=false;historyOpen=false;shift=null;flash='';notice='';save();render(true);
   }
-  function gauge(label,kind,current,forecast,previous){
+  function gauge(label,kind,current,previous){
     const row=el('div','gauge gauge-'+kind), head=el('div','gauge-heading');
     head.append(el('strong','',label),el('span','gauge-value',String(current)));
-    if(forecast!==undefined&&forecast!==current){
-      const next=el('strong','gauge-forecast',(forecast>4?' › ':' → ')+forecast);
-      if(forecast>4)next.classList.add('over');
-      head.append(next);
-    }
     const rail=el('div','gauge-rail');
     rail.setAttribute('aria-hidden','true');
     const fill=el('span','gauge-fill');
@@ -71,19 +88,14 @@
       fill.classList.add('changed');
     }
     rail.append(fill);
-    if(forecast!==undefined&&forecast!==current){
-      const ghost=el('span','gauge-marker'+(forecast>4?' over':''));
-      ghost.style.setProperty('--destination',Math.min(4,Math.max(0,forecast))*25+'%');
-      rail.append(ghost);
-    }
     row.append(head,rail);
     return row;
   }
-  function guideStatus(prediction){
+  function guideStatus(){
     const section=el('section','psych-panel'), title=el('div','psych-heading'), meters=el('div','gauges');
     title.append(el('h2','','相手の状態'),el('span','count','本音 '+st.stage+' / 2'));
-    meters.append(gauge('心の近さ','close',st.position.closeness,prediction?.position.closeness,shift?.closeness),
-      gauge('感情の熱','heat',st.position.heat,prediction?.rawHeat,shift?.heat));
+    meters.append(gauge('心の近さ','close',st.position.closeness,shift?.closeness),
+      gauge('感情の熱','heat',st.position.heat,shift?.heat));
     const goal=st.result?null:E.goal(st);
     const target=goal?'本音の目安：近さ '+goal.closenessMin+(goal.closenessMin===4?'':'以上')+' ／ 熱 '+goal.heatMin+(goal.heatMin===goal.heatMax?'':'–'+goal.heatMax):
       st.stage===2?'本音を２つ取得しました。':'';
@@ -94,12 +106,21 @@
   function makeStage(beat,ctx){
     const art=el('section','stage'+(ctx?.kind==='truth'?' focus':''));art.style.setProperty('--landscape','url("../assets/'+meta[st.actor].bg+'")');
     art.dataset.scene=st.actor;if(flash)art.dataset.flash=flash;
+    const cutting=ctx?.kind==='reaction';
+    if(cutting){
+      art.dataset.cut='true';
+      showCutArt('stage',src=>{
+        art.style.setProperty('--cut-backdrop','url("'+src+'")');
+        art.dataset.cutReady='true';
+      });
+    }
     for(const who of ['shima',st.actor]){
       const img=el('img','portrait'+(who==='shima'?'':' partner')+(who===beat.who?' speaking':''));
       img.alt='';img.src=who==='shima'||who==='niina'?portraitPath(who,who===beat.who?beat.pose:'neutral','../'):'../assets/'+meta[who].portrait;
+      if(cutting)showCutArt(who,src=>{img.src=src;img.classList.add('cut-portrait')});
       art.append(img);
     }
-    art.append(el('span','scene-label',meta[st.actor].place+(ctx?.kind==='truth'?' ｜ 本音':'')));
+    art.append(el('span','scene-label',cutting?'札を切る ｜ '+E.cards[st.pending.card].label:meta[st.actor].place+(ctx?.kind==='truth'?' ｜ 本音':'')));
     const speech=el('div','dialogue speech-box');
     speech.append(el('span','speaker',beat.who==='thought'?'志摩の心の声':beat.who==='shima'?'志摩':meta[beat.who]?.name??'語り'),el('p','',beat.text),el('span','advance-cue visually-hidden','次へ'));
     art.append(speech);return art;
@@ -143,10 +164,9 @@
       if(warning)app.querySelector('.landing').append(el('p','message',warning));
       if(focus)drawFocus(app,focus);return;
     }
-    const ctx=beatContext(), beat=ctx?.beats[Math.min(cursor,Math.max(0,ctx.beats.length-1))]??idleBeat(),
-      predicted=!ctx&&selected?E.preview(st,selected):null;
+    const ctx=beatContext(), beat=ctx?.beats[Math.min(cursor,Math.max(0,ctx.beats.length-1))]??idleBeat();
     const game=el('div','game'), consolePanel=el('section','console');
-    game.append(makeStage(beat,ctx),guideStatus(predicted));
+    game.append(makeStage(beat,ctx),guideStatus());
     const foot=el('div','actions'),hand=el('div','hand');
     hand.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,st.config?.handSize??3))+',minmax(0,1fr))';
     if(st.phase==='ended'&&!ctx){
@@ -170,8 +190,8 @@
         for(const id of st.hand){
           const card=E.cards[id],tile=b('','card','tile');tile.dataset.card=id;tile.disabled=!!ctx;
           tile.setAttribute('aria-pressed',String(id===selected));
-          tile.setAttribute('aria-label',card.label+' '+effectText(id)+'。'+card.description);
-          tile.append(el('span','sigil',card.icon),el('strong','',card.label),el('span','',effectText(id)));hand.append(tile);
+          tile.setAttribute('aria-label',card.label+'。'+card.description);
+          tile.append(el('span','sigil',card.icon),el('strong','',card.label));hand.append(tile);
         }
         consolePanel.append(hand);
       }
@@ -180,11 +200,9 @@
         go.dataset.label=go.textContent;go.setAttribute('aria-label',go.textContent);foot.append(go);
         if(st.actor==='niina'&&st.phase==='ready')foot.append(b('練習を飛ばす','skip','quiet'));
       }else{
-        const description=predicted?(predicted.overheat?'熱が４を超え、聞き込み打ち切り':predicted.willGain?'この一手で本音を１つ聞ける':
-          predicted.position.closeness===st.position.closeness&&predicted.rawHeat===st.position.heat?'近さ・熱は変わりません':'ゲージの数字がこの札で変わります。'):
-          (notice||'札を選ぶと、近さと熱の変化が見えます。');
-        consolePanel.append(el('p','preview'+(predicted?.overheat?' cutoff':predicted?.willGain?' gain':''),description));
-        const use=b(selected?'「'+E.cards[selected].label+'」を切る':'札を切る','confirm','primary');use.disabled=!predicted;
+        const description=selected?E.cards[selected].description:(notice||'相手の様子を見て、どう話すか選びます。');
+        consolePanel.append(el('p','preview',description));
+        const use=b(selected?'「'+E.cards[selected].label+'」を切る':'札を切る','confirm','primary');use.disabled=!selected;
         foot.append(use);
         if(selected)foot.append(b('選び直す','cancel','quiet'));
         else foot.append(b('切り上げる','withdraw','quiet'));
@@ -262,12 +280,15 @@
     if(action==='advance'){advance();return}
     if(beatContext()||st.phase!=='ready')return;
     if(action==='card'){
-      const id=n.dataset.card;if(!E.preview(st,id))return;
-      selected=id;const prediction=E.preview(st,id);save();render();
+      const id=n.dataset.card;if(!st.hand.includes(id))return;
+      selected=id;save();render();
       app.querySelector('[data-card="'+id+'"]').focus({preventScroll:true});
-      announce(E.cards[id].label+'。予定：近さ '+prediction.position.closeness+'、熱 '+prediction.rawHeat+(prediction.overheat?'。打ち切りになります。':prediction.willGain?'。本音を得られます。':'。'));
+      announce('「'+E.cards[id].label+'」を選択。まだ札は使っていません。');
     }
-    if(action==='cancel'){selected=null;save();render();app.querySelector('.hand button')?.focus({preventScroll:true})}
+    if(action==='cancel'){
+      selected=null;save();render();app.querySelector('.hand button')?.focus({preventScroll:true});
+      announce('札の選択を取り消しました。');
+    }
     if(action==='confirm'&&selected){
       const next=E.play(st,selected);if(!next||next===st)return;
       st=next;selected=null;cursor=0;flash='card';save();render(true,'advance');
@@ -279,5 +300,5 @@
       e.preventDefault();app.querySelector('[data-action=cancel]')?.click();
     }
   });
-  load();render(!!st&&!showLanding);
+  load();if(st)warmCutArt(st.actor);render(!!st&&!showLanding);
 })();
