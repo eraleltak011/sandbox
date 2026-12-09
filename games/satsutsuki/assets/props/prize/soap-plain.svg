@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="薄い青の包み紙に入った、四角い石けん">
+  <title>四角い石けん</title>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#e2f2eb"/><stop offset="1" stop-color="#88a9ad"/></linearGradient>
+    <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#fff5d5"/><stop offset="1" stop-color="#dabc89"/></linearGradient>
+  </defs>
+  <ellipse cx="204" cy="248" rx="143" ry="17" fill="#1b1012" opacity=".18"/>
+  <g transform="rotate(-9 200 151)" stroke-linejoin="round">
+    <path d="m69 111 37-21 188 1 37 19 1 97-38 22-190 1-36-20Z" fill="url(#paper)" stroke="#34474c" stroke-width="5"/>
+    <path d="m79 115 27-15m-28 100 26 18m215-102-25-16m25 101-26 16" fill="none" stroke="#517276" stroke-width="4" stroke-linecap="round"/>
+    <path d="M115 97v122m173-122v122" fill="none" stroke="#c4e3dc" stroke-width="3"/>
+    <path d="M135 115h130v91H135Z" fill="#f5e7c9" stroke="#759398" stroke-width="3"/>
+    <rect x="152" y="129" width="96" height="61" rx="12" fill="url(#bar)" stroke="#9a805e" stroke-width="3"/>
+    <path d="M166 151v-6h67v30h-67v-7m17-9h34" fill="none" stroke="#bd9e73" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

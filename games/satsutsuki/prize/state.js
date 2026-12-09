@@ -4,6 +4,7 @@ const prizeState=(()=>{
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
   const scriptRevision=4;
+  const backlogLimit=600;
   const editedSince3=new Set(['stockCrate','stockCrateAfter','suzuPromise','wataruCarry']);
   const preIncidentPlans=new Set(['plan','planAgain','planNeedTicket','planAgainNeedTicket']);
   const initial=['soothe','joke','cry'];
@@ -43,8 +44,13 @@ const prizeState=(()=>{
   const actionIDs=Object.values(topics).flatMap(Object.keys).concat(Object.keys(reactions).flatMap(actor=>cardIDs.map(k=>'play:'+actor+':'+k)));
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
   const limit=(xs,options)=>Array.isArray(xs)?[...new Set(xs.filter(k=>options.includes(k)))]:[];
+  function cleanBacklog(raw){
+    if(!Array.isArray(raw))return [];
+    return raw.slice(-backlogLimit).filter(b=>b&&Object.hasOwn(story.people,b.who)&&typeof b.text==='string'&&b.text.trim())
+      .map(({who,text})=>({who,text:text.slice(0,1000)}));
+  }
   const puzzleAt=index=>({index,choice:null,selected:[],feedback:''});
-  const fresh=()=>({scriptRevision,scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false});
+  const fresh=()=>({scriptRevision,scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false,backlog:[]});
   function clean(raw){
     if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
     const location=raw.location;
@@ -69,7 +75,7 @@ const prizeState=(()=>{
     // Preserve the beat in unchanged v3 scenes; restart revised scenes without retaking the action.
     return {scriptRevision,scene,line:scene&&sameLines&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
-      puzzle,puzzleDraft,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
+      puzzle,puzzleDraft,backlog:cleanBacklog(raw.backlog),done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
       offerPractice:!scene&&!practiceSave&&location==='office'&&flag.includes('cardsExplained')&&raw.offerPractice===true};
   }
   const action=(id,label,note='',done=false,disabled=false)=>({id,label,note,done,disabled});
@@ -107,6 +113,12 @@ const prizeState=(()=>{
   }
   function reduce(st,id){
     if(typeof id!=='string')return st;
+    // Record only a beat the player actually advanced past, not a render or overlay visit.
+    if(st.scene&&id==='advance'){
+      const beat=scenes[st.scene][st.line];
+      const entry={who:beat.who,text:beat.text.slice(0,1000)};
+      st={...st,backlog:[...(st.backlog??[]).slice(-(backlogLimit-1)),entry]};
+    }
     const has=k=>st.flags.includes(k);
     const begin=(scene,extra={})=>({...st,...extra,scene,line:0});
     const at=(scene,location)=>begin(scene,{location,visited:add(st.visited,location)});

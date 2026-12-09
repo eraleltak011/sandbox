@@ -6,7 +6,7 @@
   const panel=$('#menu-panel'), speech=$('#line'), modes=$('#modes'), body=$('.body-panel');
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog'), cutFx=$('.cut-effect');
   const settings=$('.tools details'), settingsToggle=settings.querySelector('summary');
-  const records=['stock','journal','people'];
+  const records=['stock','journal','people','log'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
   const saveConflict=$('#save-conflict'), saveWarning=$('#save-warning');
@@ -153,6 +153,18 @@
     return options.length;
   }
   function renderRecords(){
+    if(record==='log'){
+      heading('会話ログ',st.backlog.length?'最近読み進めた台詞と地の文です。':'読み進めた台詞と地の文がここに残ります。');
+      if(!st.backlog.length)return;
+      const list=el('ol','','conversation-log');
+      for(const beat of st.backlog){
+        const item=el('li','','log-entry');
+        item.append(el('strong',name(beat.who)),el('p',beat.text));
+        list.append(item);
+      }
+      panel.append(list);
+      return;
+    }
     if(record==='journal'){
       heading('捜査手帳',st.files.length?st.files.length+'件の記録':'まだ手帳に登録したものはありません。');
       for(const id of st.files){
@@ -242,9 +254,14 @@
     $('.art picture').hidden=blackout;
     const background=establishing?'bg/street.webp':loc.bg;
     setBackdrop(background,establishing?null:loc.phoneBg);
+    const canStandRight=id=>id==='niina'||(id!=='shima'&&!!story.people[id]?.portrait);
+    let prior=null;
+    // Keep the last visitor on screen during a reply or narration.
+    for(let i=st.line-1;i>=0;i--){
+      if(canStandRight(lines[i].who)){prior=lines[i].who;break;}
+    }
     const conversationPartner=st.scene==='solveSuzuRecall'?'suzu':loc.actor;
-    const other=beat?.who&&beat.who!=='shima'&&story.people[beat.who]?.portrait?beat.who:
-      beat?.who==='niina'?'niina':conversationPartner;
+    const other=canStandRight(beat?.who)?beat.who:prior??conversationPartner;
     const scenery=blackout||establishing||arriving;
     portrait('left',scenery?null:'shima',beat?.who==='shima'?beat.pose:'neutral',read&&beat.who==='shima');
     portrait('right',scenery?null:other,beat?.who===other?beat.pose:'neutral',read&&beat.who===other);
@@ -265,7 +282,8 @@
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
       b.hidden=!!st.opening&&b.dataset.menu==='interview';
-      b.disabled=!!st.opening&&b.dataset.menu==='move'&&!model.actions(st,'move').some(x=>!x.disabled);
+      b.disabled=!modes.hidden&&!model.actions(st,b.dataset.menu).some(x=>!x.disabled);
+      b.title=b.disabled?({inspect:'この場所には調べられる物がありません',interview:'この場所に聞き込み相手はいません'}[b.dataset.menu]??''):'';
     }
     const stock=$('[data-menu="stock"]');
     stock.querySelector('strong').textContent=st.hand.length;
@@ -375,7 +393,9 @@
   function toggleRecord(kind,trigger){
     if(record===kind){closeRecord();return;}
     if(!record)recordResume={scroll:body.scrollTop,trigger};
-    record=kind;render();focusContent();
+    record=kind;render();
+    if(kind==='log')body.scrollTop=body.scrollHeight;
+    focusContent();
   }
   function closeSettings(restoreFocus=false){
     if(!settings.open)return;
