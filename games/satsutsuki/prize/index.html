@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#151a21">
   <title>消えた一等賞｜札付き探偵</title>
   <link rel="stylesheet" href="../exploration/exploration.css?v=5">
-  <link rel="stylesheet" href="prize.css?v=11">
+  <link rel="stylesheet" href="prize.css?v=12">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
       <div class="cut-effect" aria-hidden="true" hidden><div class="cut-card"><span class="cut-sigil"></span><strong class="cut-name"></strong><small class="cut-tag"></small></div></div>
     </section>
     <section class="lower" aria-label="会話と探索">
-      <div class="body-panel">
+      <div class="body-panel" role="region" aria-label="会話・メニューの内容">
         <div id="line" class="speech-box" hidden>
           <small class="speaker"></small><p aria-hidden="true"></p><span id="spoken" class="visually-hidden" role="status"></span>
           <small class="advance-cue" hidden></small>
@@ -32,6 +32,7 @@
         <p id="feedback" role="status"></p>
       </div>
       <aside id="action-guide" aria-label="操作ガイド" hidden><strong>案内</strong><span></span></aside>
+      <section id="deduce-selection" aria-label="推理の選択状況" hidden></section>
       <p id="deduce-feedback" role="status" aria-atomic="true" hidden></p>
       <p id="save-warning" role="status" aria-atomic="true" hidden></p>
       <div id="save-conflict" hidden>
@@ -39,6 +40,7 @@
         <button type="button" data-act="reload-save">最新のセーブで再開</button>
       </div>
       <div class="dock">
+        <span id="reading-more" class="reading-more" hidden>下に続きがあります</span>
         <div class="dock-action">
           <button type="button" class="advance-surface primary" data-act="advance" data-label="次へ" aria-label="次へ" hidden></button>
           <button type="button" class="primary" data-act="confirm" hidden>この札を切る</button>
@@ -68,5 +70,5 @@
 </dialog>
 <script src="../reader-effects.js?v=2"></script>
 <script src="props.js?v=3"></script>
-<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=3"></script><script src="ui.js?v=14"></script>
+<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=3"></script><script src="ui.js?v=15"></script>
 </body></html>
