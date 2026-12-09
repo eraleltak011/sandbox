@@ -137,3 +137,14 @@
   #menu-panel .card-confirm small{font-size:.70rem;line-height:1.18}
   #menu-panel .card-confirm p{font-size:.83rem;line-height:1.25;margin:.1rem 0 .14rem}
 }
+
+/* The encounter partner stays put; the two other participants share left and inset. */
+.cast-inset{position:absolute;z-index:2;top:.6rem;right:.6rem;display:flex;align-items:center;gap:.28rem;max-width:45%;border:1px solid #b59565;background:#221c1a;color:#f8e2bb;border-radius:1.8rem;padding:.15rem .48rem .15rem .18rem;pointer-events:none}
+.cast-face{position:relative;display:block;flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;background:#534136}
+.cast-face img{position:absolute;left:-60%;top:-40%;width:220%;height:auto}
+.cast-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.71rem;line-height:1.1}
+.art[data-mode=record] .cast-inset,.art[data-mode=narration] .cast-inset{opacity:.7}
+@media(orientation:landscape) and (max-height:500px){
+  .cast-inset{right:.38rem}
+  .cast-face{width:27px;height:27px}
+}
