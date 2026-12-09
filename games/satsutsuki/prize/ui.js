@@ -801,7 +801,11 @@
     if(restore){
       body.scrollTop=restore.scroll;
       syncReadingScroll();
-      if(!st.scene&&restore.trigger.isConnected){restore.trigger.focus({preventScroll:true});return;}
+      // The exploration panel is rebuilt when a record closes. A shortcut
+      // inside that panel has a new button node, unlike the permanent dock.
+      const trigger=restore.trigger.isConnected?restore.trigger:
+        Array.from(panel.querySelectorAll('button[data-act]')).find(b=>b.dataset.act===restore.trigger.dataset.act);
+      if(!st.scene&&trigger?.isConnected&&!trigger.disabled){trigger.focus({preventScroll:true});return;}
     }
     focusContent();
   }
