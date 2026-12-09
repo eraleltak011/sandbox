@@ -152,7 +152,8 @@ const prizeEpisodeRules=(()=>{
     // version. An episode can capture its own keys without teaching core IDs.
     attemptContext:st=>({wataruHeard:context(st).wataruHeard}),
     restoreAttemptContext:raw=>({wataruHeard:raw.wataruHeard===true}),
-    restoreLine:(st,raw,migrated)=>migrated&&st.scene==='cardsBrief'&&raw.line>=4?raw.line+2:raw.line,
+    // Pre-life psychology saves used revision 6 too, but lacked two beats in this scene.
+    restoreLine:(raw,scene)=>raw.caseLife?.version!==1&&raw.scriptRevision===6&&scene==='cardsBrief'&&raw.line>=4?raw.line+2:raw.line,
     staleHistory:(st,saved,key)=>key==='ask:wataru'&&st.psychology.completed.wataruCrate?.result!=='success'&&
       ['failed','withdrawn'].includes(saved.completed?.wataruCrate?.result)&&!st.done&&!resolvedScene(st.scene),
     allowOffer:st=>st.location==='office'&&has(st,'cardsExplained'),

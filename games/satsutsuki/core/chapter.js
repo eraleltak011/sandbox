@@ -112,10 +112,8 @@ const createEpisodeChapter=(episode)=>{
       if(special)st={...st,scene:special,line:0,puzzle:null};
       if(psych.topic&&raw.scene===byId[psych.topic].scene)st={...st,scene:raw.scene,line:0,puzzle:null};
     }
-    if(st.scene&&st.scene===raw.scene&&own(scenes,st.scene)&&Number.isSafeInteger(raw.line)){
-      const line=compat.restoreLine?.(st,raw,migrated)??raw.line;
-      st={...st,line:Math.min(Math.max(0,line),scenes[st.scene].length-1)};
-    }
+    // Resolve the final scene (including interview entry and special scenes) before restoring its line.
+    st={...st,line:base.restoreLine(raw,st.scene)};
     const staleHistory=k=>compat.staleHistory?.(st,saved,k)??false;
     const history=st.history.filter(k=>!staleHistory(k));
     const wrapped=[...questions.map(q=>'ask:'+q.id),...(compat.extraHistory??[])];
