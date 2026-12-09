@@ -3,9 +3,10 @@ const prizeState=(()=>{
   const story=typeof module==='undefined'?prizeStory:require('./story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
-  const scriptRevision=4;
+  const scriptRevision=5;
   const backlogLimit=600;
   const editedSince3=new Set(['stockCrate','stockCrateAfter','suzuPromise','wataruCarry']);
+  const editedSince4=new Set(['cardsPrompt','endingClose','endingSuzu','genTalk','incident','officeCase','officeIntro','officeTalkAgain','solveGenPayoff','solveSuzu','solveSuzuRecall','suzuJoke','suzuRibbons','suzuSoothe','suzuTalk','ticketGoKnown','ticketGoPlan','wataruShift']);
   const preIncidentPlans=new Set(['plan','planAgain','planNeedTicket','planAgainNeedTicket']);
   const initial=['soothe','joke','cry'];
   const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
@@ -15,9 +16,11 @@ const prizeState=(()=>{
       'talk:plan':['今日の予定について','plan'],
       'talk:case':['事件について相談する','officeCase'],
       'talk:office':['事務所の廊下','officeTalk'],
+      'inspect:kettle':['古いやかん','officeKettle'],
       'inspect:desk':['机の名刺','officeDesk'],
     },
     plaza:{
+      'inspect:prizeList':['景品一覧','plazaPrizeList'],
       'inspect:tag':['展示台の白い紙','plazaTag','tag'],
       'inspect:chip':['展示台の下','plazaChip','chip'],
       'talk:gen':['この福引について','genTalk'],
@@ -25,6 +28,7 @@ const prizeState=(()=>{
       'ask:gen':['展示台の留め具について','genAsk'],
     },
     stock:{
+      'inspect:gloves':['軍手','stockGloves'],
       'inspect:crate':['道具棚の黄色い箱','stockCrate','crate'],
       'inspect:record':['壁の受け取り記録','stockRecord','record'],
       'talk:wataru':['片づけのこと','wataruTalk'],
@@ -33,6 +37,7 @@ const prizeState=(()=>{
       'ask:wataru':['何を運びましたか','wataruAsk'],
     },
     arcade:{
+      'inspect:tube':['紙の筒','arcadeTube'],
       'talk:suzu':['飾りつけのこと','suzuTalk'],
       'talk:suzuRibbons':['余ったリボン','suzuRibbons'],
       'ask:witness':['誰が箱を運んだか','suzuWitness','witness'],
@@ -57,7 +62,8 @@ const prizeState=(()=>{
     const hand=limit(raw.hand,cardIDs), flag=limit(raw.flags,knownFlags), known=limit(raw.files,fileIDs);
     const scene=location==='office'&&flag.includes('caseOpened')&&preIncidentPlans.has(raw.scene)
       ?'officeCase':sceneIDs.includes(raw.scene)?raw.scene:null;
-    const sameLines=scene===raw.scene&&(raw.scriptRevision===scriptRevision||raw.scriptRevision===3&&!editedSince3.has(scene));
+    const sameLines=scene===raw.scene&&(raw.scriptRevision===scriptRevision||
+      !editedSince4.has(scene)&&(raw.scriptRevision===4||raw.scriptRevision===3&&!editedSince3.has(scene)));
     const spent=limit(raw.spent,cardIDs).filter(k=>!hand.includes(k));
     const trainingKeys=Object.keys(practice);
     const training=raw.practice&&location==='office'&&Array.isArray(raw.practice.hand)?limit(raw.practice.hand,trainingKeys):null;
@@ -72,7 +78,7 @@ const prizeState=(()=>{
     const puzzle=scene?null:cleanPuzzle(raw.puzzle);
     const puzzleDraft=puzzle?null:cleanPuzzle(raw.puzzleDraft);
     // A beat number points into one edition of a scene, not into the story state.
-    // Preserve the beat in unchanged v3 scenes; restart revised scenes without retaking the action.
+    // Preserve the beat in unchanged v3 and v4 scenes; restart revised scenes without retaking the action.
     return {scriptRevision,scene,line:scene&&sameLines&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
       puzzle,puzzleDraft,backlog:cleanBacklog(raw.backlog),done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,

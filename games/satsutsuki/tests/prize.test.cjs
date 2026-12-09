@@ -160,7 +160,7 @@ test('both tickets give a departure cue that fits the route that is actually ava
     let st=reduce(office,'ticket:'+side);
     while(st.scene.startsWith('ticket')&&!st.scene.startsWith('ticketGo'))st=reduce(st,'advance');
     a.equal(st.scene,planned?'ticketGoKnown':'ticketGoPlan');
-    a.match(story.scenes[st.scene][0].text,planned?/じゃあ、行きましょう/:/福引きに行きましょう/);
+    a.match(story.scenes[st.scene][0].text,planned?/いつでも行けますね/:/福引が閉まる前に引きに行きたい/);
     while(st.line+1<story.scenes[st.scene].length)st=reduce(st,'advance');
     a.match(guide({st,lines:story.scenes[st.scene]}),planned?/移動/:/今日の予定について/);
     st=drain(st);
@@ -498,4 +498,64 @@ test('all 360 allowed evidence orders and 253 card assignments still resolve the
     }
   }
   a.equal(evidenceOrders,360);a.equal(cardPlans,253);
+});
+
+test('v4 saves keep position in unchanged scenes, and edited scenes restart without duplicating grants or log',()=>{
+  const site=allEvidence();
+  const unchanged={...site,scriptRevision:4,scene:'solveOpen',line:4,location:'stock'};
+  a.equal(snap(unchanged).line,4);
+  const v4={...site,scriptRevision:4,scene:'suzuTalk',line:3};
+  const migrated=snap(v4);
+  a.equal(migrated.line,0);
+  for(const key of ['scene','location','history','backlog','files','flags','hand','spent'])a.deepEqual(migrated[key],v4[key]);
+  const finished=drain(migrated);
+  a.deepEqual(finished.files,site.files);
+  a.deepEqual(finished.spent,site.spent);
+  a.deepEqual(finished.backlog.slice(0,site.backlog.length),site.backlog);
+  a.equal(snap(reduce(migrated,'advance')).line,1);
+});
+
+test('new scene connections preserve the starting choice, practical cues, and optional callbacks',()=>{
+  const intro=story.scenes.officeIntro;
+  const reward=intro.findIndex(beat=>beat.text.includes('ちゃんとお礼'));
+  const ticket=intro.findIndex(beat=>beat.text.includes('福引券を二枚'));
+  a.ok(reward>=0&&ticket>reward);
+  a.equal(intro[ticket].prop,null);
+  a.equal(intro[ticket].pose,'beaming');
+  a.match(intro.at(-1).text,/どっちが当たりそう/);
+  const incident=story.scenes.incident;
+  a.deepEqual(incident.filter(b=>b.marks?.guide).map(b=>[b.who,b.marks.guide]),[
+    ['gen',['道具棚']],['niina',['休憩ベンチ']]
+  ]);
+  a.match(incident.at(-1).text,/名刺を渡した/);
+  a.match(story.scenes.suzuJoke[1].text,/地球の言葉/);
+  a.doesNotMatch(story.scenes.suzuJoke[1].text,/さっき/);
+  a.match(story.scenes.solveSuzuRecall[0].text,/袖/);
+  a.match(story.scenes.solveGenPayoff.at(-1).text,/控えを受け取って帰っていった/);
+  a.ok(drain(solve(allEvidence())).done);
+});
+
+test('the four approved optional inspections can be explored without altering evidence, flags, or recalls',()=>{
+ const roster=[['office','inspect:kettle','officeKettle','古いやかん'],['plaza','inspect:prizeList','plazaPrizeList','景品一覧'],
+   ['stock','inspect:gloves','stockGloves','軍手'],['arcade','inspect:tube','arcadeTube','紙の筒']];
+ const asTask=ready=>{
+   for(const [loc,id,scene,label] of roster){
+     const local=ready.location===loc?ready:steps(ready,'travel:'+loc);
+     if(local.location!==loc)continue;
+     const before=actions(local,'inspect').find(item=>item.id===id);
+     a.equal(before?.label,label);
+     const reading=reduce(local,id);a.equal(reading.scene,scene);
+     const returned=drain(snap(reading));
+     for(const key of ['files','flags','spent','hand','visited'])a.deepEqual(returned[key],local[key]);
+     a.ok(actions(returned,'inspect').find(item=>item.id===id).done);
+     a.ok(!returned.history.includes('talk:suzu')&&!returned.history.includes('talk:wataruShift'));
+   }
+ };
+ asTask(drain(fresh()));asTask(start());
+ const withEverything=steps(start(),'inspect:prizeList','travel:stock','inspect:gloves','travel:arcade','inspect:tube','travel:office','inspect:kettle');
+ let st=solve(allEvidence(withEverything)),scenes=[];
+ while(st.scene){if(st.line===0)scenes.push(st.scene);st=reduce(st,'advance');}
+ a.ok(st.done);
+ a.ok(!scenes.includes('solveSuzuRecall')&&!scenes.includes('solveWataruRecall'));
+ a.equal(story.scenes.plazaPrizeList[0].prop,'prizeList');
 });
