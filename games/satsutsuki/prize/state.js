@@ -3,13 +3,16 @@ const prizeState=(()=>{
   const story=typeof module==='undefined'?prizeStory:require('./story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
-  const scriptRevision=3;
+  const scriptRevision=4;
+  const editedSince3=new Set(['stockCrate','stockCrateAfter','suzuPromise','wataruCarry']);
+  const preIncidentPlans=new Set(['plan','planAgain','planNeedTicket','planAgainNeedTicket']);
   const initial=['soothe','joke','cry'];
   const knownFlags=['plan','cardsExplained','caseOpened','briefed','suzuTrust','wataruTrust','genTrust','refilled','wataruHelp','wataruCarried'];
   const topics={
     office:{
       'talk:cards':['札ってなんだっけ','cardsBrief'],
       'talk:plan':['今日の予定について','plan'],
+      'talk:case':['事件について相談する','officeCase'],
       'talk:office':['事務所の廊下','officeTalk'],
       'inspect:desk':['机の名刺','officeDesk'],
     },
@@ -35,7 +38,7 @@ const prizeState=(()=>{
       'ask:promise':['その前に聞いたこと','suzuPromise','promise'],
     },
   };
-  const grants={plazaTag:'tag',plazaChip:'chip',stockCrate:'crate',stockCrateAfter:'crate',stockRecord:'record',suzuWitness:'witness',suzuWitnessAfter:'witness',suzuPromise:'promise',suzuBoast:'witness'};
+  const grants={plazaTag:'tag',plazaChip:'chip',stockCrate:'crate',stockCrateAfter:'crate',stockRecord:'record',suzuWitness:'witness',suzuWitnessAfter:'witness',suzuPromise:'promise',suzuPromiseAfterWataru:'promise',suzuBoast:'witness'};
   const cardIDs=Object.keys(cards), fileIDs=Object.keys(files), locationIDs=Object.keys(locations), sceneIDs=Object.keys(scenes);
   const actionIDs=Object.values(topics).flatMap(Object.keys).concat(Object.keys(reactions).flatMap(actor=>cardIDs.map(k=>'play:'+actor+':'+k)));
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
@@ -44,8 +47,11 @@ const prizeState=(()=>{
   const fresh=()=>({scriptRevision,scene:'coldOpen',line:0,location:'office',hand:[...initial],spent:[],practice:null,flags:[],files:[],history:[],visited:['office'],puzzle:null,puzzleDraft:null,done:false,opening:true,ticket:null,offerPractice:false});
   function clean(raw){
     if(!raw||!locationIDs.includes(raw.location)||!Array.isArray(raw.hand)||!Array.isArray(raw.flags))return fresh();
-    const location=raw.location, scene=sceneIDs.includes(raw.scene)?raw.scene:null;
+    const location=raw.location;
     const hand=limit(raw.hand,cardIDs), flag=limit(raw.flags,knownFlags), known=limit(raw.files,fileIDs);
+    const scene=location==='office'&&flag.includes('caseOpened')&&preIncidentPlans.has(raw.scene)
+      ?'officeCase':sceneIDs.includes(raw.scene)?raw.scene:null;
+    const sameLines=scene===raw.scene&&(raw.scriptRevision===scriptRevision||raw.scriptRevision===3&&!editedSince3.has(scene));
     const spent=limit(raw.spent,cardIDs).filter(k=>!hand.includes(k));
     const trainingKeys=Object.keys(practice);
     const training=raw.practice&&location==='office'&&Array.isArray(raw.practice.hand)?limit(raw.practice.hand,trainingKeys):null;
@@ -60,8 +66,8 @@ const prizeState=(()=>{
     const puzzle=scene?null:cleanPuzzle(raw.puzzle);
     const puzzleDraft=puzzle?null:cleanPuzzle(raw.puzzleDraft);
     // A beat number points into one edition of a scene, not into the story state.
-    // Replay the current scene for older saves without taking the action again.
-    return {scriptRevision,scene,line:scene&&raw.scriptRevision===scriptRevision&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
+    // Preserve the beat in unchanged v3 scenes; restart revised scenes without retaking the action.
+    return {scriptRevision,scene,line:scene&&sameLines&&Number.isInteger(raw.line)?Math.min(Math.max(raw.line,0),scenes[scene].length-1):0,location,
       hand,spent,practice:practiceSave,flags:flag,files:known,history:limit(raw.history,actionIDs),visited:add(limit(raw.visited,locationIDs),location),
       puzzle,puzzleDraft,done:raw.done===true,opening:!flag.includes('caseOpened'),ticket:['left','right'].includes(raw.ticket)?raw.ticket:null,
       offerPractice:!scene&&!practiceSave&&location==='office'&&flag.includes('cardsExplained')&&raw.offerPractice===true};
@@ -90,7 +96,9 @@ const prizeState=(()=>{
       [action('refill','ニイナから札を受け取る','一度だけ「自慢する」を手札に加える。')]:[];
     const type=menu==='interview'?'ask':menu;
     if(!['inspect','talk','ask'].includes(type)||st.opening&&type==='ask')return [];
-    const all=Object.entries(local).filter(([k])=>k.startsWith(type+':')&&(k!=='ask:promise'||known('witness'))&&(k!=='talk:wataruCarry'||has('wataruHelp')&&!has('wataruCarried')))
+    const all=Object.entries(local).filter(([k])=>k.startsWith(type+':')&&
+      (k!=='talk:plan'||!has('caseOpened'))&&(k!=='talk:case'||has('caseOpened'))&&
+      (k!=='ask:promise'||known('witness'))&&(k!=='talk:wataruCarry'||has('wataruHelp')&&!has('wataruCarried')))
       .map(([k,[label,,file]])=>action(k,label,file&&known(file)?'確認済み':'',st.history.includes(k)||!!(file&&known(file))));
     if(type==='ask'&&reactions[actor]){
       all.unshift(...st.hand.map(k=>action('play:'+k,...cards[k])));
@@ -113,6 +121,7 @@ const prizeState=(()=>{
       if(st.scene==='cardsPrompt')return begin(null,{flags:add(st.flags,'cardsExplained'),offerPractice:true});
       if(['plan','planAgain','planNeedTicket','planAgainNeedTicket'].includes(st.scene))return begin(null,{flags:add(st.flags,'plan')});
       if(st.scene==='incident')return begin(null,{flags:add(st.flags,'caseOpened'),opening:false});
+      if(st.scene==='officeCase')return begin(null,{history:add(st.history,'talk:case')});
       if(st.scene==='solveOpen')return begin(has('suzuTrust')?'solveSuzu':'solveShima');
       if(st.scene==='solveSuzu'||st.scene==='solveShima'){
         return begin(st.history.includes('talk:suzu')?'solveSuzuRecall':'solveClose');
@@ -187,6 +196,10 @@ const prizeState=(()=>{
     if(id==='talk:plan'){
       const scene=st.ticket?(has('plan')?'planAgain':'plan'):(has('plan')?'planAgainNeedTicket':'planNeedTicket');
       return begin(scene,{history:add(st.history,id)});
+    }
+    if(id==='talk:office'&&st.history.includes(id))return begin('officeTalkAgain');
+    if(id==='ask:promise'&&st.history.includes('ask:wataru')){
+      return begin('suzuPromiseAfterWataru',{history:add(st.history,id)});
     }
     const followups={'ask:gen':['genTrust','genAskAfter'],'ask:wataru':['wataruTrust','wataruAskAfter'],'ask:witness':['suzuTrust','suzuWitnessAfter']};
     const branch=followups[id];

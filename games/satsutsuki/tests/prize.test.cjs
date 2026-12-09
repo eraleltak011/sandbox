@@ -358,3 +358,79 @@ test('a confidence during the investigation still earns only the original clue a
   a.match(files.promise.body,/僕が会長に話す。一人のせいにはさせない/);
   a.doesNotMatch(files.promise.body,/泣いちゃう/);
 });
+
+test('office offers the desk before departure and only the case consultation after the incident',()=>{
+  const office=drain(fresh());
+  const option=(st,menu,id)=>actions(st,menu).find(x=>x.id===id);
+  a.equal(option(office,'inspect','inspect:desk').label,'机の名刺');
+  const desk=reduce(office,'inspect:desk');
+  a.equal(desk.scene,'officeDesk');a.deepEqual(drain(desk).files,[]);
+  a.equal(option(office,'talk','talk:plan').done,false);
+  a.equal(option(office,'talk','talk:case'),undefined);
+  const hall=reduce(drain(desk),'talk:office');
+  a.equal(hall.scene,'officeTalk');
+  const read=snap(drain(hall));
+  a.equal(option(read,'talk','talk:office').done,true);
+  a.equal(reduce(read,'talk:office').scene,'officeTalkAgain');
+  a.ok(story.scenes.officeTalkAgain.length<story.scenes.officeTalk.length);
+  const back=steps(read,'ticket:right','talk:plan','travel:plaza','travel:office');
+  a.equal(option(back,'talk','talk:plan'),undefined);
+  a.equal(reduce(back,'talk:plan'),back);
+  a.equal(option(back,'talk','talk:case').label,'事件について相談する');
+  a.equal(reduce(back,'talk:case').scene,'officeCase');
+  a.equal(reduce(back,'talk:office').scene,'officeTalkAgain');
+  const visitedCase=snap(steps(back,'talk:case'));
+  a.equal(option(visitedCase,'talk','talk:case').done,true);
+  a.ok(visitedCase.history.includes('talk:plan'));
+  a.ok(visitedCase.history.includes('talk:case'));
+});
+
+test('the promise stays the same clue no matter when the courier was interviewed',()=>{
+  for(const mode of ['none','first','with-record','trust']){
+    let st=start();
+    if(mode!=='none'){
+      st=steps(st,'travel:stock');
+      if(mode==='with-record')st=steps(st,'inspect:record');
+      if(mode==='trust')st=steps(st,'play:cry');
+      st=steps(st,'ask:wataru');
+    }
+    st=steps(st,'travel:arcade','ask:witness');
+    const scene=mode==='none'?'suzuPromise':'suzuPromiseAfterWataru';
+    let current=reduce(st,'ask:promise');
+    a.equal(current.scene,scene);
+    a.match(story.scenes[scene][7].text,mode==='none'?/箱のことは私から航さんに聞くよ/:/もう一度私から航さんに確かめるよ/);
+    while(current.scene){
+      a.ok(!current.files.includes('promise'));
+      current=reduce(snap(current),'advance');
+    }
+    a.deepEqual(current.files,[...st.files,'promise']);
+    a.deepEqual(steps(current,'ask:promise').files,current.files);
+  }
+  const stripReply=beats=>beats.filter((_,i)=>i!==7);
+  a.deepEqual(stripReply(story.scenes.suzuPromise),stripReply(story.scenes.suzuPromiseAfterWataru));
+});
+
+test('v3 resumes exactly in unchanged scenes and replaces the stale post-incident planning conversation',()=>{
+  const back=steps(start(),'travel:office','talk:office');
+  const old={...back,scriptRevision:3,scene:'planAgain',line:1};
+  const resume=snap(old);
+  a.equal(resume.scene,'officeCase');a.equal(resume.line,0);
+  for(const k of ['hand','spent','flags','history','files','visited','ticket'])a.deepEqual(resume[k],old[k]);
+  const after=snap(drain(resume));
+  a.equal(after.scene,null);a.equal(reduce(after,'talk:plan'),after);
+  a.equal(actions(after,'talk').find(x=>x.id==='talk:case').done,true);
+  const middle={...back,scriptRevision:3,scene:'officeTalk',line:5};
+  a.equal(snap(middle).line,5);a.equal(snap(middle).scene,'officeTalk');
+  const changed=reduce(steps(start(),'travel:stock'),'inspect:crate');
+  a.equal(snap({...changed,scriptRevision:3,line:1}).line,0);
+  const clue=drain(snap({...changed,scriptRevision:3,line:1}));
+  a.deepEqual(clue.files,['crate']);
+});
+
+test('helping with the table concludes without an explicit promise about personal growth',()=>{
+  const tail=story.scenes.wataruCarry.slice(-2);
+  a.deepEqual(tail.map(b=>b.text),['……すみません。助かりました。','航は少し笑って、軍手を外した。']);
+  for(const k of ['stockCrate','stockCrateAfter']){
+    a.match(story.scenes[k].at(-1).text,/どうしてそこに入れたか/);
+  }
+});

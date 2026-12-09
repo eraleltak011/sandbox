@@ -45,7 +45,8 @@ test('practice and first investigation offer UI guidance before their controls, 
 test('revisiting the office after the incident does not show the departure guide',()=>{
  let st=finish(fresh());
  for(const id of ['ticket:left','talk:plan','travel:plaza','travel:office'])st=finish(reduce(st,id));
- st=reduce(st,'talk:plan');
- a.equal(st.scene,'planAgain');
+ a.equal(reduce(st,'talk:plan'),st);
+ st=reduce(st,'talk:case');
+ a.equal(st.scene,'officeCase');
  a.equal(render(last(st)),'');
 });
