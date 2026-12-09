@@ -109,12 +109,12 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
   .console{min-height:0;overflow:auto;scrollbar-width:thin}
 }
 
-/* Cut-in art sits above the ordinary scene only once it has decoded.
+/* Battle art sits above the ordinary scene only once it has decoded.
    The underlying image remains a useful fallback for each unavailable asset. */
-.stage[data-cut-ready]{
-  background-image:var(--cut-backdrop),var(--landscape);background-position:center 45%;
+.stage[data-battle-ready]{
+  background-image:var(--battle-backdrop),var(--landscape);background-position:center 45%;
 }
-.stage[data-cut-ready]::after{
+.stage[data-battle-ready]::after{
   background:linear-gradient(0deg,#100f14d9 1%,#15131a32 42%,#16131a00 75%);
 }
 .stage[data-cut] .cut-portrait{left:-3%;width:58%;height:108%;bottom:-17px}
@@ -126,3 +126,24 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
 }
 /* Compact button sizing must not unhide the text duplicated by the cue. */
 .console .actions button.advance-surface{font-size:0}
+
+.stage[data-flash=start]::before{
+  background:linear-gradient(108deg,transparent 25%,#e8a35b45 45%,#ffe1a77a 50%,#e8a35b45 55%,transparent 73%);
+  transform:translateX(-100%);animation:battle-start-glint .58s ease-out both;
+}
+@keyframes battle-start-glint{
+  0%{opacity:0;transform:translateX(-100%)}
+  24%{opacity:.78}
+  72%,100%{opacity:0;transform:translateX(100%)}
+}
+.battle-start-cue{
+  position:absolute;z-index:4;pointer-events:none;left:50%;top:15%;
+  padding:.32rem .88rem;border-block:1px solid #e2bd7e;
+  background:#151318de;color:#ffe7bc;white-space:nowrap;font-size:.9rem;
+  letter-spacing:.14em;opacity:0;animation:battle-start-label .82s ease-out both;
+}
+@keyframes battle-start-label{
+  0%{opacity:0;transform:translate(-50%,5px)}
+  18%,62%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,0)}
+}
