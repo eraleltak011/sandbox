@@ -42,7 +42,7 @@ const graphemes=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja'):null
 // Match authored literal phrases only; never parse dialogue as markup.
 function dialogueMarkRuns(text,marks){
   const hits=[];
-  for(const tone of ['clue','guide']){
+  for(const tone of ['clue','investigation','guide']){
     for(const phrase of marks?.[tone]??[]){
       if(typeof phrase!=='string'||!phrase.length)continue;
       const at=text.indexOf(phrase);
@@ -138,3 +138,5 @@ function revealLine(reader,marks) {
   };
   tick(due);
 }
+
+if(typeof module!=='undefined')module.exports={dialogueMarkRuns};
