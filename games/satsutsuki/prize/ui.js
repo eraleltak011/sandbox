@@ -9,7 +9,8 @@
   const records=['stock','journal','people','log'];
   const icons={joke:'◜',soothe:'✿',cry:'◈',apologize:'◒',boast:'✦'};
   let st=model.fresh(), menu='', record='', pending='', notice='', cutTimer=0, noteTimer=0, propFocus=null, arriving=false, drawnDialogue='', recordResume=null;
-  let cutting=false, unreadEvidence=new Set();
+  let cutting=false, pendingCardScroll=0;
+  const unreadEvidence=new Set(), unreadKey=model.saveKey+':journal-unread';
   const reducedMotion=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const saveConflict=$('#save-conflict'), saveWarning=$('#save-warning');
   let savedSnapshot=null;
@@ -21,6 +22,17 @@
   try{savedSnapshot=localStorage.getItem(model.saveKey);}
   catch{showSaveWarning(true);}
   try{st=model.clean(JSON.parse(savedSnapshot));}catch{}
+  try{
+    const unread=JSON.parse(sessionStorage.getItem(unreadKey));
+    if(Array.isArray(unread))for(const k of unread)if(st.files.includes(k))unreadEvidence.add(k);
+  }catch{}
+  function keepUnread(){
+    try{
+      if(unreadEvidence.size)sessionStorage.setItem(unreadKey,JSON.stringify([...unreadEvidence]));
+      else sessionStorage.removeItem(unreadKey);
+    }catch{}
+  }
+  function clearUnread(){unreadEvidence.clear();keepUnread();}
   function hasNewerSave(){
     let changed=false;
     try{changed=localStorage.getItem(model.saveKey)!==savedSnapshot;}catch{}
@@ -156,9 +168,12 @@
     const copy=el('div','','confirm-copy');
     const h=el('h2',choice.label);
     h.tabIndex=-1;
+    const count=st.practice?st.practice.hand.length:st.hand.length;
+    const price=el('small','','card-price');
+    price.append(el('strong',(st.practice?'練習札':'本番の手札')+' '+count+'枚 → '+(count-1)+'枚'),
+      el('span',st.practice?'練習札のみ1枚消費 ／ 本番 '+st.hand.length+'枚のまま':'この札を1枚消費'));
     copy.append(el('small',(st.practice?'練習札':'呪いの札')+' ／ 相手：'+cardTarget()),
-      h,el('p',choice.note),
-      el('small',st.practice?'練習札のみ消費。本番の手札は減りません。':'この札を1枚消費します。'));
+      h,el('p',choice.note),price);
     preview.append(sigil,copy);
     panel.append(preview);
   }
@@ -208,7 +223,7 @@
   function renderRecords(){
     if(record==='log'){
       heading('会話ログ',st.backlog.length?'最近読み進めた台詞と地の文です。':'読み進めた台詞と地の文がここに残ります。');
-      if(st.backlog.length>=600)panel.append(el('p','表示は直近600件までです。','help'));
+      if(st.backlog.length>=600)panel.append(el('p','過去の記録は直近600件までです。','help'));
       const list=el('ol','','conversation-log');
       const append=(beat,current=false)=>{
         const item=el('li','','log-entry'+(current?' current-log-line':''));
@@ -301,7 +316,7 @@
   }
   const puzzleSelection=$('#deduce-selection');
   function renderPuzzleSelection(solving){
-    puzzleSelection.hidden=!solving;
+    puzzleSelection.parentElement.hidden=!solving;
     if(!solving)return;
     const p=st.puzzle,q=story.questions[p.index];
     const choice=q.choices.find(x=>x.id===p.choice);
@@ -350,15 +365,14 @@
       for(const x of model.actions(st,'deduce'))panel.append(pick(x.id,x.label,x.note,x.done,x.disabled));
     }
   }
-  const readingMore=$('#reading-more');
   let readingGesture=null, suppressReadingClick=0;
   function syncReadingScroll(){
     const remaining=body.scrollHeight-body.clientHeight-body.scrollTop;
     const more=!speech.hidden&&remaining>3;
-    readingMore.hidden=!more;
-    nextButton.toggleAttribute('data-reading-more',more);
-    if(more)nextButton.setAttribute('aria-describedby',readingMore.id);
-    else nextButton.removeAttribute('aria-describedby');
+    const scrolling=more&&!stopReveal;
+    nextButton.toggleAttribute('data-reading-more',scrolling);
+    const label=stopReveal?'この一言を全文表示':scrolling?'続きを読む':nextButton.dataset.label;
+    if(!speech.hidden)setAttr(nextButton,'aria-label',label);
   }
   function advanceReading(){
     if(arriving||cutting||record||speech.hidden||propDialog.open)return;
@@ -396,6 +410,10 @@
   });
   body.addEventListener('scroll',syncReadingScroll,{passive:true});
   window.addEventListener('resize',syncReadingScroll);
+  // The shared reader updates the button when the typewriter effect finishes.
+  if(typeof MutationObserver==='function'){
+    new MutationObserver(syncReadingScroll).observe(nextButton,{attributes:true,attributeFilter:['data-label']});
+  }
   if(typeof ResizeObserver==='function'){
     const ro=new ResizeObserver(syncReadingScroll);
     ro.observe(body);ro.observe(speech);
@@ -539,10 +557,11 @@
     const puzzlePick=/^deduce:(choice|file):/.test(id);
     const samePuzzle=before.puzzle&&after.puzzle&&before.puzzle.index===after.puzzle.index;
     const used=after.spent.length>before.spent.length||(before.practice&&after.practice&&after.practice.spent.length>before.practice.spent.length);
-    clearCut();st=after;pending='';
+    clearCut();st=after;pending='';pendingCardScroll=0;
     notice=st.scene?'':notice;
     const added=st.files.filter(k=>!before.files.includes(k));
     for(const k of added)unreadEvidence.add(k);
+    if(added.length)keepUnread();
     if(added.length)notice='捜査手帳に「'+added.map(k=>story.files[k].title).join('」「')+'」を記録。';
     else if(used&&id.startsWith('play:'))notice='「'+story.cards[id.split(':')[1]][0]+'」を使用。';
     if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'||(before.scene==='deduceReady'&&!st.scene)){menu='';record='';}
@@ -581,7 +600,7 @@
   function toggleRecord(kind,trigger){
     if(record===kind){closeRecord();return;}
     if(!record)recordResume={scroll:body.scrollTop,trigger};
-    if(kind==='journal')unreadEvidence.clear();
+    if(kind==='journal')clearUnread();
     record=kind;render();
     if(kind==='log')body.scrollTop=body.scrollHeight;
     focusContent();
@@ -611,8 +630,16 @@
     const id=b.dataset.act;if(!id)return;
     if(id.startsWith('zoom:')){zoomProp(id==='zoom:stage'?stageProp.dataset.prop:id.slice(5),b);return;}
     if(id==='cancel-card'){
-      const previous=pending;pending='';render();
-      panel.querySelector('[data-act="pick:'+previous+'"]')?.focus({preventScroll:true});return;
+      const previous=pending, scroll=pendingCardScroll;pending='';pendingCardScroll=0;render();
+      const tile=panel.querySelector('[data-act="pick:'+previous+'"]');
+      body.scrollTop=scroll;
+      if(tile){
+        tile.focus({preventScroll:true});
+        const item=tile.getBoundingClientRect(), pane=body.getBoundingClientRect();
+        if(item.top<pane.top)body.scrollTop+=item.top-pane.top-3;
+        else if(item.bottom>pane.bottom)body.scrollTop+=item.bottom-pane.bottom+3;
+      }
+      return;
     }
     if(id==='back'){
       if(record){closeRecord();}
@@ -626,14 +653,14 @@
     if(id==='reload-save'){location.reload();return;}
     if(id==='reset'){
       if(hasNewerSave()||!confirm('「消えた一等賞」の進行だけを最初に戻します。夜灯のセーブは残ります。')||hasNewerSave())return;
-      clearCut();cutting=false;unreadEvidence.clear();drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
+      clearCut();cutting=false;clearUnread();pendingCardScroll=0;drawnDialogue='';recordResume=null;st=model.fresh();menu='';record='';pending='';notice='';closeSettings();save();render();focusContent();return;
     }
     if(id==='instant'){toggleInstant(b);closeSettings(true);return;}
     if(id==='advance'){advanceReading();return;}
     if(id.startsWith('pick:')){
       const option=id.slice(5);
       if(!model.actions(st,st.practice?'practice':'interview').some(x=>x.id===option&&!x.disabled))return;
-      pending=option;render();focusContent();return;
+      pendingCardScroll=body.scrollTop;pending=option;render();focusContent();return;
     }
     if(id==='confirm'){if(pending)apply(pending);return;}
     apply(id,b.dataset.proofChip==='true');

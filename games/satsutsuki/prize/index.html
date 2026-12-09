@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#151a21">
   <title>消えた一等賞｜札付き探偵</title>
   <link rel="stylesheet" href="../exploration/exploration.css?v=5">
-  <link rel="stylesheet" href="prize.css?v=13">
+  <link rel="stylesheet" href="prize.css?v=14">
 </head>
 <body>
 <main>
@@ -33,15 +33,16 @@
         <p id="feedback" role="status"></p>
       </div>
       <aside id="action-guide" aria-label="操作ガイド" hidden><strong>案内</strong><span></span></aside>
-      <section id="deduce-selection" aria-label="推理の選択状況" hidden></section>
-      <p id="deduce-feedback" role="status" aria-atomic="true" hidden></p>
+      <div id="deduce-rail" hidden>
+        <section id="deduce-selection" aria-label="推理の選択状況"></section>
+        <p id="deduce-feedback" role="status" aria-atomic="true" hidden></p>
+      </div>
       <p id="save-warning" role="status" aria-atomic="true" hidden></p>
       <div id="save-conflict" hidden>
         <span role="status">別のタブでセーブが変わりました。</span>
         <button type="button" data-act="reload-save">最新のセーブで再開</button>
       </div>
       <div class="dock">
-        <span id="reading-more" class="reading-more" hidden>下に続きがあります</span>
         <div class="dock-action">
           <button type="button" class="advance-surface primary" data-act="advance" data-label="次へ" aria-label="次へ" hidden></button>
           <button type="button" class="primary" data-act="confirm" hidden>この札を切る</button>
@@ -71,5 +72,5 @@
 </dialog>
 <script src="../reader-effects.js?v=2"></script>
 <script src="props.js?v=3"></script>
-<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=3"></script><script src="cast-layout.js?v=1"></script><script src="ui.js?v=16"></script>
+<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=3"></script><script src="cast-layout.js?v=1"></script><script src="ui.js?v=17"></script>
 </body></html>
