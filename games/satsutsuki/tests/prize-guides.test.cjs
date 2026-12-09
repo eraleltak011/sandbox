@@ -2,7 +2,7 @@ const test=require('node:test');
 const a=require('node:assert/strict');
 const guide=require('../prize/guides');
 const {scenes}=require('../prize/story');
-const {fresh,reduce,actions}=require('../prize/state');
+const {fresh,reduce,actions}=require('./legacy/prize-state');
 const render=(st,extra={})=>guide({st,lines:scenes[st.scene]||[],...extra});
 const finish=st=>{while(st.scene)st=reduce(st,'advance');return st;};
 const last=st=>{while(st.line+1<scenes[st.scene].length)st=reduce(st,'advance');return st;};

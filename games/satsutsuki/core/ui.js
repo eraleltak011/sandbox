@@ -1,6 +1,17 @@
 'use strict';
-(()=>{
-  const model=prizeIntegratedState, story=model.story, $=s=>document.querySelector(s);
+function mountEpisodeUI(model){
+  const {story,episode}=model, presentation=episode.presentation??{}, $=s=>document.querySelector(s);
+  const props=presentation.props??{}, libraryUrl=episode.libraryUrl??'../../../';
+  setReaderPreferenceKey(episode.readerKey??model.saveKey+':instant-text');
+  const asset=path=>(episode.assetsBase??'../assets/')+path;
+  if(episode.title){
+    const series=$('main header > div > span')?.textContent;
+    document.title=series?episode.title+'｜'+series:episode.title;
+    const title=$('main header h1');
+    if(title)title.textContent=episode.title;
+  }
+  const libraryLink=$('main header a');
+  if(libraryLink)libraryLink.setAttribute('href',libraryUrl);
   const nextButton=$('.advance-surface'), backButton=$('[data-act="back"]');
   const intelToast=$('#intel-toast'), battleDialog=$('#psychology-dialog'), battleHost=$('#psychology-host');
   const lifeBadge=$('#case-life'), entryCancel=$('[data-act="battle:cancel-entry"]');
@@ -30,7 +41,7 @@
   }
   try{
     savedSnapshot=localStorage.getItem(model.saveKey);
-    const hasPrevious=!savedSnapshot&&['satsutsuki:missing-prize:v1','satsutsuki:missing-prize:card-system-v2:v1'].some(key=>localStorage.getItem(key)!==null);
+    const hasPrevious=!savedSnapshot&&(episode.legacySaveKeys??[]).some(key=>localStorage.getItem(key)!==null);
     $('#legacy-save-notice').hidden=!hasPrevious;
   }
   catch{showSaveWarning(true);}
@@ -167,9 +178,9 @@
     if(help)panel.append(el('p',help,'help'));
   }
   const portraitSrc=(id,pose='neutral')=>{
-    const featured={niina:{queueSign:'cast/niina/queue-sign.webp'},shima:{checkWatch:'cast/shima/check-watch.webp'}}[id]?.[pose];
+    const featured=presentation.portraitOverrides?.[id]?.[pose];
     const art=featured??story.people[id]?.portrait;
-    return art?'../assets/'+art:portraitPath(id,pose,'../');
+    return asset(art??portraitAssetPath(id,pose));
   };
   function replacePortraitImage(previous,src){
     if(previous.getAttribute('src')===src)return previous;
@@ -207,32 +218,32 @@
     picture.hidden=older.hidden;
     if(phone){
       const source=el('source');source.media='(max-width: 640px) and (orientation: portrait)';
-      source.srcset='../assets/'+phone;picture.append(source);
+      source.srcset=asset(phone);picture.append(source);
     }
     const img=el('img','','bg');img.alt='';picture.append(img);
     older.replaceWith(picture);
-    img.src='../assets/'+background;
+    img.src=asset(background);
   }
   function renderProp(id){
-    const obj=prizeProps[id];
+    const obj=props[id];
     stageProp.hidden=!obj;
     if(!obj){delete stageProp.dataset.prop;return;}
     if(stageProp.dataset.prop!==id){
       const img=el('img');img.alt='';
       stageProp.querySelector('img').replaceWith(img);
-      img.src='../assets/'+obj.src;
+      img.src=asset(obj.src);
     }
     stageProp.dataset.prop=id;
     stageProp.setAttribute('aria-label',obj.title+'を拡大');
     stageProp.querySelector('span').textContent=obj.title;
   }
   function zoomProp(key,trigger){
-    const obj=prizeProps[key];
+    const obj=props[key];
     if(!obj||propDialog.open)return;
     propFocus=trigger;
     $('#prop-title').textContent=obj.title;
     const img=el('img');img.id='prop-large';img.alt=obj.title;
-    $('#prop-large').replaceWith(img);img.src='../assets/'+obj.src;
+    $('#prop-large').replaceWith(img);img.src=asset(obj.src);
     $('#prop-description').textContent=obj.description;
     propDialog.showModal();showIntel();
   }
@@ -255,14 +266,15 @@
     }
     for(const x of options){
       const n=pick(x.id,x.label,x.note,x.done,x.disabled,menuName==='talk'?'会話済み':undefined);
-      if(x.id==='ticket:left'||x.id==='ticket:right'){
-        const icon=el('img');icon.alt='';icon.src='../assets/'+prizeProps[x.id==='ticket:left'?'ticketFolded':'ticketStraight'].src;
+      const choiceArt=props[presentation.choiceProps?.[x.id]];
+      if(choiceArt){
+        const icon=el('img');icon.alt='';icon.src=asset(choiceArt.src);
         n.prepend(icon);n.classList.add('ticket-choice');
       }
       if(menuName==='move'){
         const loc=story.locations[x.id.slice(7)];
         const thumb=el('img','','place-thumb');
-        thumb.alt='';thumb.loading='lazy';thumb.src='../assets/'+loc.bg;
+        thumb.alt='';thumb.loading='lazy';thumb.src=asset(loc.bg);
         const copy=el('span','','place-copy');copy.append(...n.children);
         const destId=x.id.slice(7), dest=intel().destinations.find(p=>p.id===destId);
         const ready=scopedQuestions(destId).filter(q=>!q.done);
@@ -291,7 +303,7 @@
     panel.append(nav);
     if(journalTab==='notes'){
       const notes=intel().notes;
-      if(!notes.length)panel.append(el('p','志摩が整理したことをここで読み返せます。','help'));
+      if(!notes.length)panel.append(el('p',(presentation.thoughtHelp??'整理したことをここで読み返せます。'),'help'));
       for(const note of notes){
         const row=el('article','','record-entry focus-entry');
         row.append(el('strong',note.title),el('p',note.text));
@@ -308,7 +320,8 @@
       for(const actor of Object.keys(casePeople)){
         const location=Object.keys(story.locations).find(key=>story.locations[key].actor===actor);
         const qGroup=qs.filter(q=>q.actor===actor), row=el('article','','record-entry question-status');
-        row.append(el('strong',name(actor)),el('small',story.locations[location].label));
+        row.append(el('strong',name(actor)));
+        if(location)row.append(el('small',story.locations[location].label));
         for(const q of qGroup){
           const info=el('p');
           info.append(el('small',q.done?'完了':oldUnread('questions').has(q.id)?'新着':'質問可能',q.done?'done':oldUnread('questions').has(q.id)?'new-intel':''),document.createTextNode(q.label));
@@ -326,7 +339,7 @@
       const row=el('article','','record-entry');
       row.append(el('strong',data.title),el('p',data.body));
       if(oldUnread('files').has(id))row.append(el('small','新着','new-intel'));
-      if(prizeProps[data.prop]){
+      if(props[data.prop]){
         const btn=pick('zoom:'+data.prop,'画像を拡大');
         btn.classList.add('journal-zoom');btn.setAttribute('aria-haspopup','dialog');row.append(btn);
       }
@@ -366,8 +379,8 @@
     if(record==='journal'){renderNotebook();return;}
     if(record==='people'){
       const visiblePeople=st.opening?{}:casePeople;
-      heading('人物',st.opening?'会った人物だけを掲載。':'志摩とニイナ、事件関係者。');
-      const encountered=new Set(['shima','niina',...Object.keys(visiblePeople)]);
+      heading('人物',st.opening?'会った人物だけを掲載。':presentation.peopleHelp??'事件関係者。');
+      const encountered=new Set([...(presentation.openingCast??[]),...Object.keys(visiblePeople)]);
       for(const id of encountered){
         const data=story.people[id];if(!data)continue;
         const row=el('article','','record-entry person-entry');
@@ -403,7 +416,7 @@
     if(loc.actor)row('ここにいる人',name(loc.actor));
     if(inspect.length)row('調べる',inspect.map(x=>x.label).join('、'));
     if(talk.length)row('話す',talk.some(x=>!x.done)?'まだ話していない話題 '+talk.filter(x=>!x.done).length+'件':'会話済みの話題あり');
-    if(!st.opening&&loc.actor&&loc.actor!=='niina'){
+    if(!st.opening&&loc.actor&&loc.actor!==presentation.practiceActor){
       const count=model.questions.filter(q=>q.actor===loc.actor&&Object.hasOwn(st.psychology.completed,q.id)).length;
       if(ask.length||count)row('聞き込み',(ask.length?'聞ける質問 '+ask.length+'件':'新しい質問はありません')+
         (count?' ／ 聞き込み済み '+count+'件':''));
@@ -413,7 +426,7 @@
   function renderPuzzle(){
     const puzzle=st.puzzle, q=story.questions[puzzle.index];
     if(!q)return;
-    heading('志摩の推理 '+(puzzle.index+1)+' / '+story.questions.length,'答えを1つ、根拠を2つ選ぶ。');
+    heading((presentation.puzzleLabel??'推理')+' '+(puzzle.index+1)+' / '+story.questions.length,'答えを1つ、根拠を2つ選ぶ。');
     const choices=el('section','','puzzle-section');choices.append(el('h3',q.prompt));
     for(const x of q.choices){
       const n=pick('deduce:choice:'+x.id,x.label);n.setAttribute('aria-pressed',String(puzzle.choice===x.id));choices.append(n);
@@ -425,7 +438,7 @@
       n.setAttribute('aria-pressed',String(puzzle.selected.includes(id)));
       const entry=el('div','','proof-entry');entry.append(n);
       const prop=story.files[id].prop;
-      if(prizeProps[prop]){
+      if(props[prop]){
         const zoom=pick('zoom:'+prop,'画像');
         zoom.setAttribute('aria-label',story.files[id].title+'の画像を拡大');
         zoom.setAttribute('aria-haspopup','dialog');
@@ -469,19 +482,19 @@
       panel.classList.add('case-over');
       heading('GAME OVER','捜査ライフがなくなりました。');
       const retry=pick('reset','最初からやり直す');retry.classList.add('primary');
-      const back=el('a','ゲーム一覧へ');back.href='../../../';
+      const back=el('a','ゲーム一覧へ');back.href=libraryUrl;
       panel.append(retry,back);return;
     }
     panel.classList.remove('case-over');
     if(record){renderRecords();return;}
     if(st.puzzle){renderPuzzle();return;}
-    if(st.offerPractice){heading('ニイナと練習','練習の結果は、事件の聞き込みには影響しません。');list('offer');return;}
+    if(st.offerPractice){heading(presentation.practiceLabel??'練習','練習の結果は、事件の聞き込みには影響しません。');list('offer');return;}
     if(st.done){
-      heading('第一話　おしまい','捜査手帳や人物は、ここから見返せます。');
-      const back=el('a','ゲーム一覧へ');back.href='../../../';panel.append(back);return;
+      heading(presentation.doneLabel??'おしまい','捜査手帳や人物は、ここから見返せます。');
+      const back=el('a','ゲーム一覧へ');back.href=libraryUrl;panel.append(back);return;
     }
     if(st.opening&&!menu){
-      if(model.actions(st,'opening').length){heading('福引券を選ぶ');list('opening');}
+      if(model.actions(st,'opening').length){heading(presentation.openerLabel??'次の行動を選ぶ');list('opening');}
       else {heading('出かける前に');renderLocation(story.locations[st.location]);}
       return;
     }
@@ -576,17 +589,13 @@
     mountedQuestion=active.question;
     $('#psychology-restart-notice').hidden=!active.restarted;
     const sameBattle=()=>battleDialog.open&&st.psychology.active?.attempt===active.attempt;
-    const isPractice=active.scenario==='niina';
+    const isPractice=active.question===episode.rules.tutorial?.id;
     try{
-      mountedBattle=window.psychBattle.mount(battleHost,{
-        scenario:active.scenario,
-        options:active.options??{},
-        resume:active.snapshot,
-        allowRetry:active.allowRetry??true,
+      mountedBattle=model.mountBattle(battleHost,{
+        active,
         instantText,
         dispatch:action=>withSaveLock(()=>{if(sameBattle()&&!hasNewerSave())action();}),
         attemptUI:isPractice?undefined:()=>({label:'捜査ライフ',remaining:model.life(st),max:model.maxLife}),
-        dialogue:prizePsychStory.dialogue(psychDialogue,{wataruHeard:active.wataruHeard}),
         onBeat(beat){
           if(sameBattle()&&!hasNewerSave())st=model.recordBattleBeat(st,beat);
         },
@@ -638,7 +647,7 @@
     const loc=story.locations[st.location], lines=story.scenes[st.scene]??[], beat=lines[st.line];
     const read=!!beat&&!record&&!arriving, art=$('.art');
     const blackout=beat?.backdrop==='blackout';
-    const establishing=beat?.backdrop==='street';
+    const establishing=presentation.onBackdrop?.[beat?.backdrop];
     const ended=model.gameOver(st);
     $('.frame').dataset.blackout=String(blackout);
     $('.frame').toggleAttribute('data-game-over',ended);
@@ -656,25 +665,25 @@
     $('.focus-tag').hidden=!focus;
     art.dataset.mode=record?'record':beat?.who==='thought'||beat?.who==='narrator'?'narration':beat?'speech':'exploration';
     $('.place').hidden=blackout||arriving;
-    $('.place').textContent=establishing?'商店街':loc.label;
+    $('.place').textContent=establishing?.label??loc.label;
     $('.art picture').hidden=blackout;
-    const background=establishing?'bg/street.webp':loc.bg;
-    setBackdrop(background,establishing?null:loc.phoneBg);
-    const canStandRight=id=>id==='niina'||(id!=='shima'&&!!story.people[id]?.portrait);
+    const background=establishing?.bg??loc.bg;
+    setBackdrop(background,establishing?(establishing.phoneBg??null):loc.phoneBg);
+    const canStandRight=id=>!!id&&(id===presentation.companion||(id!==presentation.protagonist&&!!story.people[id]?.portrait));
     let prior=null;
     // Keep the last visitor on screen during a reply or narration.
     for(let i=st.line-1;i>=0;i--){
       if(canStandRight(lines[i].who)){prior=lines[i].who;break;}
     }
-    const conversationPartner=({solveSuzuRecall:'suzu',solveShima:'gen'})[st.scene]??loc.actor;
+    const conversationPartner=presentation.partnerOverrides?.[st.scene]??loc.actor;
     const other=canStandRight(beat?.who)?beat.who:prior??conversationPartner;
     const scenery=blackout||establishing||arriving;
-    const layout=!scenery&&beat?prizeCastLayout(lines,st.line,loc.actor,story.people):null;
-    const left=layout?.left??'shima', right=layout?.right??other;
+    const layout=!scenery&&beat?episodeCastLayout(lines,st.line,loc.actor,story.people,presentation):null;
+    const left=layout?.left??presentation.protagonist, right=layout?.right??other;
     portrait('left',scenery?null:left,beat?.who===left?beat.pose:'neutral',read&&beat.who===left);
     portrait('right',scenery?null:right,beat?.who===right?beat.pose:'neutral',read&&beat.who===right);
     renderCastInset(layout?.inset);
-    renderProp(read&&!blackout?propAt(lines,st.line):null);
+    renderProp(read&&!blackout?episodePropAt(props,lines,st.line):null);
     speech.hidden=!read;panel.hidden=read||arriving;nextButton.hidden=!read;
     const solving=!!st.puzzle&&!record&&!beat;
     solveButton.hidden=!solving;
@@ -699,8 +708,8 @@
     for(const n of document.querySelectorAll('[data-menu]'))n.setAttribute('aria-pressed',String((record||menu)===n.dataset.menu));
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
-    const lifeGuide=st.scene==='incident'&&st.line===lines.length-1||st.scene==='psychTutorialOffer';
-    const guide=ended||st.psychology.active||record?'':lifeGuide?lifeRule():prizeGuide({st,lines,menu,record,arriving});
+    const lifeGuide=presentation.lifeGuide?.({st,lines});
+    const guide=ended||st.psychology.active||record?'':lifeGuide?lifeRule():(presentation.guide?.({st,lines,menu,record,arriving})??'');
     const guideNode=$('#action-guide');
     guideNode.hidden=!guide;
     if(guideNode.lastElementChild.textContent!==guide)guideNode.lastElementChild.textContent=guide;
@@ -710,14 +719,13 @@
     if(feedbackNode.textContent!==feedback)feedbackNode.textContent=feedback;
     if(!beat){finishReveal();drawnDialogue='';}
     if(read){
-      const speaker=blackout?'志摩の語り':name(beat.who);
+      const speaker=blackout?(presentation.blackoutSpeaker??name(beat.who)):name(beat.who);
       const key=st.scene+':'+st.line;
       if(drawnDialogue!==key){
         finishReveal();
         $('.speaker').textContent=speaker;$('.speech-box p').textContent=beat.text;$('#spoken').textContent=speaker+'：'+beat.text;
       }
-      const cues={coldOpen:'事務所へ',officeIntro:'福引券を選ぶ',ticketGoPlan:'会話を終える',ticketGoKnown:'会話を終える',cardsPrompt:'練習するか選ぶ',psychTutorialOffer:'練習を始める',incident:'捜査を始める',arriveStock:'探索を始める',arriveArcade:'探索を始める',deduceReady:'推理の準備へ'};
-      const label=st.line===lines.length-1?(cues[st.scene]||(st.psychology.active?.status==='entry'?'聞き込みへ':'続ける')):'次へ';
+      const label=st.line===lines.length-1?(presentation.finalLineLabels?.[st.scene]||(st.psychology.active?.status==='entry'?'聞き込みへ':'続ける')):'次へ';
       if(drawnDialogue!==key){
         nextButton.dataset.label=label;nextButton.setAttribute('aria-label',label);
         revealLine($('.lower'),beat.marks);
@@ -779,7 +787,7 @@
     st=after;
     notice=st.scene?'':notice;
     const events=model.intelEvents(before,after);
-    if(id.startsWith('travel:')||id.startsWith('ticket:')||id==='deduce:exit'||(before.scene==='deduceReady'&&!st.scene)){menu='';record='';}
+    if(id.startsWith('travel:')||id==='deduce:exit'||presentation.clearMenu?.({id,before,after:st})){menu='';record='';}
     if(id==='practice:decline'){menu='talk';record='';}
     save();
     if(before.location!==after.location){arrive(!before.visited.includes(after.location),!id.startsWith('travel:'));queueIntel(events);return;}
@@ -867,7 +875,7 @@
       if(record){closeRecord();}
       else if(st.offerPractice)apply('practice:decline');
       else if(st.puzzle)apply('deduce:exit');
-      else if(st.done)location.href='../../../';
+      else if(st.done)location.href=libraryUrl;
       else{menu='';render();focusContent();}
       return;
     }
@@ -882,4 +890,4 @@
     apply(id,b.dataset.proofChip==='true');
   }
   withSaveLock(render);
-})();
+}

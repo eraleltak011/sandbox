@@ -6,11 +6,14 @@
   <meta name="theme-color" content="#171a1d">
   <title>札付き探偵 ｜ 心理バトル B</title>
   <link rel="stylesheet" href="battle.css?v=psy-integrate1">
-  <script src="../reader-effects.js" defer></script>
-  <script src="psych-data.js?v=psy-b1" defer></script>
+  <script src="../shared/cast-art.js?v=episodes1" defer></script>
+  <script src="../core/reader-effects.js?v=episodes1" defer></script>
+  <script src="psych-data.js?v=episodes1" defer></script>
+  <script src="../episodes/01-prize/battle-dialogue.js?v=episodes1" defer></script>
+  <script src="../episodes/01-prize/battles.js?v=episodes1" defer></script>
   <script src="state.js?v=psy-b1" defer></script>
-  <script src="dialogue.js?v=psy-b1" defer></script>
-  <script src="battle.js?v=psy-integrate1" defer></script>
+  <script src="dialogue.js?v=episodes1" defer></script>
+  <script src="battle.js?v=episodes1" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -24,32 +27,7 @@
   <template id="landing" data-psych-lab>
     <section class="landing">
       <div class="hero"><div><p class="eyebrow">会話だけの小さな捜査実験</p><h2>札を切って、<br>本音に近づく。</h2><p>相手を落ち着かせるのが正解とは限らない。<br>相手の表情や言葉と信頼を見て、核心に踏み込む時を見極めよう。</p></div></div>
-      <section class="start-choices" aria-label="練習相手を選ぶ">
-        <div class="choice-row">
-          <img src="../assets/cast/niina/neutral.webp" alt="" width="64" height="72">
-          <div><h3>ニイナと練習</h3><p>表情や信頼、手札の引き直しを一緒に練習する。</p></div>
-          <div class="choice-buttons"><button type="button" class="primary" data-action="start" data-actor="niina" data-mode="fixed">練習する</button><button type="button" data-action="start" data-actor="niina" data-mode="random">ランダム</button></div>
-        </div>
-        <div class="choice-row">
-          <img src="../assets/cast/prize/gen.webp" alt="" width="64" height="72">
-          <div><h3>小野源吉</h3><p>福引会場 / 気が立っている会長</p></div>
-          <div class="choice-buttons"><button type="button" data-action="start" data-actor="gen" data-mode="fixed">固定配札</button><button type="button" data-action="start" data-actor="gen" data-mode="random">ランダム</button></div>
-        </div>
-        <div class="choice-row">
-          <img src="../assets/cast/prize/suzu.webp" alt="" width="64" height="72">
-          <div><h3>三浦すず</h3><p>休憩ベンチ / 子供扱いされたくない</p></div>
-          <div class="choice-buttons"><button type="button" data-action="start" data-actor="suzu" data-mode="fixed">固定配札</button><button type="button" data-action="start" data-actor="suzu" data-mode="random">ランダム</button></div>
-        </div>
-        <div class="choice-row">
-          <img src="../assets/cast/prize/wataru.webp" alt="" width="64" height="72">
-          <div><h3>中原航</h3><p>片づけ場 / 仕事を抱え込む青年</p></div>
-          <div class="choice-buttons"><button type="button" data-action="start" data-actor="wataru" data-mode="fixed">固定配札</button><button type="button" data-action="start" data-actor="wataru" data-mode="random">ランダム</button></div>
-        </div>
-        <div class="choice-row series-choice">
-          <div><h3>本番３戦を連続で遊ぶ</h3><p>源吉、すず、航の順。戦ごとに札と質問機会を補充します。</p></div>
-          <div class="choice-buttons"><button type="button" data-action="series" data-mode="fixed">固定配札</button><button type="button" data-action="series" data-mode="random">ランダム</button></div>
-        </div>
-      </section>
+      <section class="start-choices" aria-label="練習相手を選ぶ"></section>
       <p class="landing-note">練習は任意です。保存はB案専用で、A案・旧β版・本編・カードV2には影響しません。</p>
     </section>
   </template>

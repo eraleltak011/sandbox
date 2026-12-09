@@ -9,12 +9,6 @@ const psychData=(()=>{
     boast:{label:'自慢する',icon:'♛',description:'自分の腕や経験を大げさに語る。'},
   };
   const states={hostile:{label:'敵対'},neutral:{label:'ニュートラル'},friendly:{label:'友好'}};
-  const characters={
-    niina:{name:'ニイナ',shortName:'ニイナ',personality:'好奇心旺盛で、志摩をからかうのが好き。',portrait:'cast/niina/neutral.webp'},
-    gen:{name:'小野源吉',shortName:'源吉',personality:'頑固だが、任せた相手を放っておけない。',portrait:'cast/prize/gen.webp'},
-    suzu:{name:'三浦すず',shortName:'すず',personality:'物怖じすることもあるが、子ども扱いされるのは嫌。',portrait:'cast/prize/suzu.webp'},
-    wataru:{name:'中原航',shortName:'航',personality:'他人の仕事まで引き受け、一人で抱え込みがち。',portrait:'cast/prize/wataru.webp'},
-  };
   const defaults={
     initial:'neutral',initialTrust:0,maxTrust:4,threshold:4,
     modifiers:{hostile:null,neutral:0,friendly:-1},
@@ -28,28 +22,40 @@ const psychData=(()=>{
   const interview=(id,actor,question,fixed,rows,overrides={})=>({
     id,actor,question,fixed,states:Object.keys(states),...defaults,...overrides,transitions:table(rows),
   });
-  const scenarios={
-    niina:interview('niina','niina','留守番中に何をしていたか尋ねる',['wait','press','rely','listen','joke','boast'],{
-      hostile:[[F,1],[F,1],[H,-1],[N,1],[N,0],[H,-1]],
-      neutral:[[F,1],[F,1],[H,-1],[F,1],[N,0],[N,0]],
-      friendly:[[F,1],[F,1],[N,0],[F,1],[F,0],[N,0]],
-    },{threshold:3}),
-    gen:interview('gen','gen','古い留め具を使った理由を尋ねる',['press','joke','boast','listen','rely','wait'],{
-      hostile:[[N,1],[N,1],[H,-1],[N,0],[F,0],[H,-1]],
-      neutral:[[F,0],[N,0],[H,-1],[N,0],[F,0],[N,0]],
-      friendly:[[F,1],[F,2],[F,2],[N,1],[N,0],[F,1]],
-    }),
-    suzu:interview('suzu','suzu','航との約束について尋ねる',['rely','wait','boast','listen','joke','press'],{
-      hostile:[[N,1],[N,0],[H,-1],[N,1],[N,0],[F,1]],
-      neutral:[[N,1],[N,0],[H,-1],[F,1],[F,1],[F,0]],
-      friendly:[[F,1],[N,0],[H,-1],[F,2],[N,0],[F,2]],
-    }),
-    wataru:interview('wataru','wataru','一人で抱えている事情を尋ねる',['press','listen','joke','wait','rely','boast'],{
-      hostile:[[F,0],[N,1],[H,-1],[H,-1],[N,0],[H,-1]],
-      neutral:[[F,1],[F,0],[H,-1],[N,0],[F,1],[N,0]],
-      friendly:[[F,1],[F,1],[F,1],[F,1],[N,0],[N,1]],
-    }),
-  };
-  return {cards,states,characters,scenarios,defaults};
+  const characters=Object.create(null),scenarios=Object.create(null),episodes=Object.create(null);
+  const owners=Object.create(null),actorOwners=Object.create(null);
+  function registerEpisode(def){
+    const key=id=>typeof id==='string'&&/^[\w-]+$/.test(id);
+    const fail=message=>{throw new TypeError('Invalid psychology battle definition: '+message)};
+    if(!def||!key(def.id)||Object.hasOwn(episodes,def.id))fail('episode ID');
+    const cast=Object.entries(def.characters??{}), bouts=Object.entries(def.scenarios??{});
+    for(const [id,character] of cast){
+      if(!key(id)||Object.hasOwn(characters,id)||typeof character?.name!=='string')fail('actor '+id);
+    }
+    if(!bouts.length)fail('episode '+def.id+' has no interviews');
+    for(const [id,bout] of bouts){
+      if(!key(id)||Object.hasOwn(scenarios,id)||bout?.id!==id||!key(bout.actor)||
+        !Object.hasOwn(def.characters??{},bout.actor)&&!Object.hasOwn(characters,bout.actor))fail('interview '+id+' / actor');
+      if(typeof bout.question!=='string'||!Array.isArray(bout.fixed)||bout.fixed.length!==ids.length||
+        new Set(bout.fixed).size!==ids.length||bout.fixed.some(card=>!ids.includes(card)))fail('interview '+id+' / fixed deal');
+      for(const state of Object.keys(states)){
+        for(const card of ids){
+          const cell=bout.transitions?.[state]?.[card];
+          if(!cell||!Object.hasOwn(states,cell.to)||!Number.isFinite(cell.delta))fail(id+' / '+state+' / '+card);
+        }
+      }
+    }
+    const lab=def.lab??{};
+    const labIds=[...(lab.entries??[]).map(row=>row.id),...(lab.series?.ids??[]),...(lab.initial?[lab.initial]:[])];
+    if(labIds.some(id=>!Object.hasOwn(def.scenarios,id)))fail('lab interview reference');
+    Object.assign(characters,def.characters);Object.assign(scenarios,def.scenarios);
+    for(const [id] of cast)actorOwners[id]=def.id;
+    for(const [id] of bouts)owners[id]=def.id;
+    return episodes[def.id]={...def,lab};
+  }
+  const own=(table,id)=>typeof id==='string'&&Object.hasOwn(table,id)?table[id]:undefined;
+  const dialogueFor=(id,actor)=>own(episodes,own(owners,id)??own(actorOwners,actor))?.dialogue;
+  const episodeFor=id=>own(episodes,own(owners,id));
+  return {cards,states,defaults,characters,scenarios,episodes,registerEpisode,defineInterview:interview,dialogueFor,episodeFor};
 })();
 if(typeof module!=='undefined')module.exports=psychData;

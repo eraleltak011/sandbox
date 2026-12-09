@@ -1,16 +1,11 @@
 'use strict';
-const createPrizeIntel=({story,content,questions,questionOpen,questionDone})=>{
+const createEpisodeIntel=({story,content,questions,questionOpen,questionDone,destinationsFor})=>{
   const kinds=['files','questions','destinations','people','notes'];
   const list=(obj)=>Object.keys(obj);
   const empty=()=>({notes:[],people:[],ack:Object.fromEntries(kinds.map(k=>[k,[]]))});
   const own=(obj,k)=>Object.hasOwn(obj,k);
   const subset=(raw,allowed)=>Array.isArray(raw)?[...new Set(raw.filter(x=>allowed.includes(x)))]:[];
   const locFor=actor=>Object.keys(story.locations).find(k=>story.locations[k].actor===actor);
-  const placePurpose={
-    plaza:'広場の福引会場へ向かえる。',
-    stock:'設営を任された航に会える。',
-    arcade:'飾りつけを手伝ったすずに会える。',
-  };
   const getBeat=(st)=>story.scenes[st.scene]?.[st.line];
   function known(st, rule){
     if(!rule)return false;
@@ -21,11 +16,9 @@ const createPrizeIntel=({story,content,questions,questionOpen,questionDone})=>{
   }
   function visible(st){
     const report=st.investigation??empty();
-    const q=!st.opening?questions.filter(x=>questionOpen(st,x)).map(x=>({id:x.id,actor:x.actor,location:locFor(x.actor),label:x.label,done:questionDone(st,x.id)})):[];
-    const where=!st.opening?['plaza','stock','arcade']:
-      st.ticket&&st.flags.includes('plan')?['plaza']:[];
-    const destinations=where.map(id=>({id,actor:story.locations[id].actor,label:story.locations[id].label,
-      purpose:placePurpose[id]}));
+    const q=!st.opening?questions.filter(x=>questionOpen(st,x)).map(x=>({id:x.id,actor:x.actor,location:x.location??locFor(x.actor),label:x.label,done:questionDone(st,x.id)})):[];
+    const destinations=(destinationsFor?.(st)??[]).map(({id,purpose})=>({id,
+      actor:story.locations[id].actor,label:story.locations[id].label,purpose}));
     const entries=(registry,entries)=>entries.flatMap(id=>own(registry,id)?[{...registry[id],id}]:[]);
     const notes=entries(content.notes,report.notes);
     const people=entries(content.people,report.people);
@@ -120,4 +113,4 @@ const createPrizeIntel=({story,content,questions,questionOpen,questionDone})=>{
   }
   return {empty,clean,advance,record,visible,mark,events};
 };
-if(typeof module!=='undefined')module.exports=createPrizeIntel;
+if(typeof module!=='undefined')module.exports=createEpisodeIntel;

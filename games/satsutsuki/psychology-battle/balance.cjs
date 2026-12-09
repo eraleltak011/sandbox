@@ -7,7 +7,7 @@ const E = require('./state');
 const orders = xs => xs.length ? xs.flatMap((x, i) =>
   orders(xs.filter((_,j) => j !== i)).map(tail => [x,...tail])) : [[]];
 const decks = orders(E.ids);
-const scenarios = ['gen', 'suzu', 'wataru'];
+const data = require('./psych-data');
 const safe = ['listen','wait','rely'];
 const stateKey = s => [
   s.psyche,s.trust,s.actionsLeft,s.life,Number(s.questionLocked),s.shufflesLeft,
@@ -84,7 +84,12 @@ function evaluate(id,config={},options={}){
   }
   return {deals:decks.length,possible,guaranteed,win:normalize(total/decks.length),shortest};
 }
-function runFull({allPriorities=false}={}) {
+function runFull({allPriorities=false, episodeId}={}) {
+ const episodes=episodeId?[data.episodes[episodeId]].filter(Boolean):Object.values(data.episodes);
+ const scenarios=episodes.flatMap(ep=>[
+   ...new Set([...(ep.lab.series?.ids??[]),...Object.keys(ep.scenarios).filter(id=>!ep.scenarios[id].practice)])
+ ]);
+ const practice=episodes.flatMap(ep=>Object.keys(ep.scenarios).filter(id=>ep.scenarios[id].practice));
  const report={};
  for(const id of scenarios){
    const oracle=options=>evaluate(id,{}, {mode:'oracle',...options});
@@ -118,8 +123,11 @@ function runFull({allPriorities=false}={}) {
    table.fixedRoute=E.analyze(E.start(id)).route;
    report[id]=table;
  }
- report.niina={hiddenDeck:evaluate('niina'),fullDeck:evaluate('niina',{}, {mode:'oracle'})};
+ for(const id of practice)report[id]={hiddenDeck:evaluate(id),fullDeck:evaluate(id,{}, {mode:'oracle'})};
  return report;
 }
-if(require.main===module)console.log(JSON.stringify(runFull({allPriorities:process.argv.includes('--all-priorities')}),null,2));
+if(require.main===module){
+  require('../episodes/01-prize/register-node.cjs');
+  console.log(JSON.stringify(runFull({allPriorities:process.argv.includes('--all-priorities')}),null,2));
+}
 module.exports={evaluate,solver,runFull};

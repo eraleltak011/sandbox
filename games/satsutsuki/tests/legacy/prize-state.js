@@ -1,6 +1,6 @@
 'use strict';
 const prizeState=(()=>{
-  const story=typeof module==='undefined'?prizeStory:require('./story');
+  const story=typeof module==='undefined'?prizeStory:require('../../prize/story');
   const {cards,scenes,files,questions,locations,reactions,practice}=story;
   const saveKey='satsutsuki:missing-prize:v1';
   const scriptRevision=6;

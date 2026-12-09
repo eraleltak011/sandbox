@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const a=require('node:assert/strict');
 const story=require('../prize/story');
 const guide=require('../prize/guides');
-const {fresh,clean,actions,reduce,saveKey}=require('../prize/state');
+const {fresh,clean,actions,reduce,saveKey}=require('./legacy/prize-state');
 const snap=x=>clean(JSON.parse(JSON.stringify(x)));
 function drain(st){for(let i=0;st.scene;i++){a.ok(i<90);st=reduce(st,'advance');}return st;}
 function steps(st,...ids){for(const id of ids)st=drain(reduce(st,id));return st;}
