@@ -1,21 +1,21 @@
-# 札付き探偵「消えた一等賞」
+# 札付き探偵
 
-心理バトルB案を組み込んだ第一話です。リポジトリ直下で `python3 -m http.server 8000` を実行すれば、ビルドなしで開きます。
+リポジトリ直下で `python3 -m http.server 8000` を実行すれば、ビルドせずに試遊できます。
 
 - [第一話「消えた一等賞」](http://localhost:8000/games/satsutsuki/prize/)
-- [開発用の独立心理バトル練習場](http://localhost:8000/games/satsutsuki/psychology-battle/)
-- ゲームの台本・探索・捜査手帳・推理：`prize/`
-- 共通のバトル画面とルール：`psychology-battle/`
-- 共通の文字送り：`reader-effects.js`
-- イラスト・小物・音声：`assets/`
+- [独立心理バトル練習場](http://localhost:8000/games/satsutsuki/psychology-battle/)
+- [仮の第二話（開発専用）](http://localhost:8000/games/satsutsuki/tests/fixture-episode/)
+- [仮の第二話を登録した練習場（開発専用）](http://localhost:8000/games/satsutsuki/tests/fixture-episode/lab.html)
 
-本編は既存URLを維持します。セーブ先は旧本編・カードV2・練習場と分離しているので、初回は新規開始になります。既存セーブの削除や上書きは行いません。
+既存の本編・練習場のURLとセーブキーはそのままです。仮の第二話はテスト専用です。GitHub Pagesの配信対象から外れています。
 
-## 開発・検証
+## 開発
 
 ```sh
 node --test games/satsutsuki/tests/*.test.cjs
 node games/satsutsuki/psychology-battle/balance.cjs
 ```
 
-内部の接続、旧版への参照、テストの内容は [心理バトルの統合メモ](docs/psychology-main-integration.md)。事件の設計は [第一話の設計](docs/prize-case.md)（ネタバレあり）。
+- [新しいエピソードを作る](docs/episode-authoring.md)
+- [今回の移行と検証](docs/episode-refactor.md)
+- [心理バトル練習場](psychology-battle/README.md)
