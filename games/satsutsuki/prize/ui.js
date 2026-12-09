@@ -86,12 +86,23 @@
     const art=featured??story.people[id]?.portrait;
     return art?'../assets/'+art:portraitPath(id,pose,'../');
   };
+  function replacePortraitImage(previous,src){
+    if(previous.getAttribute('src')===src)return previous;
+    // An existing img keeps painting its previous source while the new one loads.
+    const img=el('img','',previous.className);
+    img.alt='';
+    img.decoding='async';
+    img.addEventListener('error',()=>{img.style.visibility='hidden';},{once:true});
+    img.src=src;
+    previous.replaceWith(img);
+    return img;
+  }
   function portrait(side,id,pose,speaking){
-    const img=$('.portrait.'+side);
+    const previous=$('.portrait.'+side);
+    const img=id?replacePortraitImage(previous,portraitSrc(id,pose)):previous;
     img.hidden=!id;
     img.classList.toggle('is-speaking',!!id&&speaking);
     if(id)img.dataset.actor=id;else delete img.dataset.actor;
-    if(id)setAttr(img,'src',portraitSrc(id,pose));
   }
   function renderCastInset(id){
     const inset=$('.cast-inset');
@@ -99,7 +110,7 @@
     if(!id){delete inset.dataset.actor;return;}
     if(inset.dataset.actor===id)return;
     inset.dataset.actor=id;
-    setAttr(inset.querySelector('img'),'src',portraitSrc(id));
+    replacePortraitImage(inset.querySelector('img'),portraitSrc(id));
     inset.querySelector('.cast-name').textContent=name(id);
   }
   function clearCut(){window.clearTimeout(cutTimer);cutFx.hidden=true;}
@@ -436,7 +447,7 @@
     for(let i=st.line-1;i>=0;i--){
       if(canStandRight(lines[i].who)){prior=lines[i].who;break;}
     }
-    const conversationPartner=st.scene==='solveSuzuRecall'?'suzu':loc.actor;
+    const conversationPartner=({solveSuzuRecall:'suzu',solveShima:'gen'})[st.scene]??loc.actor;
     const other=canStandRight(beat?.who)?beat.who:prior??conversationPartner;
     const scenery=blackout||establishing||arriving;
     const layout=!scenery&&beat?prizeCastLayout(lines,st.line,loc.actor,story.people):null;
