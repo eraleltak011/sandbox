@@ -107,12 +107,19 @@
     const art=el('section','stage'+(ctx?.kind==='truth'?' focus':''));art.style.setProperty('--landscape','url("../assets/'+meta[st.actor].bg+'")');
     art.dataset.scene=st.actor;if(flash)art.dataset.flash=flash;
     const cutting=ctx?.kind==='reaction';
-    if(cutting){
-      art.dataset.cut='true';
+    const inBattle=!intro&&st.phase!=='ended';
+    if(cutting)art.dataset.cut='true';
+    if(inBattle){
+      art.dataset.battle='true';
       showCutArt('stage',src=>{
-        art.style.setProperty('--cut-backdrop','url("'+src+'")');
-        art.dataset.cutReady='true';
+        art.style.setProperty('--battle-backdrop','url("'+src+'")');
+        art.dataset.battleReady='true';
       });
+    }
+    if(flash==='start'){
+      const cue=el('span','battle-start-cue','聞き込み開始');
+      cue.setAttribute('aria-hidden','true');
+      art.append(cue);
     }
     for(const who of ['shima',st.actor]){
       const img=el('img','portrait'+(who==='shima'?'':' partner')+(who===beat.who?' speaking':''));
@@ -223,7 +230,11 @@
     if(body&&body.scrollHeight-body.clientHeight-body.scrollTop>3){body.scrollBy({top:body.clientHeight-12});return}
     if(cursor+1<ctx.beats.length){cursor++;save();render(true,'advance');return}
     cursor=0;
-    if(ctx.kind==='intro')intro=false;
+    if(ctx.kind==='intro'){
+      intro=false;
+      flash='start';
+      announce('聞き込み開始。使う札を選べます。');
+    }
     else if(ctx.kind==='ending'){closing=false;if(st.actor==='niina')practiced=true}
     else{
       const old=st;st=E.settle(st);if(st===old)return;
@@ -235,7 +246,7 @@
         announce(last?.overheat?'熱が４を越え、聞き込み打ち切り。':last?.gained?'本音を取得。現在 '+st.stage+' / 2。':'相手の状態が変わりました。近さ '+st.position.closeness+'、熱 '+st.position.heat+'。');
       }
     }
-    save();render(true,beatContext()?'advance':'');
+    save();render(true,beatContext()?'advance':ctx.kind==='intro'?'card':'');
   }
   function customOptions(mode){
     const options={};
