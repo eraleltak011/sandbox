@@ -3,6 +3,8 @@ const prizeV2State=(()=>{
   const original=typeof module==='undefined'?prizeStory:require('./story');
   const base=typeof module==='undefined'?prizeState:require('./state');
   const script=typeof module==='undefined'?prizeV2Script:require('./card-v2-script');
+  const content=typeof module==='undefined'?prizeV2IntelContent:require('./card-v2-intel-content');
+  const makeIntel=typeof module==='undefined'?createPrizeIntel:require('./card-v2-intel');
   const saveKey='satsutsuki:missing-prize:card-system-v2:v1';
   const cards={...original.cards,
     flatter:['おだてる','相手を不自然なほど褒める。'],
@@ -19,15 +21,17 @@ const prizeV2State=(()=>{
   ];
   const byId=Object.fromEntries(qs.map(x=>[x.id,x]));
   const own=(obj,k)=>Object.hasOwn(obj,k);
-  const scenes={...original.scenes,...script.scenes};
+  const questionOpen=(st,q)=>!q.any||q.any.some(k=>st.files.includes(k))||own(st.v2.completed,q.id);
+  const scenes=content.annotate({...original.scenes,...script.scenes});
   const story={...original,cards,scenes};
+  const intel=makeIntel({story,content,questions:qs,questionOpen});
   const empty=()=>({deck:[],draft:[],resting:[],completed:{},active:null,cycles:0});
   const add=(xs,x)=>xs.includes(x)?xs:[...xs,x];
   const normalize=(xs,legal)=>Array.isArray(xs)?[...new Set(xs.filter(k=>legal.includes(k)))]:[];
   function set(st,v2){
     return {...st,v2,hand:v2.deck.filter(k=>!v2.resting.includes(k)),spent:[...v2.resting]};
   }
-  const fresh=()=>set(base.fresh(),empty());
+  const fresh=()=>set({...base.fresh(),investigation:intel.empty()},empty());
   const preparing=st=>!st.opening&&st.v2.deck.length===0;
   const ready=st=>Object.keys(st.v2.completed).length===qs.length&&st.files.length===Object.keys(story.files).length;
   const intro=q=>'v2Intro_'+q;
@@ -37,7 +41,7 @@ const prizeV2State=(()=>{
     if(q.id==='suzuPromise'&&st.history.includes('ask:wataru'))return 'suzuPromiseAfterWataru';
     return q.ending;
   }
-  function clean(raw){
+  function clean(raw, legacyUnread){
     // This deliberately refuses stable-edition saves, including manual imports.
     if(!raw?.v2||!Array.isArray(raw.flags)||!own(story.locations,raw.location))return fresh();
     const saved=raw.v2, v2=empty();
@@ -71,7 +75,7 @@ const prizeV2State=(()=>{
       if(st.scene==='deduceReady')st={...st,scene:null,line:0};
     }
     if(st.scene==='cardsBrief'&&Number.isInteger(raw.line))st={...st,line:Math.max(0,Math.min(raw.line,scenes.cardsBrief.length-1))};
-    return set(st,v2);
+    return intel.clean(set(st,v2),raw,legacyUnread);
   }
 
   const option=(id,label,note='',done=false,disabled=false)=>({id,label,note,done,disabled});
@@ -91,7 +95,7 @@ const prizeV2State=(()=>{
     if(menu==='stock')return [];
     if(menu==='interview'&&!st.practice&&!st.offerPractice&&!st.opening){
       const actor=story.locations[st.location].actor;
-      return qs.filter(q=>q.actor===actor&&(!q.any||q.any.some(k=>st.files.includes(k))||own(v.completed,q.id)))
+      return qs.filter(q=>q.actor===actor&&questionOpen(st,q))
         .map(q=>option('ask:'+q.id,q.label,own(v.completed,q.id)?'会話ログで読み返せます。':'',
           own(v.completed,q.id),own(v.completed,q.id)));
     }
@@ -129,7 +133,7 @@ const prizeV2State=(()=>{
       resting:refill?[]:v.resting,cycles:v.cycles+(refill?1:0)});
     return begin(next,ready(next)?'deduceReady':null);
   }
-  function reduce(st,id){
+  function rules(st,id){
     if(typeof id!=='string')return st;
     const v=st.v2;
     if(st.scene){
@@ -167,6 +171,8 @@ const prizeV2State=(()=>{
     if(v.active||id==='refill'||id==='deduce:start'&&!ready(st))return st;
     return stableReduce(st,id);
   }
-  return {fresh,clean,reduce,actions,preparing,ready,deckCards,story,questions:qs,briefing:script.briefing,saveKey};
+  const reduce=(st,id)=>intel.advance(st,rules(st,id),id);
+  return {fresh,clean,reduce,actions,preparing,ready,deckCards,story,questions:qs,briefing:script.briefing,saveKey,
+    intel:intel.visible,intelEvents:intel.events,readIntel:intel.mark};
 })();
 if(typeof module!=='undefined')module.exports=prizeV2State;
