@@ -323,3 +323,6 @@ button.advance-surface{font-size:0}button.advance-surface::after{content:attr(da
 .speech-box .dialogue-mark-clue{color:var(--gold)}
 .speech-box .dialogue-mark-investigation{color:#f0c79b}
 .speech-box .dialogue-mark-guide{color:var(--target)}
+
+.case-attempt-life{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.25rem;margin:0;color:#f4c3c6;font-size:clamp(.67rem,2.2vw,.79rem);border-top:1px solid #634348;padding-top:.18rem}
+.case-attempt-life strong{font-weight:650}

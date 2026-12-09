@@ -3,6 +3,8 @@
   const model=prizeIntegratedState, story=model.story, $=s=>document.querySelector(s);
   const nextButton=$('.advance-surface'), backButton=$('[data-act="back"]');
   const intelToast=$('#intel-toast'), battleDialog=$('#psychology-dialog'), battleHost=$('#psychology-host');
+  const lifeBadge=$('#case-life'), entryCancel=$('[data-act="battle:cancel-entry"]');
+  const lifeRule=()=> '本番の聞き込みで敗北・撤退すると捜査ライフが1減り、0になるとゲームオーバーです。練習では減りません。';
   const solveButton=$('[data-act="deduce:submit"]');
   const panel=$('#menu-panel'), speech=$('#line'), modes=$('#modes'), body=$('.body-panel');
   const stageProp=$('.stage-prop'), propDialog=$('#prop-dialog');
@@ -54,7 +56,14 @@
     return n;
   };
   function setAttr(n,k,value){if(n.getAttribute(k)!==value)n.setAttribute(k,value);}
+  // Serialize chapter inputs on the same origin when Web Locks are available.
+  // The compare-before-write guard also covers unsupported browsers and stale tabs.
+  function withSaveLock(fn){
+    if(!navigator.locks)return fn();
+    return navigator.locks.request(model.saveKey,fn).catch(error=>{console.error(error);showSaveWarning(true);});
+  }
   function save(){
+    if(hasNewerSave())return false;
     const snapshot=JSON.stringify(st);
     try{
       localStorage.setItem(model.saveKey,snapshot);
@@ -291,6 +300,7 @@
       }
       return;
     }
+    if(!st.opening&&!st.done)panel.append(progressNode());
     if(journalTab==='questions'){
       const qs=intel().questions;
       if(st.opening){panel.append(el('p','捜査を始めると、聞ける質問を確認できます。','help'));return;}
@@ -443,8 +453,26 @@
     }
     puzzleSelection.replaceChildren(summary,chips);
   }
+  function progressNode(){
+    const p=model.progress(st), box=el('section','','case-brief case-progress');
+    box.append(el('strong','証拠 '+p.evidence+' / '+p.evidenceTotal+'　・　重要な聞き込み '+p.won+' / '+p.required));
+    if(p.missing.length){
+      const rows=el('ul');
+      for(const q of p.missing)rows.append(el('li',name(q.actor)+'：'+(q.open?q.label:'話題はまだ未解放')));
+      box.append(rows);
+    }
+    return box;
+  }
   function renderPanel(){
     panel.replaceChildren();
+    if(model.gameOver(st)){
+      panel.classList.add('case-over');
+      heading('GAME OVER','捜査ライフがなくなりました。');
+      const retry=pick('reset','最初からやり直す');retry.classList.add('primary');
+      const back=el('a','ゲーム一覧へ');back.href='../../../';
+      panel.append(retry,back);return;
+    }
+    panel.classList.remove('case-over');
     if(record){renderRecords();return;}
     if(st.puzzle){renderPuzzle();return;}
     if(st.offerPractice){heading('ニイナと練習','練習の結果は、事件の聞き込みには影響しません。');list('offer');return;}
@@ -460,6 +488,7 @@
     if(!menu){
       const loc=story.locations[st.location];
       heading(loc.label);renderLocation(loc);
+      if(!model.ready(st))panel.append(progressNode());
       if(model.actions(st,'deduce').some(x=>!x.disabled)){
         const review=el('section','','case-brief');
         review.append(el('h3','推理の前に'),el('p','手帳で証拠や着眼点を見直せます。'),pick('review:notes','着眼点を見直す'));
@@ -517,7 +546,7 @@
   speech.addEventListener('click',event=>{
     if(suppressReadingClick>performance.now()||(window.getSelection()?.type==='Range'))return;
     if(event.target.closest('button,a,input'))return;
-    advanceReading();
+    withSaveLock(()=>{if(!hasNewerSave())advanceReading();});
   });
   body.addEventListener('scroll',syncReadingScroll,{passive:true});
   window.addEventListener('resize',syncReadingScroll);
@@ -546,7 +575,8 @@
     battleDialog.showModal(); // Browser top layer keeps chapter controls inert, even for keyboard navigation.
     mountedQuestion=active.question;
     $('#psychology-restart-notice').hidden=!active.restarted;
-    const sameBattle=()=>battleDialog.open&&st.psychology.active?.question===active.question;
+    const sameBattle=()=>battleDialog.open&&st.psychology.active?.attempt===active.attempt;
+    const isPractice=active.scenario==='niina';
     try{
       mountedBattle=window.psychBattle.mount(battleHost,{
         scenario:active.scenario,
@@ -554,6 +584,8 @@
         resume:active.snapshot,
         allowRetry:active.allowRetry??true,
         instantText,
+        dispatch:action=>withSaveLock(()=>{if(sameBattle()&&!hasNewerSave())action();}),
+        attemptUI:isPractice?undefined:()=>({label:'捜査ライフ',remaining:model.life(st),max:model.maxLife}),
         dialogue:prizePsychStory.dialogue(psychDialogue,{wataruHeard:active.wataruHeard}),
         onBeat(beat){
           if(sameBattle()&&!hasNewerSave())st=model.recordBattleBeat(st,beat);
@@ -561,7 +593,15 @@
         onSave(snapshot){
           if(!sameBattle()||hasNewerSave())return false;
           const after=model.saveBattle(st,snapshot);
-          if(after&&after!==st){st=after;return save();}
+          if(after&&after!==st){
+            st=after;
+            const saved=save();
+            if(model.gameOver(st))queueMicrotask(()=>{
+              if(!model.gameOver(st))return;
+              menu='';record='';recordResume=null;notice='';clearIntelEvents();render();focusContent();
+            });
+            return saved;
+          }
           return true;
         },
         onFinish(result){
@@ -584,12 +624,12 @@
       const restart=el('button','この聞き込みだけやり直す');
       restart.type='button';
       restart.disabled=!!active.restarted||!active.snapshot;
-      restart.addEventListener('click',()=>{
+      restart.addEventListener('click',()=>withSaveLock(()=>{
         if(hasNewerSave())return;
         const after=model.reduce(st,'battle:restart');
         if(after===st)return;
         st=after;save();mountedQuestion=null;battleDialog.close();battleHost.replaceChildren();syncBattle();
-      });
+      }));
       battleHost.replaceChildren(el('p','心理バトルを開けませんでした。本編のセーブは残っています。'),restart,retry);
       retry.focus();
     }
@@ -599,7 +639,16 @@
     const read=!!beat&&!record&&!arriving, art=$('.art');
     const blackout=beat?.backdrop==='blackout';
     const establishing=beat?.backdrop==='street';
+    const ended=model.gameOver(st);
     $('.frame').dataset.blackout=String(blackout);
+    $('.frame').toggleAttribute('data-game-over',ended);
+    $('.tools').hidden=ended;
+    lifeBadge.hidden=st.opening||blackout||ended||st.done||arriving;
+    const remaining=model.life(st);
+    lifeBadge.textContent='捜査ライフ '+ '♥'.repeat(remaining)+'♡'.repeat(model.maxLife-remaining);
+    lifeBadge.setAttribute('aria-label','捜査ライフ '+remaining+' / '+model.maxLife);
+    lifeBadge.title=lifeRule();
+    entryCancel.hidden=!(read&&st.psychology.active?.status==='entry');
     $('.frame').toggleAttribute('data-intel-open',record==='journal');
     const focus=read&&!!beat.focus&&!st.investigation.notes.includes(beat.focus);
     art.toggleAttribute('data-focus',focus);
@@ -634,10 +683,10 @@
     $('.dock-action').dataset.puzzle=String(solving);
     body.tabIndex=read?0:-1;
     body.dataset.reading=String(read);
-    const canBack=record||(!read&&(st.offerPractice||st.puzzle||st.done));
+    const canBack=!ended&&(record||(!read&&(st.offerPractice||st.puzzle||st.done)));
     backButton.hidden=!canBack;
     backButton.textContent=record?'← 戻る':st.offerPractice?'今は試さない':st.puzzle?'探索に戻る':'ゲーム一覧へ';
-    modes.hidden=arriving||!!beat||!!record||!!st.offerPractice||!!st.puzzle||st.done;
+    modes.hidden=ended||arriving||!!beat||!!record||!!st.offerPractice||!!st.puzzle||st.done;
     modes.dataset.opening=String(!!st.opening);
     for(const b of modes.querySelectorAll('button')){
       b.hidden=!!st.opening&&b.dataset.menu==='interview';
@@ -650,7 +699,8 @@
     for(const n of document.querySelectorAll('[data-menu]'))n.setAttribute('aria-pressed',String((record||menu)===n.dataset.menu));
     $('[data-act="instant"]').setAttribute('aria-pressed',String(instantText));
     $('#feedback').textContent=record?'':notice;
-    const guide=st.psychology.active||record?'':prizeGuide({st,lines,menu,record,arriving});
+    const lifeGuide=st.scene==='incident'&&st.line===lines.length-1||st.scene==='psychTutorialOffer';
+    const guide=ended||st.psychology.active||record?'':lifeGuide?lifeRule():prizeGuide({st,lines,menu,record,arriving});
     const guideNode=$('#action-guide');
     guideNode.hidden=!guide;
     if(guideNode.lastElementChild.textContent!==guide)guideNode.lastElementChild.textContent=guide;
@@ -784,8 +834,12 @@
     closeSettings(true);
   });
   document.querySelector('main').addEventListener('click',event=>{
-    if(arriving||battleDialog.open)return;
     const b=event.target.closest('button');if(!b)return;
+    withSaveLock(()=>handleMainButton(b));
+  });
+  function handleMainButton(b){
+    if(!b.isConnected||arriving||battleDialog.open)return;
+    if(model.gameOver(st)&&!['reset','reload-save'].includes(b.dataset.act))return;
     if(b.dataset.menu){
       const m=b.dataset.menu;
       if(records.includes(m)){toggleRecord(m,b);return;}
@@ -822,6 +876,6 @@
     if(id==='instant'){toggleInstant(b);closeSettings(true);return;}
     if(id==='advance'){advanceReading();return;}
     apply(id,b.dataset.proofChip==='true');
-  });
-  render();
+  }
+  withSaveLock(render);
 })();

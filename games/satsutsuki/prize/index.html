@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#151a21">
   <title>消えた一等賞｜札付き探偵</title>
   <link rel="stylesheet" href="base.css?v=5">
-  <link rel="stylesheet" href="prize.css?v=psy-integrate1">
+  <link rel="stylesheet" href="prize.css?v=case-life1">
 </head>
 <body>
 <main>
@@ -19,7 +19,7 @@
     <section class="art" aria-label="現在地のイラスト">
       <picture><source media="(max-width: 640px) and (orientation: portrait)"><img class="bg" alt=""></picture>
       <img class="portrait left" alt="" hidden><img class="portrait right" alt="" hidden>
-      <span class="place"></span>
+      <span class="place"></span><span id="case-life" hidden></span>
       <div class="cast-inset" aria-hidden="true" hidden><span class="cast-face"><img alt=""></span><span class="cast-name"></span></div>
       <div class="arrival-shade" aria-hidden="true"></div>
       <div class="arrival-caption" hidden><small>到着</small><strong></strong></div>
@@ -49,6 +49,7 @@
       <div class="dock">
         <div class="dock-action">
           <button type="button" class="advance-surface primary" data-act="advance" data-label="次へ" aria-label="次へ" hidden></button>
+          <button type="button" class="cancel-battle-entry" data-act="battle:cancel-entry" hidden>聞き込みをやめる</button>
           <button type="button" class="primary" data-act="deduce:submit" hidden>この答えを出す</button>
           <button type="button" data-act="back" hidden>← 探索へ戻る</button>
           <nav id="modes" aria-label="自由探索">
@@ -82,9 +83,9 @@
 <script src="../psychology-battle/psych-data.js?v=psy-integrate1"></script>
 <script src="../psychology-battle/state.js?v=psy-integrate1"></script>
 <script src="../psychology-battle/dialogue.js?v=psy-integrate1"></script>
-<script src="../psychology-battle/battle.js?v=psy-integrate1"></script>
+<script src="../psychology-battle/battle.js?v=case-life1"></script>
 <script src="props.js?v=3"></script>
-<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=psy-integrate1"></script><script src="cast-layout.js?v=1"></script><script src="integration-story.js?v=1"></script>
+<script src="story.js?v=12"></script><script src="state.js?v=13"></script><script src="guides.js?v=psy-integrate1"></script><script src="cast-layout.js?v=1"></script><script src="integration-story.js?v=2"></script>
 <script src="investigation-intel-content.js?v=psy-integrate1"></script><script src="investigation-intel.js?v=psy-integrate1"></script>
-<script src="integration-state.js?v=1"></script><script src="ui.js?v=psy-integrate1"></script>
+<script src="integration-state.js?v=2"></script><script src="ui.js?v=case-life1"></script>
 </body></html>
