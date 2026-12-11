@@ -1,8 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="搬出控えの未処理欄。青い筒、湊、絵はがき。右下に×印"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
-<rect x="45" y="36" width="310" height="228" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
-<rect x="45" y="36" width="310" height="228" fill="url(#p)" stroke="#473326" stroke-width="4"/>
-<path d="M60 92h280M60 150h280M60 208h280" stroke="#b59567" stroke-width="2"/>
-<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="66" y="78" font-size="20">搬出控え　未処理</text>
-<text x="70" y="136" font-size="22">青い筒／湊／絵はがき</text></g>
-<path d="M318 168l14 14M332 168l-14 14" stroke="#2c2420" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="持ち出し記録のノート。12番、湊、青いポーチとペンで書かれ、確認欄にだけ鉛筆で小さく要確認">
+<defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#efe2c6"/></linearGradient></defs>
+<rect x="22" y="22" width="356" height="256" fill="#1b1a1f" opacity=".2" transform="translate(6 8)"/>
+<rect x="22" y="22" width="356" height="256" fill="url(#p)" stroke="#473326" stroke-width="4"/>
+<rect x="22" y="22" width="356" height="46" fill="#5b4632"/>
+<text x="200" y="54" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" font-weight="bold" fill="#fffbf0">持ち出し記録</text>
+<g stroke="#b59567" stroke-width="2"><path d="M22 108h356M22 170h356"/><path d="M92 68v102M170 68v102M300 68v102"/></g>
+<path d="M22 200h356" stroke="#b59567" stroke-width="1" stroke-dasharray="4 4"/>
+<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#5c4023" text-anchor="middle"><text x="57" y="96">品</text><text x="131" y="96">人</text><text x="235" y="96">方法</text><text x="339" y="96">確認</text></g>
+<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" fill="#1d2a4a" text-anchor="middle"><text x="57" y="148">12番</text><text x="131" y="148">湊</text><text x="235" y="148" font-size="21">青いポーチ</text></g>
+<text x="339" y="146" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="16" fill="#8b8b8b" font-style="italic">要確認</text>
+<path d="M312 152q27 6 54 0" stroke="#8b8b8b" stroke-width="1.2" fill="none" opacity=".7"/>
+<text x="200" y="236" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#6b5a40">ペン＝確かめたこと</text>
+<text x="200" y="262" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#8b8b8b">鉛筆＝まだ確かめていないこと</text>
 </svg>

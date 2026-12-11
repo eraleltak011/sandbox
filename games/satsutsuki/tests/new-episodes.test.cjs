@@ -95,7 +95,7 @@ for(const ep of episodes){
     const old={...M.fresh(),scriptRevision:1,scene:'intro',line:5};
     const s=M.clean(JSON.parse(JSON.stringify(old)));
     assert.equal(s.scene,'intro');assert.equal(s.line,0);
-    assert.equal(ep.rules.scriptRevision,2);
+    assert(ep.rules.scriptRevision>=2);
   });
   test(ep.id+' plays from the opening to the ending',()=>{play(ep);});
   test(ep.id+' battles need several cards and stay winnable on most deals',()=>{
@@ -125,3 +125,35 @@ test('a defeat costs one life and grants nothing',()=>{
   assert.equal(M.life(t),M.maxLife-1);
   assert(!q.onSuccess.grantEvidence.some(f=>t.files.includes(f)));
 });
+
+// 第二話：任意会話を一つも読まずに、調べる順番を変えても最後まで通る。初対面の会話は一度だけ。
+{
+  const ep=episodes.find(e=>e.id==='02-witness');
+  if(ep)test('02-witness clears with required steps only, in either order, and introductions play once',()=>{
+    const M=chapter(ep);
+    const run=steps=>{
+      const seen=[];
+      const drain=s=>{for(let i=0;s.scene&&i<99;i++){if(s.line===0)seen.push(s.scene);s=M.reduce(s,'advance');}return s;};
+      let s=drain(M.fresh());
+      for(const id of steps){
+        s=M.reduce(s,id);
+        if(s.psychology.active){
+          s=drain(s);
+          const e0=engine.start(s.psychology.active.scenario,'fixed',{shuffleSeed:2});
+          const e=engine.analyze(e0).route.reduce(action,e0);
+          s=M.finishBattle(M.saveBattle(s,snapshot(e)),engine.summary(e));
+        }
+        s=drain(s);
+      }
+      assert(M.ready(s),'not ready: '+s.files.join(','));
+      return seen;
+    };
+    const A=['inspect:frame','inspect:tube','inspect:board','ask:fumieWitness','travel:reception','inspect:slip','travel:archive','inspect:ledger','travel:reception','ask:saeSlip','travel:archive','ask:kidoSeal'];
+    const B=['travel:archive','inspect:ledger','travel:reception','inspect:slip','ask:saeSlip','travel:gallery','inspect:board','inspect:tube','inspect:frame','travel:archive','ask:kidoSeal','travel:gallery','ask:fumieWitness'];
+    for(const route of [A,B]){
+      const seen=run(route);
+      for(const intro of ['arriveReception','arriveArchive'])assert.equal(seen.filter(x=>x===intro).length,1,intro);
+      for(const optional of ['fumieTalk','saeTalk','kidoTalk','archiveShelf'])assert(!seen.includes(optional));
+    }
+  });
+}

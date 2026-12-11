@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="作業板。湊、閉館前、額の寸法を測る、巻き尺は青い筒"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
-<rect x="50" y="40" width="300" height="220" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
-<rect x="50" y="40" width="300" height="220" fill="#3f4a3c" stroke="#25291f" stroke-width="6"/>
-<rect x="72" y="62" width="256" height="176" fill="url(#p)"/>
-<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="88" y="98" font-size="22">閉館準備</text>
-<text x="88" y="140" font-size="20">湊：閉館前、</text><text x="112" y="170" font-size="20">額の寸法を測る</text>
-<text x="112" y="204" font-size="16" fill="#5a4a3a">（巻き尺は青い筒）</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="ホワイトボードの今日の作業予定表。湊、12番の額の寸法を測る、巻き尺は青いポーチ。紗枝、閉館の札。文江、清掃。木戸、閉館前 返却準備">
+<rect x="20" y="22" width="360" height="256" rx="6" fill="#1b1a1f" opacity=".2" transform="translate(6 8)"/>
+<rect x="20" y="22" width="360" height="256" rx="6" fill="#b8bec6" stroke="#6e757e" stroke-width="4"/>
+<rect x="32" y="34" width="336" height="232" fill="#fbfcfd"/>
+<text x="200" y="68" text-anchor="middle" font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" font-weight="bold" fill="#1d3f8a">今日の作業予定表</text>
+<path d="M50 80h300" stroke="#1d3f8a" stroke-width="2"/>
+<rect x="42" y="88" width="316" height="62" rx="6" fill="#fff4c2"/>
+<g font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" fill="#222"><text x="54" y="116" font-size="21"><tspan font-weight="bold">湊</tspan>　12番の額の寸法を測る</text>
+<text x="92" y="142" font-size="17" fill="#1d3f8a">（巻き尺は青いポーチ）</text>
+<text x="54" y="182" font-size="21"><tspan font-weight="bold">紗枝</tspan>　閉館の札</text>
+<text x="54" y="214" font-size="21"><tspan font-weight="bold">文江</tspan>　清掃</text>
+<text x="54" y="246" font-size="21"><tspan font-weight="bold">木戸</tspan>　閉館前　返却準備</text></g>
+<rect x="300" y="262" width="44" height="10" rx="3" fill="#2a2a2a"/>
 </svg>
