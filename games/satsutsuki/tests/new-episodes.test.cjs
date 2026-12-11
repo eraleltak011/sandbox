@@ -74,6 +74,29 @@ for(const ep of episodes){
       }
     }
   });
+  test(ep.id+' opens in the detective office and moves to the case location',()=>{
+    const stages=ep.presentation.onBackdrop, intro=ep.story.scenes.intro;
+    for(const [scene,beats] of Object.entries(ep.story.scenes))for(const beat of beats){
+      if(beat.backdrop===undefined)continue;
+      assert(Object.hasOwn(stages,beat.backdrop),scene+': unknown backdrop '+beat.backdrop);
+      const stage=stages[beat.backdrop];
+      for(const p of [stage.bg,stage.phoneBg].filter(Boolean))assert(assetExists('assets',p),'missing '+p);
+    }
+    assert.equal(stages.agency.label,'志摩探偵事務所');
+    assert.equal(intro[0].backdrop,'agency');
+    assert.equal(intro.at(-1).backdrop,undefined,'exploration should start at the case location');
+    // Only Shima and Niina speak in the office part of the intro.
+    const office=intro.slice(0,intro.findIndex(b=>b.backdrop!=='agency'));
+    assert(office.length>=8);
+    for(const b of office)assert(['thought','shima','niina'].includes(b.who),b.text);
+  });
+  test(ep.id+' keeps progress from an older save but restarts a half-read scene',()=>{
+    const M=chapter(ep);
+    const old={...M.fresh(),scriptRevision:1,scene:'intro',line:5};
+    const s=M.clean(JSON.parse(JSON.stringify(old)));
+    assert.equal(s.scene,'intro');assert.equal(s.line,0);
+    assert.equal(ep.rules.scriptRevision,2);
+  });
   test(ep.id+' plays from the opening to the ending',()=>{play(ep);});
   test(ep.id+' battles need several cards and stay winnable on most deals',()=>{
     for(const [id] of Object.entries(ep.battles.scenarios)){

@@ -675,10 +675,12 @@ function mountEpisodeUI(model){
     for(let i=st.line-1;i>=0;i--){
       if(canStandRight(lines[i].who)){prior=lines[i].who;break;}
     }
-    const conversationPartner=presentation.partnerOverrides?.[st.scene]??loc.actor;
+    // An establishing backdrop with an `actor` is a staged place (e.g. the office in an intro):
+    // keep the cast on screen there, with that actor as the default partner.
+    const conversationPartner=establishing?.actor??presentation.partnerOverrides?.[st.scene]??loc.actor;
     const other=canStandRight(beat?.who)?beat.who:prior??conversationPartner;
-    const scenery=blackout||establishing||arriving;
-    const layout=!scenery&&beat?episodeCastLayout(lines,st.line,loc.actor,story.people,presentation):null;
+    const scenery=blackout||(establishing&&!establishing.actor)||arriving;
+    const layout=!scenery&&!establishing&&beat?episodeCastLayout(lines,st.line,loc.actor,story.people,presentation):null;
     const left=layout?.left??presentation.protagonist, right=layout?.right??other;
     portrait('left',scenery?null:left,beat?.who===left?beat.pose:'neutral',read&&beat.who===left);
     portrait('right',scenery?null:right,beat?.who===right?beat.pose:'neutral',read&&beat.who===right);

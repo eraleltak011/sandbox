@@ -44,6 +44,7 @@ const witnessEpisode=(()=>{
   return build({
     id,title:'三人が見た持ち出し',saveKey:'satsutsuki:witness:v1',story,battles,props,topics,interviews,
     grants:{galleryFrame:'copymark',galleryTube:'tube',galleryTask:'task',receptionSlip:'slip',archiveLedger:'ledger',fumieWitness:'fumieView'},
+    arrivals:{reception:'arriveReception',archive:'arriveArchive'},
     flow:{solveOpen:'solveMinato',solveMinato:'ending',ending:'done'},
     solve:['solveOpen','reception'],
     purposes:{gallery:'空になった額と、青い筒がある。',reception:'短冊を書いた受付の紗枝さんがいる。',archive:'資料担当の木戸さんと、搬出控えがある。'},
@@ -54,7 +55,7 @@ const witnessEpisode=(()=>{
       kidoRule:{actor:'kido',text:'借り物は貸主の前で封をし、貸主の前で開ける。三十年そうしてきた。',recover:{history:'talk:kido'}},
     }},
     presentation:{doneLabel:'第二話　おしまい',finalLineLabels:{intro:'捜査を始める',deduceReady:'推理の準備へ'}},
-    rules:{initial:{location:'gallery',scene:'intro'}},
+    rules:{initial:{location:'gallery',scene:'intro'},scriptRevision:2},
   });
 })();
 if(typeof module!=='undefined')module.exports=witnessEpisode;

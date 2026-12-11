@@ -48,3 +48,15 @@
 
 - 心理バトル用の表情（第一話の `psychology-battle/art/psy-gen-hostile.webp` と同じ扱い）：各話の相手2人ぶんの「警戒」「打ち解け」。用意できたら `episodes/<話>/battles.js` の `characters` に `expressions` を足します。
 - ゲーム一覧の見出し画像は、今は各話の背景を流用しています。
+
+## 追加依頼：第二〜四話の事務所導入用（2026-12 導入拡充）
+
+第二〜四話の導入を事務所から始める形にしました。いまは第一話の `bg/trial/office.webp` と `bg/street.webp` を仮に使っていますが、どちらも「雨の夕方」で、事務所には「福引 最後尾」の貼り紙と床の足跡札が描き込まれています。第三話は「雲一つない」朝に出かける話なので、窓の雨と食い違います。
+
+| ファイル（案） | 内容 |
+|---|---|
+| `assets/bg/agency/office-day.png` | 志摩探偵事務所・昼。第一話の事務所と同じ間取り（廊下に面した扉、本棚、電話の机、窓）。貼り紙と足跡札なし。窓の外は晴れ。 |
+| `assets/bg/agency/office-day-phone.png` | 同じ構図のスマホ縦用。 |
+| `assets/bg/agency/street-day.png` | 商店街・晴れた昼（任意）。第二話「海沿いの坂へ向かう商店街」、第三話「駅前の文具屋の前」に使う。 |
+
+差し替えは `shared/episode-kit.js` の `onBackdrop.agency` / `street` の画像パスを変えるだけです（台本側の変更は不要）。

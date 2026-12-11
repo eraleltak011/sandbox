@@ -48,8 +48,8 @@ const umbrellaEpisode=(()=>{
       numataJob:{actor:'numata',text:'忘れ物係を十五年。名前のある物は早く持ち主へ連絡する。名前のない物に勝手に名前は書かない。',recover:{history:'talk:numata'}},
       rioPride:{actor:'rio',text:'待合室の掃除を週四でしている。「学生だから雑」と思われるのが嫌。',recover:{history:'talk:rio'}},
     }},
-    presentation:{doneLabel:'第三話　おしまい',finalLineLabels:{intro:'捜査を始める',deduceReady:'推理の準備へ'}},
-    rules:{initial:{location:'office',scene:'intro'}},
+    presentation:{onBackdrop:{street:{label:'駅前',bg:'bg/street.webp'}},doneLabel:'第三話　おしまい',finalLineLabels:{intro:'捜査を始める',deduceReady:'推理の準備へ'}},
+    rules:{initial:{location:'office',scene:'intro'},scriptRevision:2},
   });
 })();
 if(typeof module!=='undefined')module.exports=umbrellaEpisode;

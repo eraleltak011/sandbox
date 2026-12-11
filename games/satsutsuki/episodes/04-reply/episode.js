@@ -41,7 +41,7 @@ const replyEpisode=(()=>{
   return build({
     id,title:'出す前の手紙に返事が来た',saveKey:'satsutsuki:reply:v1',story,battles,props,topics,interviews,
     grants:{lobbyLetter:'letter',lobbyReply:'reply',prepDesk:'band',natsukiRack:'rackNote',printSchedule:'schedule'},
-    arrivals:{prep:'arrivePrep'},
+    arrivals:{prep:'arrivePrep',print:'arrivePrint'},
     flow:{solveOpen:'solveChoice',solveChoice:'ending',ending:'done'},
     solve:['solveOpen','lobby'],
     purposes:{lobby:'真帆さんが返事を持って待っている。',prep:'出展者の見本を預かる準備室。配布係の菜月さんがいる。',print:'地図展担当の修一さんと、進行表がある。'},
@@ -51,7 +51,7 @@ const replyEpisode=(()=>{
       shuichiShort:{actor:'shuichi',text:'返事は短いほうが分かりやすいと思っている。',recover:{history:'talk:shuichi'}},
     }},
     presentation:{doneLabel:'第四話　おしまい',finalLineLabels:{intro:'捜査を始める',deduceReady:'推理の準備へ'}},
-    rules:{initial:{location:'lobby',scene:'intro'}},
+    rules:{initial:{location:'lobby',scene:'intro'},scriptRevision:2},
   });
 })();
 if(typeof module!=='undefined')module.exports=replyEpisode;

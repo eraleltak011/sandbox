@@ -32,7 +32,14 @@ const createStandardEpisode=(def)=>{
     assetsBase:def.assetsBase??'../assets/',libraryUrl:def.libraryUrl??'../../../',
     battles,battleAdapters:{'psychology-b':battleAdapter},defaultBattleType:'psychology-b',
     presentation:{protagonist:'shima',companion:'niina',props,puzzleLabel:'志摩の推理',
-      thoughtHelp:'志摩が整理したことをここで読み返せます。',peopleHelp:'志摩とニイナ、事件関係者。',...presentation},
+      thoughtHelp:'志摩が整理したことをここで読み返せます。',peopleHelp:'志摩とニイナ、事件関係者。',...presentation,
+      // Staged places for intros and endings (`{backdrop:'agency'}` on a beat). They are not
+      // explorable locations; episode 3 already uses `office` for its lost-property window.
+      onBackdrop:{
+        agency:{label:'志摩探偵事務所',bg:'bg/trial/office.webp',phoneBg:'bg/trial/office-phone.webp',actor:'niina'},
+        street:{label:'商店街',bg:'bg/street.webp'},
+        ...presentation.onBackdrop,
+      }},
     story:{...story,people},
     intelContent:def.intelContent??{notes:{},people:{}},
     script:{scenes:{}},
