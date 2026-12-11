@@ -48,7 +48,8 @@ const witnessEpisode=(()=>{
     solve:['solveOpen','reception'],
     purposes:{gallery:'空になった額と、青い筒がある。',reception:'短冊を書いた受付の紗枝さんがいる。',archive:'資料担当の木戸さんと、搬出控えがある。'},
     intelContent:{notes:{},people:{
-      fumieJob:{actor:'fumie',text:'閉館の三十分前から、展示室、受付、玄関の順に掃除している。',recover:{history:'talk:fumie'}},
+      fumieJob:{actor:'fumie',text:'資料室の掃除係。見習いの湊をかわいがっている。',recover:{history:'talk:fumie'}},
+      fumieMat:{actor:'fumie',text:'湊は毎朝、玄関のマットを干してくれていた。帰る日の今朝も。',recover:{question:'fumieWitness'}},
       saeHabit:{actor:'sae',text:'自分の失敗はすらすら話すが、短冊の話には近づかない。',recover:{history:'talk:sae'}},
       kidoRule:{actor:'kido',text:'借り物は貸主の前で封をし、貸主の前で開ける。三十年そうしてきた。',recover:{history:'talk:kido'}},
     }},

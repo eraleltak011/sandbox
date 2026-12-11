@@ -66,6 +66,14 @@ for(const ep of episodes){
     assert.equal(new Set([prize,...episodes].map(x=>x.saveKey)).size,episodes.length+1);
     for(const q of ep.story.questions)for(const e of q.evidence)assert(Object.hasOwn(ep.story.files,e));
   });
+  test(ep.id+' highlighted words and person notes still match their lines',()=>{
+    for(const [scene,beats] of Object.entries(ep.story.scenes)){
+      for(const beat of beats){
+        for(const words of Object.values(beat.marks??{}))for(const w of words)assert(beat.text.includes(w),scene+': 「'+w+'」 is not in 「'+beat.text+'」');
+        for(const id of [beat.personNote].flat().filter(Boolean))assert(Object.hasOwn(ep.intelContent.people,id),scene+': unknown person note '+id);
+      }
+    }
+  });
   test(ep.id+' plays from the opening to the ending',()=>{play(ep);});
   test(ep.id+' battles need several cards and stay winnable on most deals',()=>{
     for(const [id] of Object.entries(ep.battles.scenarios)){
