@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="搬出控えの未処理欄。青い筒、湊、絵はがき。右下に×印"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
+<rect x="45" y="36" width="310" height="228" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
+<rect x="45" y="36" width="310" height="228" fill="url(#p)" stroke="#473326" stroke-width="4"/>
+<path d="M60 92h280M60 150h280M60 208h280" stroke="#b59567" stroke-width="2"/>
+<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="66" y="78" font-size="20">搬出控え　未処理</text>
+<text x="70" y="136" font-size="22">青い筒／湊／絵はがき</text></g>
+<path d="M318 168l14 14M332 168l-14 14" stroke="#2c2420" stroke-width="2.5"/>
+</svg>

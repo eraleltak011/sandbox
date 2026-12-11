@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="子どもの地図の見本。高台の塔、題字 雨の塔、鉛筆で 名前このまま？。右端に半円の穴"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
+<rect x="40" y="40" width="320" height="220" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
+<rect x="40" y="40" width="320" height="220" fill="url(#p)" stroke="#6b5a40" stroke-width="3"/>
+<path d="M60 220q60-70 120-60t120-50" fill="none" stroke="#6c9a6a" stroke-width="6"/>
+<path d="M60 200q90 10 160-40" fill="none" stroke="#7aa0c8" stroke-width="5"/>
+<rect x="232" y="88" width="20" height="60" fill="#8a6a46"/><path d="M226 88h32l-16-22Z" fill="#b3322c"/>
+<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="270" y="110" font-size="20">雨の塔</text></g>
+<text x="262" y="138" font-family="sans-serif" font-size="12" fill="#666">名前このまま？</text>
+<circle cx="345" cy="150" r="9" fill="#c9bb98" stroke="#6b5a40" stroke-width="2"/>
+<text x="60" y="68" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="13" fill="#7a6a50">見本　真帆</text>
+</svg>

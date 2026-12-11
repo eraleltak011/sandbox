@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="青い傘。布の端に菱形の当て布、先端に二本の細い糸、持ち手に早紀の名札">
+<path d="M40 150Q200 20 360 150Q320 130 280 150Q240 130 200 150Q160 130 120 150Q80 130 40 150Z" fill="#3e6fa8" stroke="#1f3a5c" stroke-width="4"/>
+<path d="M200 40V150" stroke="#1f3a5c" stroke-width="3"/>
+<path d="M200 150V240q0 26-24 26t-24-20" fill="none" stroke="#5a3a22" stroke-width="9" stroke-linecap="round"/>
+<path d="M300 130l14-12 14 12-14 12Z" fill="#d9c27a" stroke="#6b5414" stroke-width="2"/>
+<path d="M200 40l-14-18M200 40l-6-22" stroke="#c94a3a" stroke-width="2.5"/>
+<rect x="214" y="196" width="64" height="34" fill="#fff" stroke="#6b5a40" stroke-width="2"/><text x="246" y="220" text-anchor="middle" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="18" fill="#2c2420">早紀</text>
+</svg>

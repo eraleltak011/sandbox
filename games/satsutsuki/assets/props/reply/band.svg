@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="長い紙帯。端の留め具が半円の形">
+<path d="M30 140H330" stroke="#1b1a1f" stroke-opacity=".2" stroke-width="30" transform="translate(4 8)"/>
+<rect x="30" y="125" width="300" height="30" fill="#efe3c4" stroke="#6b5a40" stroke-width="3"/>
+<path d="M330 125h10a15 15 0 0 1 0 30h-10Z" fill="#efe3c4" stroke="#6b5a40" stroke-width="3"/>
+<text x="60" y="146" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="14" fill="#7a6a50">子ども地図展　見本</text>
+</svg>

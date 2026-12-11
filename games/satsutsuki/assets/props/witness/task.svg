@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="作業板。湊、閉館前、額の寸法を測る、巻き尺は青い筒"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
+<rect x="50" y="40" width="300" height="220" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
+<rect x="50" y="40" width="300" height="220" fill="#3f4a3c" stroke="#25291f" stroke-width="6"/>
+<rect x="72" y="62" width="256" height="176" fill="url(#p)"/>
+<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="88" y="98" font-size="22">閉館準備</text>
+<text x="88" y="140" font-size="20">湊：閉館前、</text><text x="112" y="170" font-size="20">額の寸法を測る</text>
+<text x="112" y="204" font-size="16" fill="#5a4a3a">（巻き尺は青い筒）</text></g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="地図展の進行表。見本確認と出展許可の二つの欄。真帆の見本確認に丸、出展許可は空白"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
+<rect x="30" y="30" width="340" height="240" fill="url(#p)" stroke="#473326" stroke-width="4"/>
+<path d="M30 90H370M30 150H370M30 210H370M170 30V270M270 30V270" stroke="#b59567" stroke-width="2"/>
+<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420" font-size="18"><text x="44" y="68">出展者</text><text x="184" y="68">見本確認</text><text x="284" y="68">出展許可</text>
+<text x="44" y="128">真帆</text><text x="44" y="188">晴人</text><text x="44" y="248">あおい</text></g>
+<circle cx="220" cy="121" r="16" fill="none" stroke="#b3322c" stroke-width="3"/>
+<circle cx="220" cy="181" r="16" fill="none" stroke="#b3322c" stroke-width="3"/><circle cx="320" cy="181" r="16" fill="none" stroke="#b3322c" stroke-width="3"/>
+<circle cx="220" cy="241" r="16" fill="none" stroke="#b3322c" stroke-width="3"/>
+</svg>

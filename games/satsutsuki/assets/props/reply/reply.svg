@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="返事のカード。雨の塔の名前は、そのままでいいよ。真帆さんへ。右端に半円の切り欠き"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#e8d7b6"/></linearGradient></defs>
+<path d="M60 70H340V135A15 15 0 0 0 340 165V230H60Z" fill="#1b1a1f" opacity=".2" transform="translate(6 10)"/>
+<path d="M60 70H340V135A15 15 0 0 0 340 165V230H60Z" fill="url(#p)" stroke="#6b5a40" stroke-width="3"/>
+<g font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" fill="#2c2420"><text x="80" y="104" font-size="13" fill="#7a6a50">子ども地図展</text>
+<text x="80" y="146" font-size="19">雨の塔の名前は、</text><text x="80" y="174" font-size="19">そのままでいいよ。</text><text x="190" y="212" font-size="17">真帆さんへ</text></g>
+</svg>

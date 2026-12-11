@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="上から見た待合室。床の跡から半分ずれた長椅子。青い受け皿の奥半分が長椅子の下に入っている">
+<rect x="0" y="0" width="400" height="300" fill="#cdbb98"/>
+<rect x="70" y="80" width="220" height="70" fill="none" stroke="#8b7650" stroke-width="3" stroke-dasharray="8 6"/>
+<rect x="250" y="160" width="80" height="44" rx="6" fill="#3e78b8" stroke="#1f3a5c" stroke-width="3"/>
+<rect x="130" y="120" width="220" height="70" fill="#8a6a46" fill-opacity=".85" stroke="#4a331d" stroke-width="4"/>
+<path d="M40 270h80" stroke="#2c2420" stroke-width="3"/><text x="40" y="262" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="15" fill="#2c2420">入口</text>
+<text x="74" y="72" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif" font-size="14" fill="#5b4a30">元の跡</text>
+</svg>
