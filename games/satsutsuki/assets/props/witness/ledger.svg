@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="持ち出し記録のノート。12番、湊、青いポーチとペンで書かれ、確認欄にだけ鉛筆で小さく要確認">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="展示品の移動・確認ノート。12番、湊、青いポーチと大きく書かれ、右端に小さく、出どころ 受付メモ、状態 未確認">
 <defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#fffbf0"/><stop offset="1" stop-color="#efe2c6"/></linearGradient></defs>
 <rect x="22" y="22" width="356" height="256" fill="#1b1a1f" opacity=".2" transform="translate(6 8)"/>
 <rect x="22" y="22" width="356" height="256" fill="url(#p)" stroke="#473326" stroke-width="4"/>
 <rect x="22" y="22" width="356" height="46" fill="#5b4632"/>
-<text x="200" y="54" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" font-weight="bold" fill="#fffbf0">持ち出し記録</text>
-<g stroke="#b59567" stroke-width="2"><path d="M22 108h356M22 170h356"/><path d="M92 68v102M170 68v102M300 68v102"/></g>
-<path d="M22 200h356" stroke="#b59567" stroke-width="1" stroke-dasharray="4 4"/>
-<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#5c4023" text-anchor="middle"><text x="57" y="96">品</text><text x="131" y="96">人</text><text x="235" y="96">方法</text><text x="339" y="96">確認</text></g>
-<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" fill="#1d2a4a" text-anchor="middle"><text x="57" y="148">12番</text><text x="131" y="148">湊</text><text x="235" y="148" font-size="21">青いポーチ</text></g>
-<text x="339" y="146" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="16" fill="#8b8b8b" font-style="italic">要確認</text>
-<path d="M312 152q27 6 54 0" stroke="#8b8b8b" stroke-width="1.2" fill="none" opacity=".7"/>
-<text x="200" y="236" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#6b5a40">ペン＝確かめたこと</text>
-<text x="200" y="262" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="17" fill="#8b8b8b">鉛筆＝まだ確かめていないこと</text>
+<text x="200" y="53" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="20" font-weight="bold" fill="#fffbf0">展示品の移動・確認ノート</text>
+<g stroke="#b59567" stroke-width="2"><path d="M22 104h356M22 170h356"/><path d="M82 68v102M132 68v102M252 68v102M318 68v102"/></g>
+<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="15" fill="#5c4023" text-anchor="middle"><text x="52" y="92">品</text><text x="107" y="92">人</text><text x="192" y="92">方法</text><text x="285" y="92">出どころ</text><text x="348" y="92">状態</text></g>
+<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="23" fill="#1d2a4a" text-anchor="middle"><text x="52" y="146">12番</text><text x="107" y="146">湊</text><text x="192" y="146" font-size="21">青いポーチ</text></g>
+<g font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="13" fill="#5c4023" text-anchor="middle"><text x="285" y="144">受付メモ</text><text x="348" y="144" fill="#b3322c">未確認</text></g>
+<rect x="24" y="112" width="226" height="50" fill="none" stroke="#e0a63a" stroke-width="3" stroke-dasharray="6 4" rx="6"/>
+<text x="137" y="210" text-anchor="middle" font-family="Hiragino Sans, Yu Gothic, Noto Sans JP, sans-serif" font-size="15" fill="#8a6a2a">行の頭だけ読むと……</text>
 </svg>

@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="ホワイトボードの今日の作業予定表。湊、12番の額の寸法を測る、巻き尺は青いポーチ。紗枝、閉館の札。文江、清掃。木戸、閉館前 返却準備">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="ホワイトボードの今日の作業予定表。湊、閉館前、12番の額の寸法を測る、巻き尺は青いポーチ。紗枝、窓の戸締まり。文江、清掃。木戸、閉館前 返却書類の準備、閉館後 展示品の片づけ">
 <rect x="20" y="22" width="360" height="256" rx="6" fill="#1b1a1f" opacity=".2" transform="translate(6 8)"/>
 <rect x="20" y="22" width="360" height="256" rx="6" fill="#b8bec6" stroke="#6e757e" stroke-width="4"/>
 <rect x="32" y="34" width="336" height="232" fill="#fbfcfd"/>
-<text x="200" y="68" text-anchor="middle" font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" font-size="24" font-weight="bold" fill="#1d3f8a">今日の作業予定表</text>
-<path d="M50 80h300" stroke="#1d3f8a" stroke-width="2"/>
-<rect x="42" y="88" width="316" height="62" rx="6" fill="#fff4c2"/>
-<g font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" fill="#222"><text x="54" y="116" font-size="21"><tspan font-weight="bold">湊</tspan>　12番の額の寸法を測る</text>
-<text x="92" y="142" font-size="17" fill="#1d3f8a">（巻き尺は青いポーチ）</text>
-<text x="54" y="182" font-size="21"><tspan font-weight="bold">紗枝</tspan>　閉館の札</text>
-<text x="54" y="214" font-size="21"><tspan font-weight="bold">文江</tspan>　清掃</text>
-<text x="54" y="246" font-size="21"><tspan font-weight="bold">木戸</tspan>　閉館前　返却準備</text></g>
+<text x="200" y="64" text-anchor="middle" font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" font-size="22" font-weight="bold" fill="#1d3f8a">今日の作業予定表</text>
+<path d="M50 74h300" stroke="#1d3f8a" stroke-width="2"/>
+<rect x="42" y="80" width="316" height="54" rx="6" fill="#fff4c2"/>
+<g font-family="Hiragino Maru Gothic ProN, Yu Gothic, Noto Sans JP, sans-serif" fill="#222"><text x="52" y="104" font-size="17"><tspan font-weight="bold">湊</tspan>　閉館前　12番の額の寸法を測る</text>
+<text x="96" y="126" font-size="15" fill="#1d3f8a">（巻き尺は青いポーチ）</text>
+<text x="52" y="160" font-size="19"><tspan font-weight="bold">紗枝</tspan>　窓の戸締まり</text>
+<text x="52" y="188" font-size="19"><tspan font-weight="bold">文江</tspan>　清掃</text>
+<text x="52" y="218" font-size="19"><tspan font-weight="bold">木戸</tspan>　閉館前　返却書類の準備</text>
+<text x="102" y="246" font-size="19">閉館後　<tspan fill="#b3322c" font-weight="bold">展示品の片づけ</tspan></text></g>
 <rect x="300" y="262" width="44" height="10" rx="3" fill="#2a2a2a"/>
 </svg>
