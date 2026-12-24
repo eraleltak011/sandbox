@@ -36,7 +36,7 @@ export function live(life, map, people, seed = 7, tonight = {}) {
     const [id] = stops.reduce((a, [id, s]) => { const v = want(q, id, s) + rnd() * 0.03; return v > a[1] ? [id, v] : a; }, [null, 0.12]); if (!id) { q.left = RULE.think; return; }
     if (id !== q.at) { const seat = room(id, q), path = map.route(q.p.x, q.p.y, ...life.stops[id].seats[seat]); if (!path.length) { q.left = RULE.think; return; } Object.assign(q, { at: id, seat, path }); } q.left = RULE.stay * (0.8 + rnd() * 0.6);
   }
-  function arrive(q) { const s = life.stops[q.at], mate = all.find((o) => o !== q && o.at === q.at && here(o)); if (s.for === 'chat' && mate) { q.p.dir = Math.sign(mate.p.x - q.p.x) || 1; mate.p.dir = -q.p.dir; } else q.p.dir = s.face ?? q.p.dir; }
+  function arrive(q) { q.p.up = false; const s = life.stops[q.at], mate = all.find((o) => o !== q && o.at === q.at && here(o)); if (s.for === 'chat' && mate) { q.p.dir = Math.sign(mate.p.x - q.p.x) || 1; mate.p.dir = -q.p.dir; } else q.p.dir = s.face ?? q.p.dir; }
   return {
     get clock() { return clock; }, get all() { return all; },
     /** いま何をしているか */
@@ -52,7 +52,7 @@ export function live(life, map, people, seed = 7, tonight = {}) {
         p.moving = false; if (p === held) continue;
         if (q.path.length) {
           let d = (tonight.speed ?? RULE.speed) * dt; const x0 = p.x, y0 = p.y; while (d > 0 && q.path.length) { const [tx, ty] = q.path[0], r = Math.hypot(tx - p.x, ty - p.y); if (r <= d) { p.x = tx; p.y = ty; d -= r; q.path.shift(); } else { p.x += (tx - p.x) / r * d; p.y += (ty - p.y) / r * d; d = 0; } }
-          if (Math.abs(p.x - x0) > 0.05) p.dir = Math.sign(p.x - x0); p.walked += Math.hypot(p.x - x0, p.y - y0); p.moving = true; if (!q.path.length) { p.moving = false; arrive(q); }
+          if (Math.abs(p.x - x0) > 0.05) p.dir = Math.sign(p.x - x0); p.up = p.y < y0 && y0 - p.y > Math.abs(p.x - x0) * 1.1; p.walked += Math.hypot(p.x - x0, p.y - y0); p.moving = true; if (!q.path.length) { p.moving = false; arrive(q); }
         } else if ((q.left -= dt) <= 0) choose(q);
       }
     },

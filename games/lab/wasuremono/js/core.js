@@ -42,8 +42,8 @@ export function begin(town, things, seed = 1, kind = 'futsu') {
   const beside = (x, y) => { const s = Math.sign(me.x - x) || 1; return [[s * 30, 0], [-s * 30, 0], [s * 24, 8], [-s * 24, 8], [0, 14]].map(([a, b]) => [x + a, y + b]).find((q) => maps[g.where].free(...q) && maps[g.where].reach(me.x, me.y)(...q)) ?? [x, y]; };
   /** 歩いて行って、着いたら act をする（画面をさわったとき） */
   g.go = (x, y, act = null) => { if (act?.do === 'talk') [x, y] = beside(x, y); g.path = maps[g.where].route(me.x, me.y, x, y); g.goal = act; };
-  g.enter = (room) => { g.where = room; Object.assign(me, { x: 160, y: 164, dir: -1 }); g.path = []; g.goal = null; };
-  g.exit = () => { const [x, y] = town.doors[g.where].out; g.where = 'town'; Object.assign(me, { x, y }); g.path = []; g.goal = null; };
+  g.enter = (room) => { g.where = room; Object.assign(me, { x: 160, y: 164, dir: -1, up: false }); g.path = []; g.goal = null; };
+  g.exit = () => { const [x, y] = town.doors[g.where].out; g.where = 'town'; Object.assign(me, { x, y, up: false }); g.path = []; g.goal = null; };
   g.take = (k) => { if (g.bag.length >= RULE.carry || !g.shelf.includes(k)) return false; g.shelf.splice(g.shelf.indexOf(k), 1); g.bag.push(k); return true; };
   g.back = (k) => { if (!g.bag.includes(k)) return false; g.bag.splice(g.bag.indexOf(k), 1); g.shelf.push(k); return true; };
   /** 渡す。合っていれば true。ちがえば少し時間が過ぎる */
@@ -52,7 +52,7 @@ export function begin(town, things, seed = 1, kind = 'futsu') {
     g.wrong++; for (let h = 0; h < RULE.lost - 1e-6 && !g.over; h += RULE.lost / 60) pass(RULE.lost / 60 * town.life.seconds / (town.life.to - town.life.from), of(c).p); return false;
   };
   /** 向かい合う */
-  g.face = (c) => { const p = g.seen().find((q) => q.char === c); if (!p) return; me.dir = Math.sign(p.x - me.x) || me.dir; p.dir = -me.dir; };
+  g.face = (c) => { const p = g.seen().find((q) => q.char === c); if (!p) return; me.dir = Math.sign(p.x - me.x) || me.dir; p.dir = -me.dir; me.up = p.up = false; };
   /** 話した人が、ほかの人を1人教えてくれる。まだ知らない寄り道のうわさか、いまの居場所 */
   g.tip = (c) => { const L = people.map((p) => p.char).filter((k) => k !== c), rumor = L.filter((k) => !g.known[k]), fresh = L.filter((k) => !g.met.has(k)); g.met.add(c); if (rumor.length && rnd() < 0.5) { const k = pick(rumor); g.learn(k, 'heard'); return { char: k, habit: habits[k].stop }; } const k = pick(fresh.length ? fresh : L); return { char: k, ...g.whereIs(k) }; };
   /** よろず屋の店主が教えてくれる3人の居場所。まだ届いていない持ち主を先に */
@@ -75,7 +75,7 @@ export function begin(town, things, seed = 1, kind = 'futsu') {
     }
     // 斜めの道で角をかすったら、いちばん近い歩ける所へ寄せる
     if (!m.free(me.x, me.y)) { const s = [1, 2, 3, 4].flatMap((k) => [[k, 0], [-k, 0], [0, k], [0, -k], [k, k], [-k, k], [k, -k], [-k, -k]]).find(([a, b]) => m.free(me.x + a, me.y + b)); if (s) { me.x += s[0]; me.y += s[1]; } }
-    const v = Math.hypot(me.x - x0, me.y - y0); me.moving = v > 0.05; me.walked += v; if (Math.abs(me.x - x0) > 0.05) me.dir = Math.sign(me.x - x0); if (act?.do === 'talk') g.face(act.char); return act;
+    const v = Math.hypot(me.x - x0, me.y - y0); me.moving = v > 0.05; me.walked += v; if (Math.abs(me.x - x0) > 0.05) me.dir = Math.sign(me.x - x0); if (me.moving) me.up = me.y < y0 && y0 - me.y > Math.abs(me.x - x0) * 1.1; if (act?.do === 'talk') g.face(act.char); return act;
   };
   // はじまる前に少し進めて、みんなを持ち場へ散らしておく
   for (let i = 0; i < 60; i++) life.step(0.1); g.clock = life.clock; return g;
