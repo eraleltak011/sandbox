@@ -261,16 +261,30 @@ function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.
 async function list() {
   const base = new URL('games/lab/', document.baseURI), res = await fetch(new URL('prototypes.json', base), { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const { prototypes } = await res.json(); if (!Array.isArray(prototypes) || !prototypes.length) return;
+  const data = await res.json(), { prototypes } = data; if (!Array.isArray(prototypes) || !prototypes.length) return;
+  const stages = Array.isArray(data.stages) ? data.stages : [];
   $('games').replaceChildren(...prototypes.map(p => {
-    const li = el('li'), t = el('div', 'about'), v = p.verb ?? '遊ぶ', a = el('a', 'play', v), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go');
-    a.href = new URL(p.url, base); a.setAttribute('aria-label', `${p.title}を${v}`); a.dataset.id = p.id;
+    const li = el('li'), t = el('div', 'about'), v = p.verb ?? '遊ぶ', a = el('a', 'play', v), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go'), href = new URL(p.url, base);
+    a.href = href; a.setAttribute('aria-label', `${p.title}を${v}`); a.dataset.id = p.id;
     m.href = new URL('#' + encodeURIComponent(p.id), base); m.setAttribute('aria-label', `${p.title}の作り方を見る`);
-    t.append(el('h2', '', p.title), el('p', '', p.pitch)); n.append(a, m); li.append(t, n); return li;
+    if (p.thumb) {                                        // 店先の写真。押すと「遊ぶ」と同じ
+      const s = el('a', 'shot'), i = el('img'); s.href = href; s.dataset.id = p.id; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
+      i.alt = ''; i.width = 960; i.height = 540; i.loading = 'lazy'; i.decoding = 'async'; i.addEventListener('error', () => s.remove(), { once: true }); i.src = new URL(p.thumb, base);
+      s.append(i); li.append(s);
+    }
+    t.append(el('h2', '', p.title), el('p', '', p.pitch)); li.append(t);
+    const now = stages.indexOf(p.stage), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.updated || '');
+    if (now >= 0 || d) {
+      const s = el('p', 'state');
+      if (now >= 0) { const k = el('span', 'steps'), w = el('span', '', '段階 '); k.setAttribute('aria-hidden', 'true'); stages.forEach((_, j) => k.append(el('i', j === now ? 'on now' : j < now ? 'on' : ''))); w.append(el('b', '', p.stage)); s.append(k, w); }
+      if (d) { const u = el('time', '', `${+d[2]}月${+d[3]}日 更新`); u.dateTime = p.updated; s.append(u); }
+      li.append(s);
+    }
+    n.append(a, m); li.append(n); return li;
   }));
 }
-$('games').addEventListener('click', e => { const a = e.target.closest('a.play'); if (a && DOORS[a.dataset.id] && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a.dataset.id); } });
-for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('games').addEventListener(on, e => { const a = e.target.closest('a.play'); if (a && DOORS[a.dataset.id]) invite(v ? a.dataset.id : null); });
+$('games').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a && DOORS[a.dataset.id] && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a.dataset.id); } });
+for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('games').addEventListener(on, e => { const a = e.target.closest('a[data-id]'); if (a && DOORS[a.dataset.id]) invite(v ? a.dataset.id : null); });
 
 // ---- 回す ----  ふだんは毎秒12枚。触っている間だけなめらかに描く
 let last = 0, step = 0;

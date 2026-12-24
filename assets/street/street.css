@@ -6,7 +6,7 @@ main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 :focus-visible{outline:3px solid var(--water);outline-offset:4px}
 
 /* 通り */
-#stage{position:relative;flex:1 0 320px;min-height:320px;overflow:hidden;background:#16224f}
+#stage{position:relative;flex:1 0 max(320px,46vh);flex-basis:max(320px,46svh);min-height:320px;overflow:hidden;background:#16224f}
 #street{position:absolute;top:0;left:50%;transform:translateX(-50%);image-rendering:pixelated;touch-action:pan-y;user-select:none;-webkit-user-select:none;opacity:0}
 .ready #street{opacity:1}
 .failed{background:#16224f url(night.webp) 0 100%/auto 100%;image-rendering:pixelated}
@@ -29,17 +29,32 @@ input::-moz-range-thumb{width:12px;height:24px;background:var(--text);border:0;b
 
 #say{position:absolute;margin:0;max-width:min(22em,calc(100% - 24px));padding:10px 16px;background:var(--ink);color:var(--text);box-shadow:0 -4px 0 var(--text),0 4px 0 var(--text),-4px 0 0 var(--text),4px 0 0 var(--text);pointer-events:none}
 
-/* 道路。白線の下がゲームの一覧 */
-#games{flex:none;margin:0;padding:0 0 env(safe-area-inset-bottom);list-style:none;background:var(--road);border-top:4px solid var(--line)}
-#games li{display:flex;align-items:center;justify-content:space-between;gap:16px 40px;padding:20px 24px 22px}
+/* 道路。白線の下がゲームの一覧。1軒ごとに、店先の写真を1枚貼る */
+#games{flex:none;display:grid;margin:0;padding:0;list-style:none;background:var(--road);border-top:4px solid var(--line)}
+#games li{display:flex;flex-direction:column;gap:14px;min-width:0;padding:24px 24px 26px}
 #games li+li{border-top:4px dashed #59627a}
+.shot{--edge:var(--line);display:block;margin:4px;background:var(--ink);box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;filter:brightness(.86) saturate(.92);transition:filter .18s}
+#games li:has(.shot:hover,.play:hover,.play:focus-visible) .shot{--edge:var(--lamp)}
+#games li:has(.shot:hover,.play:hover,.play:focus-visible) .shot img{filter:none}
 h2{margin:0;font-size:1.5rem;line-height:1.4}
 .about p{margin:2px 0 0;color:var(--quiet);max-width:38em}
-.go{display:flex;align-items:center;gap:12px 28px;flex:none}
-.play{order:2;display:flex;align-items:center;justify-content:center;min-width:176px;min-height:56px;padding:0 28px;background:var(--lamp);color:var(--ink);font-size:1.2rem;font-weight:700;text-decoration:none;box-shadow:0 6px 0 #a9743a}
+/* 段階は3つの灯り。済んだ分は暗い水色、いまの段階は明るい水色 */
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:.875rem;color:var(--quiet)}
+.steps{display:flex;gap:4px}
+.steps i{width:14px;height:10px;border:2px solid #59627a}
+.steps .on{background:#3d8f91;border-color:#3d8f91}
+.steps .now{background:var(--water);border-color:var(--water)}
+.state b{color:var(--text)}
+.state time{margin-left:auto}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;margin-top:auto;padding-top:4px}
+.play{order:2;flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;background:var(--lamp);color:var(--ink);font-size:1.2rem;font-weight:700;text-decoration:none;box-shadow:0 6px 0 #a9743a}
 .play:hover{background:#ffe7b0}
 .play:active{transform:translateY(4px);box-shadow:0 2px 0 #a9743a}
 .memo{display:flex;align-items:center;min-height:44px;color:var(--text);text-underline-offset:.3em}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px;padding:14px 24px calc(18px + env(safe-area-inset-bottom));background:#141a28;color:var(--quiet);font-size:.875rem}
+footer p{margin:0}
+footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--lamp);text-underline-offset:.3em}
 @media(max-width:640px){
   header{left:16px;top:16px}
   h1 img{width:171px}
@@ -48,16 +63,25 @@ h2{margin:0;font-size:1.5rem;line-height:1.4}
   .row{flex-direction:column-reverse;align-items:flex-end;gap:0}
   #reset{margin:0;font-size:.75rem}
   output{font-size:1.1rem}
-  #games li{flex-direction:column;align-items:stretch;padding:16px 20px 20px}
+  #games li{padding:20px 20px 24px}
   h2{font-size:1.35rem}
-  .go{justify-content:space-between}
-  .play{flex:1}
+  footer{padding-left:20px;padding-right:20px}
 }
 @media(max-height:480px){
   #stage{flex-basis:230px;min-height:230px}
   h1 img{width:171px}
   header p{display:none}
-  #games li{padding:10px 20px 14px}
   .about p{font-size:.875rem;line-height:1.5}
 }
-@media (min-width:1000px){#games{display:grid;grid-template-columns:repeat(4,1fr)}#games li{flex-direction:column;align-items:stretch;padding:16px 20px 20px;gap:14px}#games li+li{border-top:0;border-left:4px dashed #59627a}.go{justify-content:space-between}#games .play{min-height:48px;min-width:104px;padding:0 20px}}
+@media(min-width:640px){
+  #games{grid-template-columns:repeat(2,1fr)}
+  #games li:nth-child(2){border-top:0}
+  #games li:nth-child(even){border-left:4px dashed #59627a}
+}
+@media(min-width:1100px){
+  #games{grid-template-columns:repeat(4,1fr)}
+  #games li{padding:22px 20px 24px}
+  #games li+li{border-top:0;border-left:4px dashed #59627a}
+  .play{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}.play:active{transform:none}}
