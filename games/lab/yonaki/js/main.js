@@ -1,10 +1,10 @@
-import { create, step, radius, busy, NIGHTS, ANGRY } from './sim.js'; import { createAssets, colors, frame, render, camera } from './render.js'; import { createAudio } from './audio.js'; import { LINES, TIPS } from './lines.js'; import { homeOf, GROUND, R_MIN, R_MAX } from './town.js';
+import { create, step, radius, busy, NIGHTS, ANGRY } from './sim.js'; import { createAssets, colors, frame, render, camera } from './render.js'; import { createAudio } from './audio.js'; import { loadPng } from './png.js'; import { LINES, TIPS } from './lines.js'; import { homeOf, GROUND, R_MIN, R_MAX } from './town.js';
 const $ = (id) => document.getElementById(id), body = document.body, cv = $('view'), g = cv.getContext('2d', { alpha: false }), sound = createAudio(), calmQ = matchMedia('(prefers-reduced-motion:reduce)');
 let A, F, img, out, pal, scale = 1, cam = { x: 0, y: 0 }, s = create(2), n = 0, dawn = 0, last = 0, acc = 0, creak = 0, tipT = 0, labels = [];
 const KEY = 'yonaki.v1', save = (() => { try { return { open: 0, best: [], ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { open: 0, best: [] }; } })(), store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* 残せなくても遊べる */ } };
 const seen = new Set(), keys = new Set(); let drag = null, blowing = false;
 
-async function image(src) { const i = new Image(); i.src = new URL('../assets/' + src, import.meta.url); await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return { w: c.width, h: c.height, rgba: x.getImageData(0, 0, c.width, c.height).data }; }
+const image = (src) => loadPng(new URL('../assets/' + src, import.meta.url));
 function resize() {
   const r = $('stage').getBoundingClientRect(), dpr = devicePixelRatio || 1, dw = Math.round(r.width * dpr), dh = Math.round(r.height * dpr); if (!dw || !dh) return;
   // 縦画面は横に270ドット、横画面は三階の窓まで縦に250ドットを目安に、1ドットの大きさを決める
@@ -65,4 +65,4 @@ try {
   A = createAssets({ town, cart, people, info }); pal = colors(A, 0); resize(); screen('title'); $('start').disabled = false; $('start').textContent = '屋台を引く';
   if (save.open) { $('nights').hidden = false; NIGHTS.slice(0, save.open + 1).forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b'; b.textContent = v.name; b.addEventListener('click', () => open(i)); $('nights').append(b); }); }
   requestAnimationFrame(loop);
-} catch (e) { console.error(e); $('start').textContent = '読み込めませんでした'; tip('通信を確認して、もう一度開いてください。', 1e9); }
+} catch (e) { console.error(e); $('start').textContent = '読み込めませんでした'; tip(`通信を確認して、もう一度開いてください。（${e.message}）`, 1e9); }
