@@ -1,4 +1,11 @@
 ---
-import Media from '../../components/Media.astro'; import { games, sites } from '../../lib/works.js';
+import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Work from '../../components/Work.astro'; import Full from '../../components/Full.astro'; import how from '../../art/h_how.svg?url'; import hs from '../../art/h_sites.svg?url';
+import { BASE, games, sites, rows } from '../../lib/site.js'; import { still } from '../../lib/art.js'; import { getCollection } from 'astro:content';
+const [a] = (await getCollection('articles')).sort((x, y) => y.data.date - x.data.date), pic = a && await still(a.data.image), rest = games.slice(1), last = a ? rest.pop() : null;
 ---
-<Media kind="game" title="ゲーム" tone="night" still="still_games" lead={`ブラウザですぐ遊べる、小さなゲームが${games.length}本。スマホでも遊べます。`} other={{ to: 'sites', still: 'still_sites', title: 'サイトを見る', say: `${sites.map(s => s.title).slice(0, 3).join('、')}` }} />
+<Site title="ゲーム" here="games" desc={`自作のゲーム${games.length}本。${games.map((g) => g.title).join('、')}。`}>
+  <Lead list={games} here="games" />
+  {rows(rest).map((r) => r[0].size === 'full' ? <Full w={r[0].w} /> : <div class={`row r${r[0].size}`}>{r.map((x) => <Work w={x.w} size={x.size} />)}</div>)}
+  {a && <div class="row rh"><Work w={last} size="4" /><article class="how p8" id="how"><a href={`${BASE}read/${a.id}/`}><span class="pic"><img src={pic.src} srcset={pic.set} sizes="(max-width:760px) 92vw, 36vw" width={pic.w} height={pic.h} alt="" loading="lazy"></span><span><img class="hw" src={how} alt="作り方" width="365" height="102" loading="lazy"><strong>{a.data.title}</strong></span></a></article></div>}
+  <section class="more" id="sites"><h2><img src={hs} alt="サイト" width="413" height="104" loading="lazy"></h2><div class="row">{sites.slice(0, 3).map((w) => <Work w={w} size="4" tall />)}</div></section>
+</Site>

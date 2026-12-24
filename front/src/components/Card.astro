@@ -1,9 +1,0 @@
----
-// 作品1つ。絵、題、何をするか、ボタンの順はどこでも同じ。絵と題は、紹介ページがあれば紹介へ、なければ作品へ
-const { w, size = 'm', h = 3, eager = false } = Astro.props; const H = `h${h}`, at = `${w.look.at[0]}% ${w.look.at[1]}%`, to = w.intro ?? w.href, act = w.kind === 'site' ? '見る' : w.verb;
----
-<article class:list={['card', size, w.look.dot && 'dot', w.kind]} data-work={w.id} data-clip={w.clip} data-at={at}>
-  <a class="pic" href={to} tabindex="-1" aria-hidden="true"><img src={w.kind === 'site' ? w.tall ?? w.img : w.img} alt="" style={w.kind === 'site' ? undefined : `object-position:${at}`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async"></a>
-  <div class="words"><p class="kind">{w.look.kind}</p><H><a href={to}>{w.title}</a></H><p class="what">{w.look.what}</p>
-    <p class="acts"><a class="play" href={w.href} aria-label={`${w.title}を${act}`}>{act}</a>{w.intro && <a class="more" href={w.intro} aria-label={`${w.title}の紹介を読む`}>紹介を読む</a>}<slot /></p></div>
-</article>

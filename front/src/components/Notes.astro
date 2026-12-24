@@ -1,8 +1,0 @@
----
-import { games, sites, LAB } from '../lib/works.js';
----
-<section class="notes" id="notes">
-  <h2>作品の説明と更新日</h2>
-  <ul>{[...games, ...sites].map(w => <li id={`note-${w.id}`}><h3><a href={w.href}>{w.title}</a></h3><p>{w.pitch}</p><small>{w.stage}、{w.day}更新　{w.memo && <a href={w.memo}>作り方を見る</a>}</small></li>)}</ul>
-  <footer>絵も音も、Claude とスキルで作っています。<a href={LAB}>試作室で更新の記録を読む</a></footer>
-</section>

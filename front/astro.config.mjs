@@ -1,2 +1,7 @@
-import { defineConfig } from 'astro/config'; import svelte from '@astrojs/svelte';
-export default defineConfig({ integrations: [svelte()], base: process.env.TOP_BASE ?? '/', build: { format: 'directory', assets: 'a', inlineStylesheets: 'never' }, devToolbar: { enabled: false }, vite: { build: { assetsInlineLimit: 0 } } });
+import { defineConfig } from 'astro/config';
+// できるファイルは front/a/ に集める。ゲームやサイトのフォルダと名前がぶつからないように
+export default defineConfig({
+  base: process.env.SITE_BASE ?? '/',
+  build: { format: 'directory', assets: 'front/a', inlineStylesheets: 'never' },
+  devToolbar: { enabled: false },
+});

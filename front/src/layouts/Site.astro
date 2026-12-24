@@ -1,25 +1,24 @@
 ---
-import '../lib/base.css'; import '../lib/site.css'; import { games, sites, BASE as B, LAB } from '../lib/works.js'; import { LINE, NOTE } from '../lib/site.js';
-const { title, here = '', tone = 'night', desc = `${LINE}${NOTE}`, image = 'og.png', type = 'website', bare = false } = Astro.props;
-const full = title ? `${title}｜試作通り` : `試作通り｜${LINE.replace('。', '')}`, PUB = 'https://eraleltak011.github.io/sandbox/';
-const nav = [['games', `${B}games/`, 'ゲーム'], ['sites', `${B}sites/`, 'サイト'], ['read', `${B}read/`, '作り方'], ['news', `${B}news/`, '新着']];
+import '../style.css'; import logo from '../art/logo.svg?url'; import { BASE, LINE, NOTE, NAME, PUBLIC } from '../lib/site.js'; import { getCollection } from 'astro:content';
+const { title, here = '', desc = LINE + NOTE, image = 'front/og.jpg', type = 'website' } = Astro.props, full = title ? `${title}｜${NAME}` : `${NAME}｜${LINE.replace('。', '')}`;
+const [first] = (await getCollection('articles')).sort((a, b) => b.data.date - a.data.date), top = !here;
+const nav = [['games', `${BASE}games/`, 'ゲーム'], ['sites', `${BASE}sites/`, 'サイト'], ...(first ? [['read', `${BASE}read/${first.id}/`, '作り方']] : []), ['new', `${BASE}games/#new`, '新着']];
 ---
 <!doctype html>
-<html lang="ja" class={tone}>
+<html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10162a">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>{full}</title><meta name="description" content={desc}>
-<meta property="og:title" content={full}><meta property="og:description" content={desc}><meta property="og:type" content={type}><meta property="og:image" content={PUB + image}><meta property="og:site_name" content="試作通り"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href={`${B}town/icon.png`}><link rel="preload" href={`${B}f/dot.woff2`} as="font" type="font/woff2" crossorigin><link rel="stylesheet" href={`${B}f/fonts.css`}>
+<meta property="og:title" content={full}><meta property="og:description" content={desc}><meta property="og:type" content={type}><meta property="og:image" content={PUBLIC + image}><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href={`${BASE}front/icon.png`}>
+<link rel="preload" href={`${BASE}front/f/px700.woff2`} as="font" type="font/woff2" crossorigin>
 <slot name="head" />
 </head>
-<body class:list={[here || 'top']}>
+<body class={here || 'top'}>
 <a class="skip" href="#main">本文へ</a>
-<header class="bar"><a class="logo" href={B}><img src={`${B}town/title.png`} alt="試作通り トップへ" width="171" height="47"></a><slot name="line" />
-  <nav aria-label="おもな入口">{nav.map(([id, href, t]) => <a href={href} class={id} aria-current={here === id ? 'page' : undefined}>{t}</a>)}</nav></header>
+<header><Fragment set:html={top ? '<h1 class="logo">' : '<p class="logo">'} /><a href={BASE}><img src={logo} alt={top ? NAME : `${NAME}のトップへ`} width="433" height="104"></a><Fragment set:html={top ? '</h1>' : '</p>'} /><p>{LINE}</p>
+<nav aria-label="おもな入口">{nav.map(([id, href, t]) => <a href={href} aria-current={here === id ? 'page' : undefined}>{t}</a>)}</nav></header>
 <main id="main"><slot /></main>
-{!bare && <footer class="foot"><div><p class="big">{LINE}</p><p>{NOTE}<br>絵、音、プログラムは AI（Claude）と一緒に作っています。</p></div>
-  <ul><li><a href={`${B}games/`}>ゲーム {games.length}本</a></li><li><a href={`${B}sites/`}>サイト {sites.length}つ</a></li><li><a href={`${B}read/`}>作り方</a></li><li><a href={`${B}news/`}>新着</a></li><li><a href={LAB}>試作室（こまかい制作の記録）</a></li></ul></footer>}
-<script>import { preview } from '../lib/preview.js'; const m = document.querySelector('#main'); if (m?.querySelector('[data-clip]')) preview(m);</script>
+{!top && <footer><img src={logo} alt="" width="433" height="104" loading="lazy"><p>{LINE}<br>{NOTE}<br>絵、音、プログラムは AI（Claude）と一緒に作っています。</p><p class="lab"><a href={`${BASE}games/lab/`}>試作室（こまかい制作の記録）</a></p></footer>}
 </body>
 </html>

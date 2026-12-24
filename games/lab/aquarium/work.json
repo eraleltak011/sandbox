@@ -1,0 +1,54 @@
+{
+  "title": "真夜中の水族館",
+  "line": "ランプで照らして、迷子の魚を水槽へ連れて帰る",
+  "kind": "アクション",
+  "place": 6,
+  "show": "picture",
+  "thumb": "assets/thumb.webp",
+  "pitch": "ランプの光の中だけ、海が戻る。迷子の魚を大水槽へ連れて帰ろう。",
+  "stage": "遊べる形",
+  "updated": "2026-12-24",
+  "questions": [
+    "光を動かす手触りは気持ちいいか",
+    "魚を連れているときの重さはちょうどいいか",
+    "ウツボの目に、襲われる前に気づけるか",
+    "環境音と効果音の大きさ"
+  ],
+  "skills": [
+    {
+      "name": "stress-testing-game-concepts",
+      "note": "作る前にルールの抜け道を探した"
+    },
+    {
+      "name": "implementing-gameplay-invariants",
+      "note": "13通りの遊び方を機械に試させた"
+    },
+    {
+      "name": "directing-game-visuals",
+      "note": "色ごとに役割を1つ決めた"
+    },
+    {
+      "name": "interactive-pixel-scene",
+      "note": "指とマウスとスマホ縦に対応した"
+    },
+    {
+      "name": "sound-effects",
+      "note": "環境音2種と効果音7種を合成した"
+    },
+    {
+      "name": "ffmpeg-skill",
+      "note": "紹介動画に音と字幕をつけた"
+    }
+  ],
+  "video": "aquarium/assets/preview.mp4",
+  "changelog": [
+    {
+      "date": "2026-12-24",
+      "text": "床の穴を矢印で示した。ウツボの目を赤くして見つけやすくした。案内がすぐ消える、地図がゴールを隠す、最後にクジラが戻ってこない不具合を直した"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "最初の公開"
+    }
+  ]
+}

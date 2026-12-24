@@ -1,0 +1,4 @@
+---
+const { w, big } = Astro.props;
+---
+<p class="act"><a class:list={['btn', big && 'y']} href={w.href} aria-label={`${w.title}を${w.verb}`}>{w.verb}</a>{w.intro && <a class="in" href={w.intro} aria-label={`${w.title}の紹介を読む`}>紹介を読む</a>}</p>

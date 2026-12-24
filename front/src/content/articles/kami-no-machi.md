@@ -2,11 +2,8 @@
 title: 紙の町を、絵のファイルなしで立ち上げる
 lead: 「もういいかい」の飛び出す絵本には、町の画像ファイルが1枚もありません。開くたびに紙を描き、切り抜き、折って立てています。
 date: 2026-12-25
-kind: 作り方
-works: [tobidasu]
-image: r/tobidasu-still.webp
-at: 20% 45%
-order: 3
+work: tobidasu
+image: tobidasu-still
 ---
 
 「もういいかい」は、夕方の町でかくれんぼをする飛び出す絵本です。のれんや屋根をめくり、パン屋の車をすべらせ、お日さまを沈めて、夕ごはんまでに6人を見つけます。
@@ -15,7 +12,7 @@ order: 3
 
 ## 開くと、町が立つ
 
-<figure class="koma" data-sheet="r/hiraku.webp" data-label="本を開く角度" data-start="閉じる" data-end="開く"><figcaption>つまみを動かすと、本が開きます。</figcaption></figure>
+<figure class="koma" data-label="本を開く角度" data-start="閉じる" data-end="開く"><div class="film" style="background-image:url(../../front/r/hiraku.webp)"></div><figcaption>つまみを動かすと、本が開きます。</figcaption></figure>
 
 町の紙は、ほとんどが「地面に平行」か「奥のページに平行」のどちらかです。平行な紙しかない町なら、本を開く動きは1つの計算で足ります。四角を平行四辺形に傾ける変形を、町ぜんたいに1回かけるだけです。
 
@@ -34,9 +31,9 @@ order: 3
 
 ## めくる、すべらせる、沈める
 
-<figure class="koma" data-sheet="r/mekuru.webp" data-label="日よけをめくる" data-start="おろす" data-end="めくる"><figcaption>だがし屋の日よけ。奥に棚が隠れています。</figcaption></figure>
+<figure class="koma" data-label="日よけをめくる" data-start="おろす" data-end="めくる"><div class="film" style="background-image:url(../../front/r/mekuru.webp)"></div><figcaption>だがし屋の日よけ。奥に棚が隠れています。</figcaption></figure>
 
-<figure class="koma" data-sheet="r/shizumu.webp" data-label="お日さまを沈める" data-start="夕方" data-end="夜"><figcaption>日が沈むと灯りがつき、障子に影が映ります。</figcaption></figure>
+<figure class="koma" data-label="お日さまを沈める" data-start="夕方" data-end="夜"><div class="film" style="background-image:url(../../front/r/shizumu.webp)"></div><figcaption>日が沈むと灯りがつき、障子に影が映ります。</figcaption></figure>
 
 夜は、隠れた子を見つける手がかりでもあります。明るいうちは見えない子が、灯りがつくと影で分かります。
 

@@ -1,1 +1,15 @@
-{"name":"shisaku-top","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build"},"dependencies":{"@astrojs/svelte":"9.1.7","@fontsource/biz-udpgothic":"5.3.1","@fontsource/cherry-bomb-one":"5.3.1","@fontsource/dela-gothic-one":"5.3.1","@fontsource/dotgothic16":"5.3.2","@fontsource/kaisei-decol":"5.3.2","@fontsource/mochiy-pop-one":"5.3.1","@fontsource/reggae-one":"5.3.2","@fontsource/shippori-antique":"5.3.1","@fontsource/yuji-boku":"5.3.2","@fontsource/zen-antique":"5.3.2","astro":"7.5.3","ogl":"1.0.11","subset-font":"2.10.0","svelte":"5.63.0"}}
+{
+  "name": "shisaku-front",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/fonts.mjs && astro dev",
+    "build": "node tools/fonts.mjs && astro build && node tools/check.mjs dist"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-jp": "5.3.2",
+    "astro": "7.5.3",
+    "subset-font": "2.10.0"
+  }
+}

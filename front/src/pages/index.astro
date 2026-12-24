@@ -1,29 +1,14 @@
 ---
-import Site from '../layouts/Site.astro'; import { games, sites, BASE as B } from '../lib/works.js'; import { LINE } from '../lib/site.js';
-const names = l => l.slice(0, 2).map(w => w.title).join('、');
-const doors = [['g', 'games', 'ゲーム', '遊ぶ', `${names(games)}など${games.length}本`], ['s', 'sites', 'サイト', '見る', `${sites.map(w => w.title).slice(0, 3).join('、')}${sites.length > 3 ? `など${sites.length}つ` : `の${sites.length}つ`}`]];
+import Site from '../layouts/Site.astro'; import gate from '../art/gate.webp'; import lg from '../art/logo-games.png'; import ls from '../art/logo-sites.png'; import { getImage } from 'astro:assets'; import { BASE, games, sites } from '../lib/site.js';
+const town = await getImage({ src: gate, format: 'webp', quality: 90 });
 ---
-<Site bare>
-<h1 slot="line" class="line">{LINE}</h1>
-<div class="gate">
-  <div class="town" aria-hidden="true"><img class="still" src={`${B}town/still_split.webp`} alt=""><canvas data-dir={`${B}town/`}></canvas></div>
-  {doors.map(([c, to, t, act, say]) => <a class={`door ${c}`} href={`${B}${to}/`} data-to={to}>
-    <span class="view" aria-hidden="true"><img src={`${B}town/still_${to}.webp`} alt=""></span>
-    <span class="name"><b>{t}</b><small>{say}</small><i>{act}</i></span></a>)}
-</div>
+<Site>
+  <!-- 前のトップの #games-street と #sites-street は、それぞれのページへ案内する -->
+  <script is:inline slot="head">({'#games-street':1,'#sites-street':1})[location.hash]&&location.replace(location.hash.slice(1,6)+'/')</script>
+  <div class="gate">
+    <a class="d n" id="games-street" href={`${BASE}games/`}><span class="v"><img src={town.src} alt="" width={gate.width} height={gate.height} fetchpriority="high"></span>
+      <span class="b"><span class="lg"><img src={lg.src} alt="GAMES" width={lg.width} height={lg.height}><b>ゲーム</b></span><span class="go"><i class="btn">遊びに行く</i><small><span>{games[0].title}、</span><span>{games[1].title}など{games.length}本</span></small></span></span></a>
+    <a class="d s" id="sites-street" href={`${BASE}sites/`}><span class="v"><img src={town.src} alt="" width={gate.width} height={gate.height}></span>
+      <span class="b"><span class="lg"><img src={ls.src} alt="SITES" width={ls.width} height={ls.height}><b>サイト</b></span><span class="go"><i class="btn">見に行く</i><small>{sites.slice(0, 3).map((s, i) => <span>{i ? '、' : ''}{s.title}</span>)}</small></span></span></a>
+  </div>
 </Site>
-<script>
-  // 前のトップの住所（#games-street など）で来た人を、新しいページへ送る
-  const old = /^#(games|sites)-street$/.exec(location.hash)?.[1], door = (n: string) => document.querySelector<HTMLAnchorElement>(`[data-to=${n}]`)!; if (old) location.replace(door(old).href);
-  const cv = document.querySelector('canvas')!, wide = matchMedia('(min-width:761px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  // 道しるべの柱がいつも境目に来るように絵を置く
-  const frame = (w: number, h: number, e = 0) => { const k = Math.max(h / 330, w / 1010), y = Math.max(0, 372 - h / k); return { x: 672 - w / k / 2, y: y * (1 - e) + 40 * e, w: w / k, moon: [672 - w / k * .3, y + 46], sun: [672 + w / k * .36, y + 50] }; };
-  const go = async () => { if (!wide.matches) return; try { const { town } = await import('../lib/town.js'); let cut = .5, want = .5;
-    const T = await town(cv, { dir: cv.dataset.dir, frame, time: () => 21, streets: ['games', 'sites'], split: () => { cut += (want - cut) * (calm.matches ? 1 : .16); return cut; } } as any);
-    const gate = document.querySelector('.gate')!; gate.addEventListener('pointermove', (e: any) => { if (e.pointerType === 'mouse') T.aim((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2); });
-    for (const n of ['games', 'sites']) { const a = door(n), d = n === 'games' ? -1 : 1; for (const [ev, v] of [['pointerenter', d], ['pointerleave', 0], ['focus', d], ['blur', 0]] as const) a.addEventListener(ev, () => T.invite(v));
-      a.addEventListener('click', e => { if (calm.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); gate.classList.add('go', n); want = d < 0 ? 1.02 : -.02; T.turn(n); setTimeout(() => location.assign(a.href), 900); }); }
-    addEventListener('pageshow', e => { if ((e as any).persisted) location.reload(); });
-  } catch (e) { console.warn('止まった絵のまま', e); } };
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300);
-</script>
