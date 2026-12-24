@@ -64,7 +64,7 @@ export function render(F, A, s, cam, t, fx = {}) {
   const mx = cam.x + vw * (.74 - .3 * Math.min(1, s.clock / 90)) | 0, my = cam.y + Math.min(34 + vh * .05, 60) | 0; for (let j = -11; j <= 11; j++) for (let i = -11; i <= 11; i++) if (Math.hypot(i, j) < 10.6 && Math.hypot(i + 5, j + 3) > 9.4) F.set(mx + i, my + j, Math.hypot(i + 4, j + 2) < 10.8 ? at.w2 : at.a5);
   far(F, A, s, t, calm, fx);
   // 町
-  const T = A.town; for (let y = 0; y < vh; y++) { const wy = y + cam.y; if (wy < 0) continue; const sy = wy < H ? wy : H - 30 + (wy - H) % 30; for (let x = 0; x < vw; x++) { const wx = x + cam.x; if (wx < 0 || wx >= W) continue; const v = T.px[sy * W + wx]; if (v) px[y * vw + x] = v; } }
+  const T = A.town; for (let y = 0; y < vh; y++) { const wy = y + cam.y; if (wy < 0) continue; const sy = wy < H ? wy : H - 30 + (wy - H) % 30; for (let x = 0; x < vw; x++) { let wx = x + cam.x; if (wx < 0) wx = -1 - wx; else if (wx >= W) wx = 2 * W - 1 - wx; if (wx < 0 || wx >= W) continue; const v = T.px[sy * W + wx]; if (v) px[y * vw + x] = v; } }
   rail(F, A, s, t, calm);
   if (NIGHTS[s.night].snow) for (const [a, b, y] of SNOW) for (let x = Math.max(a, F.cx); x < Math.min(b, F.cx + vw); x++) { const h = 1 + (hash(x >> 2, y) * 2.4 | 0) + (hash(x, y) > .8 ? 1 : 0); for (let j = 0; j < h; j++) F.set(x, y - j, j === h - 1 ? at.a5 : at.w2); if (hash(x, y + 1) > .7) F.set(x, y + 1, at.w1); }
   // 煙突の煙
