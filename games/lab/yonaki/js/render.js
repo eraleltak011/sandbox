@@ -61,10 +61,10 @@ export function render(F, A, s, cam, t, fx = {}) {
   // 空
   for (let y = 0; y < vh; y++) { const wy = y + cam.y, k = Math.max(0, Math.min(5.99, (wy + 190) / 330 * 6)); for (let x = 0; x < vw; x++) px[y * vw + x] = A.sky[Math.min(6, k + bay(x, y) | 0)]; }
   if (!fx.dawn || fx.dawn < .6) for (let i = 0; i < 170; i++) { const x = hash(i, 1) * W + cam.x * .7 | 0, y = -230 + hash(i, 2) * 350 | 0; if (calm || hash(i, t * 1.5 | 0) > .05) F.set(x, y, hash(i, 3) > .8 ? at.a5 : at.c3); }
-  const mx = cam.x + vw * (.74 - .3 * Math.min(1, s.clock / 90)) | 0, my = cam.y + Math.min(34 + vh * .05, 60) | 0; for (let j = -11; j <= 11; j++) for (let i = -11; i <= 11; i++) if (Math.hypot(i, j) < 10.6 && Math.hypot(i + 5, j + 3) > 9.4) F.set(mx + i, my + j, Math.hypot(i + 4, j + 2) < 10.8 ? at.w2 : at.a5);
+  const mx = cam.x + vw * (.74 - .3 * Math.min(1, s.clock / 90)) | 0, my = cam.y + Math.min(34 + vh * .05, 60) | 0; if (!(NIGHTS[s.night].snow && fx.dawn > .35)) for (let j = -11; j <= 11; j++) for (let i = -11; i <= 11; i++) if (Math.hypot(i, j) < 10.6 && Math.hypot(i + 5, j + 3) > 9.4) F.set(mx + i, my + j, Math.hypot(i + 4, j + 2) < 10.8 ? at.w2 : at.a5);
   far(F, A, s, t, calm, fx);
   // 町
-  const T = A.town; for (let y = 0; y < vh; y++) { const wy = y + cam.y; if (wy < 0) continue; const sy = wy < H ? wy : H - 30 + (wy - H) % 30; for (let x = 0; x < vw; x++) { let wx = x + cam.x; if (wx < 0) wx = -1 - wx; else if (wx >= W) wx = 2 * W - 1 - wx; if (wx < 0 || wx >= W) continue; const v = T.px[sy * W + wx]; if (v) px[y * vw + x] = v; } }
+  const T = A.town; for (let y = 0; y < vh; y++) { const wy = y + cam.y; if (wy < 0) continue; const sy = wy < H ? wy : H - 30 + (wy - H) % 30; for (let x = 0; x < vw; x++) { let wx = x + cam.x; if (wx < 0) wx = -1 - wx; else if (wx >= W) wx = 2 * W - 1 - wx; if (wx < 0 || wx >= W) continue; const v = T.px[sy * W + wx]; if (v) px[y * vw + x] = v; else if (wy > 120) px[y * vw + x] = at.p1; } }
   rail(F, A, s, t, calm);
   if (NIGHTS[s.night].snow) for (const [a, b, y] of SNOW) for (let x = Math.max(a, F.cx); x < Math.min(b, F.cx + vw); x++) { const h = 1 + (hash(x >> 2, y) * 2.4 | 0) + (hash(x, y) > .8 ? 1 : 0); for (let j = 0; j < h; j++) F.set(x, y - j, j === h - 1 ? at.a5 : at.w2); if (hash(x, y + 1) > .7) F.set(x, y + 1, at.w1); }
   // 煙突の煙
@@ -134,7 +134,7 @@ const SNOW = [[16, 164, 90], [8, 172, 171], [229, 288, 90], [314, 330, 90], [352
 const HIDE = [[288, 314], [340, 424], [198, 208], [620, 630]], shown = (x) => !HIDE.some(([a, b]) => x >= a && x < b), RAIL = 89;   // 線路より手前にある、煙突と三階と電柱
 /** 町の後ろ。大みそかの明け方だけ、日がのぼる */
 function far(F, A, s, t, calm, fx) {
-  if (!NIGHTS[s.night].snow || !fx.dawn) return; const r = 26, x = F.cx + F.vw * .3, y = 96 - fx.dawn * 78; for (let j = -r - 12; j <= r + 12; j++) for (let i = -r - 12; i <= r + 12; i++) { const d = Math.hypot(i, j); if (d < r) F.set(x + i, y + j, at.a5); else if (bay(i + 64, j + 64) > (d - r) / 12) F.set(x + i, y + j, at.a4); }
+  if (!NIGHTS[s.night].snow || !fx.dawn) return; const r = 26, x = F.cx + F.vw * .2, y = 96 - fx.dawn * 78; for (let j = -r - 12; j <= r + 12; j++) for (let i = -r - 12; i <= r + 12; i++) { const d = Math.hypot(i, j); if (d < r) F.set(x + i, y + j, at.a5); else if (bay(i + 64, j + 64) > (d - r) / 12) F.set(x + i, y + j, at.a4); }
 }
 /** 屋根の向こうの高架と夜汽車、鐘つき堂 */
 function rail(F, A, s, t, calm) {
@@ -142,7 +142,7 @@ function rail(F, A, s, t, calm) {
   if (N.kind === 'train') {
     for (let x = Math.max(0, F.cx); x < Math.min(W, F.cx + F.vw); x++) { put(x, RAIL, at.n4); put(x, RAIL + 1, at.n2); put(x, RAIL + 2, at.n0); if (x % 46 < 5) for (let y = RAIL + 3; y < RAIL + 12; y++) put(x, y, at.n1); }
     const on = z && (z.left || z.till < 4), lamp = on && (t * 5 | 0) & 1; box(188, RAIL - 15, 2, 15, at.n3); box(186, RAIL - 18, 6, 5, at.n0); box(187, RAIL - 17, 4, 3, on ? (lamp || calm ? at.r3 : at.a4) : at.g1);
-    if (!z?.left) return; const p = 1 - z.left / z.len, head = Math.round(W + 40 - p * (W + 560));   // 右から左へ
+    const e = z ? (z.left ? z.len - z.left : -z.till) : -9; if (e < -1.4) return; const head = Math.round(W + 20 - (e + 1.4) / (z.len + 1.4) * (W + 490));   // 右から左へ。笛をかき消す少し前に、もう見えている
     for (let k = 0; k < 7; k++) { const x = head + k * 66, w = 62, y = RAIL - 19 - (calm ? 0 : (t * 13 + k | 0) & 1); if (x > F.cx + F.vw || x + w < F.cx) continue; box(x, y, w, 17, at.n0); box(x + 1, y + 1, w - 2, 15, k ? at.r1 : at.c2); box(x + 1, y + 1, w - 2, 2, k ? at.r2 : at.c3); box(x + 1, y + 12, w - 2, 1, at.w1);
       if (k) for (let i = 0; i < 6; i++) { box(x + 5 + i * 9, y + 4, 7, 6, at.a4); box(x + 6 + i * 9, y + 5, 5, 3, at.a5); if (hash(k, i) > .45) { box(x + 7 + i * 9, y + 6, 3, 4, at.e1); } } else { box(x + 6, y + 4, 10, 6, at.a5); box(x + 40, y - 5, 6, 6, at.n1); box(x - 2, y + 9, 3, 4, at.a5); for (let j = -5; j < 7; j++) for (let i = 1; i < 46; i++) if (Math.abs(j) < 1 + i * .13 && bay(i, j + 8) > i / 40 && shown(x - i)) F.tone(x - i, y + 11 + j, HOT); }
       for (let i = 6; i < w - 6; i += 12) box(x + i, y + 16, 7, 3, at.n0); if (k) for (let i = 0; i < w; i++) if (shown(x + i)) for (let j = 0; j < 8; j++) if (bay(i, j) > j / 8) F.tone(x + i, RAIL + 5 + j, WARM); }

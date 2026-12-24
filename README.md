@@ -2,6 +2,7 @@
 
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
+- 夜鳴きそばの笛：`games/lab/yonaki/`
 - 夜間郵便：`games/lab/yubin/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
@@ -38,5 +39,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 雨やどりレコードの絵と音は、画像も録音も使わずに `games/lab/amayadori/tools/` で作っています。人物は `bake_people.py`、店内は `shop.py save`、曲と効果音は `music/build.py`、通りに建つ店は `street_front.py` です。絵は色の番号だけを持ち、曲ごとに色の表を差し替えます。会話の抜けは `node games/lab/amayadori/story.test.mjs` で調べます。
 
 夜間郵便は、画風の倉庫の町（Gemini の絵を加工したもの）と住人（画風だけお手本の、アニメ付きの絵）を使っています。`node games/lab/yubin/tools/build.mjs` で倉庫から素材を写します。配達員の歩く絵は `node games/lab/yubin/tools/hero.mjs`、会話の顔は `node games/lab/yubin/tools/hero_face.mjs` が、部品に分けた描画手順（`art/`）から描きます。決まりと物語の抜けは `node games/lab/yubin/sim.test.mjs` で調べます。
+
+夜鳴きそばの笛は、町と屋台を `games/lab/yonaki/tools/town.mjs` で描き、住人は画風の倉庫の絵（Claude が描いたもの）を `tools/people.mjs` で写しています。曲と効果音は録音を使わず、その場で合成します。決まりの抜け道は `node --test games/lab/yonaki/sim.test.mjs`、題から大みそかまでの画面のつながりは `node games/lab/yonaki/tools/flow.mjs` で調べます。音の大きさは `tools/mix.mjs` が作る頁で測れます。
 
 建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。
