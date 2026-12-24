@@ -120,27 +120,88 @@ def wall(s):
     s.rect(286,132,62,14,'scarf',.5); s.rect(286,132,62,1,'scarf',1.7); s.rect(296,135,30,8,'paper',.5); s.rect(299,137,18,1,'burg',.9); s.rect(299,140,24,1,'dark',.5)
     s.rect(284,151,66,4,'wood2',1.0); s.rect(284,151,66,1,'wood2',2.3); s.rect(284,155,66,1,'dark',.2)
     s.wear(286,132,62,14,10,-.5); s.wear(284,151,66,4,6,-.5); s.rect(334,146,4,5,'metal',1.4); s.rect(334,146,4,1,'rust',1.6)   # 置き忘れた缶
-def shutter(s):
-    """シャッターの閉まった店"""
+def cloth(s,x,y,w,h,m,b,fix=True,slv=True):
+    """ハンガーに掛かった服1着。肩を落とし、片側を1段暗くする"""
+    s.rect(x+w//2,y-2,1,2,'metal',b+.6,fix); s.rect(x+1,y,w-2,1,m,b+.5,fix); s.rect(x,y+1,w,h-1,m,b,fix); s.rect(x,y+1,1,h-1,m,b-.7,fix)
+    if slv: s.rect(x+w-1,y+1,1,h*2//3,m,b+.6,fix); s.rect(x+w//2,y+1,1,h-3,m,b-.4,fix)
+def furugi(s):
+    """古着屋。上がったシャッター、ショーウィンドウ、ガラスの引き戸、軒先のワゴンとハンガー掛け"""
+    global rng
+    keep=rng; rng=np.random.RandomState(52)                                                      # 汚れの乱数は別に持つ(右隣の絵を変えないため)
     s.rect(372,40,148,132,'wall',.45); s.rect(370,36,152,5,'stock',1.0); s.rect(370,36,152,1,'stock',1.9); s.rect(372,41,148,2,'dark',.3)
     s.rect(462,18,22,18,'stock',.6); s.rect(460,16,26,3,'stock',1.4); s.rect(466,34,2,3,'dark',0); s.rect(478,34,2,3,'dark',0)                     # 屋上のタンクとアンテナ
     s.line([404,36,404,8],'metal',.6); s.line([396,12,412,12],'metal',.6); s.line([398,17,410,17],'metal',.6); s.line([400,22,408,22],'metal',.6)
-    s.rect(380,46,132,18,'cream',.5); s.rect(380,46,132,1,'cream',1.4); s.rect(380,63,132,1,'dark',.3)
-    for x,w0 in((390,10),(404,6),(414,12),(432,8),(444,10)): s.rect(x,51,w0,8,'rust',.8); s.rect(x+2,53,w0-4,3,'cream',.6)
-    s.rect(466,52,34,2,'navy',.8); s.rect(466,57,24,1,'navy',.8); s.wear(380,46,132,18,16,-.5,only='cream'); s.wear(380,46,132,18,7,.2,'rust',only='cream'); s.poly([(500,46),(512,46),(512,56)],'wall',.2)
-    for i,x in enumerate(range(368,524,13)): s.poly([(x+4,68),(x+17,68),(x+13,86),(x,86)],'burg' if i%2 else 'cream',.75 if i%2 else .5)
-    s.rect(372,66,148,2,'metal',1.0); s.rect(368,86,156,3,'burg',.2)
-    for x in range(368,524,6): s.rect(x+1,89,4,2,'burg',.5)
-    s.poly([(432,74),(446,72),(442,86),(430,86)],'wall',.1); s.wear(368,68,156,18,20,-.5,vert=True)                                               # 破れ
-    s.rect(382,92,108,5,'metal',.8); s.rect(382,92,108,1,'metal',1.7); s.rect(384,97,104,75,'metal',.3)
-    for y in range(97,172,4): s.rect(384,y,104,1,'metal',1.0); s.rect(384,y+3,104,1,'metal',-.2)
-    s.rect(384,97,2,75,'dark',.6); s.rect(486,97,2,75,'dark',.6); s.rect(384,166,104,6,'metal',.6); s.rect(430,167,12,2,'dark',0)
-    s.wear(384,97,104,75,30,-.5,vert=True,only='metal'); s.wear(384,140,104,32,36,.3,'rust',only='metal'); s.wear(384,97,104,44,10,.3,'rust',only='metal')
-    s.poly([(410,110),(426,109),(427,130),(411,131)],'paper',1.0); s.rect(413,113,10,1,'dark',.5); s.rect(413,116,11,1,'dark',.5); s.rect(413,119,7,1,'dark',.5); s.rect(413,124,9,2,'rust',1); s.poly([(422,131),(427,130),(427,125)],'metal',.9)   # 古い貼り紙
-    s.rect(446,118,12,9,'cream',.5); s.rect(448,121,7,1,'dark',.5); s.rect(462,134,4,2,'paper',.6); s.rect(398,146,3,2,'paper',.6); s.rect(470,112,9,12,'metal',.9); s.rect(470,112,9,1,'paper',.3)   # テープの跡
-    s.rect(494,92,24,80,'wall',.3); s.rect(500,112,12,16,'metal',.6); s.rect(500,112,12,1,'metal',1.5); s.poly((503,116,509,122),'dark',.3,ell=True); s.rect(505,128,2,44,'metal',.3); s.rect(497,96,2,60,'metal',.2)   # メーターと管
-    for j in range(2): y=160-j*12; s.rect(496+j,y,20,12,'must',.6-j*.1); s.rect(496+j,y,20,1,'must',1.6); s.rect(498+j,y+3,16,2,'dark',0); s.rect(498+j,y+7,16,2,'dark',0); s.rect(505+j,y+1,1,10,'must',.9)   # 空のケース
-    s.wear(372,43,148,50,16,-.5,vert=True,only='wall'); s.wear(372,90,12,82,10,-.5,only='wall'); s.wear(494,92,24,80,10,-.4,only='wall')
+    # 看板の板(塗り直した赤茶に、砂色の手書き)
+    s.rect(380,46,132,18,'brick',.6); s.rect(380,46,132,1,'brick',1.6); s.rect(380,63,132,1,'dark',.3); s.rect(382,48,128,14,'brick',.2)
+    s.line([392,57,398,52,404,57],'sand',1.5); s.rect(398,50,1,2,'sand',1.5); s.rect(391,58,14,1,'sand',1.5)                                   # ハンガーの絵
+    for x,w0,k in((414,8,0),(425,5,1),(433,9,2),(445,6,0),(454,8,1),(466,5,2),(474,9,0)):
+        s.rect(x,51,w0,2,'sand',1.4); s.rect(x,57,w0,2,'sand',1.2); s.rect(x+(w0-2 if k==1 else 0),51,2,8,'sand',1.4)
+        if k==2: s.rect(x+w0//2,53,2,4,'sand',1.2)
+    s.rect(490,52,16,1,'sand',.9); s.rect(490,55,12,1,'sand',.9); s.rect(490,58,14,1,'sand',.9)
+    s.wear(380,46,132,18,12,-.5,only='brick'); s.wear(380,46,132,18,8,-.5,vert=True,only='brick')
+    # テント(オリーブと砂色の縞)
+    for i,x in enumerate(range(368,524,13)): s.poly([(x+4,68),(x+17,68),(x+13,86),(x,86)],'sand' if i%2 else 'olive',.5 if i%2 else .9)
+    s.rect(372,66,148,2,'metal',1.0); s.rect(368,86,156,3,'olive',.3)
+    for x in range(368,524,6): s.rect(x+1,89,4,2,'olive',.7)
+    s.wear(368,68,156,18,14,-.5,vert=True)
+    # 店先の壁と、巻き上げたシャッター
+    s.rect(372,91,148,81,'wall2',.5); s.rect(372,91,2,81,'wall2',1.2); s.rect(372,160,148,12,'stock',.6); s.rect(372,160,148,1,'stock',1.4)
+    s.rect(382,92,108,6,'metal',.8); s.rect(382,92,108,1,'metal',1.7); s.rect(384,98,104,3,'metal',.2); s.rect(384,99,104,1,'metal',1.0); s.rect(384,101,104,1,'dark',.2)
+    s.rect(384,101,2,71,'dark',.6); s.rect(486,101,2,71,'dark',.6)
+    # ショーウィンドウ
+    s.rect(386,102,62,50,'sand',.1); s.rect(386,102,62,1,'sand',1.1); s.rect(386,103,1,49,'sand',.9); s.rect(388,104,58,46,'dark',.3)
+    s.k=0; s.rect(389,105,56,44,'brass',1.6)
+    g=(slice(105,149),slice(389,445)); s.b[g]=1.45+1.35*np.clip(1-np.hypot((X[g]-424)/30,(Y[g]-110)/30),0,1)-.4*np.clip((Y[g]-126)/20,0,1)
+    s.rect(389,105,56,2,'wood2',1.5,True)
+    s.rect(391,109,31,1,'metal',2.6,True)                                                        # ハンガーの棒
+    for i,(m,h,b) in enumerate((('olive',19,2.2),('brick',16,2.3),('denim',22,2.2),('sand',15,2.6),('must',18,2.0),('ash',21,2.4))): cloth(s,391+i*5,111,5,h,m,b)
+    s.rect(424,105,1,2,'dark',0,True); s.poly([(421,109),(428,109),(426,107),(423,107)],'brass',1,True); s.rect(423,110,4,1,'lamp',4,True)   # 吊り灯り
+    s.rect(389,144,56,5,'wood',1.6,True); s.rect(389,144,56,1,'wood',2.8,True)                     # 飾り台
+    s.rect(435,138,2,6,'metal',2.0,True); s.rect(432,143,8,1,'metal',2.6,True)                     # トルソー
+    s.poly([(429,117),(442,117),(443,121),(443,137),(428,137),(428,121)],'olive',2.3,True); s.rect(428,121,2,16,'olive',1.4,True); s.rect(442,121,1,14,'olive',3,True)
+    s.poly([(433,117),(438,117),(436,127),(435,127)],'sand',2.8,True); s.rect(434,113,3,4,'cream',2.6,True); s.rect(434,112,3,1,'cream',3.4,True)
+    s.rect(435,129,1,1,'brass',3.4,True); s.rect(435,133,1,1,'brass',3.4,True); s.rect(428,137,15,1,'olive',1.2,True)
+    for j,m in enumerate(('denim','sand','brick','ash')): s.rect(393,140-j*2+2,11,2,m,2.0+(j%2)*.5,True)   # たたんだ服
+    s.rect(408,139,4,5,'rust',1.6,True); s.rect(408,142,7,2,'rust',1.6,True); s.rect(408,139,4,1,'rust',2.6,True)   # 靴
+    s.rect(418,141,6,3,'paper',2.6,True); s.rect(419,142,4,1,'brick',2.0,True)                   # 値札
+    s.k=1
+    gl=np.zeros((H,W),bool); gl[105:149,389:445]=True; gl[105:146,453:485]=True; gl&=(~s.fix)&((np.abs((X-389)%38+(Y-105)*.8-30)<1.6)|(np.abs((X-389)%38+(Y-105)*.8-36)<.6)); s.b[gl]+=.7   # ガラスの照り
+    s.rect(384,152,64,2,'sand',.4); s.rect(384,152,64,1,'sand',1.4)
+    s.rect(386,154,62,18,'stock',.8)                                                            # 腰のタイル
+    for y in range(154,172,5): s.rect(386,y,62,1,'stock',.2)
+    for x in range(386,448,6): s.rect(x,154,1,18,'stock',.2)
+    # ガラスの引き戸
+    s.rect(450,102,38,70,'sand',.1); s.rect(450,102,38,1,'sand',1.1); s.rect(450,103,1,69,'sand',.9); s.rect(452,104,34,60,'dark',.3)
+    s.k=0; s.rect(453,105,32,58,'brass',1.6); g=(slice(105,163),slice(453,485)); s.b[g]=1.5+1.0*np.clip(1-(Y[g]-105)/46,0,1)
+    s.rect(453,150,32,10,'wood',1.4,True); s.rect(453,150,32,1,'wood',2.4,True)                    # 奥の床
+    s.rect(455,119,28,1,'wood2',1.2,True)                                                       # 奥の服の列(影)
+    for i,(m,h,b) in enumerate((('wood',17,1.3),('brick',14,1.5),('wood2',19,1.5),('olive',15,1.7),('wood',18,1.2),('navy',13,1.8),('brick',17,1.3))): s.rect(455+i*4,120,3,h,m,b,True); s.rect(455+i*4,120,3,1,m,b+.8,True)
+    s.rect(469,105,1,3,'dark',0,True); s.rect(467,108,5,2,'lamp',3.6,True)
+    s.k=1
+    s.rect(467,104,4,68,'sand',.1); s.rect(469,104,1,68,'dark',.4); s.rect(467,104,1,68,'sand',.9); s.rect(453,146,32,2,'sand',.3); s.rect(453,146,32,1,'sand',1.1); s.rect(453,160,32,12,'sand',.1); s.rect(453,160,32,1,'sand',1.2); s.rect(455,163,11,6,'sand',-.5); s.rect(472,163,11,6,'sand',-.5); s.rect(453,170,32,2,'metal',.9)
+    s.rect(465,128,1,9,'brass',2.2); s.rect(472,128,1,9,'brass',2.2)
+    s.rect(456,113,9,6,'paper',2.2,True); s.rect(458,115,5,1,'brick',1.6,True); s.rect(458,117,3,1,'brick',1.6,True); s.line([457,113,460,110,464,113],'dark',.6,1,True)   # 札
+    s.rect(446,170,46,2,'stock',1.6)
+    # 右の壁。メーターと管、軒先のハンガー掛け
+    s.rect(500,95,12,13,'metal',.6); s.rect(500,95,12,1,'metal',1.5); s.poly((503,98,509,104),'dark',.3,ell=True); s.rect(505,108,2,10,'metal',.3)
+    s.rect(494,120,26,1,'metal',1.8); s.rect(495,120,1,50,'metal',1.2); s.rect(518,120,1,50,'metal',.8); s.rect(495,164,24,1,'metal',.6); s.rect(494,170,3,2,'dark',.2); s.rect(517,170,3,2,'dark',.2)
+    for i,(m,h,b) in enumerate((('brick',26,2.0),('ash',31,1.6),('olive',24,2.2),('denim',34,2.0),('sand',28,1.7))): cloth(s,497+i*4,123,4,h,m,b,True,False); s.rect(497+i*4,123+h-1,4,1,m,b-1,True)
+    # ワゴン(窓の下)。脚つきの木箱に、たたまずに積んだ服
+    s.rect(390,154,36,12,'dark',.2)
+    s.rect(393,165,2,6,'wood',1.2); s.rect(421,165,2,6,'wood',1.2); s.rect(395,168,26,1,'wood',.5); s.rect(392,170,4,2,'black',.4); s.rect(420,170,4,2,'black',.4)
+    s.rect(391,156,34,9,'wood',1.3); s.rect(391,156,34,1,'wood',2.4); s.rect(391,164,34,1,'wood',.4); s.rect(391,156,1,9,'wood',2.0)
+    for x,w0,h0,m,b in((392,8,4,'olive',1.9),(399,7,6,'sand',2.1),(405,9,5,'brick',2.0),(413,6,7,'denim',2.0),(418,7,4,'ash',2.1)):
+        s.rect(x,156-h0,w0,h0,m,b); s.rect(x+1,155-h0,w0-2,1,m,b+.8); s.rect(x,156-h0,1,h0,m,b-.8)
+    s.rect(402,158,11,6,'paper',1.9); s.rect(404,160,7,1,'brick',1.6); s.rect(404,162,4,1,'dark',.8)
+    s.wear(372,91,12,81,8,-.5,only='wall2'); s.wear(372,43,148,24,12,-.5,vert=True,only='wall')
+    # 乱数を、前のシャッターの絵が使った分だけ進める(この先の絵を1ドットも変えないため)
+    rng=keep
+    for w0,h0,n,vert in((132,18,16,0),(132,18,7,0),(156,18,20,1),(104,75,30,1),(104,32,36,0),(104,44,10,0),(148,50,16,1),(12,82,10,0),(24,80,10,0)):
+        for _ in range(n):
+            rng.randint(w0); rng.randint(h0)
+            if vert: rng.randint(4,16)
+            else: rng.randint(2,6); rng.randint(1,4)
+    s.k=1
 def alley(s):
     """路地のすき間。奥に室外機と植木鉢"""
     s.k=0; g=(slice(0,92),slice(533,547)); s.m[g]=START['night']; s.b[g]=1.6+Y[g]/92*1.2; s.rect(536,60,11,32,'navy',1,True); s.rect(533,74,6,18,'night',1,True); s.rect(540,66,2,3,'lamp',2,True); s.rect(543,78,2,3,'teal',2,True); s.rect(535,80,2,3,'lamp',1,True)
@@ -275,7 +336,7 @@ def front(s):
 WARM=('lamp','neon','brass','vu'); COLD=('teal','paper')
 def draw():
     s=St(); far(s); mid(s); s.lay=2; s.k=1
-    home(s); wall(s); shutter(s); alley(s); house(s); record(s); pud=ground(s); front(s)
+    home(s); wall(s); furugi(s); alley(s); house(s); record(s); pud=ground(s); front(s)
     Lw=np.zeros((H,W)); Lc=np.zeros((H,W))
     def cone(L,cx,cy,r,p,sq=1.0): np.add(L,p*np.clip(1-np.hypot(X-cx,(Y-cy)*sq)/r,0,1)**1.4,out=L)
     def pool(L,cx,rx,p,cy=194,ry=20): np.add(L,(Y>=FL)*p*np.clip(1-np.hypot((X-cx)/rx,(Y-cy)/ry),0,1),out=L)
@@ -286,6 +347,10 @@ def draw():
     cone(Lw,815,112,104,2.0,.8); cone(Lw,878,100,60,1.7); cone(Lw,756,34,46,1.3); cone(Lw,908,26,40,.8); Lw+=((Y>76)&(Y<FL)&(X>722))*.35                # 店の窓、軒の灯り、ネオン
     for x0,x1 in((763,796),(799,830),(833,867),(888,914)): sk=(Y-FL)*.55; Lw+=(Y>=FL+2)*((X>x0-sk-8)&(X<x1-sk+4))*np.clip(1-(Y-FL)/56,0,1)*1.7
     pool(Lw,836,150,1.5,184,28)
+    Lf=np.zeros((H,W)); cone(Lf,418,124,62,1.15,.9); cone(Lf,469,130,46,1.0); Lf+=((Y>90)&(Y<FL)&(X>372)&(X<520))*.4     # 古着屋(レコード屋より一段弱く)
+    Lw+=Lf*np.clip((X-360)/14,0,1)*np.clip((531-X)/12,0,1)                                       # 隣の壁には届かせない
+    for x0,x1 in((389,445),(453,485)): sk=(Y-FL)*.55; Lw+=(Y>=FL+2)*((X>x0-sk-8)&(X<x1-sk+4))*np.clip(1-(Y-FL)/44,0,1)*1.15
+    pool(Lw,436,96,.9,184,24)
     for cx,w0,n,p in((601,9,46,1.0),(867,7,40,.9),(70,7,30,.7),(756,20,44,.5)): Lw+=(Y>=FL)*p*np.clip(1-np.abs(X-cx)/w0,0,1)*np.clip(1-(Y-FL)/n,0,1)   # 縦のにじみ
     L=(Lw+Lc)*1.3+.38; L-=np.clip((30-Y)/30,0,1)*.3
     gr=(Y>=FL)&~pud; d=BAY[np.arange(H)[:,None]%4,np.arange(W)[None]%4]                       # 濡れた地面は灯りの色に染まる
@@ -308,9 +373,10 @@ def draw():
             y+=int(rng.choice([2,2,3,4]))
     ripple(601,12,'lamp',2,178,214); ripple(70,8,'lamp',1,181,200); ripple(867,8,'lamp',2,177,204)
     ripple(740,4,'neon',2,183,214); ripple(772,4,'neon',2,183,214); ripple(756,6,'teal',2,190,210); ripple(195,26,'teal',2,177,206); ripple(195,16,'paper',2,180,196); ripple(195,10,'teal',3,176,186)
+    ripple(422,11,'lamp',1,177,202); ripple(467,6,'lamp',1,177,196); ripple(404,6,'brass',2,179,194)                 # 古着屋の灯り(ほかのにじみの後に足す)
     return s,L,m
-THINGS=[['s_home',36,74,68,98],['s_vend',174,82,42,90],['s_bus',248,56,102,116],['s_shutter',372,44,148,128],['s_alley',520,88,38,84],['s_light',580,34,32,142],['s_sign',736,14,40,40],['s_ash',720,144,34,28],['s_shop',878,80,46,92]]
-META=dict(w=W,things=THINGS,smoke=764,roof=[724,958],home=72,shop=901)
+THINGS=[['s_home',36,74,68,98],['s_vend',174,82,42,90],['s_bus',248,56,102,116],['s_furugi',450,102,38,70],['s_fwindow',386,102,62,50],['s_fwagon',390,150,36,22],['s_frack',494,118,26,54],['s_alley',520,88,38,84],['s_light',580,34,32,142],['s_sign',736,14,40,40],['s_ash',720,144,34,28],['s_shop',878,80,46,92]]
+META=dict(w=W,things=THINGS,smoke=764,roof=[724,958],home=72,shop=901,furugi=469)
 if __name__=='__main__':
     import sys,json,os
     s,L,m=draw(); assert m.min()>0

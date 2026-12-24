@@ -35,6 +35,8 @@ CL={
  'saeko':{'walk':(8,90,lambda i,n:walk_pose(i/n,40,16,2)),'idle':(4,-34,idle),'talk':(4,-44,talk),'groove':(8,-34,lambda i,n:groove(i,n,.7)),'dance':(8,-20,dance)},
  'kuga':{'walk':(8,90,lambda i,n:walk_pose(i/n,48,12,3)),'idle':(4,-30,lambda i,n:{**idle(i,n),'nod':-9,'arms':((-4,-3,30,16),(-4,-3,30,16))}),'groove':(8,-30,lambda i,n:{**groove(i,n,.35),'arms':((-4,-3,30,16),(-4,-3,30,16))}),
          'idle2':(4,-34,lambda i,n:{**idle(i,n),'hp':'neck','arms':((-4,-3,30,16),(-4,-3,30,16))}),'talk2':(4,-44,lambda i,n:{**talk(i,n),'hp':'neck'}),'groove2':(8,-34,lambda i,n:{**groove(i,n,.7),'hp':'neck'})}}
+CL['keeper']={'idle':(4,-34,lambda i,n:{**idle(i,n),'arms':((10,-4,62,20),(10,-4,62,20))}),'talk':(4,-40,talk)}
+for _m in('girl','uncle'): CL[_m]={'idle':(4,-30,idle),'walk':(8,90,lambda i,n:walk_pose(i/n,42))}
 CATS={'sit':(4,lambda i,n:dict(tail=S(T*i/n)*.8)),'sleep':(2,lambda i,n:dict(sleep=1,br=.4*i)),'nod':(4,lambda i,n:dict(bob=[0,-1.2,-1.8,-.8][i],tail=[-.5,.3,.8,0][i],shut=1))}
 def cig(img,pose,yaw):
     """タバコを点で描く: 白3ドット+火1ドット。火の位置(x,y)を返す"""
@@ -44,22 +46,24 @@ def cig(img,pose,yaw):
     for j in range(4): x,y=np.floor(s+t*j).astype(int); img[y,x]=START['paper']+(4 if j%2==0 else 3) if j<3 else START['neon']+fire
     return int(x),int(y)
 def frame(a):
-    w,c,i=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n)
+    w,c,i,*fit=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n)
     if pose.get('mouth'): k['mouth']=pose['mouth']
     if pose.get('blink'): k['blink']=True
+    if fit: k.update(top_=fit[0],bottom=fit[1])
     parts,st=WHO[w](pose,**k); img=bake_index(parts,(CW,CH),CO,yaw=yaw,stamps=st)
     if 'cig' in pose: cig(img,pose,yaw)
     if pose.get('umb'): import people; top=bake_index(people.KEEP['canopy'],(CW,CH),CO,yaw=yaw); img=np.where(top>0,top,img)
     return img
 def fcat(a): c,i=a; n,f=CATS[c]; p,st=cat(f(i,n)); return bake_index(p,(40,34),(20,31),yaw=18,pitch=8,stamps=st)
-def fport(a): return portrait(*a)
+def fport(a): return portrait(*a[:2],top_=a[2])
 MOODS=('calm','smile','shut','wow','sad','talk')
 def go(w):
     from shop import save
     with Pool(5) as p:
         if w=='cat': F=p.map(fcat,[(c,i) for c in CATS for i in range(CATS[c][0])],1); meta={c:CATS[c][0] for c in CATS}; save(np.hstack(F),OUT+'/cat.png')
-        elif w.startswith('face_'): who=w[5:]; F=p.map(fport,[(who,m) for m in MOODS],1); save(np.hstack(F),OUT+'/'+w+'.png'); return
-        else: F=p.map(frame,[(w,c,i) for c in CL[w] for i in range(CL[w][c][0])],1); meta={c:CL[w][c][0] for c in CL[w]}; save(np.vstack([np.hstack((F[r:r+8]+[np.zeros((CH,CW),int)]*8)[:8]) for r in range(0,len(F),8)]),OUT+'/'+w+'.png')
+        elif w.startswith('face_'): who,_,tp=w[5:].partition('_'); F=p.map(fport,[(who,m,tp or 'shirt') for m in MOODS],1); save(np.hstack(F),OUT+'/'+w+'.png'); return
+        else: w0,*fit=w.split('_'); F=p.map(frame,[(w0,c,i,*fit) for c in CL[w0] for i in range(CL[w0][c][0])],1); w0,w=w,w0; meta={c:CL[w][c][0] for c in CL[w]}; save(np.vstack([np.hstack((F[r:r+8]+[np.zeros((CH,CW),int)]*8)[:8]) for r in range(0,len(F),8)]),OUT+'/'+w0+'.png')
+    if w0!=w: return
     o=0; q={}
     for c,n in meta.items(): q[c]=[o,n]; o+=n
     if 'smoke' in q:

@@ -13,7 +13,11 @@ RAMPS=dict(
  hairK='0a0a14 12131f 1e2233 303a50 52647a', hairS='3c414c 666d76 959c9f c6cac4 f3f2e6', hairB='1c1018 34192a 54282c 7c4234 a96a48', eye='08070d 08070d 08070d f8f0dc f8f0dc',
  must='38220f 6c4416 a56f1c d9a02e f8cf62', denim='0c1428 16243f 243b5e 3c5d82 6a8fae', tee='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2', rainco='4a3a10 8a6c16 cba324 f2cf45 fff094', shorts='141a24 20303a 31504f 4c786c 7aa68c',
  burg='1c0a18 3a1022 631a2e 91293a c04a4c', scarf='0c2a34 14505a 20807e 4fb0a0 a6dcc4', stock='14101a 221a26 352834 4e3d48 6e5a62', navy='080c18 0f1729 18263f 28405f 456484', knit='241c20 443432 6e5548 9a7c62 c4a688',
- black='05050b 0a0a13 12131f 1d2030 343a4e', cat='05060c 090b14 10141f 1b2230 33405a')
+ black='05050b 0a0a13 12131f 1d2030 343a4e', cat='05060c 090b14 10141f 1b2230 33405a',
+ # 着替えの枠。絵にはこの3つの番号で焼き、ゲームが好きな材質の番号へ置き換える(色は初めの服と同じ)
+ c_top='38220f 6c4416 a56f1c d9a02e f8cf62', c_in='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2', c_bot='0c1428 16243f 243b5e 3c5d82 6a8fae',
+ # 古着の色
+ olive='14180e 2a3018 475028 6f7a3e 9ea663', brick='2a0f12 541c1a 87302a b8503c e08a66', ash='22242c 3e414a 666a72 9498a0 c8ccd0', sand='2e2420 554438 86705a b49a7c dcc6a4')
 NAMES=list(RAMPS); BASE=np.zeros((256,3)); START={n:1+5*i for i,n in enumerate(NAMES)}
 for n in NAMES:
     for k,h in enumerate(RAMPS[n].split()): BASE[START[n]+k]=[int(h[j:j+2],16) for j in(0,2,4)]

@@ -1,5 +1,29 @@
 // 台本。行は [話す人, 文, 表情]。me は店員、'' は地の文。DOM にも音にも触れない（node で全部たどって検査する）。
-export const NAMES = { me: '店員', mio: 'ミオ', saeko: '冴子', kuga: '久我', '': '' };
+export const NAMES = { me: '店員', mio: 'ミオ', saeko: '冴子', kuga: '久我', keeper: '古着屋', '': '' };
+// ---- 服。slot: top 上着 / in インナー / bot ズボン。shape は絵の形(シートの名前)、color は色の表の材質
+export const CLOTHES = [
+  { id: 't_must', slot: 'top', shape: 'shirt', color: 'must', name: '芥子のオーバーシャツ', note: '店に立つ日の、いつもの一枚。' },
+  { id: 't_denim', slot: 'top', shape: 'shirt', color: 'denim', name: 'デニムのシャツ', note: '肘だけ色が抜けている。前の持ち主は、頬杖をつく人。' },
+  { id: 't_brick', slot: 'top', shape: 'shirt', color: 'brick', name: 'れんが色のネルシャツ', note: '洗いすぎて、やわらかい。' },
+  { id: 't_ash', slot: 'top', shape: 'parka', color: 'ash', name: '灰色のパーカー', note: 'フードのひもが、片方だけ長い。' },
+  { id: 't_olive', slot: 'top', shape: 'parka', color: 'olive', name: 'オリーブのパーカー', note: 'ポケットに、知らない町の半券が入っていた。' },
+  { id: 't_sand', slot: 'top', shape: 'coat', color: 'sand', name: '砂色のコート', note: '雨の日に着るには、少しもったいない。' },
+  { id: 't_navy', slot: 'top', shape: 'coat', color: 'navy', name: '紺のロングコート', note: '肩が少し大きい。大きいぶん、あたたかい。' },
+  { id: 'i_tee', slot: 'in', color: 'tee', name: '白いTシャツ', note: '三枚あるうちの、いちばん首がのびていないやつ。' },
+  { id: 'i_black', slot: 'in', color: 'black', name: '黒いTシャツ', note: '昔のライブの物販。背中の日付は、もう読めない。' },
+  { id: 'i_scarf', slot: 'in', color: 'scarf', name: '青緑のTシャツ', note: 'プールの底みたいな色。' },
+  { id: 'i_rainco', slot: 'in', color: 'rainco', name: '黄色いTシャツ', note: '胸に、知らない草野球チームの名前。' },
+  { id: 'b_denim', slot: 'bot', shape: 'wide', color: 'denim', name: '太いデニム', note: '膝のあたりが、自分の形になっている。' },
+  { id: 'b_sand', slot: 'bot', shape: 'wide', color: 'sand', name: '太いチノ', note: '裾に、だれかのペンキが一滴。' },
+  { id: 'b_black', slot: 'bot', shape: 'slim', color: 'black', name: '黒い細身', note: 'しゃがむと、少しだけ後悔する。' },
+  { id: 'b_olive', slot: 'bot', shape: 'slim', color: 'olive', name: '軍もののズボン', note: 'ポケットが多い。入れる物は、そんなにない。' },
+  { id: 'b_ash', slot: 'bot', shape: 'shorts', color: 'ash', name: '灰色の半ズボン', note: '雨の日は、裾が濡れなくていい。' },
+  { id: 'b_knit', slot: 'bot', shape: 'shorts', color: 'knit', name: 'らくだ色の半ズボン', note: '夏の残りもの。' },
+];
+export const WEAR0 = { top: 't_must', in: 'i_tee', bot: 'b_denim' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand'];
+export const WEAR = { bare: 'Tシャツ一枚。腕が、少し心もとない。', home: 'たんすの中。持っている服だけ。', shop: '気になる服を押すと、鏡の中で着替える。',
+  done: ['……うん。今日は、これで。', '鏡がないから、窓に映して確かめる。'], got: ['着て帰ることにした。前の服は、袋に入れてもらう。', '袖を通すと、知らない人の暮らしが少しついてくる。'], same: '結局、いつものに戻った。' };
+export const KEEPER = [[['keeper', '雨の日は、だれも来ない。だから雨の日がいちばん好き。']], [['keeper', 'それ、前の持ち主は絵描き。ペンキのあとは、おまけ。']], [['keeper', 'レコード屋さん、こんど店でかかってるやつ、教えて。']], [['keeper', '服は、二人めからが本番だよ。']]];
 export const WANT = { mio: 'yunagi', saeko: 'mirror', kuga: 'reizoko' };
 export const RECORDS = [
   { id: 'yunagi', title: '夕凪ドライブ', by: '国道ボッサ・クラブ', kind: 'ボサノバ', note: '笛とナイロンギター。海からの帰り道、窓は半分あけておく。' },
@@ -88,6 +112,7 @@ export const TALK = {
   },
 };
 export const SCENES = {
+  furugi: [['keeper', '……いらっしゃい。雨、まだ降ってる？'], ['me', '降ってます。しばらく、やみそうにない。'], ['keeper', 'じゃあ、ゆっくり見てって。試着は、そこの鏡で。'], ['keeper', 'お代はいいよ。こんど、うちに合いそうな一枚を取っといて。']],
   home: [['', '夜の七時半。雨の音で、目がさめた。'], ['me', '……遅番だった。そろそろ行かないと。']],
   arrive: [['', '鍵をあけると、紙とほこりのにおいがした。'], ['me', '看板とランプをつけて、一枚かけて。それから開店だ。']],
   opened: [['', '札を「営業中」に返した。夜の八時。雨が強くなってきた。'], ['me', 'お客さんは来そうにないな。……まあ、雨やどりくらいにはなる。']],
@@ -128,13 +153,13 @@ export const THINGS = {
   s_post: ['集配は一日一回。今日のぶんは、もう行った。', '口に手を入れると、雨の音が小さくなる。'], s_house: ['格子の奥で、テレビの青い光が動いている。', '表札の字は、雨で読めなくなって久しい。'], s_plant: ['だれも世話をしていないのに、いちばん元気だ。'],
   s_window: ['外から見ると、思ったより小さい店だ。', '棚の背が、あかりで飴色に見える。'], s_board: ['「本日のおすすめ」。先週から同じ一枚が書いてある。', 'チョークの字が、湿気でやわらかくなっている。'], s_stand: ['店の外にも傘が一本。中の二本とは、たぶん他人。'],
   s_ash: ['灰皿は前の店主のもの。吸うのは、うちでと決めている。', '吸い殻はない。雨水が、きれいにたまっている。'],
-  h_cactus: ['水をやらなくても怒らない。うちでいちばん気が合う。', '窓の光で、とげが一本ずつ光っている。'], h_jacket: ['昨日の上着。ポケットに、店のレシートが丸まっている。'],
+  h_cactus: ['水をやらなくても怒らない。うちでいちばん気が合う。', '窓の光で、とげが一本ずつ光っている。'], h_jacket: ['昨日の上着。ポケットに、店のレシートが丸まっている。'], f_rack: ['ハンガーが、ぎっしり。一枚抜くと、となりが少し息をつく。', '古い服のにおい。だれかの家の、たんすのにおい。'], f_bulb: ['裸電球がひとつ。この店の昼と夜は、これが決めている。', '見上げると、目の奥に丸い跡が残る。'], f_shoes: ['箱の山。いちばん下の箱は、たぶん店より古い。', 'スニーカーの片方だけ、ひもが新しい。'], f_hat: ['帽子が三つ。かぶる勇気は、まだない。', 'いちばん右のは、船に乗る人のやつだ。'], f_radio: ['ラジカセ。音は出ていない。アンテナだけ、雨のほうを向いている。', 'カセットの窓に、手書きのラベル。字は読めない。'], f_rug: ['敷物の角が、めくれている。みんな、ここで鏡を見る。'], f_shelf: ['たたみ方が、一枚ずつちがう。たたんだ人の数だけ。', 'サイズの札は、手書き。'],
   h_poster: ['売らずに持って帰った二枚。壁のほうが似合った。', '月と、もうひとつは、たぶん月。'], h_desk: ['読みかけの解説書と、冷めたコーヒー。', '底に残ったぶんまで飲んだ。苦いところだけ残っていた。'], h_lamp: ['ひもを引く。部屋が、窓の色になった。', 'つけた。本の背が戻ってきた。'],
-  s_shutter: ['「しばらく休みます」の貼り紙。しばらくが、三年めに入った。', 'シャッターを雨がたたく。この通りでいちばん大きな太鼓だ。'], s_alley: ['室外機の上に、だれかの植木鉢。雨の日は世話がいらない。', '奥で何かが光った。たぶん、モノラルの知り合い。'],
+  s_fwindow: ['トルソーが、オリーブの上着を着ている。先週は、ちがうのを着ていた。', 'ガラスの向こうだけ、季節がひとつ遅い。'], s_fwagon: ['「どれでも」の札。どれでも、の中に、一枚だけ本気のやつがある。', 'たたんだ山の上に、雨が一滴。'], s_frack: ['軒先のハンガー掛け。雨の日も、出しっぱなし。', '風で、袖だけが手を振る。'], s_alley: ['室外機の上に、だれかの植木鉢。雨の日は世話がいらない。', '奥で何かが光った。たぶん、モノラルの知り合い。'],
   s_light: ['あかりの下だけ、雨つぶが見える。', '虫も今夜は休みらしい。'], s_sign: ['まだ暗い。つけるのは、中から。'], s_sign_on: ['外から見ても、やっぱり目玉だ。', '雨の日は、にじんで少し大きく見える。'],
 };
 // 自宅と通りの物の呼び名
-export const LABEL = { h_door: '外に出る', h_bed: 'ベッド', h_window: '窓', h_fan: '一服する', h_fridge: '冷蔵庫', h_radio: 'プレーヤー', h_shelf: 'レコード', h_calendar: 'シフト表', s_home: '部屋に戻る', s_vend: '自販機', s_bus: 'バス停', s_shutter: 'シャッター', s_alley: '路地', s_light: '街灯', s_sign: '看板', s_ash: '灰皿', s_bench: 'ベンチ', s_pole: '電柱', s_can: '空き缶入れ', s_crate: '酒屋の箱', s_post: 'ポスト', s_house: '格子の家', s_plant: '植木', s_window: '店の窓', s_board: '黒板', s_stand: '傘立て', h_cactus: 'サボテン', h_jacket: '上着', h_poster: '壁の二枚', h_desk: 'コーヒー', h_lamp: '電気スタンド', s_shop: '店に入る' };
+export const LABEL = { s_furugi: '古着屋に入る', s_fwindow: 'ショーウィンドウ', s_fwagon: 'ワゴン', s_frack: 'ハンガー掛け', f_door: '通りに出る', f_mirror: '試着する', f_counter: '店番と話す', f_rack: 'ラック', f_shelf: '棚', f_bulb: '電球', f_shoes: '靴の箱', f_hat: '帽子', f_radio: 'ラジカセ', f_rug: '敷物', h_door: '外に出る', h_bed: 'ベッド', h_window: '窓', h_fan: '一服する', h_fridge: '冷蔵庫', h_radio: 'プレーヤー', h_shelf: 'レコード', h_calendar: 'シフト表', s_home: '部屋に戻る', s_vend: '自販機', s_bus: 'バス停', s_shutter: 'シャッター', s_alley: '路地', s_light: '街灯', s_sign: '看板', s_ash: '灰皿', s_bench: 'ベンチ', s_pole: '電柱', s_can: '空き缶入れ', s_crate: '酒屋の箱', s_post: 'ポスト', s_house: '格子の家', s_plant: '植木', s_window: '店の窓', s_board: '黒板', s_stand: '傘立て', h_cactus: 'サボテン', h_jacket: '着替える', h_poster: '壁の二枚', h_desk: 'コーヒー', h_lamp: '電気スタンド', s_shop: '店に入る' };
 // ベッドで横になったとき
 export const SLEEP = { in: '五分だけ。', z: ['（雨の音が、遠くなる）', '（針が、最後の溝を回っている）', '（……）'], out: ['……よし。寝てはいない。目を閉じていただけだ。', '……五分ではなかった気がする。'] };
 // 一服のあいだの独り言。箱には5本

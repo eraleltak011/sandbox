@@ -1,7 +1,7 @@
 // 進行の決まり。画面を持たないので node でも動く。
 import * as T from './script.js';
 export const PEOPLE = ['mio', 'saeko', 'kuga'];
-export const fresh = () => ({ rec: null, played: [], here: [], met: {}, ok: {}, asked: {}, reacted: {}, flags: [], phase: 'shop', since: 0, seen: {}, place: 'home', open: false, smokes: 0 });
+export const fresh = () => ({ rec: null, played: [], here: [], met: {}, ok: {}, asked: {}, reacted: {}, flags: [], phase: 'shop', since: 0, seen: {}, place: 'home', open: false, smokes: 0, wear: { ...T.WEAR0 }, closet: [...T.OWN] });
 const askedOf = (S, who) => Object.keys(S.asked).filter((k) => k.startsWith(who + ':')).length;
 /** 札を「営業中」に返す。客が来るのは、ここから。 */
 export function openShop(S) { S.open = true; }

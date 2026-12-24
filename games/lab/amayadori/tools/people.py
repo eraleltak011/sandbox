@@ -30,21 +30,69 @@ def arms(b,m,skin,r=(3.3,2.7),cuff=2):
     p=[]
     for S,el,h,f in b.arms: p+=[(blend(1,capsule(S*.86+el*.14,el,r[0]-.1,r[0]),capsule(el,h-f*cuff,r[0]-.1,r[1])),m),(blend(.6,capsule(h-f*cuff,h,1.6),ellipsoid(h+f*1.6,(1.7,1.9,2.2))),skin)]
     return p
-def clerk(pose,**k):
-    """店員: 芥子色のオーバーシャツ、短いボブ、太いデニム"""
-    b=Body(pose,hip=44.3); p=basic(b,'skinA','denim','tee',4.6,5.2,4)
-    p+=[torso(b,'tee',(6.4,4.6)),(cut(torso(b,'must',(7.9,5.6),0,9.2)[0],put(box((0,-9,12),(2.3,6,26)),b.root,b.Rc)),'must')]+arms(b,'must','skinA',(3.7,3.3),3)
-    H=lambda f:(put(f,b.head,b.Rn),'hairK')
-    r=np.random.RandomState(3); C=[(0,1.2,3.4,6.6)]
+# ---- 服の部品。どの体(Body)にも着せられる。材質は着替えの枠 c_top / c_in / c_bot で焼き、色はゲームが置き換える ----
+TOPS=('shirt','tee','parka','coat'); BOTTOMS=('wide','slim','shorts')
+def head(b,skin):
+    p=[(capsule(b.neck-b.Rc@V(0,0,3),b.head,2.35),skin),(put(blend(4.2,ellipsoid((0,0,.6),(5.0,5.7,5.9)),ellipsoid((0,-1.6,-3.6),(3.3,3.5,3.5))),b.head,b.Rn),skin,1),(put(ellipsoid((0,-5.6,-1.6),(.8,1.2,1.2)),b.head,b.Rn),skin,1)]
+    for s in(-1,1): p.append((put(ellipsoid((s*4.9,.6,-.9),(.9,1.3,1.7)),b.head,b.Rn),skin))
+    return p
+def legs(b,skin,shoe,kind='wide',m='c_bot'):
+    """ズボン。wide 太い / slim 細い / shorts 半ズボン"""
+    p=[]; KEEP['b']=b
+    for hp,kn,an,R in b.legs:
+        if kind=='shorts': p+=[(blend(1.2,capsule(hp,kn,4.3,3.3),capsule(kn,an,3.2,2.3)),skin),(capsule(hp,hp+(kn-hp)*.66,5.6,5.5),m),(capsule(an+V(0,0,4.2),an,2.5),'tee',-1)]
+        else: hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5))[kind]; p+=[(blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)),m)]
+        p+=[(put(blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5))),an,R),shoe)]
+        if kind!='shorts': p+=[(capsule(an+V(0,0,hem+1),an,2.0),skin)]
+    return p
+def top(b,skin,kind='shirt',m='c_top',inner='c_in'):
+    """上着。shirt 前をあけたシャツ / tee インナーだけ / parka かぶりのパーカー / coat 長いコート"""
+    if kind=='tee':
+        sl=[(capsule(S*.86+el*.14,S+(el-S)*.6,3.6,3.9),inner) for S,el,h,f in b.arms]; return [torso(b,inner,(6.9,4.9),1,8.4)]+arms(b,skin,skin,(3.0,2.5),2)+sl
+    if kind=='parka':
+        hood=(put(blend(1.5,ellipsoid((0,4.0,-6.4),(6.4,3.8,3.4)),ellipsoid((0,1,-8.2),(5.6,4.8,2))),b.head,b.Rc),m,1); rib=(put(cut(cylinder((0,0,0),8.3,1.6,rd=.6),cylinder((0,0,0),4,4)),b.root+b.Rh@V(0,0,1.2),b.Rh),m,-1)
+        return [torso(b,m,(8.1,5.9),0,9.4),hood,rib]+arms(b,m,skin,(3.9,3.5),2)
+    if kind=='coat':
+        sk=[capsule(b.root+V(0,.5,2),b.legs[i][1]*.82+b.legs[i][2]*.18+V(0,.4,0),7.7,8.9) for i in(0,1)]; c=both(blend(4,torso(b,m,(7.9,5.6),0,9.4)[0],*sk),lambda P:17-P[:,2])
+        return [torso(b,inner,(6.4,4.6)),(cut(c,put(prism([(-.4,-32),(.4,-32),(3.4,27),(-3.4,27)],-14,-2),b.root,b.Rc)),m)]+arms(b,m,skin,(3.8,3.4),2)
+    return [torso(b,inner,(6.4,4.6)),(cut(torso(b,m,(7.9,5.6),0,9.2)[0],put(box((0,-9,12),(2.3,6,26)),b.root,b.Rc)),m)]+arms(b,m,skin,(3.7,3.3),3)
+def curls(b,m,seed=3):
+    """短いくせ毛のボブ"""
+    r=np.random.RandomState(seed); C=[(0,1.2,3.4,6.6)]
     for i in range(26):
         t=r.uniform(0,2*np.pi); h=r.uniform(-.35,1); q=np.sqrt(1-min(1,h*h)); y=np.sin(t)*q
         if y<-.45 and h<.45: continue
         C.append((np.cos(t)*q*6.4,y*6.2+1.2,h*5.8+3.0,r.uniform(2.0,3.0)))
-    p+=[H(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))))]
+    return (put(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))),b.head,b.Rn),m)
+def held(b,pose):
+    p=[]
     if pose.get('hold'): c=(b.arms[0][2]+b.arms[1][2])/2; p+=[(put(box((0,-1.6,1.5),(8,.6,8)),c,b.Rc@rot(0,-18)),'cream'),(put(box((0,-2.4,1.5),(6,.4,6)),c,b.Rc@rot(0,-18)),'rust')]
-    if pose.get('umb'): held,KEEP['canopy']=umbrella(b); p+=held
+    if pose.get('umb'): h,KEEP['canopy']=umbrella(b); p+=h
     if 'cup' in pose: p+=cup(b,*pose['cup'])
+    return p
+def clerk(pose,top_='shirt',bottom='wide',**k):
+    """店員: 短いくせ毛のボブ。服は着替えられる(初めは芥子色のオーバーシャツ、白いT、太いデニム)"""
+    b=Body(pose,hip=44.3); p=legs(b,'skinA','tee',bottom)+head(b,'skinA')+top(b,'skinA',top_)+[curls(b,'hairK')]+held(b,pose)
     return p,face(b,'skinA',**k)
+# ---- モブ。体つき、髪、服の形を表から選ぶだけで1人できる。wear は初めの色(枠→材質) ----
+MOBS=dict(
+ keeper=dict(body=dict(hip=45.5,thigh=22.5,shin=21,torso=25,sh=8.8,hw=4.4),skin='skinB',hair=('cap','brick','hairS'),top='parka',bottom='slim',shoe='black',brow='hairS',wear=dict(c_top='olive',c_in='tee',c_bot='black')),
+ girl=dict(body=dict(hip=41,thigh=20.5,shin=19,torso=22.5,sh=7.4,hw=3.8),skin='skinA',hair=('locks','hairB',11),top='coat',bottom='shorts',shoe='black',brow='hairB',wear=dict(c_top='brick',c_in='tee',c_bot='ash')),
+ uncle=dict(body=dict(hip=44,sh=9.0,hw=4.6),skin='skinC',hair=('short','hairK'),top='shirt',bottom='wide',shoe='knit',brow='hairK',wear=dict(c_top='navy',c_in='ash',c_bot='sand')),
+)
+def hairdo(b,kind,m,*a):
+    H=lambda f,mm=m,*l:(put(f,b.head,b.Rn),mm,*l)
+    if kind=='curls': return [curls(b,m,*a)]
+    if kind=='locks': return [locks(b,m,a[0] if a else 7,22,r=(5.9,6.5),low=(-6.5,-3.5),front=2.6,flick=.9,w=(1.8,.5))]
+    if kind=='short': return [H(cut(ellipsoid((0,.8,1.6),(5.5,6.1,6.0)),box((0,-7.6,-3.4),(5.0,5.4,5.6)),box((0,0,-8),(12,12,5.2))))]
+    if kind=='cap': return [H(cut(ellipsoid((0,.6,1.4),(5.6,6.2,6.3)),box((0,0,-5.5),(12,12,7.0))),m),H(cut(cylinder((0,.6,1.0),5.9,1.5,rd=.5),cylinder((0,.6,1.0),4.6,4)),m,-1),H(cut(ellipsoid((0,1.2,.4),(5.3,5.9,5.0)),box((0,-7.2,-2),(5.2,5.8,6)),box((0,0,-8.6),(12,12,5.6)),box((0,0,6.5),(12,12,5.4))),a[0])]
+    return []
+def mob(name):
+    L=MOBS[name]
+    def f(pose,**k):
+        b=Body(pose,**L['body']); k.setdefault('brow',L.get('brow','hairK'))
+        return legs(b,L['skin'],L['shoe'],L['bottom'])+head(b,L['skin'])+top(b,L['skin'],L['top'])+hairdo(b,*L['hair'])+held(b,pose),face(b,L['skin'],**k)
+    return f
 def cup(b,m,tip,arm=1):
     """手のカップ。m=口にどれだけ近いか(0〜1)、tip=口へ傾ける角度"""
     S,el,h,f=b.arms[arm]; a=h+f*2.6+b.Rc@V(0,-.8,1.6); M=b.head+b.Rn@V(.4,-7.6,-5.6); c=a+(M-a)*m**3; R=b.Rn@rot(0,-tip)
@@ -89,7 +137,7 @@ def kuga(pose,**k):
     else:
         N=lambda f,m:(put(f,b.neck,b.Rc),m); p+=[N(cut(cylinder((0,1.5,0),6.4,.9),cylinder((0,1.5,0),5.2,3),box((0,-9,0),(12,7,5))),'metal'),N(cylinder((-5.2,-2.6,-1.6),2.7,1.2,axis=1,rd=.5),'rust'),N(cylinder((5.2,-2.6,-1.6),2.7,1.2,axis=1,rd=.5),'rust')]
     return p,face(b,'skinC',**k)
-WHO=dict(clerk=clerk,mio=mio,saeko=saeko,kuga=kuga)
+WHO=dict(clerk=clerk,mio=mio,saeko=saeko,kuga=kuga); WHO.update({n:mob(n) for n in MOBS})
 
 def cat(pose):
     """モノラル: アンプの上の黒猫"""
