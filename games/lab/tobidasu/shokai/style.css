@@ -1,0 +1,49 @@
+@font-face{font-family:Kiwi;src:url(kiwi.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:light;--paper:#f8efdc;--ink:#372a35;--ver:#b8432f;--desk:#4a2743;--night:#1e1738;--wob:12px 15px 11px 16px/15px 12px 16px 11px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--desk);color:var(--ink);font:500 17px/1.8 Kiwi,"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif;font-feature-settings:"palt";overflow-x:hidden}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}img,video{display:block}a{color:inherit}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h2{font-size:clamp(25px,2.9vw,40px);line-height:1.5;font-weight:500;letter-spacing:.03em}
+.play{display:inline-grid;place-items:center;min-height:68px;padding:8px 58px 10px;background:var(--ver);color:#fff8ea;font-size:28px;line-height:1.3;letter-spacing:.12em;text-indent:.12em;text-decoration:none;border-radius:var(--wob);outline:4px solid var(--paper);filter:drop-shadow(0 4px 0 #cdb992) drop-shadow(0 9px 9px #1b0f2288);transition:translate .15s}
+.play:hover{background:#c9503a;translate:0 -3px}.play:active{translate:0 2px}
+:is(a,button):focus-visible{outline:4px solid #ffd58a;outline-offset:3px}
+
+/* 最初の画面。動画の机が、そのままページの机になる */
+.hero{position:relative;height:min(100svh,60vw);min-height:580px;color:#fff3dc;isolation:isolate}
+.film{position:absolute;inset:0;z-index:-1}.film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.head{position:absolute;right:clamp(20px,6.5vw,130px);top:0;bottom:0;width:min(30vw,430px);display:grid;grid-template:1fr auto/auto auto;justify-content:end;align-content:center;gap:clamp(20px,3.6vh,38px) clamp(14px,1.6vw,26px);padding:5vh 0 7vh}
+h1{grid-area:1/2;line-height:0}.cards{display:grid;justify-items:center;filter:drop-shadow(0 7px 6px #1b0f2277)}.cards img{height:min(12vh,7.6vw,122px);min-height:62px;width:auto;margin-block:-.35vh}
+.cards img:nth-child(odd){translate:-5% 0}.cards img:nth-child(even){translate:6% 0}
+.lede{grid-area:1/1;writing-mode:vertical-rl;font-size:clamp(18px,min(2vw,3.2vh),30px);line-height:1.9;letter-spacing:.06em;padding-top:1.4em;text-shadow:0 1px 8px #2a1230}.lede span{display:block;white-space:nowrap}
+.go{grid-area:2/1/3/3;justify-self:end;text-align:center;font-size:15px;line-height:1.7;text-shadow:0 1px 6px #2a1230}.go p{margin-top:14px}
+#stop{position:absolute;left:18px;bottom:34px;font:inherit;font-size:14px;line-height:1.4;min-height:44px;padding:6px 16px;border:0;border-radius:var(--wob);background:#2a1a33cc;color:#fff3dc;cursor:pointer}#stop:hover{background:#2a1a33}
+@media(prefers-reduced-motion:no-preference){.cards img{animation:up .6s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%}.cards img:nth-child(2){animation-delay:.06s}.cards img:nth-child(3){animation-delay:.12s}.cards img:nth-child(4){animation-delay:.18s}.cards img:nth-child(5){animation-delay:.24s}.cards img:nth-child(6){animation-delay:.3s}@keyframes up{from{transform:perspective(500px) rotateX(-88deg)}}}
+
+/* 机に置いた紙。上と下の切り口は少しだけ曲がっている */
+.paper{position:relative;margin-top:-20px;filter:drop-shadow(0 -2px 0 #fffaf0) drop-shadow(0 -7px 9px #1b0f2255)}
+.in{background:var(--paper);clip-path:polygon(0 14px,13% 7px,31% 12px,52% 3px,74% 9px,100% 0,100% calc(100% - 9px),81% 100%,58% calc(100% - 6px),29% calc(100% - 1px),12% calc(100% - 9px),0 calc(100% - 3px));padding:clamp(66px,8vw,112px) max(5vw,calc(50vw - 590px)) clamp(74px,8vw,116px)}
+.wins{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,44px);margin-top:clamp(30px,4vw,54px)}
+.win{display:block;width:100%;aspect-ratio:1;padding:0;border:0;cursor:pointer;border-radius:9px 12px 8px 13px;background:#6a4a72 0 0/400% 300%;box-shadow:0 0 0 7px #fffaf0,0 0 0 8px #e0cfa9,0 12px 16px 4px #5b3a3f33;transition:rotate .25s,translate .25s}
+.wins li:nth-child(1) .win{rotate:-1.2deg}.wins li:nth-child(2) .win{rotate:.7deg}.wins li:nth-child(3) .win{rotate:-.5deg}.win:hover{translate:0 -4px;rotate:0deg!important}.win:focus-visible{outline-offset:10px;outline-color:var(--ver)}
+h3{margin-top:26px;font-size:24px;line-height:1.5;font-weight:500;color:var(--ver);letter-spacing:.05em}
+
+.kids{padding:clamp(54px,7vw,96px) 16px clamp(56px,7vw,90px);color:#fff3dc;text-align:center}
+.kids ul{display:flex;justify-content:center;gap:clamp(0px,1.6vw,26px);margin:clamp(26px,4vw,48px) auto 26px;max-width:1080px}.kids li{flex:1;max-width:150px;line-height:1.6}.kids img{width:100%;height:auto;filter:drop-shadow(0 7px 5px #1b0f2277);transform-origin:50% 100%}
+@media(prefers-reduced-motion:no-preference){.kids img{transition:rotate .3s cubic-bezier(.3,1.8,.5,1)}.kids li:nth-child(odd):hover img{rotate:-6deg}.kids li:nth-child(even):hover img{rotate:6deg}}
+
+.night{position:relative;color:#fff3dc;background:var(--night);overflow:hidden}.night picture img{width:100%;height:min(92svh,56.25vw);min-height:520px;object-fit:cover;object-position:30% 50%;-webkit-mask:linear-gradient(#0000,#000 16%,#000 88%,#0000);mask:linear-gradient(#0000,#000 16%,#000 88%,#0000)}
+.night::before{content:"";position:absolute;inset:0 0 auto;height:16%;background:linear-gradient(var(--desk),#4a274300)}
+.night>div{position:absolute;right:max(5vw,20px);top:50%;translate:0 -50%;display:grid;gap:34px;justify-items:center;text-align:center}.night h2{text-shadow:0 2px 12px #100a22}
+footer{background:var(--night);color:#cfc3d8;font-size:14px;display:flex;gap:10px 30px;justify-content:center;flex-wrap:wrap;padding:22px 20px 40px}footer a{display:inline-block;padding:10px 4px;margin:-10px 0}
+
+/* 縦長の画面。題は絵の右に立てて、ことばは絵の下へ */
+@media(max-aspect-ratio:1/1){
+.hero{height:auto;min-height:0;padding-bottom:44px}.film{position:relative;height:min(64svh,133vw);-webkit-mask:linear-gradient(#000 86%,#0000);mask:linear-gradient(#000 86%,#0000)}.film :is(img,video){object-position:50% 45%}
+.head{position:static;width:auto;display:block;padding:0 20px}h1{position:absolute;right:2vw;top:min(3svh,24px)}.cards img{height:min(8.6svh,17vw,130px);min-height:0}
+.lede{writing-mode:horizontal-tb;padding:0;font-size:clamp(17px,4.75vw,30px);line-height:1.75;letter-spacing:.02em;text-align:center;margin-top:-6px}
+.go{margin-top:18px;justify-self:auto}.play{width:min(100%,360px)}.go p{font-size:14px;margin-top:16px}
+#stop{left:12px;bottom:auto;top:12px;font-size:13px}
+.night picture img{height:min(82svh,133vw);object-position:50% 50%}.night>div{position:static;translate:none;padding:0 20px 44px;margin-top:-10px;gap:24px}}
+@media(max-width:700px){.wins{grid-template-columns:1fr;gap:44px;max-width:400px;margin-inline:auto}.in h2{text-align:center}.wins li{text-align:center}h3{margin-top:22px}.kids{padding-inline:6px}.kids li{font-size:14px}}
+/* 横に持ったスマホ */
+@media(max-height:520px) and (min-aspect-ratio:1/1){.hero{height:100svh;min-height:330px}.head{width:auto;right:16px;padding:8px 0 24px;gap:8px 16px;grid-template:1fr/auto auto auto}h1{grid-area:1/3}.lede{grid-area:1/2;font-size:min(4.4svh,18px);line-height:1.7;padding-top:.6em}.cards img{height:14svh;min-height:0}.go{grid-area:1/1;align-self:end}.go p{display:none}.play{min-height:54px;padding:6px 26px 8px;font-size:22px}#stop{bottom:26px}.night picture img{min-height:300px}}
