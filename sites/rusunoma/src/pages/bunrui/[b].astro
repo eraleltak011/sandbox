@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Waku from '../../layouts/Waku.astro';
+import Butai from '../../components/Butai.astro';
+import Midashi from '../../components/Midashi.astro';
+import Shirase from '../../components/Shirase.astro';
+import { BUNRUI, TADAIMA, ITTEKIMASU } from '../../lib/data';
+export const getStaticPaths = () => Object.keys(BUNRUI).map((b) => ({ params: { b } }));
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const b = Astro.params.b as keyof typeof BUNRUI;
+const ks = (await getCollection('kiji', (x) => x.data.bunrui === b)).sort((x, y) => x.data.narabi - y.data.narabi);
+const s = [...TADAIMA, ...ITTEKIMASU].filter((x) => x.b === b).sort((x, y) => y.hi.localeCompare(x.hi));
+---
+<Waku title={`${BUNRUI[b]} | 留守の間`} desc={`${BUNRUI[b]}の留守。`} ima={b}>
+  <h1 class="yomi">{BUNRUI[b]}</h1>
+  {ks.map((k, i) => <a class="hiroi" href={`${R}kiji/${k.id}/`}><Butai id={k.id} na="b-hiroi" eager={i === 0} /><div class="uchi"><Midashi k={k} /></div></a>)}
+  <section class="uchi hitotsu"><h2>{BUNRUI[b]}の知らせ</h2><Shirase items={s} /></section>
+</Waku>

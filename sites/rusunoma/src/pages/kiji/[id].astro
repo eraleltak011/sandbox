@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Waku from '../../layouts/Waku.astro';
+import Butai from '../../components/Butai.astro';
+import Daiji from '../../components/Daiji.astro';
+import Shashin from '../../components/Shashin.astro';
+import Midashi from '../../components/Midashi.astro';
+import { letter } from '../../lib/img';
+import { BUNRUI, tsukihi } from '../../lib/data';
+import { SOE } from '../../lib/soe';
+export const getStaticPaths = async () => (await getCollection('kiji')).map((k) => ({ params: { id: k.id }, props: { k } }));
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { k } = Astro.props;
+const all = (await getCollection('kiji')).sort((a, b) => a.data.narabi - b.data.narabi);
+const tsugi = all[(all.indexOf(all.find((x) => x.id === k.id)!) + 1) % all.length];
+const { Content } = await render(k);
+const soe = SOE[k.id] ?? [];
+---
+<Waku title={`${k.data.title} | 留守の間`} desc={k.data.lede} ima={k.data.bunrui}>
+  <article class="kiji">
+    <Butai id={k.id} na="b-kiji" eager />
+    <header class="uchi">
+      {k.id === 'hanger' && <div class="hari" aria-hidden="true" set:html={letter('hanger')} />}
+      <Midashi k={k} h="h1" />
+      <p class="kaita">文　{k.data.bun}　<time datetime={k.data.hi}>{k.data.hi.slice(0, 4)}/{tsukihi(k.data.hi)}</time></p>
+    </header>
+    <div class="uchi naka">
+      <div class="honbun"><Content /><p class="owari"><span>{k.data.owari}</span></p></div>
+      <div class="soe">{soe.map((s) => <figure><Shashin id={s.id} alt={s.alt} sizes="(max-width: 900px) 100vw, 40vw" max={1800} /><figcaption>{s.cap}</figcaption></figure>)}</div>
+    </div>
+  </article>
+  <p class="tokei" data-start={k.data.start} data-end={k.data.end} data-unit={k.data.unit} aria-hidden="true"><Daiji kaku /><span><b></b><i></i></span></p>
+  <a class="hiroi tsugi" href={`${R}kiji/${tsugi.id}/`}><p class="uchi tsugi-h">つぎの留守</p><Butai id={tsugi.id} na="b-tsugi" /><div class="uchi"><Midashi k={tsugi} /></div></a>
+</Waku>
+<script>
+  import { tokei } from '../../lib/tokei';
+  tokei(document);
+</script>

@@ -1,0 +1,27 @@
+---
+// 写真と、写真の中に置いた題字。題字は写真と一緒に伸び縮みする
+import Shashin from './Shashin.astro';
+import { letter } from '../lib/img';
+import { BUTAI } from '../lib/butai';
+interface Props { id: string; eager?: boolean; na?: string; ji?: boolean; sizes?: string }
+const { id, eager, na, ji = true, sizes = '(max-width: 700px) 190vw, 100vw' } = Astro.props;
+const b = BUTAI[id];
+---
+<div class:list={['butai', na]} style={`--ar:${b.ar};--fxn:${(b.fx ?? 50) / 100};--by:${b.by ?? 0};--ink:${b.ink ?? '#fff'};view-transition-name:k-${id}`}>
+  <div class="naka">
+    <Shashin id={id} alt={b.alt} eager={eager} sizes={sizes} />
+    {ji && b.ji && <span class:list={['ji', b.sma && 'dai']} aria-hidden="true" set:html={letter(b.ji)} />}
+    {ji && b.sma && <span class="ji sma" aria-hidden="true" set:html={letter(b.sma)} />}
+    {ji && b.mae && <span class="mae"><Shashin id={b.mae} alt="" eager={eager} sizes={sizes} /></span>}
+  </div>
+</div>
+<style>
+  .butai { position: relative; overflow: hidden; container-type: size; background: #ccc; }
+  .naka { --w: max(100cqw, 100cqh * var(--ar)); position: absolute; width: var(--w); aspect-ratio: var(--ar); left: calc((100cqw - var(--w)) * .5); bottom: calc((100cqh - var(--w) / var(--ar)) * var(--by, 0)); }
+  .naka > :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ji, .mae { position: absolute; inset: 0; pointer-events: none; }
+  .ji :global(svg) { display: block; width: 100%; height: 100%; fill: var(--ink); }
+  .mae :global(img) { width: 100%; height: auto; }
+  .sma { display: none; }
+  @container (max-aspect-ratio: 1.1) { .dai { display: none; } .sma { display: block; } .naka { left: calc((100cqw - var(--w)) * var(--fxn, .5)); } }
+</style>
