@@ -1,0 +1,35 @@
+{
+  "title": "資材置き場",
+  "line": "歩き回って、木箱を押したりハンマーで壊したりする",
+  "kind": "試し場",
+  "place": 9,
+  "show": "picture",
+  "thumb": "assets/thumb.webp",
+  "pitch": "8方向に歩いて、資材を押したり壊したりする試験場。",
+  "stage": "さわり心地",
+  "updated": "2026-12-24",
+  "questions": [
+    "歩く速さと、押したときの重さはちょうどいいか",
+    "壊したときの手ごたえは気持ちいいか"
+  ],
+  "skills": [
+    {
+      "name": "bake-3d-pixel-sprites",
+      "note": "人と資材を数式の立体から焼いた"
+    },
+    {
+      "name": "pixel-art",
+      "note": "火花と煙をPixelForgeで作った"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-24",
+      "text": "通りの空き地から入れるようにした"
+    },
+    {
+      "date": "2026-12-24",
+      "text": "最初の公開"
+    }
+  ]
+}

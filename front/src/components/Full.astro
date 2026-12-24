@@ -1,0 +1,9 @@
+---
+// 横いっぱいの1本。題字の絵（title-<ID>.svg）があれば、色の面と絵に分ける。なければ横の表紙
+import Act from './Act.astro'; import { covers, picture, lettering } from '../lib/art.js';
+const { w } = Astro.props, t = lettering(w), c = t ? null : await covers(w), p = c?.wide ?? await picture(w), to = w.intro ?? w.href;
+---
+<article class="full" id={w.id}>
+  <a class:list={['art', t && 'two']} href={to} tabindex="-1" aria-hidden="true">{t && <span class="tt"><img src={t} alt="" width="776" height="432" loading="lazy"></span>}<span class="pic"><img class:list={[w.pixel && 'px']} src={p.src} srcset={p.set} sizes={t ? '(max-width:760px) 100vw, 54vw' : '100vw'} width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></span></a>
+  <div class="cap"><h3><a href={to}>{w.title}</a></h3><p>{w.line}</p><Act w={w} /></div>
+</article>

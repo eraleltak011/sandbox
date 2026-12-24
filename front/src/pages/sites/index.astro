@@ -1,0 +1,7 @@
+---
+import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Work from '../../components/Work.astro'; import Full from '../../components/Full.astro'; import { sites, rows } from '../../lib/site.js';
+---
+<Site title="サイト" here="sites" desc={`自作のサイト${sites.length}つ。${sites.map((g) => g.title).join('、')}。どれも架空のお店や雑誌の見本です。`}>
+  <Lead list={sites} here="sites" />
+  {rows(sites.slice(1)).map((r) => r[0].size === 'full' ? <Full w={r[0].w} /> : <div class={`row r${r[0].size}`}>{r.map((x) => <Work w={x.w} size={x.size} />)}</div>)}
+</Site>

@@ -1,6 +1,8 @@
 # 試作通り
 
-作りかけのゲームとサイトを置く場所です。トップは動くドット絵の町です。角の道しるべから、左はゲームの通り、右はサイトの通りに入ります。建物1軒が、ゲーム1本かサイト1つです。スマートフォンの縦画面にも対応しています。
+作りかけのゲームとサイトを置く場所です。トップ、ゲームのページ、サイトのページは `front/` で組み立てます。作品1つにつき記録（`work.json`）が1つあり、一覧と新着はそこから自動で並びます。足し方は [front/README.md](front/README.md) にあります。
+
+前のトップ（動くドット絵の町、`index.html` と `assets/street/`）は、`front/` を組み立てられなかったときの控えとして残しています。前からのリンク `#games-street` と `#sites-street` は、ゲームのページとサイトのページへ進みます。
 
 ## ゲームの通り
 
@@ -27,7 +29,7 @@
 - 四階半（セレクトショップ。架空のお店の見本）：`sites/yonkaihan/`
 - 留守の間（架空の雑誌。だれもいない時間にだけ取材に行く）：`sites/rusunoma/`
 
-サイトは `sites/<ID>/` に置き、`sites/sites.json` に1件追加します。トップに建物を出すには、`assets/street/street.js` の `SCENES.sites` の `doors` と `spots` と `lamps` に足し、`index.html` の控えの一覧にも同じ1件を足します。食い違いと、見本だと分かる表示、何も送らないことは `node --test sites/sites.test.mjs` で調べます。
+サイトは `sites/<ID>/` に置き、`work.json` を足して `node front/tools/lists.mjs` を実行します。控えのトップにも建物を出すには、`assets/street/street.js` の `SCENES.sites` の `doors` と `spots` と `lamps` に足します。食い違いと、見本だと分かる表示、何も送らないことは `node --test sites/sites.test.mjs` で調べます。
 
 ## ローカル起動
 
@@ -41,7 +43,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 ゲーム本体・素材・テストは各ゲームのディレクトリにまとめています。ゲーム内の相対パスと保存キーを維持しているため、同じ公開ドメインでの既存セーブを継続して使えます。札付き探偵のテストは `node --test games/satsutsuki/tests/*.test.cjs` で実行できます。
 
-試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると、トップの道路の部分と試作室の両方に並びます。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
+試作は `games/lab/<ID>/` に置き、`work.json` を足して `node front/tools/lists.mjs` を実行すると、ゲームのページと試作室の両方に並びます。`games/lab/prototypes.json` と `sites/sites.json` はこの命令で作られる一覧です。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
 
 画風の倉庫の絵は `games/lab/soko/styles/<画風>/<作り方>/<題材>.json` の手順から描いています。書き方は `games/lab/soko/FORMAT.md`、1枚だけ確かめるには `node games/lab/soko/tools/render.mjs 手順.json 出力.png --zoom 6`、全部作り直すには `node games/lab/soko/tools/build.mjs` です。画風「朝霧」（`styles/gendai-asagiri/`）は量産の実験で、共有の色（`kit/palette.json`）、画風の決まり（`kit/style.md`）、人物の型（`kit/kit.mjs`）、小物と建物の部品（`kit/props.mjs`）を先に作り、絵は `src/*.mjs` から書き出しています。使い方は `kit/README.md`、検査は `node games/lab/soko/styles/gendai-asagiri/kit/check.mjs` です。画風「宵市」（`styles/gendai-yoiichi/`）は、1人と1軒ずつ手で描く自前のスキル `modern-pixel-art` で描いた独自の世界観で、JSON だけを置いています。
 
@@ -59,7 +61,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 夜鳴きそばの笛は、町と屋台を `games/lab/yonaki/tools/town.mjs` で描き、住人は画風の倉庫の絵（Claude が描いたもの）を `tools/people.mjs` で写しています。曲と効果音は録音を使わず、その場で合成します。決まりの抜け道は `node --test games/lab/yonaki/sim.test.mjs`、題から大みそかまでの画面のつながりは `node games/lab/yonaki/tools/flow.mjs` で調べます。音の大きさは `tools/mix.mjs` が作る頁で測れます。
 
-トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。サイトの通りは `assets/street/sites/` です。
+控えのトップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。サイトの通りは `assets/street/sites/` です。
 
 サイトの通りの絵は `games/lab/street/tools/` で描いています（numpy、Pillow、GNU Unifont、IPAゴシックが必要）。元の絵は、コミット 42babf0 の `assets/street/` です。
 

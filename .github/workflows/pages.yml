@@ -32,8 +32,27 @@ jobs:
           path: ${{ runner.temp }}/built
           if-no-files-found: ignore
           retention-days: 7
+  # トップと一覧（front/）を組み立てる。ここが落ちても、下の build は進む
+  front:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: sites/.node-version
+      - run: node front/tools/publish.mjs build "$RUNNER_TEMP/front"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-front
+          path: ${{ runner.temp }}/front
+          if-no-files-found: ignore
+          retention-days: 7
   build:
-    needs: sites
+    needs: [sites, front]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
@@ -41,6 +60,8 @@ jobs:
       pages: write
     outputs:
       missing: ${{ steps.place.outputs.failed }}
+      front: ${{ steps.top.outputs.used }}
+      why: ${{ steps.top.outputs.why }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -63,6 +84,31 @@ jobs:
       - name: Place sites
         id: place
         run: node sites/tools/publish.mjs place "$RUNNER_TEMP/built" _site/sites
+      # トップと一覧を置く。組み立てられなかったら前の良い版、それもなければ素の index.html のまま
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: built-front
+          path: ${{ runner.temp }}/front
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ github.workspace }}/.front-last
+          key: front-last-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: front-last-
+      - name: Place front
+        id: top
+        run: node front/tools/publish.mjs place "$RUNNER_TEMP/front" .front-last _site
+      - name: Keep this front as the last good one
+        if: ${{ steps.top.outputs.used == 'new' }}
+        continue-on-error: true
+        run: rm -rf .front-last && cp -R "$RUNNER_TEMP/front" .front-last
+      - uses: actions/cache/save@v4
+        if: ${{ steps.top.outputs.used == 'new' }}
+        continue-on-error: true
+        with:
+          path: ${{ github.workspace }}/.front-last
+          key: front-last-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -80,15 +126,18 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-  # 公開は済ませたうえで、工事中になったサイトがあれば赤くして知らせる
+  # 公開は済ませたうえで、工事中になったサイトか、新しくできなかったトップがあれば赤くして知らせる
   tell:
     needs: [build, deploy]
-    if: ${{ !cancelled() && needs.build.outputs.missing != '' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.build.outputs.missing != '' || needs.build.outputs.front != 'new') }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
       - env:
           MISSING: ${{ needs.build.outputs.missing }}
+          FRONT: ${{ needs.build.outputs.front }}
+          WHY: ${{ needs.build.outputs.why }}
         run: |
-          echo "::error title=工事中になったサイト::$MISSING"
+          [ -z "$MISSING" ] || echo "::error title=工事中になったサイト::$MISSING"
+          [ "$FRONT" = new ] || echo "::error title=トップは前の版のまま::$FRONT $WHY"
           exit 1
