@@ -1,6 +1,11 @@
 {
  "kinds": [
   {
+   "id": "map",
+   "name": "歩ける地図",
+   "span": 3
+  },
+  {
    "id": "scene",
    "name": "場面",
    "span": 2
@@ -124,6 +129,7 @@
    "bottom": 166,
    "left": 14,
    "right": 306,
+   "style": "gendai",
    "back": "img/stage1.png",
    "fore": "img/stage1_front.png"
   },
@@ -133,12 +139,16 @@
    "skip": [
     "氷を背負う娘",
     "娘の足もとの影",
-    "掃除"
+    "掃除",
+    "大だこのたらいの影",
+    "大だこのばあさま",
+    "たらいと水"
    ],
    "top": 142,
    "bottom": 172,
    "left": 112,
    "right": 240,
+   "style": "gendai-minato",
    "back": "img/stage2.png"
   },
   {
@@ -160,6 +170,7 @@
    "bottom": 168,
    "left": 14,
    "right": 276,
+   "style": "gendai-awayuki",
    "back": "img/stage3.png",
    "fore": "img/stage3_front.png"
   },
@@ -183,8 +194,43 @@
    "bottom": 168,
    "left": 136,
    "right": 300,
+   "style": "gendai-kin",
    "back": "img/stage4.png",
    "fore": "img/stage4_front.png"
+  },
+  {
+   "scene": "styles/gendai-kohaku/works/scene.json",
+   "name": "星間トラックの食堂",
+   "skip": [
+    "カウンターの中の店主",
+    "かまどの丸窓と圧力計",
+    "店主の体",
+    "目玉焼きの鍋",
+    "椅子の影",
+    "奥の椅子",
+    "運転手",
+    "手前から二つめの椅子",
+    "いちばん手前の椅子",
+    "兜の影",
+    "床に置いた兜",
+    "おかわりの湯のみ"
+   ],
+   "front": [
+    "手前の卓",
+    "皿や器の影",
+    "食べかけの皿",
+    "冷めかけの茶",
+    "ソースの瓶",
+    "伏せた伝票",
+    "卓の天板に"
+   ],
+   "top": 128,
+   "bottom": 170,
+   "left": 84,
+   "right": 152,
+   "style": "gendai-kohaku",
+   "back": "img/stage5.png",
+   "fore": "img/stage5_front.png"
   }
  ],
  "styles": [
@@ -260,7 +306,8 @@
    "colors": 39,
    "steps": 325,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "driver"
   },
   {
    "style": "gendai-kohaku",
@@ -276,7 +323,326 @@
    "colors": 36,
    "steps": 347,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "yadokari"
+  },
+  {
+   "style": "gendai-kohaku",
+   "kind": "talk",
+   "method": "style",
+   "world": "shokudo",
+   "set": false,
+   "name": "夜明け便のおトキ",
+   "img": "img/gendai-kohaku_driver-style-talk.png",
+   "json": "styles/gendai-kohaku/works/driver-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 37,
+   "steps": 15649,
+   "ref": "styles/gendai-kohaku/ref_style.png",
+   "crop": null,
+   "char": "driver",
+   "sheet": "img/gendai-kohaku_driver-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "怒る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "その席、右の脚が短いんだ。そこがいいのさ。"
+    },
+    {
+     "face": "normal",
+     "text": "三日寝てない？ あたしは三十年こんなもんだよ。"
+    },
+    {
+     "face": "smile",
+     "text": "毛布なら貸してやる。どうせあたしは使わない。"
+    },
+    {
+     "face": "surprise",
+     "text": "あんた、土星の輪を突っ切ってきたのかい！？"
+    },
+    {
+     "face": "trouble",
+     "text": "眠い目でかじを握るな。船より先にあんたが落ちる。"
+    },
+    {
+     "face": "smile",
+     "text": "夜明けってのはね、追いかけるほど長く見られるんだ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-kohaku",
+   "kind": "talk",
+   "method": "style",
+   "world": "shokudo",
+   "set": false,
+   "name": "かまやどりの店主",
+   "img": "img/gendai-kohaku_yadokari-style-talk.png",
+   "json": "styles/gendai-kohaku/works/yadokari-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 38,
+   "steps": 30220,
+   "ref": "styles/gendai-kohaku/ref_style.png",
+   "crop": null,
+   "char": "yadokari",
+   "sheet": "img/gendai-kohaku_yadokari-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "……いらっしゃい。札は、もう書いてある。"
+    },
+    {
+     "face": "smile",
+     "text": "焼きめし、ねぎ抜き。三年前と同じだろう。"
+    },
+    {
+     "face": "surprise",
+     "text": "おかわり？ 四杯目だぞ。釜がからになる。"
+    },
+    {
+     "face": "trouble",
+     "text": "この札、何も書いてない。……腹は、へってるんだな。"
+    },
+    {
+     "face": "normal",
+     "text": "引っこしはしない。この釜は、まだ炊ける。"
+    },
+    {
+     "face": "smile",
+     "text": "残さず食べたな。……ふたが鳴ったのは、湯気のせいだ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-kohaku",
+   "kind": "sprite",
+   "method": "style",
+   "world": "shokudo",
+   "set": false,
+   "name": "夜明け便のおトキ",
+   "img": "img/gendai-kohaku_driver-style-sprite.png",
+   "json": "styles/gendai-kohaku/works/driver-style-sprite.json",
+   "w": 72,
+   "h": 64,
+   "colors": 24,
+   "steps": 19037,
+   "ref": "styles/gendai-kohaku/ref_style.png",
+   "crop": null,
+   "char": "driver",
+   "sheet": "img/gendai-kohaku_driver-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "重い大股",
+     "fps": 9,
+     "stride": 40,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "ひと口飲んで、息をつく",
+     "fps": 4,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    34,
+    61
+   ]
+  },
+  {
+   "style": "gendai-kohaku",
+   "kind": "sprite",
+   "method": "style",
+   "world": "shokudo",
+   "set": false,
+   "name": "かまやどりの店主",
+   "img": "img/gendai-kohaku_yadokari-style-sprite.png",
+   "json": "styles/gendai-kohaku/works/yadokari-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 23,
+   "steps": 37155,
+   "ref": "styles/gendai-kohaku/ref_style.png",
+   "crop": null,
+   "char": "yadokari",
+   "sheet": "img/gendai-kohaku_yadokari-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 4,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "かたかた歩き",
+     "fps": 11,
+     "stride": 16,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "鍋を振る",
+     "fps": 7,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    42,
+    61
+   ]
   },
   {
    "style": "gendai-kin",
@@ -308,7 +674,8 @@
    "colors": 38,
    "steps": 418,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "marubaa"
   },
   {
    "style": "gendai-kin",
@@ -324,7 +691,328 @@
    "colors": 36,
    "steps": 407,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "saya"
+  },
+  {
+   "style": "gendai-kin",
+   "kind": "talk",
+   "method": "style",
+   "world": "kinoko",
+   "set": false,
+   "name": "汁売りのまるばあ",
+   "img": "img/gendai-kin_marubaa-style-talk.png",
+   "json": "styles/gendai-kin/works/marubaa-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 37,
+   "steps": 22683,
+   "ref": "styles/gendai-kin/ref_style.png",
+   "crop": null,
+   "char": "marubaa",
+   "sheet": "img/gendai-kin_marubaa-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "angry_c",
+    "angry_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "怒る",
+     "closed": "angry_c",
+     "open": "angry_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "黙ってな。腹の音より先に、においでわかる。"
+    },
+    {
+     "face": "smile",
+     "text": "ほれ、おかわりはただだ。二杯めからが本番さ。"
+    },
+    {
+     "face": "surprise",
+     "text": "おまえ……三日も食ってないにおいじゃないか！"
+    },
+    {
+     "face": "trouble",
+     "text": "冷ます気かい、このうすのろ。熱いうちに飲みな！"
+    },
+    {
+     "face": "normal",
+     "text": "この鍋かい。上から落ちてきた指ぬきだよ。"
+    },
+    {
+     "face": "smile",
+     "text": "悪態はつくよ。けど、具はけちらない。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-kin",
+   "kind": "talk",
+   "method": "style",
+   "world": "kinoko",
+   "set": false,
+   "name": "ひだすきのサヤ",
+   "img": "img/gendai-kin_saya-style-talk.png",
+   "json": "styles/gendai-kin/works/saya-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 38,
+   "steps": 13446,
+   "ref": "styles/gendai-kin/ref_style.png",
+   "crop": null,
+   "char": "saya",
+   "sheet": "img/gendai-kin_saya-style-talk_sheet.png",
+   "frames": [
+    "normal",
+    "normal_o",
+    "smile",
+    "smile_o",
+    "surprise",
+    "surprise_o",
+    "trouble",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "……そこ、足もと。胞子を踏むと、三日は靴が光りますよ。"
+    },
+    {
+     "face": "smile",
+     "text": "上は静かなんです。ひだを梳く音しか、しなくて。"
+    },
+    {
+     "face": "surprise",
+     "text": "わ、まだこんなに残ってた。きのう三回も梳いたのに。"
+    },
+    {
+     "face": "trouble",
+     "text": "あの、灯りを下げてもらえますか。顔、見えちゃうので。"
+    },
+    {
+     "face": "normal",
+     "text": "落ちるのはこわくないです。下で待たれるほうが、ちょっと。"
+    },
+    {
+     "face": "smile",
+     "text": "これ、いちばん暗いつぶ。わたしのお気に入り、あげます。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-kin",
+   "kind": "sprite",
+   "method": "style",
+   "world": "kinoko",
+   "set": false,
+   "name": "汁売りのまるばあ",
+   "img": "img/gendai-kin_marubaa-style-sprite.png",
+   "json": "styles/gendai-kin/works/marubaa-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 24,
+   "steps": 13051,
+   "ref": "styles/gendai-kin/ref_style.png",
+   "crop": null,
+   "char": "marubaa",
+   "sheet": "img/gendai-kin_marubaa-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 4,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "よちよち歩き",
+     "fps": 9,
+     "stride": 16,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "汁をよそう",
+     "fps": 5,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    34,
+    60
+   ]
+  },
+  {
+   "style": "gendai-kin",
+   "kind": "sprite",
+   "method": "style",
+   "world": "kinoko",
+   "set": false,
+   "name": "ひだすきのサヤ",
+   "img": "img/gendai-kin_saya-style-sprite.png",
+   "json": "styles/gendai-kin/works/saya-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 24,
+   "steps": 15940,
+   "ref": "styles/gendai-kin/ref_style.png",
+   "crop": null,
+   "char": "saya",
+   "sheet": "img/gendai-kin_saya-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6",
+    "act7"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "傘の裏を梳く",
+     "fps": 6,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6",
+      "act7"
+     ]
+    }
+   },
+   "foot": [
+    42,
+    60
+   ]
   },
   {
    "style": "gendai-awayuki",
@@ -356,7 +1044,8 @@
    "colors": 36,
    "steps": 268,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "shizuri"
   },
   {
    "style": "gendai-awayuki",
@@ -372,7 +1061,326 @@
    "colors": 37,
    "steps": 305,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "towa"
+  },
+  {
+   "style": "gendai-awayuki",
+   "kind": "talk",
+   "method": "style",
+   "world": "yukiyama",
+   "set": false,
+   "name": "百葉箱のシズリ",
+   "img": "img/gendai-awayuki_shizuri-style-talk.png",
+   "json": "styles/gendai-awayuki/works/shizuri-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 37,
+   "steps": 20398,
+   "ref": "styles/gendai-awayuki/ref_style.png",
+   "crop": null,
+   "char": "shizuri",
+   "sheet": "img/gendai-awayuki_shizuri-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open",
+    "normal_blink"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "……あ、いたの。扉、半分だけ開けておくね。"
+    },
+    {
+     "face": "normal",
+     "text": "屋根の雪が重いから、あしたは西の風。たぶん。"
+    },
+    {
+     "face": "smile",
+     "text": "ほら、降ったでしょ。七日つづけて当たり！"
+    },
+    {
+     "face": "surprise",
+     "text": "えっ、わたしの足、見えてた？"
+    },
+    {
+     "face": "trouble",
+     "text": "そんなに中をのぞかれると、灯りが縮んじゃう……。"
+    },
+    {
+     "face": "smile",
+     "text": "寒いなら、羽板のそばにおいで。ぬくいよ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-awayuki",
+   "kind": "talk",
+   "method": "style",
+   "world": "yukiyama",
+   "set": false,
+   "name": "観測員のトワ",
+   "img": "img/gendai-awayuki_towa-style-talk.png",
+   "json": "styles/gendai-awayuki/works/towa-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 37,
+   "steps": 544,
+   "ref": "styles/gendai-awayuki/ref_style.png",
+   "crop": null,
+   "char": "towa",
+   "sheet": "img/gendai-awayuki_towa-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "……二尺六寸。きのうより、指二本ぶん増えたね。"
+    },
+    {
+     "face": "smile",
+     "text": "粉雪、ざらめ、しまり雪。いいかい、まず粉雪からだよ。"
+    },
+    {
+     "face": "surprise",
+     "text": "おや、もう日が暮れたのかい。まだ半分も話してないよ。"
+    },
+    {
+     "face": "smile",
+     "text": "帳面は五十冊。どの冬も、ひと晩だって抜けちゃいないさ。"
+    },
+    {
+     "face": "trouble",
+     "text": "今年は雪が軽くてねえ。尺が、すとんと落ちちまう。"
+    },
+    {
+     "face": "normal",
+     "text": "そこ、踏まないで。まだ測ってないから。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-awayuki",
+   "kind": "sprite",
+   "method": "style",
+   "world": "yukiyama",
+   "set": false,
+   "name": "百葉箱のシズリ",
+   "img": "img/gendai-awayuki_shizuri-style-sprite.png",
+   "json": "styles/gendai-awayuki/works/shizuri-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 22,
+   "steps": 16216,
+   "ref": "styles/gendai-awayuki/ref_style.png",
+   "crop": null,
+   "char": "shizuri",
+   "sheet": "img/gendai-awayuki_shizuri-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "雪をそっと踏む歩き",
+     "fps": 9,
+     "stride": 16,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "天気を占う",
+     "fps": 5,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    36,
+    62
+   ]
+  },
+  {
+   "style": "gendai-awayuki",
+   "kind": "sprite",
+   "method": "style",
+   "world": "yukiyama",
+   "set": false,
+   "name": "観測員のトワ",
+   "img": "img/gendai-awayuki_towa-style-sprite.png",
+   "json": "styles/gendai-awayuki/works/towa-style-sprite.json",
+   "w": 72,
+   "h": 64,
+   "colors": 23,
+   "steps": 9962,
+   "ref": "styles/gendai-awayuki/ref_style.png",
+   "crop": null,
+   "char": "towa",
+   "sheet": "img/gendai-awayuki_towa-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 8,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "雪尺を刺して読む",
+     "fps": 4,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
   },
   {
    "style": "gendai-minato",
@@ -404,7 +1412,8 @@
    "colors": 40,
    "steps": 279,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "nagi"
   },
   {
    "style": "gendai-minato",
@@ -420,7 +1429,326 @@
    "colors": 37,
    "steps": 477,
    "ref": null,
-   "crop": null
+   "crop": null,
+   "char": "tako"
+  },
+  {
+   "style": "gendai-minato",
+   "kind": "talk",
+   "method": "style",
+   "world": "minato",
+   "set": false,
+   "name": "氷はこびのナギ",
+   "img": "img/gendai-minato_nagi-style-talk.png",
+   "json": "styles/gendai-minato/works/nagi-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 37,
+   "steps": 25073,
+   "ref": "styles/gendai-minato/ref_style.png",
+   "crop": null,
+   "char": "nagi",
+   "sheet": "img/gendai-minato_nagi-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open",
+    "normal_blink"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "怒る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "氷、いる？ 坂の上まで二百十六段、もう数えなくても足が覚えてる。"
+    },
+    {
+     "face": "smile",
+     "text": "はあ……ほっぺに当てると、生き返る。あ、これは割れたぶんだからね。"
+    },
+    {
+     "face": "surprise",
+     "text": "うそ、もう溶けてる！ さっきまで、こぶしくらいあったのに！"
+    },
+    {
+     "face": "trouble",
+     "text": "負けてない！ 今のは荷物が重かっただけ。もう一回、下から勝負！"
+    },
+    {
+     "face": "normal",
+     "text": "日陰は左の壁ぎわ。三十段目で切れるから、そこは走るの。"
+    },
+    {
+     "face": "smile",
+     "text": "届け先でいちばん好きな言葉？ 「まあ、冷たい」だよ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-minato",
+   "kind": "talk",
+   "method": "style",
+   "world": "minato",
+   "set": false,
+   "name": "網つくろいの大だこ",
+   "img": "img/gendai-minato_tako-style-talk.png",
+   "json": "styles/gendai-minato/works/tako-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 36,
+   "steps": 23763,
+   "ref": "styles/gendai-minato/ref_style.png",
+   "crop": null,
+   "char": "tako",
+   "sheet": "img/gendai-minato_tako-style-talk_sheet.png",
+   "frames": [
+    "normal",
+    "normalO",
+    "smile",
+    "smileO",
+    "surprise",
+    "surpriseO",
+    "trouble",
+    "troubleO",
+    "blink"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal",
+     "open": "normalO",
+     "blink": "blink"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile",
+     "open": "smileO"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise",
+     "open": "surpriseO"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble",
+     "open": "troubleO"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "まあ、水でも浴びておいき。立ち話には、ちいと暑いからねえ。"
+    },
+    {
+     "face": "smile",
+     "text": "ここだけの話だよ。灯台のだんな、また釣り針で帽子を釣ったのさ。"
+    },
+    {
+     "face": "surprise",
+     "text": "おや、その話はまだ、三番目の腕にしか話してないよ。"
+    },
+    {
+     "face": "trouble",
+     "text": "ああ、だめだ。昼の石だたみは、ゆだっちまうよ。"
+    },
+    {
+     "face": "normal",
+     "text": "急ぎなさんな。網は二本、うわさは六本の腕で足りるよ。"
+    },
+    {
+     "face": "smile",
+     "text": "ほれ、直った。ついでに、おまえさんの袖も縫っといたよ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-minato",
+   "kind": "sprite",
+   "method": "style",
+   "world": "minato",
+   "set": false,
+   "name": "氷はこびのナギ",
+   "img": "img/gendai-minato_nagi-style-sprite.png",
+   "json": "styles/gendai-minato/works/nagi-style-sprite.json",
+   "w": 72,
+   "h": 64,
+   "colors": 23,
+   "steps": 24147,
+   "ref": "styles/gendai-minato/ref_style.png",
+   "crop": null,
+   "char": "nagi",
+   "sheet": "img/gendai-minato_nagi-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 4,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 10,
+     "stride": 32,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "氷を割って涼む",
+     "fps": 5,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    61
+   ]
+  },
+  {
+   "style": "gendai-minato",
+   "kind": "sprite",
+   "method": "style",
+   "world": "minato",
+   "set": false,
+   "name": "網つくろいの大だこ",
+   "img": "img/gendai-minato_tako-style-sprite.png",
+   "json": "styles/gendai-minato/works/tako-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 20,
+   "steps": 16690,
+   "ref": "styles/gendai-minato/ref_style.png",
+   "crop": null,
+   "char": "tako",
+   "sheet": "img/gendai-minato_tako-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 8,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "網をあっという間に直す",
+     "fps": 7,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    60
+   ]
   },
   {
    "style": "gendai",
@@ -862,6 +2190,84 @@
    "method": "style",
    "world": "suiro",
    "set": false,
+   "name": "潜水服の水道屋",
+   "img": "img/gendai_diver-style-talk.png",
+   "json": "styles/gendai/works/diver-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 39,
+   "steps": 15759,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "diver",
+   "sheet": "img/gendai_diver-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "はいはーい、水道屋でーす。……いまのは、どっちが言ったかなあ。"
+    },
+    {
+     "face": "smile",
+     "text": "蛇口がぽたぽた言うのはね、だれかに聞いてほしいだけなんだよ。"
+    },
+    {
+     "face": "trouble",
+     "text": "あらら、兜がもれてる。人のうちのは直せるんだけどねえ。"
+    },
+    {
+     "face": "surprise",
+     "text": "わっ、その井戸、海につながってる！　しょっぱいもん！"
+    },
+    {
+     "face": "normal",
+     "text": "急がなくていいよ。水はちゃんと、低いほうへ帰るから。"
+    },
+    {
+     "face": "smile",
+     "text": "お代はいいよ。コップに一杯、この子の水を替えておくれ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "style",
+   "world": "suiro",
+   "set": false,
    "name": "苔むした用心棒",
    "img": "img/gendai_iwa-talk.png",
    "json": "styles/gendai/works/iwa-talk.json",
@@ -1087,6 +2493,240 @@
     {
      "face": "smile",
      "text": "お代は、次に濡れてる人を入れてやることだね。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "style",
+   "world": "suiro",
+   "set": false,
+   "name": "がらくた拾いの子",
+   "img": "img/gendai_scavenger-style-talk.png",
+   "json": "styles/gendai/works/scavenger-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 40,
+   "steps": 8920,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "scavenger",
+   "sheet": "img/gendai_scavenger-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "あ、足もと気をつけて。そこ、せんぷうきの部品が沈んでるから。"
+    },
+    {
+     "face": "smile",
+     "text": "紹介するね、ラジオのガガさん！　雨の日だけ歌うんだよ。"
+    },
+    {
+     "face": "surprise",
+     "text": "しっ、いま鳴った！　ねえ聞こえた？　まだ生きてる！"
+    },
+    {
+     "face": "trouble",
+     "text": "どうしよ、ばねの先っぽ、つかなくなっちゃった……。"
+    },
+    {
+     "face": "normal",
+     "text": "捨てたんじゃなくて、迷子なの。だからわたしが拾うの。"
+    },
+    {
+     "face": "smile",
+     "text": "重くないよ！　だってみんな、自分でも歩いてる気がするもん。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "style",
+   "world": "yukemuri",
+   "set": false,
+   "name": "銭湯の釜焚き番",
+   "img": "img/gendai_stoker-style-talk.png",
+   "json": "styles/gendai/works/stoker-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 36,
+   "steps": 7622,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "stoker",
+   "sheet": "img/gendai_stoker-style-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "怒る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "おかえり。湯はちょうどいい熱さにしといたよ。"
+    },
+    {
+     "face": "normal",
+     "text": "煙突の煙がまっすぐな日は、芋もよく焼けるんだ。"
+    },
+    {
+     "face": "surprise",
+     "text": "なんだい今の音。あんたの腹かい！"
+    },
+    {
+     "face": "trouble",
+     "text": "朝から何も食べてない？ばか言ってないで、これ食べな！"
+    },
+    {
+     "face": "smile",
+     "text": "ほら、灰の中で二時間だ。皮まで甘いよ。"
+    },
+    {
+     "face": "smile",
+     "text": "あっはっは、いい食べっぷり。もう一本あるからね。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "style",
+   "world": "yukemuri",
+   "set": false,
+   "name": "夜鳴きそば屋の狸",
+   "img": "img/gendai_tanuki-style-talk.png",
+   "json": "styles/gendai/works/tanuki-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 38,
+   "steps": 3166,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "tanuki",
+   "sheet": "img/gendai_tanuki-style-talk_sheet.png",
+   "frames": [
+    "normal",
+    "normal_open",
+    "smile",
+    "smile_open",
+    "surprise",
+    "surprise_open",
+    "trouble",
+    "trouble_open",
+    "normal_blink"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "怒る",
+     "closed": "trouble",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "いらっしゃい。冷えるね。つゆだけは、よく眠ってるよ。"
+    },
+    {
+     "face": "smile",
+     "text": "うちのそばは長いよ。食べ終わるころには、朝になる。"
+    },
+    {
+     "face": "normal",
+     "text": "屋台の車輪がきしむだろ。あれ、わたしの腰の音なんだ。"
+    },
+    {
+     "face": "surprise",
+     "text": "えっ、お代わり？ 本物の小銭で？"
+    },
+    {
+     "face": "trouble",
+     "text": "灯りに透かせば葉脈が見える。これ、裏山の椎の葉だね。"
+    },
+    {
+     "face": "smile",
+     "text": "化かすのは、こっちの商売。お客さんは食べる係。"
     }
    ]
   },
@@ -1420,6 +3060,87 @@
    "method": "style",
    "world": "suiro",
    "set": false,
+   "name": "潜水服の水道屋",
+   "img": "img/gendai_diver-style-sprite.png",
+   "json": "styles/gendai/works/diver-style-sprite.json",
+   "w": 72,
+   "h": 64,
+   "colors": 24,
+   "steps": 9779,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "diver",
+   "sheet": "img/gendai_diver-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 7,
+     "stride": 32,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "兜をこつんと叩いて魚を起こす",
+     "fps": 5,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    36,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "style",
+   "world": "suiro",
+   "set": false,
    "name": "苔むした用心棒",
    "img": "img/gendai_iwa-sprite.png",
    "json": "styles/gendai/works/iwa-sprite.json",
@@ -1655,6 +3376,254 @@
    "foot": [
     39,
     60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "style",
+   "world": "suiro",
+   "set": false,
+   "name": "がらくた拾いの子",
+   "img": "img/gendai_scavenger-style-sprite.png",
+   "json": "styles/gendai/works/scavenger-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 24,
+   "steps": 30693,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "scavenger",
+   "sheet": "img/gendai_scavenger-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "idle5",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4",
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle5"
+     ]
+    },
+    "walk": {
+     "name": "軽い早足",
+     "fps": 13,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "機械の音を聞く",
+     "fps": 4,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    44,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "style",
+   "world": "yukemuri",
+   "set": false,
+   "name": "銭湯の釜焚き番",
+   "img": "img/gendai_stoker-style-sprite.png",
+   "json": "styles/gendai/works/stoker-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 24,
+   "steps": 14893,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "stoker",
+   "sheet": "img/gendai_stoker-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "石炭をくべる",
+     "fps": 6,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    38,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "style",
+   "world": "yukemuri",
+   "set": false,
+   "name": "夜鳴きそば屋の狸",
+   "img": "img/gendai_tanuki-style-sprite.png",
+   "json": "styles/gendai/works/tanuki-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 23,
+   "steps": 398,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "tanuki",
+   "sheet": "img/gendai_tanuki-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "ぽてぽて歩き",
+     "fps": 9,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "丼を差し出す",
+     "fps": 6,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    36,
+    61
    ]
   },
   {

@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id), el = (t, c, x) => { const n = doc
 const cat = await (await fetch('catalog.json' + V)).json(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const by = (L) => Object.assign(Object.create(null), Object.fromEntries(L.map((x) => [x.id, x]))), KIND = by(cat.kinds), HOW = by(cat.methods), WORLD = by(cat.worlds), FAMILY = by(cat.families), STYLE = by(cat.styles), items = cat.items;
 for (const o of [...items, ...cat.stages]) for (const k of ['img', 'sheet', 'ref', 'back', 'fore', 'json']) if (o[k]) o[k] += V;
+for (const { map: m } of items) if (m) for (const k of ['ground', 'atlas', 'fore']) if (m[k]) m[k] += V;
 
 cat.styles = cat.styles.filter((s) => items.some((i) => i.style === s.id)); cat.worlds = cat.worlds.filter((w) => items.some((i) => i.world === w.id));   // 絵がまだ無い画風と世界観は出さない
 for (const s of cat.styles) s.full = [FAMILY[s.family]?.name, s.name].filter(Boolean).join(' ');
@@ -20,13 +21,16 @@ setInterval(() => { if (document.hidden) return; const t = performance.now(); fo
 function press(box, attr, v) { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[attr] === String(v)); }
 
 // ---- 見かたと絞り込み。状態は # のうしろに書くので、そのまま共有できる
+/** 同じ人を、お手本なしと画風だけお手本の両方で描いた絵か */
+const twin = (i) => i.char && ['solo', 'style'].every((m) => items.some((o) => o.char === i.char && o.style === i.style && o.method === m));
 const VIEWS = {
   solo: { lead: 'Gemini の絵を見ずに、形も色も Claude が決めた絵だけを並べています。', has: (i) => !HOW[i.method].ref },
   style: { lead: 'Gemini の絵から、色と線と光の使い方だけを学びました。人物は Claude が考えた別人です。', has: (i) => HOW[i.method].ref === 'style' },
   ref: { lead: 'Gemini の絵を使った2通りです。目で見て Claude が描き直した絵と、そのまま縮めて加工した絵があります。', has: (i) => HOW[i.method].ref === true },
-  compare: { lead: '同じ題材を、3通りの作り方で横に並べています。', has: (i) => i.set },
+  compare: { lead: '同じ人や同じ題材を、作り方を変えて描いた絵を横に並べています。', has: (i) => i.set || twin(i) || i.map },
   blind: { has: (i) => i.set },
   play: { has: (i) => i.kind === 'sprite' },
+  map: { has: (i) => i.map },
 };
 Object.setPrototypeOf(VIEWS, null);
 const GROUPS = { style: '画風ごと', world: '世界観ごと', none: 'まとめない', __proto__: null }, FIELD = { style: (i, v) => (v.startsWith('*') ? STYLE[i.style].family === v.slice(1) : i.style === v), world: (i, v) => i.world === v, kind: (i, v) => i.kind === v };
@@ -47,8 +51,8 @@ function select(key, title, options) {
   s.addEventListener('change', () => go({ [key]: s.value })); return w;
 }
 function bar() {
-  const B = $('bar'), keep = document.activeElement?.dataset?.key, n = items.filter((i) => pass(i)).length, gallery = ['solo', 'style', 'ref'].includes(at.view); B.hidden = at.view === 'blind' || at.view === 'play'; if (B.hidden) return;
-  const fam = cat.families.map((f) => ({ label: f.name, options: [['*' + f.id, f.name + 'の全部'], ...cat.styles.filter((s) => s.family === f.id).map((s) => [s.id, s.name])] })), rest = { label: 'ほかの画風', options: cat.styles.filter((s) => !s.family).map((s) => [s.id, s.name]) }, usable = cat.kinds.filter((k) => at.view !== 'compare' || items.some((i) => i.set && i.kind === k.id));
+  const B = $('bar'), keep = document.activeElement?.dataset?.key, n = items.filter((i) => pass(i)).length, gallery = ['solo', 'style', 'ref'].includes(at.view); B.hidden = ['blind', 'play', 'map'].includes(at.view); if (B.hidden) return;
+  const fam = cat.families.map((f) => ({ label: f.name, options: [['*' + f.id, f.name + 'の全部'], ...cat.styles.filter((s) => s.family === f.id).map((s) => [s.id, s.name])] })), rest = { label: 'ほかの画風', options: cat.styles.filter((s) => !s.family).map((s) => [s.id, s.name]) }, usable = cat.kinds.filter((k) => at.view !== 'compare' || items.some((i) => VIEWS.compare.has(i) && i.kind === k.id));
   B.replaceChildren(select('world', '世界観', [['', 'すべて'], ...cat.worlds.map((w) => [w.id, w.name])]), select('style', '画風', [['', 'すべて'], ...fam, ...(rest.options.length ? [rest] : [])]), select('kind', '題材', [['', 'すべて'], ...usable.map((k) => [k.id, k.name])]));
   if (gallery) { const c = el('div', 'pick'), g = el('div', 'cols'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '列の数'); for (const k of colList()) { const b = el('button', '', k); b.type = 'button'; b.dataset.n = k; b.dataset.key = 'n' + k; b.setAttribute('aria-label', k + '列'); b.addEventListener('click', () => { save(colKey(), k); route(); }); g.append(b); } press(g, 'n', cols()); c.append(el('span', '', '列'), g); B.append(select('group', 'まとめ方', Object.entries(GROUPS)), c); }
   const e = el('div', 'pick end'), z = el('button', '', '絞り込みを外す'); z.type = 'button'; z.hidden = !(at.style || at.world || at.kind); z.addEventListener('click', () => go({ style: '', world: '', kind: '' })); const cnt = el('span', 'count', `${n}枚`); cnt.setAttribute('role', 'status'); e.append(cnt, z); B.append(e); document.documentElement.style.setProperty('--bar', B.offsetHeight + 'px'); if (keep) B.querySelector(`[data-key="${keep}"]`)?.focus({ preventScroll: true });
@@ -67,9 +71,16 @@ function showGallery() {
 function none() { $('main').append(el('p', '', 'この組み合わせの絵は、まだありません。上の「絞り込みを外す」で戻れます。')); }
 function heads() { const h = el('div', 'heads'); h.append(el('span')); for (const m of trio) { const d = el('div'); d.append(el('b', '', m.name), m.note); h.append(d); } return h; }
 const trio = cat.methods.filter((m) => items.some((i) => i.set && i.method === m.id));   // 同じ題材を3通りで描いた作り方
+/** 同じ人を1段に。左がお手本なし、右が画風だけお手本 */
+function showTwins(M, L) {
+  const people = [...new Map(L.map((i) => [i.style + '/' + i.char, i])).values()]; if (!people.length) return; const r = el('section', 'room'), W = ($('main').clientWidth - 2 * parseFloat(getComputedStyle($('main')).paddingLeft) - (phone() ? 40 : 180)) / 2; r.append(el('h2', '', '同じ人を、お手本なしと画風だけお手本で描く'), el('p', 'rule', '名前と性格だけを決めて、2回べつべつに描きました。右を描くときは、左の絵を見ていません。'));
+  for (const p of people) { const b = el('div', 'shelf pair'); b.append(el('h3', '', items.find((i) => i.char === p.char && i.style === p.style && i.method === 'style').name)); for (const m of ['solo', 'style']) { const c = el('div', 'half'); c.append(el('b', '', HOW[m].name)); for (const i of L.filter((o) => o.char === p.char && o.style === p.style && o.method === m)) c.append(cell(i, i.kind === 'sprite' ? Math.min(W, 260) : W, 480, KIND[i.kind].name, phone())); b.append(c); } r.append(b); } M.append(r);
+}
 function showCompare() {
-  const M = $('main'), L = items.filter((i) => pass(i)), full = M.clientWidth - 2 * parseFloat(getComputedStyle(M).paddingLeft), third = phone() ? full - 30 : (full - 160) / 3 - 14, wide = full - (phone() ? 30 : 150); M.replaceChildren(el('p', 'rule lead', VIEWS.compare.lead), heads());
-  for (const s of cat.styles) { const mine = L.filter((i) => i.style === s.id); if (!mine.length) continue; const r = el('section', 'room'); r.append(el('h2', '', s.full), el('p', 'rule', s.rule));
+  const M = $('main'), L = items.filter((i) => pass(i)), full = M.clientWidth - 2 * parseFloat(getComputedStyle(M).paddingLeft), third = phone() ? full - 30 : (full - 160) / 3 - 14, wide = full - (phone() ? 30 : 150); M.replaceChildren(el('p', 'rule lead', VIEWS.compare.lead));
+  const towns = L.filter((i) => i.map); if (towns.length) { const r = el('section', 'room'), b = el('div', 'wall'); b.style.setProperty('--n', 1); r.append(el('h2', '', '同じお題の町'), el('p', 'rule', '町の区画と住人の居場所だけを決めて、べつべつに描きました。「町を歩く」で中を歩けます。')); for (const i of towns) b.append(cell(i, full - 40, 640, `${HOW[i.method].name}　${nameOf(i)}`)); r.append(b); M.append(r); }
+  showTwins(M, L.filter((i) => !i.set && !i.map)); if (L.some((i) => i.set)) M.append(el('h2', '', '同じ題材を3通りで描く'), heads());
+  for (const s of cat.styles) { const mine = L.filter((i) => i.set && i.style === s.id); if (!mine.length) continue; const r = el('section', 'room'); r.append(el('h2', '', s.full), el('p', 'rule', s.rule));
     for (const k of cat.kinds) { const row = mine.filter((i) => i.kind === k.id); if (!row.length) continue; const big = k.span > 1, b = el('div', 'shelf' + (big ? ' wide' : '')); b.append(el('h3', '', k.name)); for (const m of trio) { const i = row.find((x) => x.method === m.id); b.append(i ? cell(i, big ? wide : third, big ? 720 : 480, big || phone() ? m.name : '') : el('div', 'empty', 'まだ描いていません')); } r.append(b); } M.append(r); }
   if (!L.length) none();
 }
@@ -94,7 +105,7 @@ async function pixelsOf(url) { const i = new Image(); i.src = url; await i.decod
 function put(cv, r, half) { const P = $('plate'), z = devicePixelRatio || 1, W = (P.clientWidth - 24) / (half ? 2.1 : 1), H = P.clientHeight - 24, k = Math.max(1, Math.floor(Math.min(W / r.w, H / r.h) * z)) / z; cv.width = r.w; cv.height = r.h; cv.style.width = r.w * k + 'px'; cv.style.height = r.h * k + 'px'; cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.rgba), r.w, r.h), 0, 0); }
 /** 描く順番。全体が1つの group に包まれていれば、その中身を順番として見せる */
 const steps = (d) => (d.length === 1 && d[0].group?.length > 1 ? steps(d[0].group) : d), upto = (d, n) => (d.length === 1 && d[0].group?.length > 1 ? [{ ...d[0], group: upto(d[0].group, n) }] : d.slice(0, n));
-async function make(spec, n) { if (spec.draw) return render(n ? { ...spec, draw: upto(spec.draw, n) } : spec); cur.src ??= await pixelsOf(cur.item.ref); return process(cur.src, spec.process); }
+async function make(spec, n) { if (spec.props) { if (spec === cur.first) return { ...await pixelsOf(cur.item.img), colors: cur.item.colors }; return (await import('./map.js' + V)).compose(spec); } if (spec.draw) return render(n ? { ...spec, draw: upto(spec.draw, n) } : spec); cur.src ??= await pixelsOf(cur.item.ref); return process(cur.src, spec.process); }
 /** コマを持つ絵。選んだ動きや表情を、手順から描いてくり返す */
 let moveTimer = 0; const movesOf = (s) => [...Object.entries(s.anims ?? {}).map(([k, a]) => [k, a.name, a.fps, a.frames]), ...Object.entries(s.faces ?? {}).map(([k, f]) => [k, f.name, 6, [f.closed, f.open, f.closed, f.open, f.closed, f.closed, f.closed, f.closed, f.closed, f.blink ?? f.closed, f.closed, f.closed]])];
 function moves() { const s = cur.spec, L = s.frames ? movesOf(s) : []; $('moves').replaceChildren(...L.map(([k, name]) => { const b = el('button', '', name); b.type = 'button'; b.dataset.m = k; b.addEventListener('click', () => { cur.move = k; paint(); }); return b; })); if (L.length) cur.move = L.some((m) => m[0] === cur.move) ? cur.move : (s.anims?.walk ? 'walk' : L[0][0]); }
@@ -103,19 +114,19 @@ async function paint(n) { const c = cur; clearInterval(moveTimer); try { if (c.s
 function stepText(n) { const d = cur.spec.draw && steps(cur.spec.draw); $('i-step').textContent = d ? `${n}/${d.length}　${d.slice(0, n).findLast((o) => o.note)?.note ?? ''}` : ''; }
 async function open(i) {
   clearInterval(timer); cur = { item: i }; const c = cur; $('i-name').textContent = `${STYLE[i.style].full}　${nameOf(i)}`; const t = el('span', 'tag' + (HOW[i.method].ref ? '' : ' no'), HOW[i.method].tag); $('i-tags').replaceChildren(t, `${HOW[i.method].name}　世界観: ${WORLD[i.world].name}`); $('refpic').hidden = true; $('ref').hidden = !i.ref; $('ref').textContent = HOW[i.method].ref === 'style' ? '画風の見本を並べる' : 'お手本を並べる'; $('ref').setAttribute('aria-pressed', false); $('err').textContent = ''; $('item').showModal(); $('info').scrollTop = 0;
-  c.text = await (await fetch(i.json)).text(); if (c !== cur) return; c.spec = JSON.parse(c.text); moves(); $('i-brief').textContent = c.spec.brief ?? ''; $('json').value = pretty(c.spec); const d = c.spec.draw && steps(c.spec.draw); $('stepper').hidden = !d; if (d) { $('step').max = d.length; $('step').value = d.length; stepText(d.length); } paint();
+  c.text = await (await fetch(i.json)).text(); if (c !== cur) return; c.spec = c.first = JSON.parse(c.text); moves(); $('i-brief').textContent = c.spec.brief ?? ''; $('json').value = pretty(c.spec); const d = !c.spec.props && c.spec.draw && steps(c.spec.draw); $('stepper').hidden = !d; if (d) { $('step').max = d.length; $('step').value = d.length; stepText(d.length); } paint();
 }
 $('step').addEventListener('input', () => { clearInterval(timer); timer = 0; $('play').textContent = '再生'; const n = +$('step').value; stepText(n); paint(n); });
 $('play').addEventListener('click', () => { if (timer) { clearInterval(timer); timer = 0; $('play').textContent = '再生'; return; } let n = 0; const N = steps(cur.spec.draw).length; $('play').textContent = '止める'; const f = () => { n++; $('step').value = n; stepText(n); paint(n); if (n >= N) { clearInterval(timer); timer = 0; $('play').textContent = '再生'; } }; timer = setInterval(f, calm ? 600 : Math.max(120, Math.min(420, 9000 / N))); f(); });
 $('bg').addEventListener('click', () => { bgN = (bgN + 1) % BGS.length; $('plate').style.background = BGS[bgN]; });
 $('ref').addEventListener('click', async () => { const on = $('refpic').hidden, c = cur; if (on) { c.src ??= await pixelsOf(c.item.ref); if (c !== cur) return; const [x, y, w, h] = c.item.crop ?? [0, 0, c.src.w, c.src.h], r = { w, h, rgba: new Uint8ClampedArray(w * h * 4) }; for (let j = 0; j < h; j++) r.rgba.set(c.src.rgba.subarray(((y + j) * c.src.w + x) * 4, ((y + j) * c.src.w + x + w) * 4), j * w * 4); $('refpic').hidden = false; put($('refpic'), r, true); const cv = $('refpic'), P = $('plate'), k = Math.min((P.clientWidth - 40) / 2.1 / w, (P.clientHeight - 24) / h); cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px'; } else $('refpic').hidden = true; $('ref').setAttribute('aria-pressed', on); paint(); });
-$('draw').addEventListener('click', () => { try { cur.spec = JSON.parse($('json').value); } catch (e) { $('err').textContent = 'JSON の書き方が正しくありません。' + e.message; return; } moves(); const d = cur.spec.draw && steps(cur.spec.draw); if (d) { $('step').max = d.length; $('step').value = d.length; stepText(d.length); } paint(); });
+$('draw').addEventListener('click', () => { try { cur.spec = JSON.parse($('json').value); } catch (e) { $('err').textContent = 'JSON の書き方が正しくありません。' + e.message; return; } moves(); const d = !cur.spec.props && cur.spec.draw && steps(cur.spec.draw); if (d) { $('step').max = d.length; $('step').value = d.length; stepText(d.length); } paint(); });
 $('undo').addEventListener('click', () => { cur.spec = JSON.parse(cur.text); $('json').value = pretty(cur.spec); $('draw').click(); });
 $('copy-json').addEventListener('click', (e) => copy($('json').value, e.target)); $('copy-brief').addEventListener('click', (e) => copy($('i-brief').textContent, e.target)); $('close').addEventListener('click', () => $('item').close()); $('item').addEventListener('close', () => { clearInterval(moveTimer); clearInterval(timer); timer = 0; $('play').textContent = '再生'; cur = null; }); $('item').addEventListener('click', (e) => { if (e.target === $('item')) $('item').close(); });
 
 // ---- 行き先
 for (const b of $('views').children) b.hidden = !items.some(VIEWS[b.dataset.view].has);
 for (const b of $('views').children) b.addEventListener('click', () => go({ view: b.dataset.view, kind: '' }));
-function route() { at = where(); if (at.view !== 'play') globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play') { const M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js' + V).then((p) => { if (at.view === 'play') p.show(M, cat, calm); }); } else showGallery(); }
+function route() { at = where(); if (!['play', 'map'].includes(at.view)) globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play' || at.view === 'map') { const v = at.view, M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js' + V).then((p) => { if (at.view === v) p.show(M, cat, calm, v === 'map'); }); } else showGallery(); }
 let lastView = where().view; addEventListener('hashchange', () => { route(); if (at.view !== lastView) { scrollTo(0, 0); $('main').focus({ preventScroll: true }); } else if (scrollY > $('bar').offsetTop) scrollTo(0, $('views').offsetTop); lastView = at.view; });
-let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (at.view !== 'blind' && at.view !== 'play') route(); if (cur?.spec) paint(); }); route();
+let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (!['blind', 'play', 'map'].includes(at.view)) route(); if (cur?.spec) paint(); }); route();

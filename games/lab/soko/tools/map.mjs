@@ -1,0 +1,11 @@
+// node tools/map.mjs 地図.json 出力.png [--zoom 2] [--crop x,y,w,h] [--walk] [--people]   地図を描き、歩ける所と人の立ち位置を調べる
+// --walk 歩けない所を赤く重ねる　--people 人の大きさの見本（幅24、高さ50の人型）を立ち位置と入口に置く。物の前後もゲームと同じ
+import fs from 'node:fs'; import { bake, compose, walkable } from '../js/map.js'; import * as png from './png.mjs';
+const a = process.argv.slice(2), flag = (n) => { const i = a.indexOf('--' + n); return i >= 0 && !!a.splice(i, 1); }, opt = (n, d) => { const i = a.indexOf('--' + n); return i < 0 ? d : a.splice(i, 2)[1]; }, walk = flag('walk'), people = flag('people'), zoom = +opt('zoom', 1), crop = opt('crop'), [src, out] = a, s = JSON.parse(fs.readFileSync(src, 'utf8'));
+const b = bake(s), n = b.shots.length, dots = [...(s.spots ?? []).map((q) => [...q.at, q.char]), ...(s.start ? [[...s.start, '入口']] : [])];
+if (people) for (const [x, y] of dots) { const w = 24, h = 50, rgba = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (Math.hypot(i - 11.5, j - 9) < 10 || (j > 17 && Math.abs(i - 11.5) < 8)) rgba.set([240, 236, 220, 255], (j * w + i) * 4); b.shots.push([{ w, h, rgba }]); b.props.push({ x: x - 12, y: y - 50, w, h, base: y, shot: b.shots.length - 1, block: [] }); } b.props.sort((p, q) => p.base - q.base);
+let r = compose(s, b); const m = { w: r.w, h: r.h, solid: s.solid, open: s.open, props: b.props }, k = walkable(m), go = s.start && k.reach(...s.start);
+if (walk) for (let i = 0; i < r.w * r.h; i++) if (k.hard[i]) { r.rgba[i * 4] = r.rgba[i * 4] * .4 + 150; r.rgba[i * 4 + 1] *= .4; r.rgba[i * 4 + 2] *= .4; }
+let free = 0; for (let y = 2; y < r.h; y += 4) for (let x = 2; x < r.w; x += 4) if (go?.(x, y)) free++; console.log(`${r.w}x${r.h} 色${r.colors} 物${b.props.length}（絵${n}種） 行ける広さ ${Math.round(free * 1600 / (r.w * r.h))}%`); for (const [x, y, c] of dots) if (!k.free(x, y) || !go?.(x, y)) console.log('NG', c, x, y, '歩けない所か、行けない所にある');
+if (crop) { const [x, y, w, h] = crop.split(',').map(Number), c = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) if (y + j < r.h) c.set(r.rgba.subarray(((y + j) * r.w + x) * 4, ((y + j) * r.w + Math.min(r.w, x + w)) * 4), j * w * 4); r = { w, h, rgba: c }; }
+if (out) png.write(out, r, zoom);

@@ -53,7 +53,7 @@ function volume(o, sel, W, H) {
 
 // ---- 描く
 export function render(spec) {
-  const [W, H] = spec.size, names = Object.keys(spec.palette), used = new Set(); if (!(W > 0 && H > 0 && W <= 512 && H <= 512)) throw Error('size は 1〜512');
+  const [W, H] = spec.size, names = Object.keys(spec.palette), used = new Set(); if (!(W > 0 && H > 0 && W <= 1024 && H <= 1024)) throw Error('size は 1〜1024');
   let where = ''; const col = (n) => { if (n === '' || n === null || n === 'none') return 0; const i = names.indexOf(n); if (i < 0) throw Error(`${where}: 色 "${n}" が palette にない`); return i + 1; };
   function run(ops, buf, name) {
     ops.forEach((o, k) => {

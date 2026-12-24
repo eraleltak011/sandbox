@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'; import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, process as proc, count } from '../js/draw.js';
-import * as png from './png.mjs';
+import { bake, compose, walkable } from '../js/map.js'; import * as png from './png.mjs';
 
 const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => path.join(R, ...p);
 const J = (f) => JSON.parse(fs.readFileSync(at(f), 'utf8')), list = (d) => (fs.existsSync(at(d)) ? fs.readdirSync(at(d)).sort() : []);
@@ -23,6 +23,15 @@ function frameErrors(s) {
 /** コマを横1列につなぐ */
 function strip(all) { const { w, h } = all[0], W = w * all.length, o = new Uint8ClampedArray(W * h * 4); all.forEach((f, n) => { for (let y = 0; y < h; y++) o.set(f.rgba.subarray(y * w * 4, (y + 1) * w * 4), (y * W + n * w) * 4); }); return { w: W, h, rgba: o }; }
 
+/** 物の絵を1枚に詰める。場所は shots[絵][コマ] = [x,y] */
+function pack(shots) { const all = shots.flatMap((L, a) => L.map((f, b) => ({ f, a, b }))).sort((p, q) => q.f.h - p.f.h), W = 1024, pos = shots.map(() => []); let x = 0, y = 0, row = 0; for (const o of all) { if (x + o.f.w > W) { x = 0; y += row; row = 0; } pos[o.a][o.b] = [x, y]; x += o.f.w; row = Math.max(row, o.f.h); } const H = y + row, rgba = new Uint8ClampedArray(W * H * 4); for (const { f, a, b } of all) { const [u, v] = pos[a][b]; for (let j = 0; j < f.h; j++) rgba.set(f.rgba.subarray(j * f.w * 4, (j + 1) * f.w * 4), ((v + j) * W + u) * 4); } return { r: { w: W, h: H, rgba }, pos }; }
+/** 歩ける地図 */
+function mapPiece(s, f, img) {
+  const b = bake(s), r = compose(s, b), k = pack(b.shots), out = (x) => img.replace('.png', `_${x}.png`), m = { ground: out('ground'), atlas: out('atlas'), ...(b.fore ? { fore: out('fore') } : {}), shots: k.pos, props: b.props, solid: s.solid ?? [], open: s.open ?? [], spots: s.spots ?? [], start: s.start, places: s.places ?? [] };
+  const w = walkable({ ...m, w: r.w, h: r.h }), go = need(s.start && w.free(...s.start), f, '入口（start）が歩けない所にある') && w.reach(...s.start); for (const q of m.spots) need(w.free(...q.at) && go && go(...q.at), f, `${q.char} の立つ所へ行けない`);
+  png.write(at(m.ground), b.ground); png.write(at(m.atlas), k.r); if (b.fore) png.write(at(m.fore), b.fore); return { r, map: m };
+}
+
 /** 1枚分。dir は solo guided edit（作り方を比べる絵）か works（その画風だけの絵） */
 function piece(st, dir, file) {
   const f = `styles/${st.id}/${dir}/${file}`, name = file.slice(0, -5), set = dir !== 'works', s = J(f);
@@ -32,9 +41,9 @@ function piece(st, dir, file) {
   if (ok.includes(false)) return;
   if (ref) refs[ref] ??= png.read(at(ref));
   const all = s.frames && Object.keys(s.frames).map((id) => render({ ...s, draw: s.frames[id].draw })), cover = s.frames && Object.keys(s.frames).indexOf(s.anims?.idle?.frames[0] ?? s.faces?.normal.closed);
-  const r = all ? all[cover] : s.draw ? render(s) : proc(refs[ref], s.process), img = `img/${st.id}_${set ? kind + '_' + method : name}.png`;
+  const img = `img/${st.id}_${set ? kind + '_' + method : name}.png`, mp = s.props && mapPiece(s, f, img), r = mp ? mp.r : all ? all[cover] : s.draw ? render(s) : proc(refs[ref], s.process);
   png.write(at(img), r); const sheet = all && img.replace('.png', '_sheet.png'); if (all) png.write(at(sheet), strip(all));
-  items.push({ style: st.id, kind, method, world, set, name: s.name && !set ? s.name : null, img, json: f, w: r.w, h: r.h, colors: r.colors, steps: s.draw ? count(s.draw, s.defs) : 0, ref: ref ?? (s.styleReference ? path.posix.join('styles', st.id, dir, s.styleReference[0]) : null), crop: s.process?.crop ?? s.crop ?? null, ...(s.char ? { char: s.char } : {}), ...(all ? { sheet, frames: Object.keys(s.frames), anims: s.anims, faces: s.faces, lines: s.lines, foot: s.foot, colors: new Set(all.flatMap((q) => q.used)).size, steps: count(Object.values(s.frames).flatMap((q) => q.draw), s.defs) } : {}) });
+  items.push({ style: st.id, kind, method, world, set, name: s.name && !set ? s.name : null, img, json: f, w: r.w, h: r.h, colors: r.colors, steps: s.draw ? count([...s.draw, ...(s.over ?? []), ...(s.props ?? []).flatMap((p) => p.draw ?? p.frames?.flat() ?? [])], s.defs) : 0, ref: ref ?? (s.styleReference ? path.posix.join('styles', st.id, dir, s.styleReference[0]) : null), crop: s.process?.crop ?? s.crop ?? null, ...(s.char ? { char: s.char } : {}), ...(mp ? { map: mp.map } : {}), ...(all ? { sheet, frames: Object.keys(s.frames), anims: s.anims, faces: s.faces, lines: s.lines, foot: s.foot, colors: new Set(all.flatMap((q) => q.used)).size, steps: count(Object.values(s.frames).flatMap((q) => q.draw), s.defs) } : {}) });
 }
 
 for (const id of list('styles').filter((d) => fs.existsSync(at('styles', d, 'style.json')))) {
@@ -50,13 +59,14 @@ items.sort((a, b) => { const p = rank(a), q = rank(b); return p[0] - q[0] || p[1
 // 舞台: 場面の手順から人を抜いて背景にし、手前の物は別の層にする
 conf.stages.forEach((g, n) => {
   if (!need(items.some((i) => i.json === g.scene), 'soko.json', `舞台 ${g.scene} がない`)) return; const s = JSON.parse(fs.readFileSync(at(g.scene))), hit = (L) => (o) => (L ?? []).some((x) => o.note?.startsWith(x)); for (const x of [...(g.skip ?? []), ...(g.front ?? [])]) need(s.draw.some(hit([x])), 'soko.json', `舞台の指定「${x}」が場面の note にない`);
+  g.style = g.scene.split('/')[1];
   g.back = `img/stage${n + 1}.png`; png.write(at(g.back), render({ ...s, draw: s.draw.filter((o) => !hit(g.skip)(o) && !hit(g.front)(o)) })); if (g.front) { g.fore = `img/stage${n + 1}_front.png`; png.write(at(g.fore), render({ ...s, draw: s.draw.filter(hit(g.front)) })); }
 });
 fs.writeFileSync(at('catalog.json'), JSON.stringify({ ...conf, styles, items }, null, 1) + '\n');
 // 版の印: 中身から決まる短い記号を index.html に書く。更新した直後に、古い js や絵が混ざらない
 const h = createHash('sha1'); for (const f of ['catalog.json', 'style.css', ...list('js').map((x) => 'js/' + x), ...list('img').sort().map((x) => 'img/' + x)]) h.update(f).update(fs.readFileSync(at(f)));
 const mark = h.digest('hex').slice(0, 8), page = fs.readFileSync(at('index.html'), 'utf8'), stamped = page.replace(/(href="style\.css|src="js\/app\.js)(\?v=\w+)?"/g, `$1?v=${mark}"`); need((stamped.match(/\?v=\w+"/g) ?? []).length === 2, 'index.html', '版の印を2か所に付けられない'); fs.writeFileSync(at('index.html'), stamped);
-const used = new Set(items.flatMap((i) => [i.img, i.sheet]).concat(conf.stages.flatMap((g) => [g.back, g.fore])).filter(Boolean).map((x) => x.slice(4))), stray = list('img').filter((x) => x.endsWith('.png') && !used.has(x));
+const used = new Set(items.flatMap((i) => [i.img, i.sheet, i.map?.ground, i.map?.atlas, i.map?.fore]).concat(conf.stages.flatMap((g) => [g.back, g.fore])).filter(Boolean).map((x) => x.slice(4))), stray = list('img').filter((x) => x.endsWith('.png') && !used.has(x));
 console.log(`${styles.length}画風 ${items.length}枚`, styles.map((s) => `${s.id} ${items.filter((i) => i.style === s.id).length}`).join('  '));
 if (stray.length) console.log('使われていない画像:', stray.join(' '));
 for (const b of bad) console.log('NG', b);
