@@ -52,7 +52,8 @@ dialog h3{font-size:14px;font-weight:600;color:#ddcaae;margin:0 0 8px}
 .time-actions button,#lights-auto{min-height:40px;padding:6px 10px}
 .time-actions button:first-child{background:#6d5538;border-color:#a48257}
 #lights-auto{margin-top:7px}
-.actions{flex-wrap:wrap}
+.actions{flex-wrap:wrap;flex-shrink:0}
+@media(max-width:640px){.panel{align-items:flex-start;flex-direction:column}.actions{max-width:100%}#garden-count{min-height:2.9em}}
 @media(max-width:450px){#village-clock{padding:6px;font-size:12px}.hud{gap:5px}#menu-open{font-size:13px;padding:5px 9px}dialog{padding:16px}}
 </style>
 <main>
