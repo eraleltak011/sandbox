@@ -20,6 +20,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          cp -R assets _site/assets
           # games/ 以下のすべてのゲームを公開する（開発用のテスト・ツール・READMEは除く）
           rsync -a \
             --exclude 'tests/' --exclude 'tools/' \

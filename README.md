@@ -1,10 +1,14 @@
-# ゲームライブラリ
+# 試作通り
 
-トップページからプレイするゲームを選べます。スマートフォンの縦画面にも対応しています。
+作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
+
+- 真夜中の水族館：`games/lab/aquarium/`
+- 試作室（作り方と更新の記録）：`games/lab/`
+
+次の2本はトップから外しています。ファイルとURLは残っているので、`index.html` にリンクを足せば戻せます。
 
 - 札付き探偵「消えた一等賞」：`games/satsutsuki/prize/`
 - 3D散策「夕暮れ小路」：`games/yugure/`
-- 試作室（作りかけのゲーム）：`games/lab/`。今は「真夜中の水族館」（`games/lab/aquarium/`）
 - ゲームの開発資料：[札付き探偵のREADME](games/satsutsuki/README.md)／[夕暮れ小路のREADME](games/yugure/README.md)
 
 ## ローカル起動
@@ -19,6 +23,6 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 ゲーム本体・素材・テストは各ゲームのディレクトリにまとめています。ゲーム内の相対パスと保存キーを維持しているため、同じ公開ドメインでの既存セーブを継続して使えます。札付き探偵のテストは `node --test games/satsutsuki/tests/*.test.cjs` で実行できます。
 
-新しいゲームを追加する際は `games/<ゲームID>/` に配置し、トップの `index.html` にリンクを追加します。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
+試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると、トップの道路の部分と試作室の両方に並びます。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
 
-試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると試作室に並びます。
+トップの通りは `assets/street/` にあります。昼（`day.webp`）と夜（`night.webp`）の絵を見ている人の時刻で混ぜ、灯り（`glow.webp`）を1つずつ足しています。通りの物を触ったときの動きは `street.js` の `SPOTS` で決めます。

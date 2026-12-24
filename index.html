@@ -1,18 +1,34 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#131b21"><title>ゲームを選ぶ</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#131b21;color:#f4eee3;font-family:system-ui,sans-serif;line-height:1.8}main{width:min(900px,100%);margin:auto;padding:clamp(24px,6vw,64px) 20px}header{margin-bottom:32px}.label{color:#dcb77b;font-size:.85rem;letter-spacing:.15em}h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.4;margin:.5rem 0}header p{color:#b9c3cb}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}article{overflow:hidden;border:1px solid #52616a;border-radius:14px;background:#202c34}article img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}.body{padding:22px}h2{font-size:1.35rem;margin:0 0 8px}article p{color:#c8d0d4;margin:0 0 20px}a{display:block;background:#e4bc7d;color:#20252a;text-decoration:none;text-align:center;padding:12px 16px;border-radius:8px;font-weight:700;min-height:48px}a:focus-visible{outline:3px solid white;outline-offset:4px}a:hover{background:#f2cf99}.tag{color:#e4bc7d;font-size:.8rem}footer{margin-top:32px;color:#acb8c1;font-size:.85rem}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b2233">
+<meta name="description" content="作りかけのゲームが並ぶ、海ぎわの通り。気になる建物に入って遊べます。">
+<title>試作通り</title>
+<link rel="icon" href="assets/street/icon.png">
+<link rel="stylesheet" href="assets/street/street.css">
 </head>
-<body><main>
-<header><div class="label">GAME LIBRARY</div><h1>ゲームを選ぶ</h1><p>遊びたいゲームを選んで、物語を始めましょう。</p></header>
-<div class="games">
-<article><img src="games/satsutsuki/assets/bg/trial/lottery.webp" alt="商店街の福引会場" width="960" height="540"><div class="body"><div class="tag">札付き探偵 ／ 新しい第一話</div><h2>消えた一等賞</h2><p>商店街の福引で、一等の景品が行方不明に。志摩とニイナと一緒に、現場を歩いて真相を見つけよう。</p><a href="games/satsutsuki/prize/">消えた一等賞を始める</a></div></article>
-<article><img src="games/yugure/assets/thumb.webp" alt="夕日の差す石段と鳥居" width="960" height="540" loading="lazy"><div class="body"><div class="tag">3D 散策 ／ 新作</div><h2>夕暮れ小路</h2><p>日の沈むころ、町家の路地を抜けて坂の上の社へ。手水、参拝、おみくじ。歩いて巡る小さな3Dの日本。</p><a href="games/yugure/">歩きはじめる</a></div></article>
-<article><img src="games/lab/aquarium/assets/thumb.webp" alt="真夜中の水族館の画面" width="960" height="540" loading="lazy"><div class="body"><div class="tag">試作 ／ 作りかけのゲーム</div><h2>試作室</h2><p>作りかけのゲームを置いています。今は「真夜中の水族館」を遊べます。</p><a href="games/lab/">試作室を開く</a></div></article>
-</div>
-<footer>進行は、このブラウザに自動保存されます。</footer>
-</main></body></html>
+<body>
+<main>
+  <div id="stage">
+    <canvas id="street" role="img" aria-label="海ぎわの通りのドット絵。古い水族館と、建てかけの家、バス停がある。"></canvas>
+    <header>
+      <h1><img src="assets/street/title.png" alt="試作通り" width="171" height="47"></h1>
+      <p>作りかけのゲームが並ぶ通り。<br>空も通りも、横に動かせます。</p>
+    </header>
+    <div class="clock">
+      <div class="row"><button id="reset" type="button" hidden>いまの時刻に戻す</button><output id="clock" for="time"></output></div>
+      <input id="time" type="range" min="0" max="1439" step="1" aria-label="通りの時刻">
+    </div>
+    <p id="say" role="status" hidden></p>
+  </div>
+  <ul id="games">
+    <li>
+      <div class="about"><h2>真夜中の水族館</h2><p>ランプの光の中だけ、海が戻る。迷子の魚を大水槽へ連れて帰ろう。</p></div>
+      <div class="go"><a class="play" id="play" href="games/lab/aquarium/" aria-label="真夜中の水族館を遊ぶ">遊ぶ</a><a class="memo" href="games/lab/#aquarium" aria-label="真夜中の水族館の作り方を見る">作り方を見る</a></div>
+    </li>
+  </ul>
+</main>
+<script src="assets/street/street.js" defer></script>
+</body>
+</html>
