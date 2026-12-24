@@ -51,7 +51,11 @@
 - `px` の文字は、`map` に書かなければ色名そのものとして読まれる。
 
 ## 加工（生成画像からドット絵へ）
-`draw` の代わりに `"source": "../ref.png"` と `process` を書く。`crop` 切り出す範囲、`size` 出来上がり、`key` 抜く背景色、`tolerance`、`holes` 内側の背景も抜く、`palette` 寄せる色 または `colors` 色数、`dither` 0〜1、`flat` 決めた色に近い所を網かけせず無地で残す幅（0〜0.4）、`contrast` `saturation` `brightness`、`despeckle` 浮いたドットを消す回数、`outline` 縁の色、`fringe` 縁に混ざった背景色を外側からはがす回数、`tile` `[8, 3]` なら8×8ドットのマスごとに3色まで、`despill` それでも残った背景の色みを引く強さ（小さいほど強い。12前後）、`keepDark` 1ドットの中でこの割合を超えた暗い色（目や口）を優先、`average` いちばん多い色ではなく平均を使う、`rank` 色を `palette` と同じ数にまとめてから明るさの順に割り当てる。
+`draw` の代わりに `"source": "../ref.png"` と `process` を書く。`crop` 切り出す範囲、`size` 出来上がり、`key` 抜く背景色、`tolerance`、`holes` 内側の背景も抜く、`palette` 寄せる色 または `colors` 色数、`dither` 0〜1、`flat` 決めた色に近い所を網かけせず無地で残す幅（0〜0.4）、`contrast` `saturation` `brightness`、`despeckle` 浮いたドットを消す回数、`outline` 縁の色、`fringe` 縁に混ざった背景色を外側からはがす回数、`tile` `[8, 3]` なら8×8ドットのマスごとに3色まで、`despill` それでも残った背景の色みを引く強さ（小さいほど強い。12前後）、`keepDark` 1ドットの中でこの割合を超えた暗い色（目や口）を優先、`average` いちばん多い色ではなく平均を使う、`rank` 色を `palette` と同じ数にまとめてから明るさの順に割り当てる。`tint` 縮めたあとも背景の色あいが残ったドットを透明にする強さ（40前後）。
+
+生成画像を切って使う書き方は、ほかに2つある。
+- コマを切り出す: `frames` のコマに `draw` の代わりに `"crop": [x,y,w,h], "at": [ax,ay]` を書く。元の絵のその範囲を `process.scale` 倍に縮め、範囲の下の真ん中をコマの `[ax,ay]` に合わせて置く。
+- 地図の素材にする: 地図に `"images": { "名前": { "source", "process" } }` を書く。物は `{ "image": "名前", "at", "base", "block" }`、地面は `{ "tex": "名前", "rect": […] }` で、模様を鏡写しに並べて形の中を埋める（`at` 並べ始め、`mix` 0〜1 で網かけに薄める、`"mirror": false` でそのまま並べる）。
 
 # 動く絵と、表情のある絵
 `draw` のかわりに `frames` を持つ。部品は `defs` に置き、コマごとに `use` の `at` `rot` で動かすと、形がそろう。`node tools/sheet.mjs 絵.json 出力.png --zoom 4` で全コマを並べて見る。

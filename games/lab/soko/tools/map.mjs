@@ -1,8 +1,8 @@
 // node tools/map.mjs 地図.json 出力.png [--zoom 2] [--crop x,y,w,h] [--walk] [--people]   地図を描き、歩ける所と人の立ち位置を調べる
 // --walk 歩けない所を赤く重ねる　--people 人の大きさの見本（幅24、高さ50の人型）を立ち位置と入口に置く。物の前後もゲームと同じ
-import fs from 'node:fs'; import { bake, compose, walkable } from '../js/map.js'; import * as png from './png.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { imagesOf, bake, compose, walkable } from '../js/map.js'; import * as png from './png.mjs';
 const a = process.argv.slice(2), flag = (n) => { const i = a.indexOf('--' + n); return i >= 0 && !!a.splice(i, 1); }, opt = (n, d) => { const i = a.indexOf('--' + n); return i < 0 ? d : a.splice(i, 2)[1]; }, walk = flag('walk'), people = flag('people'), zoom = +opt('zoom', 1), crop = opt('crop'), [src, out] = a, s = JSON.parse(fs.readFileSync(src, 'utf8'));
-const b = bake(s), n = b.shots.length, dots = [...(s.spots ?? []).map((q) => [...q.at, q.char]), ...(s.start ? [[...s.start, '入口']] : [])];
+const got = {}, b = bake(s, imagesOf(s, (q) => { const p = path.join(path.dirname(src), q); return fs.existsSync(p) ? (got[p] ??= png.read(p)) : null; })), n = b.shots.length, dots = [...(s.spots ?? []).map((q) => [...q.at, q.char]), ...(s.start ? [[...s.start, '入口']] : [])];
 if (people) for (const [x, y] of dots) { const w = 24, h = 50, rgba = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (Math.hypot(i - 11.5, j - 9) < 10 || (j > 17 && Math.abs(i - 11.5) < 8)) rgba.set([240, 236, 220, 255], (j * w + i) * 4); b.shots.push([{ w, h, rgba }]); b.props.push({ x: x - 12, y: y - 50, w, h, base: y, shot: b.shots.length - 1, block: [] }); } b.props.sort((p, q) => p.base - q.base);
 let r = compose(s, b); const m = { w: r.w, h: r.h, solid: s.solid, open: s.open, props: b.props }, k = walkable(m), go = s.start && k.reach(...s.start);
 if (walk) for (let i = 0; i < r.w * r.h; i++) if (k.hard[i]) { r.rgba[i * 4] = r.rgba[i * 4] * .4 + 150; r.rgba[i * 4 + 1] *= .4; r.rgba[i * 4 + 2] *= .4; }

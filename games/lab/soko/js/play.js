@@ -13,7 +13,7 @@ function world(o, pic) {
 }
 
 export async function show(M, cat, calm, onMap = false) {
-  stop?.(); const ways = [...new Set(['style', ...cat.methods.map((m) => m.id)])], sprites = ways.flatMap((w) => cat.items.filter((i) => i.kind === 'sprite' && i.method === w)), talkOf = (s) => cat.items.find((i) => i.kind === 'talk' && i.char === s.char && i.style === s.style && i.method === s.method), method = (i) => cat.methods.find((m) => m.id === i.method).tag, keyOf = (i) => `${i.style}/${i.char}/${i.method}`;
+  stop?.(); const ways = [...new Set(['style', ...cat.methods.map((m) => m.id)])], sprites = ways.flatMap((w) => cat.items.filter((i) => i.kind === 'sprite' && i.method === w)), talkOf = (s) => cat.items.find((i) => i.kind === 'talk' && i.char === s.char && i.style === s.style && i.method === s.method), method = (i) => { const m = cat.methods.find((q) => q.id === i.method); return m.id === 'edit' ? m.name : m.tag; }, keyOf = (i) => `${i.style}/${i.char}/${i.method}`;
   const areas = onMap ? cat.items.filter((i) => i.map).map((i) => ({ ...i, name: cat.methods.find((m) => m.id === i.method).name })) : cat.stages;
   const pic = Object.fromEntries(await Promise.all([...sprites.flatMap((s) => [s, talkOf(s)]).filter(Boolean).map((i) => i.sheet), ...areas.flatMap((g) => (g.map ? [g.map.ground, g.map.fore, g.map.atlas, g.img] : [g.back, g.fore])).filter(Boolean)].map(async (u) => [u, await image(u)])));
   const box = el('div', 'stage'), cv = el('canvas'), view = el('div', 'view'), name = el('span', 'place'), say = el('div', 'say'), who = el('b'), text = el('p'), hint = el('p', 'hint'), row = el('div', 'row'), bTalk = el('button', 'main', '話す'), bAct = el('button', '', 'しぐさ'), pick = el('div', 'cast');
@@ -30,13 +30,13 @@ export async function show(M, cat, calm, onMap = false) {
   /** 選んだ人が動く人になり、ほかから2人が舞台に立つ */
   function cast(i) { if (onMap) { castMap(i); return; } const k = sprites.indexOf(i), ring = [...sprites.slice(k + 1), ...sprites.slice(0, k)].filter((o) => o.method === i.method && o.char !== i.char), others = [...ring.filter((o) => o.style === i.style), ...ring.filter((o) => o.style !== i.style)].slice(0, stage.right - stage.left > 200 ? 2 : 1), mid = (stage.top + stage.bottom) / 2, tight = stage.right - stage.left < 100; end(); target = null; me = actor(i, tight ? stage.right - 8 : (stage.left + stage.right) / 2, stage.bottom - 6); people = [me, ...others.map((o, n) => { const p = actor(o, n ? stage.right - 34 : stage.left + (tight ? 6 : 34), mid + (n ? 4 : -4)); p.dir = n ? -1 : 1; return p; })]; for (const b of pick.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === keyOf(i)); idle(); }
   /** 地図: 住人は決まった場所に立つ。選んだ人が住人なら、その人だけ入口から歩き出す */
-  function castMap(i) {
-    const keep = me && stage.free(me.x, me.y) && stage.reach(...stage.start)(me.x, me.y) && me.on === stage ? [me.x, me.y] : stage.start, who = (c) => { const L = sprites.filter((q) => q.char === c); return L.find((q) => q.method === (stage.method === 'solo' ? 'solo' : 'style')) ?? L[0]; }; end(); target = null; me = actor(i, ...keep); me.on = stage;
+  function castMap(i) {   // 町と同じ作り方の人を優先し、いなければ画風だけお手本の人
+    const keep = me && stage.free(me.x, me.y) && stage.reach(...stage.start)(me.x, me.y) && me.on === stage ? [me.x, me.y] : stage.start, who = (c) => { const L = sprites.filter((q) => q.char === c); return L.find((q) => q.method === stage.method) ?? L.find((q) => q.method === 'style') ?? L[0]; }; end(); target = null; me = actor(i, ...keep); me.on = stage;
     people = [me, ...stage.spots.filter((q) => q.char !== i.char && who(q.char)).map((q) => { const p = actor(who(q.char), ...q.at); p.dir = q.dir ?? 1; return p; })]; for (const b of pick.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === keyOf(i)); look(true); idle();
   }
   const look = (now) => { const to = [me.x - VW / 2, me.y - 24 - VH / 2].map((v, n) => clamp(v, 0, [stage.w - VW, stage.h - VH][n])); cam = now || calm ? to : cam.map((v, n) => v + (to[n] - v) * .16); };
   const far = (p) => Math.hypot(p.x - me.x, (p.y - me.y) * 1.2), close = (p) => p !== me && far(p) < NEAR + (p.i.w - 64) / 2 + (me.i.w - 64) / 2, near = () => people.filter(close).sort((a, b) => far(a) - far(b))[0];
-  function idle() { who.textContent = me.i.name; text.textContent = `${method(me.i)}で描いたキャラです。${people.length > 1 ? 'だれかに近づいて話しかけてください。' : ''}`; hint.textContent = '矢印キー: 歩く　スペース: 話す　X: しぐさ'; }
+  function idle() { const can = !!me.i.anims.act; bAct.disabled = !can; who.textContent = me.i.name; text.textContent = `${me.i.method === 'edit' ? 'Gemini の絵を加工したキャラです。' : method(me.i) + 'で描いたキャラです。'}${can ? '' : 'しぐさの動きはありません。'}${people.length > 1 ? 'だれかに近づいて話しかけてください。' : ''}`; hint.textContent = `矢印キー: 歩く　スペース: 話す${can ? '　X: しぐさ' : ''}`; }
   /** その人の横まで歩いて、着いたら話しかける */
   function walkTo(p) { const d = 26 * p.i.w / 64, L = [me.x < p.x ? -d : d, me.x < p.x ? d : -d].map((k) => [p.x + k, p.y]); go(...(L.find(([x, y]) => stage.free(x, y)) ?? L[0]), p); }
   function go(x, y, p = null) { const path = stage.route(me.x, me.y, x, y); target = path.length ? { path, p } : null; }

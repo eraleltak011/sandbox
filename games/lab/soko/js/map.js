@@ -1,5 +1,8 @@
 // 歩ける地図。描画と当たり判定の計算だけで、DOM には触らない（ブラウザと tools/ の両方で使う）
-import { render } from './draw.js';
+import { render, process } from './draw.js';
+
+/** 地図が使う生成画像（images）を加工する。get(source) は元絵の画素を返す */
+export function imagesOf(s, get) { return Object.fromEntries(Object.entries(s.images ?? {}).map(([k, d]) => { const src = get(d.source); if (!src) throw Error(`images.${k}: 元絵 ${d.source} が読めない`); return [k, process(src, d.process)]; })); }
 
 /** 置いた物を1つずつの一覧にする。same は同じ絵の使い回し */
 export function placed(s) { const by = Object.fromEntries(s.props.filter((p) => p.id).map((p) => [p.id, p])); return s.props.map((p) => { if (!p.same) return p; const o = by[p.same]; if (!o) throw Error('same の相手がない: ' + p.same); return { ...o, ...p, name: p.name ?? o.name }; }); }
@@ -7,9 +10,9 @@ const over = (o, r, X, Y) => { for (let y = Math.max(0, -Y); y < r.h && y + Y < 
 const flipped = (r) => { const o = { ...r, rgba: new Uint8ClampedArray(r.rgba.length) }; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) o.rgba.set(r.rgba.subarray((y * r.w + x) * 4, (y * r.w + x) * 4 + 4), (y * r.w + r.w - 1 - x) * 4); return o; };
 
 /** 地面、手前の層、物の絵（同じ絵は1回だけ描く）。shots[k] は k 番目の絵のコマ */
-export function bake(s) {
-  const common = { palette: s.palette, defs: s.defs }, ground = render({ ...common, size: s.size, draw: s.draw }), fore = s.over?.length ? render({ ...common, size: s.size, draw: s.over }) : null, seen = new Map(), shots = [];
-  const props = placed(s).map((p) => { const key = p.draw ?? p.frames, id = key && seen.get(key) || {}; const f = p.flip ? 'b' : 'a'; if (id[f] == null) { let L; try { L = (p.frames ?? [p.draw]).map((draw) => render({ ...common, size: p.size, draw })); } catch (e) { throw Error(`${p.name ?? p.id}: ${e.message}`); } id[f] = shots.push(p.flip ? L.map(flipped) : L) - 1; seen.set(key, id); }
+export function bake(s, images = {}) {
+  const common = { palette: s.palette ?? {}, defs: s.defs, images }, ground = render({ ...common, size: s.size, draw: s.draw }), fore = s.over?.length ? render({ ...common, size: s.size, draw: s.over }) : null, seen = new Map(), shots = [];
+  const props = placed(s).map((p) => { if (p.image) { const im = images[p.image]; if (!im) throw Error(`${p.name ?? p.id}: images に "${p.image}" がない`); p = { ...p, size: [im.w, im.h] }; } const key = p.image ? images[p.image] : p.draw ?? p.frames, id = key && seen.get(key) || {}; const f = p.flip ? 'b' : 'a'; if (id[f] == null) { let L; try { L = p.image ? [images[p.image]] : (p.frames ?? [p.draw]).map((draw) => render({ ...common, size: p.size, draw })); } catch (e) { throw Error(`${p.name ?? p.id}: ${e.message}`); } id[f] = shots.push(p.flip ? L.map(flipped) : L) - 1; seen.set(key, id); }
     const [w, h] = p.size, [x, y] = p.at, block = (p.block ?? []).map(([a, b, c, d]) => [x + (p.flip ? w - a - c : a), y + b, c, d]); return { name: p.name ?? p.id ?? '', x, y, w, h, base: y + (p.base ?? h), shot: id[f], fps: p.fps ?? 4, block }; }).sort((a, b) => a.base - b.base);
   return { ground, fore, props, shots };
 }

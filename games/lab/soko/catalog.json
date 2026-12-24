@@ -5922,6 +5922,912 @@
   },
   {
    "style": "gendai",
+   "kind": "map",
+   "method": "edit",
+   "world": "yubin",
+   "set": false,
+   "name": "切り貼りの町",
+   "img": "img/gendai_map-edit.png",
+   "json": "styles/gendai/works/map-edit.json",
+   "w": 800,
+   "h": 480,
+   "colors": 66,
+   "steps": 106,
+   "ref": "styles/gendai/gemini/town_a.png",
+   "crop": null,
+   "map": {
+    "ground": "img/gendai_map-edit_ground.png",
+    "atlas": "img/gendai_map-edit_atlas.png",
+    "shots": [
+     [
+      [
+       84,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0
+      ]
+     ],
+     [
+      [
+       812,
+       0
+      ]
+     ],
+     [
+      [
+       800,
+       169
+      ]
+     ],
+     [
+      [
+       0,
+       169
+      ]
+     ],
+     [
+      [
+       661,
+       169
+      ]
+     ],
+     [
+      [
+       709,
+       0
+      ]
+     ],
+     [
+      [
+       249,
+       169
+      ]
+     ],
+     [
+      [
+       534,
+       169
+      ]
+     ],
+     [
+      [
+       355,
+       0
+      ]
+     ],
+     [
+      [
+       456,
+       169
+      ]
+     ],
+     [
+      [
+       298,
+       0
+      ]
+     ],
+     [
+      [
+       479,
+       169
+      ]
+     ],
+     [
+      [
+       859,
+       169
+      ]
+     ],
+     [
+      [
+       510,
+       0
+      ]
+     ],
+     [
+      [
+       426,
+       169
+      ]
+     ],
+     [
+      [
+       193,
+       169
+      ]
+     ],
+     [
+      [
+       943,
+       169
+      ]
+     ],
+     [
+      [
+       902,
+       169
+      ]
+     ],
+     [
+      [
+       596,
+       169
+      ]
+     ],
+     [
+      [
+       742,
+       0
+      ]
+     ],
+     [
+      [
+       346,
+       169
+      ]
+     ],
+     [
+      [
+       733,
+       169
+      ]
+     ],
+     [
+      [
+       635,
+       0
+      ]
+     ],
+     [
+      [
+       672,
+       0
+      ]
+     ]
+    ],
+    "props": [
+     {
+      "name": "停まったままの電車",
+      "x": 596,
+      "y": 19,
+      "w": 193,
+      "h": 87,
+      "base": 104,
+      "shot": 4,
+      "fps": 4,
+      "block": [
+       [
+        598,
+        74,
+        189,
+        30
+       ]
+      ]
+     },
+     {
+      "name": "車止め",
+      "x": 522,
+      "y": 57,
+      "w": 72,
+      "h": 51,
+      "base": 106,
+      "shot": 5,
+      "fps": 4,
+      "block": [
+       [
+        524,
+        86,
+        68,
+        20
+       ]
+      ]
+     },
+     {
+      "name": "信号灯",
+      "x": 556,
+      "y": 22,
+      "w": 33,
+      "h": 105,
+      "base": 124,
+      "shot": 6,
+      "fps": 4,
+      "block": [
+       [
+        564,
+        116,
+        17,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "板べい",
+      "x": 440,
+      "y": 118,
+      "w": 59,
+      "h": 39,
+      "base": 154,
+      "shot": 3,
+      "fps": 4,
+      "block": [
+       [
+        440,
+        146,
+        59,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "ホームの屋根と時計",
+      "x": 694,
+      "y": 90,
+      "w": 97,
+      "h": 79,
+      "base": 166,
+      "shot": 7,
+      "fps": 4,
+      "block": [
+       [
+        698,
+        157,
+        6,
+        9
+       ],
+       [
+        779,
+        157,
+        6,
+        9
+       ],
+       [
+        720,
+        147,
+        44,
+        14
+       ]
+      ]
+     },
+     {
+      "name": "銭湯",
+      "x": 14,
+      "y": 7,
+      "w": 214,
+      "h": 164,
+      "base": 168,
+      "shot": 0,
+      "fps": 4,
+      "block": [
+       [
+        22,
+        106,
+        198,
+        62
+       ]
+      ]
+     },
+     {
+      "name": "煙突と釜",
+      "x": 232,
+      "y": 4,
+      "w": 84,
+      "h": 169,
+      "base": 170,
+      "shot": 1,
+      "fps": 4,
+      "block": [
+       [
+        236,
+        126,
+        76,
+        44
+       ]
+      ]
+     },
+     {
+      "name": "夜鳴きそばの屋台",
+      "x": 336,
+      "y": 101,
+      "w": 98,
+      "h": 92,
+      "base": 190,
+      "shot": 2,
+      "fps": 4,
+      "block": [
+       [
+        340,
+        164,
+        90,
+        26
+       ]
+      ]
+     },
+     {
+      "name": "積んだ水道管",
+      "x": 690,
+      "y": 191,
+      "w": 62,
+      "h": 52,
+      "base": 240,
+      "shot": 8,
+      "fps": 4,
+      "block": [
+       [
+        692,
+        218,
+        58,
+        22
+       ]
+      ]
+     },
+     {
+      "name": "街灯",
+      "x": 470,
+      "y": 127,
+      "w": 37,
+      "h": 116,
+      "base": 240,
+      "shot": 23,
+      "fps": 4,
+      "block": [
+       [
+        480,
+        232,
+        17,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "街灯",
+      "x": 766,
+      "y": 131,
+      "w": 37,
+      "h": 116,
+      "base": 244,
+      "shot": 24,
+      "fps": 4,
+      "block": [
+       [
+        776,
+        236,
+        17,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "植えこみ",
+      "x": 6,
+      "y": 228,
+      "w": 41,
+      "h": 39,
+      "base": 264,
+      "shot": 18,
+      "fps": 4,
+      "block": [
+       [
+        10,
+        254,
+        33,
+        10
+       ]
+      ]
+     },
+     {
+      "name": "街灯",
+      "x": 176,
+      "y": 151,
+      "w": 37,
+      "h": 116,
+      "base": 264,
+      "shot": 24,
+      "fps": 4,
+      "block": [
+       [
+        186,
+        256,
+        17,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "小さな祠",
+      "x": 300,
+      "y": 258,
+      "w": 30,
+      "h": 63,
+      "base": 318,
+      "shot": 15,
+      "fps": 4,
+      "block": [
+       [
+        302,
+        304,
+        26,
+        14
+       ]
+      ]
+     },
+     {
+      "name": "もやい舟",
+      "x": 530,
+      "y": 274,
+      "w": 67,
+      "h": 50,
+      "base": 318,
+      "shot": 22,
+      "fps": 4,
+      "block": []
+     },
+     {
+      "name": "電柱",
+      "x": 226,
+      "y": 218,
+      "w": 57,
+      "h": 157,
+      "base": 372,
+      "shot": 11,
+      "fps": 4,
+      "block": [
+       [
+        248,
+        364,
+        13,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "大木",
+      "x": 355,
+      "y": 245,
+      "w": 125,
+      "h": 139,
+      "base": 380,
+      "shot": 14,
+      "fps": 4,
+      "block": [
+       [
+        395,
+        370,
+        45,
+        10
+       ]
+      ]
+     },
+     {
+      "name": "街灯",
+      "x": 478,
+      "y": 289,
+      "w": 37,
+      "h": 116,
+      "base": 402,
+      "shot": 23,
+      "fps": 4,
+      "block": [
+       [
+        488,
+        394,
+        17,
+        8
+       ]
+      ]
+     },
+     {
+      "name": "機械の山",
+      "x": 534,
+      "y": 355,
+      "w": 65,
+      "h": 52,
+      "base": 404,
+      "shot": 19,
+      "fps": 4,
+      "block": [
+       [
+        537,
+        380,
+        59,
+        24
+       ]
+      ]
+     },
+     {
+      "name": "二階建ての小屋",
+      "x": 652,
+      "y": 308,
+      "w": 70,
+      "h": 99,
+      "base": 404,
+      "shot": 20,
+      "fps": 4,
+      "block": [
+       [
+        655,
+        370,
+        64,
+        34
+       ]
+      ]
+     },
+     {
+      "name": "トタン屋根の小屋",
+      "x": 722,
+      "y": 335,
+      "w": 80,
+      "h": 72,
+      "base": 404,
+      "shot": 21,
+      "fps": 4,
+      "block": [
+       [
+        725,
+        374,
+        74,
+        30
+       ]
+      ]
+     },
+     {
+      "name": "よろず屋",
+      "x": 46,
+      "y": 272,
+      "w": 155,
+      "h": 139,
+      "base": 408,
+      "shot": 9,
+      "fps": 4,
+      "block": [
+       [
+        52,
+        350,
+        143,
+        58
+       ]
+      ]
+     },
+     {
+      "name": "赤い丸ポスト",
+      "x": 214,
+      "y": 364,
+      "w": 23,
+      "h": 53,
+      "base": 414,
+      "shot": 10,
+      "fps": 4,
+      "block": [
+       [
+        217,
+        404,
+        17,
+        10
+       ]
+      ]
+     },
+     {
+      "name": "鉢植え",
+      "x": 150,
+      "y": 388,
+      "w": 43,
+      "h": 39,
+      "base": 424,
+      "shot": 13,
+      "fps": 4,
+      "block": [
+       [
+        152,
+        412,
+        39,
+        12
+       ]
+      ]
+     },
+     {
+      "name": "木箱",
+      "x": 8,
+      "y": 390,
+      "w": 55,
+      "h": 53,
+      "base": 440,
+      "shot": 12,
+      "fps": 4,
+      "block": [
+       [
+        10,
+        418,
+        51,
+        22
+       ]
+      ]
+     },
+     {
+      "name": "屋根つきの井戸",
+      "x": 318,
+      "y": 375,
+      "w": 56,
+      "h": 80,
+      "base": 452,
+      "shot": 16,
+      "fps": 4,
+      "block": [
+       [
+        322,
+        430,
+        48,
+        22
+       ]
+      ]
+     },
+     {
+      "name": "ベンチ",
+      "x": 424,
+      "y": 431,
+      "w": 54,
+      "h": 38,
+      "base": 466,
+      "shot": 17,
+      "fps": 4,
+      "block": [
+       [
+        426,
+        456,
+        50,
+        10
+       ]
+      ]
+     },
+     {
+      "name": "植えこみ",
+      "x": 264,
+      "y": 440,
+      "w": 41,
+      "h": 39,
+      "base": 476,
+      "shot": 18,
+      "fps": 4,
+      "block": [
+       [
+        268,
+        466,
+        33,
+        10
+       ]
+      ]
+     }
+    ],
+    "solid": [
+     [
+      0,
+      0,
+      500,
+      150
+     ],
+     [
+      500,
+      0,
+      300,
+      108
+     ],
+     [
+      500,
+      108,
+      44,
+      42
+     ],
+     [
+      516,
+      246,
+      284,
+      234
+     ],
+     {
+      "poly": [
+       [
+        493,
+        336
+       ],
+       [
+        488,
+        360
+       ],
+       [
+        472,
+        381
+       ],
+       [
+        449,
+        395
+       ],
+       [
+        421,
+        400
+       ],
+       [
+        393,
+        395
+       ],
+       [
+        370,
+        381
+       ],
+       [
+        354,
+        360
+       ],
+       [
+        349,
+        336
+       ],
+       [
+        354,
+        312
+       ],
+       [
+        370,
+        291
+       ],
+       [
+        393,
+        277
+       ],
+       [
+        421,
+        272
+       ],
+       [
+        449,
+        277
+       ],
+       [
+        472,
+        291
+       ],
+       [
+        488,
+        312
+       ]
+      ]
+     }
+    ],
+    "open": [
+     [
+      600,
+      240,
+      46,
+      122
+     ],
+     [
+      530,
+      356,
+      270,
+      92
+     ],
+     [
+      512,
+      392,
+      22,
+      34
+     ]
+    ],
+    "spots": [
+     {
+      "char": "stoker",
+      "at": [
+       324,
+       186
+      ],
+      "dir": -1
+     },
+     {
+      "char": "tanuki",
+      "at": [
+       450,
+       198
+      ],
+      "dir": -1
+     },
+     {
+      "char": "kagee",
+      "at": [
+       640,
+       160
+      ],
+      "dir": 1
+     },
+     {
+      "char": "kasa",
+      "at": [
+       258,
+       434
+      ],
+      "dir": -1
+     },
+     {
+      "char": "scavenger",
+      "at": [
+       616,
+       430
+      ],
+      "dir": -1
+     },
+     {
+      "char": "diver",
+      "at": [
+       706,
+       432
+      ],
+      "dir": 1
+     },
+     {
+      "char": "iwa",
+      "at": [
+       392,
+       446
+      ],
+      "dir": 1
+     }
+    ],
+    "start": [
+     350,
+     262
+    ],
+    "places": [
+     {
+      "name": "湯けむり横丁",
+      "at": [
+       0,
+       0,
+       500,
+       246
+      ]
+     },
+     {
+      "name": "終着駅の町",
+      "at": [
+       500,
+       0,
+       300,
+       246
+      ]
+     },
+     {
+      "name": "夜間郵便の町",
+      "at": [
+       0,
+       246,
+       290,
+       234
+      ]
+     },
+     {
+      "name": "水びたしの下町",
+      "at": [
+       516,
+       246,
+       284,
+       234
+      ]
+     },
+     {
+      "name": "広場",
+      "at": [
+       290,
+       246,
+       226,
+       234
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "style": "gendai",
    "kind": "scene",
    "method": "solo",
    "world": "yubin",
@@ -6902,6 +7808,454 @@
   },
   {
    "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "潜水服の水道屋",
+   "img": "img/gendai_diver-edit-talk.png",
+   "json": "styles/gendai/works/diver-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 30,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/diver_face.png",
+   "crop": null,
+   "char": "diver",
+   "sheet": "img/gendai_diver-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "はいはーい、水道屋でーす。……いまのは、どっちが言ったかなあ。"
+    },
+    {
+     "face": "smile",
+     "text": "蛇口がぽたぽた言うのはね、だれかに聞いてほしいだけなんだよ。"
+    },
+    {
+     "face": "normal",
+     "text": "あらら、兜がもれてる。人のうちのは直せるんだけどねえ。"
+    },
+    {
+     "face": "normal",
+     "text": "わっ、その井戸、海につながってる！　しょっぱいもん！"
+    },
+    {
+     "face": "normal",
+     "text": "急がなくていいよ。水はちゃんと、低いほうへ帰るから。"
+    },
+    {
+     "face": "smile",
+     "text": "お代はいいよ。コップに一杯、この子の水を替えておくれ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "苔むした用心棒",
+   "img": "img/gendai_iwa-edit-talk.png",
+   "json": "styles/gendai/works/iwa-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 29,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/iwa_face.png",
+   "crop": null,
+   "char": "iwa",
+   "sheet": "img/gendai_iwa-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "……ここは、通せん。水が、上がっている。"
+    },
+    {
+     "face": "normal",
+     "text": "足もと。……花が、いる。右へ、半歩。"
+    },
+    {
+     "face": "smile",
+     "text": "……よけて、くれたか。いい人だ。"
+    },
+    {
+     "face": "normal",
+     "text": "む。……今、肩で、卵が動いた。"
+    },
+    {
+     "face": "normal",
+     "text": "石垣だった。……二百年ほど。立つのは、慣れん。"
+    },
+    {
+     "face": "normal",
+     "text": "戦うと、花が散る。……できれば、話で頼む。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "影絵師の青年",
+   "img": "img/gendai_kagee-edit-talk.png",
+   "json": "styles/gendai/works/kagee-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 27,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/kagee_face.png",
+   "crop": null,
+   "char": "kagee",
+   "sheet": "img/gendai_kagee-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "ようこそ。今宵の幕は、この小さな灯りひとつで上がります。"
+    },
+    {
+     "face": "smile",
+     "text": "そ、そんなに見つめられると……前垂れを、下ろしたくなります。"
+    },
+    {
+     "face": "normal",
+     "text": "おや？ ぼくはいま、手なんてふっていませんよ。"
+    },
+    {
+     "face": "normal",
+     "text": "こら、笑うな。……すみません、うちの影、しつけが悪くて。"
+    },
+    {
+     "face": "normal",
+     "text": "湯けむりの晩は、影がよく伸びるんです。鳥も、ひとまわり大きく飛ぶ。"
+    },
+    {
+     "face": "smile",
+     "text": "鳥の影が見えたら、手をふってやってください。きっと喜びます。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "yubin",
+   "set": false,
+   "name": "傘直しのばあさん",
+   "img": "img/gendai_kasa-edit-talk.png",
+   "json": "styles/gendai/works/kasa-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 28,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/kasa_face.png",
+   "crop": null,
+   "char": "kasa",
+   "sheet": "img/gendai_kasa-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "なんだい、また風に負けたのかい。貸しな。"
+    },
+    {
+     "face": "normal",
+     "text": "骨を手で曲げ直したね。素人が触るんじゃないよ。"
+    },
+    {
+     "face": "normal",
+     "text": "おや、この柄の歯形。あんた、三丁目の泣き虫かい！"
+    },
+    {
+     "face": "smile",
+     "text": "布は四人ぶんの継ぎはぎさ。どれも覚えてるよ。"
+    },
+    {
+     "face": "normal",
+     "text": "あしたは降る。今夜のうちに持って帰んな。"
+    },
+    {
+     "face": "smile",
+     "text": "お代は、次に濡れてる人を入れてやることだね。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "がらくた拾いの子",
+   "img": "img/gendai_scavenger-edit-talk.png",
+   "json": "styles/gendai/works/scavenger-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 32,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/scavenger_face.png",
+   "crop": null,
+   "char": "scavenger",
+   "sheet": "img/gendai_scavenger-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "あ、足もと気をつけて。そこ、せんぷうきの部品が沈んでるから。"
+    },
+    {
+     "face": "smile",
+     "text": "紹介するね、ラジオのガガさん！　雨の日だけ歌うんだよ。"
+    },
+    {
+     "face": "normal",
+     "text": "しっ、いま鳴った！　ねえ聞こえた？　まだ生きてる！"
+    },
+    {
+     "face": "normal",
+     "text": "どうしよ、ばねの先っぽ、つかなくなっちゃった……。"
+    },
+    {
+     "face": "normal",
+     "text": "捨てたんじゃなくて、迷子なの。だからわたしが拾うの。"
+    },
+    {
+     "face": "smile",
+     "text": "重くないよ！　だってみんな、自分でも歩いてる気がするもん。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "銭湯の釜焚き番",
+   "img": "img/gendai_stoker-edit-talk.png",
+   "json": "styles/gendai/works/stoker-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 30,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/stoker_face.png",
+   "crop": null,
+   "char": "stoker",
+   "sheet": "img/gendai_stoker-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "おかえり。湯はちょうどいい熱さにしといたよ。"
+    },
+    {
+     "face": "normal",
+     "text": "煙突の煙がまっすぐな日は、芋もよく焼けるんだ。"
+    },
+    {
+     "face": "normal",
+     "text": "なんだい今の音。あんたの腹かい！"
+    },
+    {
+     "face": "normal",
+     "text": "朝から何も食べてない？ばか言ってないで、これ食べな！"
+    },
+    {
+     "face": "smile",
+     "text": "ほら、灰の中で二時間だ。皮まで甘いよ。"
+    },
+    {
+     "face": "smile",
+     "text": "あっはっは、いい食べっぷり。もう一本あるからね。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "talk",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "夜鳴きそば屋の狸",
+   "img": "img/gendai_tanuki-edit-talk.png",
+   "json": "styles/gendai/works/tanuki-edit-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 28,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/tanuki_face.png",
+   "crop": null,
+   "char": "tanuki",
+   "sheet": "img/gendai_tanuki-edit-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "normal_b",
+    "smile_c",
+    "smile_o"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "いらっしゃい。冷えるね。つゆだけは、よく眠ってるよ。"
+    },
+    {
+     "face": "smile",
+     "text": "うちのそばは長いよ。食べ終わるころには、朝になる。"
+    },
+    {
+     "face": "normal",
+     "text": "屋台の車輪がきしむだろ。あれ、わたしの腰の音なんだ。"
+    },
+    {
+     "face": "normal",
+     "text": "えっ、お代わり？ 本物の小銭で？"
+    },
+    {
+     "face": "normal",
+     "text": "灯りに透かせば葉脈が見える。これ、裏山の椎の葉だね。"
+    },
+    {
+     "face": "smile",
+     "text": "化かすのは、こっちの商売。お客さんは食べる係。"
+    }
+   ]
+  },
+  {
+   "style": "gendai",
    "kind": "sprite",
    "method": "solo",
    "world": "suiro",
@@ -7794,6 +9148,349 @@
    "foot": [
     36,
     61
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "潜水服の水道屋",
+   "img": "img/gendai_diver-edit-sprite.png",
+   "json": "styles/gendai/works/diver-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 23,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/diver_walk.png",
+   "crop": null,
+   "char": "diver",
+   "sheet": "img/gendai_diver-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 18,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "苔むした用心棒",
+   "img": "img/gendai_iwa-edit-sprite.png",
+   "json": "styles/gendai/works/iwa-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 23,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/iwa_walk.png",
+   "crop": null,
+   "char": "iwa",
+   "sheet": "img/gendai_iwa-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 18,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "影絵師の青年",
+   "img": "img/gendai_kagee-edit-sprite.png",
+   "json": "styles/gendai/works/kagee-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 22,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/kagee_walk.png",
+   "crop": null,
+   "char": "kagee",
+   "sheet": "img/gendai_kagee-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 22,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "yubin",
+   "set": false,
+   "name": "傘直しのばあさん",
+   "img": "img/gendai_kasa-edit-sprite.png",
+   "json": "styles/gendai/works/kasa-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 21,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/kasa_walk.png",
+   "crop": null,
+   "char": "kasa",
+   "sheet": "img/gendai_kasa-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 18,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "suiro",
+   "set": false,
+   "name": "がらくた拾いの子",
+   "img": "img/gendai_scavenger-edit-sprite.png",
+   "json": "styles/gendai/works/scavenger-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 23,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/scavenger_walk.png",
+   "crop": null,
+   "char": "scavenger",
+   "sheet": "img/gendai_scavenger-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 20,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "銭湯の釜焚き番",
+   "img": "img/gendai_stoker-edit-sprite.png",
+   "json": "styles/gendai/works/stoker-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 22,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/stoker_walk.png",
+   "crop": null,
+   "char": "stoker",
+   "sheet": "img/gendai_stoker-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 20,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "sprite",
+   "method": "edit",
+   "world": "yukemuri",
+   "set": false,
+   "name": "夜鳴きそば屋の狸",
+   "img": "img/gendai_tanuki-edit-sprite.png",
+   "json": "styles/gendai/works/tanuki-edit-sprite.json",
+   "w": 64,
+   "h": 64,
+   "colors": 22,
+   "steps": 0,
+   "ref": "styles/gendai/gemini/tanuki_walk.png",
+   "crop": null,
+   "char": "tanuki",
+   "sheet": "img/gendai_tanuki-edit-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 2,
+     "frames": [
+      "idle1"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 6,
+     "stride": 20,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4"
+     ]
+    }
+   },
+   "foot": [
+    32,
+    60
    ]
   },
   {
