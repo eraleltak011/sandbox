@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>測っています</title><style>body{background:#11141c;color:#efe6cf}pre{font:18px/1.6 monospace}</style><body><script type="module">// 音はすべてその場で合成する。録音も外部の読み込みもない。最初の操作のあとで始める
 //   笛 ─────────────┐
-//   効果音 ─────────┼→ 全体の音量 → 音割れ止め → 出口
+//   効果音 ─────────┼→ 全体の音量 → 音割れ止め → 少し持ち上げる → 出口
 //   汽車、鐘 ───────┤
 //   虫、風、曲 → くぐり ┘   くぐりは、笛や声のあいだだけ音を下げる。曲の音量そのものには触らない
 const db = (v) => 10 ** (v / 20), LEVEL = [1, .5, 0];          // 音量の段。耳に合わせて二乗して使う
@@ -81,7 +81,7 @@ function createAudio(make) {
     if (!mood.snow && t > chirp) { chirp = t + .9 + Math.random() * 2.6; const f = 3900 + Math.random() * 500, n = 3 + Math.random() * 5 | 0, p = Math.random() * 1.4 - .7; for (let i = 0; i < n; i++) tone(t + .05 + i * .075, f, .05, .014, 'triangle', undefined, p, bus.amb); }
   }
   function build() {
-    master = ac.createGain(); master.gain.value = LEVEL[level] ** 2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; master.connect(lim).connect(ac.destination);
+    master = ac.createGain(); master.gain.value = LEVEL[level] ** 2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; const lift = ac.createGain(); lift.gain.value = db(2); master.connect(lim).connect(lift).connect(ac.destination);
     bus.duck = ac.createGain(); bus.duck.connect(master);
     for (const k of Object.keys(BUS)) { bus[k] = ac.createGain(); bus[k].gain.value = db(BUS[k]); bus[k].connect(k === 'amb' || k === 'music' ? bus.duck : master); }
     layer.song = ac.createGain(); layer.radio = ac.createGain(); layer.song.gain.value = layer.radio.gain.value = 0; layer.song.connect(bus.music);

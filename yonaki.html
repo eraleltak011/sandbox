@@ -273,7 +273,7 @@ const far = (s, m, err) => doing(s, m, () => { if (s.time < m.next || !hungry(s)
 const ahead = (err = 0) => (s, m) => far(s, m, err);
 const nearest = (s, m) => doing(s, m, () => { if (!hungry(s).length) return null; return pick(spots(s), (p) => -p.go - (p.n > 1 ? 1e3 : 0)); });
 
-return { hungry, doing, spots, later, pick, ahead, nearest, L };
+return { hungry, doing, spots, later, pick, ahead, nearest };
 })();
 M.render = (() => {
 // 1画面ぶんのドットを配列に描く。DOM を使わないので、node でも同じ絵が出せる（tools/shot.mjs）。
@@ -448,7 +448,7 @@ return { createAssets, colors, giftArt, giftMap, frame, render, camera };
 M.audio = (() => {
 // 音はすべてその場で合成する。録音も外部の読み込みもない。最初の操作のあとで始める
 //   笛 ─────────────┐
-//   効果音 ─────────┼→ 全体の音量 → 音割れ止め → 出口
+//   効果音 ─────────┼→ 全体の音量 → 音割れ止め → 少し持ち上げる → 出口
 //   汽車、鐘 ───────┤
 //   虫、風、曲 → くぐり ┘   くぐりは、笛や声のあいだだけ音を下げる。曲の音量そのものには触らない
 const db = (v) => 10 ** (v / 20), LEVEL = [1, .5, 0];          // 音量の段。耳に合わせて二乗して使う
@@ -529,7 +529,7 @@ function createAudio(make) {
     if (!mood.snow && t > chirp) { chirp = t + .9 + Math.random() * 2.6; const f = 3900 + Math.random() * 500, n = 3 + Math.random() * 5 | 0, p = Math.random() * 1.4 - .7; for (let i = 0; i < n; i++) tone(t + .05 + i * .075, f, .05, .014, 'triangle', undefined, p, bus.amb); }
   }
   function build() {
-    master = ac.createGain(); master.gain.value = LEVEL[level] ** 2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; master.connect(lim).connect(ac.destination);
+    master = ac.createGain(); master.gain.value = LEVEL[level] ** 2; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; const lift = ac.createGain(); lift.gain.value = db(2); master.connect(lim).connect(lift).connect(ac.destination);
     bus.duck = ac.createGain(); bus.duck.connect(master);
     for (const k of Object.keys(BUS)) { bus[k] = ac.createGain(); bus[k].gain.value = db(BUS[k]); bus[k].connect(k === 'amb' || k === 'music' ? bus.duck : master); }
     layer.song = ac.createGain(); layer.radio = ac.createGain(); layer.song.gain.value = layer.radio.gain.value = 0; layer.song.connect(bus.music);
@@ -574,7 +574,7 @@ return { loadPng };
 M.lines = (() => {
 // 住人のひとこと。そばを食べた回数の順に、少しずつ話してくれる。gift: 何杯めにくれるか、何をくれるか
 const STORY = {
-  hiroi: { gift: [3, '直したラジオ'], say: ['ねえ、欠けたどんぶり、あったらちょうだい。', '拾ったラジオ、直してるの。まだ雑音だけ。', 'ラジオ、鳴ったよ！　屋台に置いていいよ。', 'となりのナギ、冬でも氷を背負って帰ってくるの。', '捨てる人がいるから、拾えるんだよね。'] },
+  hiroi: { gift: [2, '直したラジオ'], say: ['ねえ、欠けたどんぶり、あったらちょうだい。', '拾ったラジオ、直ったよ！　屋台に置いていいよ。', 'ラジオ、鳴ってるね。前は雑音しか出なかったの。', 'となりのナギ、冬でも氷を背負って帰ってくるの。', '捨てる人がいるから、拾えるんだよね。'] },
   nagi: { gift: [3, '硝子の風鈴'], say: ['氷を運んだ手に、どんぶりが熱い。最高。', '冬は氷が売れないんだ。だから夜も動いてる。', '氷みたいな風鈴、もらってよ。冬だけど、いいよね。', 'その風鈴、欠けてたのを、となりの子が直したんだ。', '夏になったら、冷やしそばも頼むよ。'] },
   toki: { gift: [3, '終点の札'], say: ['夜明け便の前は、これに限るね。', '運ぶのは荷物だけさ。中身は聞かない。', '終点の札、余ってたんだ。ここに下げときな。', '釜焚きさんとは、糸電話で起こしあう仲でね。', 'いつか、昼の町も走ってみたいもんだ。'] },
   kama: { gift: [3, 'よく燃える薪'], say: ['釜の火は落とした。つぎは腹の番だ。', '煙突の煙が細くなったら、町が寝る合図だ。', 'いい薪が余った。湯がよく沸くぞ。', '二階の赤ん坊は、湯の音で泣きやむらしい。', '風呂の湯は抜いたぞ。つゆは残さず飲んだ。'] },
@@ -638,7 +638,7 @@ function react(e) {
   if (e.type === 'loud') { sound.play(e.kind); if (!seen.has(e.kind)) { seen.add(e.kind); tip(TIPS.loud[e.kind], 9); } }
   if (e.type === 'over') finish(e.how);
 }
-/** 食べおわった人が、ひとこと話す。杯数で話が進み、三杯めに飾りをくれる */
+/** 食べおわった人が、ひとこと話す。杯数で話が進み、途中で飾りをくれる */
 function served(id, guest) {
   const { say, gift } = STORY[id], k = met(id), text = say[Math.min(k, say.length - 1)]; save.met[id] = k + 1; store(); hud();
   label(id, text, guest.x, GROUND - 34, 4.6, false, true); sound.dip(5, 2);
@@ -675,7 +675,7 @@ function notebook() {
     if (k >= gift[0]) { const g2 = document.createElement('p'), c = document.createElement('canvas'); g2.className = 'gift'; paint(c, giftArt(h.id), (q) => giftMap[q] && css(giftMap[q])); c.style.width = c.width * 3 + 'px'; g2.append(c, gift[1]); talk.append(g2); }
     li.append(face, talk); if (k) { const ul = document.createElement('ul'); say.forEach((t, i) => { const q = document.createElement('li'); q.textContent = i < k ? t : '……'; if (i >= k) q.className = 'no'; ul.append(q); }); li.append(ul); } list.append(li);
   }
-  $('total').textContent = `これまでに${total}杯。飾りは${gifts().length}つ。`; $('notes').showModal(); $('notes').scrollTop = 0;
+  $('total').textContent = `これまでに${total}杯。飾りは${gifts().length}個。`; $('notes').showModal(); $('notes').scrollTop = 0;
 }
 /** 夜の合図。色だけに頼らず、言葉で出す */
 function sign() {
