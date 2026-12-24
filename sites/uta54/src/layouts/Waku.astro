@@ -1,0 +1,38 @@
+---
+import '../styles.css';
+import Logo from '../components/Logo.astro';
+interface Props { title: string; desc: string; ima: string }
+const { title, desc, ima } = Astro.props;
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/'), toori = R + '../../#sites-street';
+const MICHI = [['', '今週の放送', '今週'], ['hagaki/', 'はがきの山', 'はがき'], ['hito/', '歌う人たち', '歌う人'], ['nokori/', 'のこりの六分', 'のこり'], ['bangumi/', '番組のこと', '番組']];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={R + 'assets/icon.svg'} />
+    <link rel="preload" as="font" type="font/woff2" href={R + 'fonts/dai.woff2'} crossorigin />
+    <style set:html={[['Dai', 400, 'dai'], ['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700']].map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
+  </head>
+  <body class={`p-${ima || 'top'}`}>
+    <a class="tobu" href="#main">本文へ</a>
+    <header class="atama">
+      {ima !== '' && <a class="atama-logo" href={R} aria-label="歌の五十四分 今週の放送へ"><Logo yoko /></a>}
+      <nav aria-label="番組の案内">{MICHI.map(([u, a, b]) => <a href={R + u} aria-current={u === (ima && ima + '/') ? 'page' : undefined}><span class="naga">{a}</span><span class="mijika" aria-hidden="true">{b}</span></a>)}</nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="ashi">
+      <a class="ashi-logo" href={R} aria-label="今週の放送へ"><Logo /></a>
+      <div>
+        <p class="ashi-tsugi">次の放送は<br /><b><span data-hi="0">次の</span>（水）よる8時から</b><br />ひよりテレビ</p>
+        <p>これは架空の番組のサイトです。局も人も曲も、実在しません。写真は画像生成AIで作りました。</p>
+        <p><a href={toori}>サイトの通りへもどる</a></p>
+      </div>
+    </footer>
+    <script>import '../lib/ugoki.js';</script>
+  </body>
+</html>

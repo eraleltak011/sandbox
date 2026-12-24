@@ -1,0 +1,14 @@
+{
+  "name": "uta54",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "budoux": "0.11.0"
+  }
+}

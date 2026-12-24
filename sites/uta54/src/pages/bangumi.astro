@@ -1,0 +1,33 @@
+---
+import Waku from '../layouts/Waku.astro';
+import Shashin from '../components/Shashin.astro';
+---
+<Waku title="番組のこと｜歌の五十四分" desc="司会、楽団、欠けた円の由来。架空の歌番組「歌の五十四分」の紹介です。" ima="bangumi">
+  <section class="b-atama">
+    <Shashin n="shikai" hayaku alt="笑っている司会の古賀野保と水沢澄江" />
+    <div><h1><span>五十四分で、</span><span>十曲。</span></h1><p>司会の古賀野保と、水沢澄江です。毎週水曜、ひよりテレビの第二スタジオから、生でお送りしています。</p></div>
+  </section>
+  <section class="kake">
+    <svg viewBox="-104 -104 208 208" aria-hidden="true"><path d="M0 0V-100A100 100 0 1 1 -58.78 -80.9Z" fill="#DD5B2C" /></svg>
+    <div>
+      <h2>円が欠けているのは、六分ないからです</h2>
+      <p>番組が始まるとき、もらえるはずの一時間は、天気予報と時報に六分取られていました。美術の人が、丸い舞台をその分だけ切りました。ちょうど三十六度です。</p>
+      <p>翌年、六分を返してもらえる話がありました。切ったあとの板で本棚を作ってしまっていたので、断りました。</p>
+    </div>
+  </section>
+  <section class="gakudan">
+    <Shashin n="gakudan" alt="指揮者の背中ごしに見た楽団" />
+    <div><h2>樺島勲とオール・ウェンズデイ</h2><p>十七人の楽団です。名前のとおり、水曜にしか集まりません。歌が長引いても、歌う人が止まるまで弾きます。</p></div>
+  </section>
+  <section class="toi">
+    <h2>よくいただくはがき</h2>
+    <dl>
+      <div><dt>一位の歌を最初にすればよいのでは。</dt><dd>一度やりました。十位の人の歌が切れて、はがきが四百枚来ました。</dd></div>
+      <div><dt>少し早口で進めてはどうですか。</dt><dd>司会の二人に伝えました。伝えるのに四分かかりました。</dd></div>
+      <div><dt>録画すれば、全部入るのでは。</dt><dd>はい。でも、水曜の八時にみんなで間に合わないのが、この番組です。</dd></div>
+      <div><dt>いまは何年ですか。</dt><dd>昭和<span data-nen-dake>101</span>年です。この番組では、まだ昭和が終わっていません。</dd></div>
+      <div><dt>はがきは全部読んでいますか。</dt><dd>積む前に、全部読んでいます。木曜の夜は、だれも帰りません。</dd></div>
+      <div><dt>もう一曲へらせば、間に合うのでは。</dt><dd>だれをへらすか決める会議が、毎週五十四分で時間切れになります。</dd></div>
+    </dl>
+  </section>
+</Waku>

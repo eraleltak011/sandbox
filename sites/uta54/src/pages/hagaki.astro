@@ -1,0 +1,39 @@
+---
+import Waku from '../layouts/Waku.astro';
+import { KUMI, cm, ATSUSA } from '../lib/data';
+const R = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const TAKA = 64, goukei = KUMI.reduce((a, k) => a + k.mai, 0);
+const ugoki = (k: any, i: number) => k.mae === null ? '初めて' : k.mae === i + 1 ? '先週と同じ' : `先週${k.mae}位`;
+---
+<Waku title="はがきの山｜歌の五十四分" desc="今週届いたはがきを、歌手ごとに積んだ高さ。架空の歌番組「歌の五十四分」の順位です。" ima="hagaki">
+  <div class="yama-atama">
+    <h1>はがきの山</h1>
+    <p>今週届いた{goukei.toLocaleString('ja-JP')}枚を、歌う人ごとに積みました。一枚は{ATSUSA}ミリ。高い順が、そのまま順位です。</p>
+  </div>
+  <div class="yama-hako">
+    <div class="dasu">
+      <span class="hagaki" aria-hidden="true"></span>
+      <div><h2>一枚、のせてみる</h2><p id="kekka" role="status">好きな人の山を押してください。<br />どこにも送らない、遊びです。</p></div>
+    </div>
+    <div class="yama" style={`--taka:${TAKA};--yama-e:url(${R}img/yama.webp);--yama-ue:url(${R}img/yama-ue.webp)`}>
+      <div class="monosashi" aria-hidden="true">{[20, 40, 60].map((n) => <span style={`--n:${n}`}>{n}<small>cm</small></span>)}</div>
+      {KUMI.map((k, i) => (
+        <button type="button" data-id={k.id} data-mai={k.mai} data-na={k.na} style={`--h:${cm(k.mai)};--o:${(i * 137) % 400}px`} aria-label={`${i + 1}位 ${k.na} ${k.kyoku} ${cm(k.mai)}センチ。はがきを1枚のせる`}>
+          <b class="yama-cm">{cm(k.mai)}</b>
+          <span class="yama-e"></span>
+        </button>
+      ))}
+    </div>
+    <ol class="yama-na">{KUMI.map((k, i) => <li><i>{i + 1}</i><span class="yama-ji"><strong>{k.kyoku}</strong><span>{k.na}</span></span><small>{k.mai.toLocaleString('ja-JP')}枚<br />{ugoki(k, i)}</small></li>)}</ol>
+  </div>
+  <script>
+    const kekka = document.getElementById('kekka')!, su: Record<string, number> = {};
+    for (const b of document.querySelectorAll<HTMLButtonElement>('.yama button')) b.addEventListener('click', () => {
+      const id = b.dataset.id!, n = (su[id] = (su[id] ?? 0) + 1), e = document.createElement('i');
+      e.className = 'ichimai'; b.querySelector('.yama-e')!.append(e); setTimeout(() => e.classList.add('notta'), 700);
+      kekka.textContent = n === 1 ? `${b.dataset.na}の山が、0.22ミリ高くなりました。${(+b.dataset.mai! + 1).toLocaleString('ja-JP')}枚めです。見た目は、変わりません。`
+        : n < 5 ? `${b.dataset.na}に${n}枚め。${(n * 0.22).toFixed(2)}ミリ高くなりました。`
+        : `${b.dataset.na}に${n}枚め。係の人が、あなたの字を覚えました。`;
+    });
+  </script>
+</Waku>

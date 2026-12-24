@@ -1,0 +1,55 @@
+---
+import Waku from '../layouts/Waku.astro';
+import Shashin from '../components/Shashin.astro';
+import { KAKO } from '../lib/data';
+const FUN = [
+  ['8:56', 'hakushu', '客席へ深くお辞儀をする汐見冴子の後ろ姿と、拍手をする人たち', '拍手', '客席は百二十人。拍手がそろうまで、三秒ありました。汐見さんは一度だけお辞儀をして、マイクの高さを元に戻しました。次の人が使うからだそうです。'],
+  ['8:57', 'aisatsu', '暗くなった床を並んで帰る司会の二人', '司会のあいさつ', '「では、また来週」を、古賀野さんはここで言います。放送ではいつも言いそびれるので。水沢さんが「もう映ってませんよ」と言うところまでが、毎週のあいさつです。'],
+  ['8:59', 'urakata', '円の欠けた所に腰かけ、目を閉じて口ずさむ裏方の男性', 'まだ歌っている人', '大道具の岸さんは、円の欠けた所でお茶を飲みます。十一年、一度も客席で聴いたことがないのに、全部歌えます。'],
+];
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Waku title="のこりの六分｜歌の五十四分" desc="放送が終わった8時54分から、灯りが落ちる9時まで。架空の歌番組「歌の五十四分」の、放送されなかった六分です。" ima="nokori">
+  <section class="n-atama">
+    <Shashin n="sode" hayaku alt="舞台の袖。司会の手の懐中時計の向こうで、歌手がまだ歌っている" />
+    <div><h1><span>のこりの</span><span>六分</span></h1><p><span data-hi="1">先週</span>（水）、8時54分から9時まで。テレビには映っていません。</p></div>
+  </section>
+
+  <section class="uta" aria-label="終点まで起きていて 歌詞">
+    <div class="uta-kami">
+      <p class="uta-mei">終点まで起きていて<span>歌　汐見冴子</span></p>
+      <p>窓に額を つけたまま<br />あなたは海を 見ている</p>
+      <p>網棚の上の 帽子だけ<br />駅のたびに 揺れている</p>
+      <p>話の続きは もういいの</p>
+      <p class="uta-sen"><span>8時54分</span><span>放送はここまで</span></p>
+      <p>切符はあたしが 持ってるわ</p>
+      <p>ひとつ手前で 降りたなら<br />ふつうの朝が 来たでしょう</p>
+      <p>駅長さんの 白い手が<br />いま ゆっくりと 上がります</p>
+      <p>ねえ 眠らないで もう少し</p>
+      <p class="uta-oo">終点まで<br />起きていて</p>
+    </div>
+  </section>
+
+  <div class="kureru">
+    {FUN.map(([ji, e, ate, dai, bun]) => (
+      <><section class={`fun fun-${e}`}>
+        <Shashin n={e} alt={ate} />
+        <div><p class="fun-ji"><time>{ji}</time></p><h2>{dai}</h2><p>{bun}</p></div>
+      </section>
+      {ji === '8:57' && <section class="shimau">
+        <p class="fun-ji"><time>8:58</time></p>
+        <div><h2><span>バイオリンは丁寧に、</span><span>ラッパは早く。</span></h2><p>楽団がしまう順です。指揮の樺島さんだけは、譜面を来週の曲に入れ替えてから帰ります。</p></div>
+      </section>}</>
+    ))}
+    <section class="kuji">
+      <svg viewBox="-104 -104 208 208" aria-hidden="true"><path d="M0 0V-100A100 100 0 1 1 -58.78 -80.9Z" /></svg>
+      <p class="fun-ji"><time>9:00</time></p>
+      <p>岸さんが、灯りを落とします。</p>
+    </section>
+  </div>
+
+  <section class="kako">
+    <h2>これまでの、のこり</h2>
+    <ol>{KAKO.map((k) => <li><a href={`${R}hito/#${k.id}`}><Shashin n={k.id} sizes="140px" /></a><div><p class="kako-hi" data-hi={k.shu}>{k.shu}週前</p><h3><span>{k.na}</span><span>「{k.kyoku}」</span></h3><p>放送は{k.kire}まで。{k.ato}</p></div></li>)}</ol>
+  </section>
+</Waku>
