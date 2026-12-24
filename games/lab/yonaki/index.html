@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f22">
+<meta name="description" content="夜鳴きそばの屋台を引いて、笛を吹く。起きている人だけに届けるドット絵の小品。">
+<title>夜鳴きそばの笛</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<main id="stage">
+  <canvas id="view" tabindex="-1" role="img" aria-label="夜の裏通り。そばの屋台を引く狸と、灯りのついた窓。"></canvas>
+  <div id="over" aria-hidden="true"></div>
+</main>
+<header id="bar">
+  <a class="b" href="../" aria-label="試作室へ戻る">試作室</a>
+  <p id="count"><span>どんぶり <b id="bowls">0</b><i id="want"></i></span><span id="mad" role="img" aria-label="起こした回数 0"><small>起こした</small><i></i><i></i><i></i></span></p>
+  <span class="grow"></span>
+  <button class="b" id="mute" type="button">音 大</button>
+</header>
+<p id="sign"></p>
+<section id="title">
+  <h1>夜鳴きそばの笛</h1>
+  <p>腹ぺこの窓まで、笛を響かせよう。<br>寝ている人は、起こさないように。</p>
+  <div class="row"><button class="b main" id="start" type="button" disabled>読み込み中</button></div>
+  <div id="nights" hidden></div>
+  <div class="row"><button class="b" id="book" type="button" hidden>なじみ帳</button></div>
+  <p class="sub" id="hint">音が出ます。一晩1分ほどで、大みそかまで六晩。</p>
+</section>
+<section id="end" hidden>
+  <h2 id="how"></h2><p id="result"></p><ul id="marks"></ul><p id="note"></p>
+  <div class="row"><button class="b main" id="next" type="button"></button></div>
+  <div class="row"><button class="b" id="again" type="button">もう一度</button><button class="b" id="book2" type="button">なじみ帳</button><button class="b" id="pick" type="button">夜を選ぶ</button></div>
+</section>
+<dialog id="notes" aria-labelledby="notesname">
+  <header><h2 id="notesname">なじみ帳</h2><p id="total"></p><button class="b" id="close" type="button">閉じる</button></header>
+  <ul id="people"></ul>
+</dialog>
+<section id="panel" aria-label="操作">
+  <p id="tip" role="status"></p>
+  <div id="keys">
+    <button class="k" id="left" type="button" aria-label="左へ引く"></button><button class="k" id="right" type="button" aria-label="右へ引く"></button>
+    <button id="blow" type="button"><span>笛</span><small>押して、離す</small></button>
+  </div>
+</section>
+<noscript><p>この作品には JavaScript が必要です。</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
