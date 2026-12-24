@@ -26,6 +26,11 @@ jobs:
             --exclude 'tests/' --exclude 'tools/' \
             --exclude 'README.md' --exclude '*.test.*' \
             games/ _site/games/
+          # sites/ 以下は見本のサイト。除くものはゲームと同じ
+          rsync -a \
+            --exclude 'tests/' --exclude 'tools/' \
+            --exclude 'README.md' --exclude '*.test.*' \
+            sites/ _site/sites/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -1,0 +1,20 @@
+{
+ "w": 1344,
+ "art": ["kado/town_", "kado/sign_"],
+ "ver": "b34c4f7e",
+ "at": [690, 672],
+ "host": "games",
+ "lamps": [
+  { "id": "sign", "on": 16.7, "off": 6.6, "box": [584, 88, 760, 136] },
+  { "id": "left", "on": 16.9, "off": 6.6, "box": [0, 0, 672, 378] },
+  { "id": "right", "on": 16.9, "off": 6.6, "box": [672, 0, 1344, 378] }
+ ],
+ "doors": {
+  "games": { "x": 560, "y": 262, "lit": ["left"] },
+  "sites": { "x": 784, "y": 262, "lit": ["right"] }
+ },
+ "spots": [
+  { "box": [0, 88, 672, 378], "turn": "games" },
+  { "box": [672, 88, 1344, 378], "turn": "sites" }
+ ]
+}

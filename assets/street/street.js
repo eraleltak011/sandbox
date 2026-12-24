@@ -1,7 +1,9 @@
 'use strict';
-// 試作通り。世界は 1344×378 マス。昼と夜の絵を時刻で混ぜ、灯りは1つずつ足す。
-const W = 1344, H = 378, SEA = 252, DIR = 'assets/street/';
-const VERSION = new URL(document.currentScript.src).search;   // 絵も同じ版を読む。古い絵と新しい動きが混ざらない
+// 試作通り。町の角（分かれ道）と、ゲームの通り、サイトの通りの3つの場面がある。
+// どれも高さ 378 マス。昼と夜の絵を時刻で混ぜ、灯りは1つずつ足す。場面は下の SCENES に並べてある。
+let W = 1344;
+const H = 378, SEA = 252, DIR = 'assets/street/';
+const VERSION = new URL(document.currentScript.src).search;   // ゲームの通りの絵も同じ版を読む。古い絵と新しい動きが混ざらない
 const $ = id => document.getElementById(id);
 const cv = $('street'), g = cv.getContext('2d'), stage = $('stage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -42,18 +44,20 @@ let inviting = 0, host = 'aquarium';   // 入口に近づいた間は、その�
 const glowLevel = (l, t) => {
   let v = t > 12 ? ease(t, l.on, l.on + .12) : 1 - ease(t, l.off - .12, l.off);
   if (flip[l.id]) v = 1 - v;
-  if (DOORS[host].lit.includes(l.id)) v = Math.max(v, inviting);
+  if (doors[host].lit.includes(l.id)) v = Math.max(v, inviting);
   return v * (.45 + .55 * nightAt(t));
 };
 
 // ---- 絵 ----
 let day, night, glow, group, land, sea, cloud;
-const load = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error(src)); i.src = DIR + src + VERSION; });
-async function pixels(src) {
-  const i = await load(src), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
-  if (src !== 'glow.webp') wires(x, src === 'day.webp' ? '#4b5058' : '#141a2c');
-  return x.getImageData(0, 0, W, H).data;
+const load = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error(src)); i.src = DIR + src; });
+// 1枚は、下から順に重ねた絵でできている。分かれ道は、町と道しるべの2枚
+async function pixels(S, kind) {
+  const all = await Promise.all(S.art.map(n => load(n + kind + '.webp' + (S.ver ? '?v=' + S.ver : VERSION))));
+  const c = document.createElement('canvas'); c.width = S.w; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true }); for (const i of all) x.drawImage(i, 0, 0);
+  if (S.sea && kind !== 'glow') wires(x, kind === 'day' ? '#4b5058' : '#141a2c');
+  return x.getImageData(0, 0, S.w, H).data;
 }
 // 切り抜きで消えた細い電線
 function wires(x, color) {
@@ -66,9 +70,10 @@ function prepare() {
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
     const p = i * 4;
     land[i] = day[p + 3] > 127 ? 1 : 0;
-    if (y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 600) && !(x > 763 && x < 972)) sea[i] = 1;
-    if (glow[p] + glow[p + 1] + glow[p + 2]) group[i] = LAMPS.findIndex(({ box: b }) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) & 255;
+    if (scene.sea && y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 600) && !(x > 763 && x < 972)) sea[i] = 1;
+    if (glow[p] + glow[p + 1] + glow[p + 2]) group[i] = lamps.findIndex(({ box: b }) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) & 255;
   }
+  if (cloud) return;
   // 横に長い雲
   cloud = new Uint8Array(1024 * 256);
   const val = (x, y, px) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, h = (a, b) => hash((a % px + px) % px, b), s = v => v * v * (3 - 2 * v); return (h(xi, yi) * (1 - s(fx)) + h(xi + 1, yi) * s(fx)) * (1 - s(fy)) + (h(xi, yi + 1) * (1 - s(fx)) + h(xi + 1, yi + 1) * s(fx)) * s(fy); };
@@ -90,7 +95,7 @@ function resize() {
   img = g.createImageData(vw, vh); buf = new Uint32Array(img.data.buffer); street = new Uint32Array(vw * vh);
   camY = Math.min(H, Math.max(362, 92 + vh)) - vh;       // 上は空を足し、下は道路を少し切る
   // 広い画面ではそばの屋台からレコード屋までを一目に、狭い画面ではいちばん新しい店を中央に置く
-  camX = clamp(Math.round(mid === null ? (vw < 700 ? 524 : 600) - vw / 2 : mid - vw / 2), 0, W - vw);
+  camX = clamp(Math.round(mid === null ? (vw < 700 ? scene.at[0] : scene.at[1]) - vw / 2 : mid - vw / 2), 0, W - vw);
   dirty = true; hideSay();
 }
 
@@ -98,7 +103,7 @@ function resize() {
 let dirty = true, tick = 0;
 const rgb = (r, g, b) => 0xff000000 | b << 16 | g << 8 | r;
 function composeStreet() {
-  const n = nightAt(time), w = warmAt(time) * .8, lv = LAMPS.map(l => glowLevel(l, time));
+  const n = nightAt(time), w = warmAt(time) * .8, lv = lamps.map(l => glowLevel(l, time));
   const wr = 1 + .07 * w, wg = 1 - .13 * w, wb = 1 - .25 * w;
   for (let y = 0, o = 0; y < vh; y++) {
     const wy = y + camY;
@@ -149,6 +154,7 @@ function drawSky() {
 // 丸窓の向こうを通る魚。窓4枚は1つの水槽としてつながっている
 const FISH = ['..xxx..x', '.xxxxxxx', 'xxxxxxxx', '.xxxxxxx', '..xxx..x'], WINDOWS = [[273.5, 201], [398, 201], [273.5, 281], [398, 281]];
 function drawFish() {
+  if (!scene.sea) return;
   const T = calm.matches ? 260 : tick, lv = [0, 1, 2, 3].map(i => glowLevel(LAMPS[i], time));
   if (Math.max(...lv) < .3) return;
   const dark = (wx, wy) => WINDOWS.forEach(([cx, cy], i) => {
@@ -176,6 +182,7 @@ function drawSea({ b, face }) {
 }
 // 煙突のけむり、鍋の湯気、くまのまばたき。湯気は通りの前、けむりは空にだけ描く
 function drawSteam() {
+  if (!scene.sea) return;
   const T = calm.matches ? 40 : tick, n = nightAt(time), w = warmAt(time), ash = mix(mix([236, 240, 244], [255, 214, 186], w), [96, 108, 146], n);
   const puff = (wx, wy, r, thin, c, k, front) => {
     for (let y = -r | 0; y <= r; y++) for (let x = -r | 0; x <= r; x++) {
@@ -225,8 +232,28 @@ const SPOTS = [
   { box: [1180, 258, 1232, 334], say: '自動販売機。夜になると、この通りでいちばん明るい。' },
   { box: [1250, 172, 1284, 204], lamp: 'lamp2' }, { box: [1250, 204, 1261, 344], lamp: 'lamp2' },
   { box: [1232, 206, 1344, 332], enter: 'yubin' }];
+
+// ---- 場面 ----  上の LAMPS、DOORS、SPOTS はゲームの通り。サイトを1軒ふやすときは、sites の lamps、doors、spots に足す
+// 分かれ道の絵の名前、押せる所、灯りは kado/scene.json にまとめてある。絵を差し替えるときは、そこだけ直す
+// art: 絵の名前の頭（下から順）。ver: その絵の版。at: 狭い画面と広い画面で最初に中央に置く所
+const SCENES = {
+  kado: { file: 'kado/scene.json', lamps: [], doors: {}, spots: [] },
+  games: { w: 1344, art: [''], at: [524, 600], host: 'aquarium', sea: true, lamps: LAMPS, doors: DOORS, spots: SPOTS },
+  sites: { w: 1040, art: ['sites/'], ver: '514a7a0e', at: [262, 520], host: 'modoriya',
+    lamps: [{ id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
+      { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'board', on: 17.2, off: 6.2, box: [366, 200, 780, 378] }],
+    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] } },
+    spots: [
+      { box: [166, 212, 188, 246], say: '長ぐつの看板。つぎ当てのあとが、ちゃんとある。' },
+      { box: [188, 160, 362, 332], enter: 'modoriya' }, { box: [212, 86, 326, 160], enter: 'modoriya' },
+      { box: [38, 262, 176, 334], say: '掘割にかかる橋。下で、小さな舟がひと休みしている。' },
+      { box: [372, 136, 604, 334], say: '次のサイトを建てているところ。' },
+      { box: [664, 176, 800, 330], say: '空き店舗。どんなサイトが入るだろう。' },
+      { box: [846, 176, 878, 344], lamp: 'lamp' },
+      { box: [896, 258, 1040, 334], say: '空き地。サイトが増えたら、ここにも建つ。' }] } };
+let scene = SCENES.kado, { lamps, doors, spots } = scene;
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale | 0, y: (e.clientY - r.top) / scale | 0 }; };
-const spotAt = p => SPOTS.find(({ box: b }) => p.x + camX >= b[0] && p.x + camX < b[2] && p.y + camY >= b[1] && p.y + camY < b[3]);
+const spotAt = p => spots.find(({ box: b }) => p.x + camX >= b[0] && p.x + camX < b[2] && p.y + camY >= b[1] && p.y + camY < b[3]);
 const isSky = p => { const y = clamp(p.y, 0, vh - 1), x = clamp(p.x, 0, vw - 1); return y + camY < SEA && !street[y * vw + x]; };
 const say = $('say');
 function hideSay() { say.hidden = true; }
@@ -244,7 +271,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const p = at(e);
-  if (!drag) { const s = spotAt(p), over = s && (!isSky(p) || s.lamp); cv.style.cursor = over ? 'pointer' : isSky(p) ? 'grab' : vw < W ? 'ew-resize' : ''; invite(over ? s.enter : null); return; }
+  if (!drag) { const s = spotAt(p), over = s && (!isSky(p) || s.lamp || s.turn); cv.style.cursor = over ? 'pointer' : isSky(p) ? 'grab' : vw < W ? 'ew-resize' : ''; invite(over ? s.enter || s.turn : null); return; }
   if (e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x;
   if (!drag.moved && Math.abs(dx) < 6) return;
@@ -255,8 +282,8 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d || d.moved || e.pointerId !== d.id) return;
   const s = spotAt(d.p); hideSay();
-  if (!s || (d.sky && !s.lamp)) return;
-  if (s.enter) enter(s.enter); else if (s.lamp) { flip[s.lamp] = !flip[s.lamp]; dirty = true; } else showSay(s.say, d.p);
+  if (!s || (d.sky && !s.lamp && !s.turn)) return;
+  if (s.turn) turn(s.turn); else if (s.enter) enter(s.enter); else if (s.lamp) { flip[s.lamp] = !flip[s.lamp]; dirty = true; } else showSay(s.say, d.p);
 });
 cv.addEventListener('pointercancel', () => { drag = null; });
 cv.addEventListener('pointerleave', () => { if (!drag) invite(null); });
@@ -266,37 +293,80 @@ let wantInvite = 0;
 const invite = id => { if (id && id !== host) { host = id; inviting = 0; dirty = true; } wantInvite = id ? 1 : 0; };
 
 // ---- 入口へ ----  扉に向かって画面を丸く閉じてから移動する
-let closing = 0, goTo = '';
-function enter(id) {
-  const a = document.querySelector(`#games a.play[data-id="${id}"]`); if (closing || !a) return;
-  if (calm.matches) { location.href = a.href; return; }
-  goTo = a.href; closing = .001; invite(id); hideSay();
-  const x = DOORS[id].x; if (x < camX + 30 || x > camX + vw - 30) { camX = clamp(x - (vw >> 1), 0, W - vw); dirty = true; }
+let closing = 0, opening = 0, busy = false, after = null;
+function shut(id, then) {
+  if (closing || opening || busy) return;
+  if (calm.matches) { then(); return; }
+  after = then; closing = .001; invite(id); hideSay();
+  const x = doors[id].x; if (x < camX + 30 || x > camX + vw - 30) { camX = clamp(x - (vw >> 1), 0, W - vw); dirty = true; }
 }
-function drawIris() {
-  const cx = DOORS[host].x - camX, cy = DOORS[host].y - camY, far = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)), r = far * (1 - closing) ** 2.2;
+function enter(id) { const a = document.querySelector(`.list a.play[data-id="${id}"]`); if (a) shut(id, () => { location.href = a.href; }); }
+function drawIris(closing) {
+  const cx = clamp(doors[host].x - camX, 0, vw), cy = doors[host].y - camY, far = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)), r = far * (1 - closing) ** 2.2;
   for (let y = 0, o = 0; y < vh; y++) for (let x = 0; x < vw; x++, o++) if (Math.hypot(x - cx, y - cy) > r + BAYER[(y & 3) * 4 + (x & 3)] * 8 - 8) buf[o] = rgb(8, 12, 28);
   g.putImageData(img, 0, 0);
 }
-addEventListener('pageshow', e => { if (e.persisted) { closing = 0; inviting = wantInvite = 0; dirty = true; } });
+addEventListener('pageshow', e => { if (e.persisted) { closing = opening = 0; after = null; inviting = wantInvite = 0; dirty = true; } });
+
+// ---- 角を曲がる ----  次に来たときは、前にいた側から始める。覚えるのは 'games' か 'sites' だけ
+const KEY = 'shisaku.side';
+const mark = (how, to) => { try { history[how]({ scene: to }, '', location.pathname + location.search); } catch {} };
+const remember = to => { if (to !== 'kado') try { localStorage.setItem(KEY, to); } catch {} };
+function start() {
+  const from = /#(games|sites)-street$/.exec(location.href)?.[1], kept = history.state?.scene;
+  if (from) return from; if (Object.hasOwn(SCENES, kept ?? '')) return kept;
+  const back = /\/(games|sites)\//.exec(document.referrer.startsWith(new URL('./', document.baseURI).href) ? document.referrer : '')?.[1]; if (back) return back;
+  try { const k = localStorage.getItem(KEY); if (k === 'games' || k === 'sites') return k; } catch {}
+  return 'kado';
+}
+const art = S => S.data ??= (async () => {
+  if (S.file) { const res = await fetch(new URL(DIR + S.file, document.baseURI), { cache: 'no-cache' }); if (!res.ok) throw new Error(`HTTP ${res.status}`); Object.assign(S, await res.json()); }
+  return Promise.all(['day', 'night', 'glow'].map(k => pixels(S, k)));
+})().catch(e => { S.data = null; throw e; });
+// 一覧や行き先の板は、絵を待たずに切り替える
+function label(to) {
+  document.body.dataset.scene = to; document.title = to === 'kado' ? '試作通り' : `${to === 'games' ? 'ゲーム' : 'サイト'}の通り｜試作通り`;
+  for (const n of document.querySelectorAll('[data-in]')) n.hidden = !n.dataset.in.split(' ').includes(to);
+  for (const n of document.querySelectorAll('#way .go-to')) if (n.dataset.to === to) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current');
+}
+async function show(to, push) {
+  if (busy) return; busy = true;
+  if (push) mark('pushState', to); remember(to); label(to);
+  const S = SCENES[to];
+  try {
+    [day, night, glow] = await art(S); scene = S; W = S.w; ({ lamps, doors, spots } = S); host = S.host; inviting = wantInvite = 0; for (const k in flip) delete flip[k];
+    prepare(); vw = 0; resize(); stage.classList.remove('failed'); opening = calm.matches ? 0 : 1;
+  } catch (e) { console.error(e); stage.classList.add('failed'); }
+  busy = false;
+}
+function turn(to) { if (scene === SCENES.kado && doors[to]) shut(to, () => show(to, true)); else if (!closing && !opening) show(to, true); }
+// 曲がるときだけ、行き先へ少し近づく
+function lean(k) {
+  const z = 1 + k * k * 1.2, cx = doors[host].x - camX, cy = doors[host].y - camY, from = buf.slice();
+  for (let y = 0, o = 0; y < vh; y++) { const row = clamp(cy + (y - cy) / z | 0, 0, vh - 1) * vw; for (let x = 0; x < vw; x++, o++) buf[o] = from[row + clamp(cx + (x - cx) / z | 0, 0, vw - 1)]; }
+}
+$('way').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b && document.body.dataset.scene !== b.dataset.to) turn(b.dataset.to); });
+for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('way').addEventListener(on, e => { const b = e.target.closest('[data-to]'); if (b && scene === SCENES.kado) invite(v ? b.dataset.to : null); });
+addEventListener('popstate', e => { if (!location.hash) show(Object.hasOwn(SCENES, e.state?.scene ?? '') ? e.state.scene : 'kado'); });
 
 // ---- 一覧 ----
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-async function list() {
-  const base = new URL('games/lab/', document.baseURI), res = await fetch(new URL('prototypes.json', base), { cache: 'no-cache' });
+async function list(ul, dir, file, key, count) {
+  const base = new URL(dir, document.baseURI), res = await fetch(new URL(file, base), { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json(), { prototypes } = data; if (!Array.isArray(prototypes) || !prototypes.length) return;
+  const data = await res.json(), prototypes = data[key]; if (!Array.isArray(prototypes) || !prototypes.length) return;
   const stages = Array.isArray(data.stages) ? data.stages : [];
-  $('games').replaceChildren(...prototypes.map(p => {
+  $(count).textContent = prototypes.length;
+  $(ul).replaceChildren(...prototypes.map(p => {
     const li = el('li'), t = el('div', 'about'), v = p.verb ?? '遊ぶ', a = el('a', 'play', v), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go'), href = new URL(p.url, base);
     a.href = href; a.setAttribute('aria-label', `${p.title}を${v}`); a.dataset.id = p.id;
-    m.href = new URL('#' + encodeURIComponent(p.id), base); m.setAttribute('aria-label', `${p.title}の作り方を見る`);
+    if (ul === 'games') { m.href = new URL('#' + encodeURIComponent(p.id), base); m.setAttribute('aria-label', `${p.title}の作り方を見る`); }
     if (p.thumb) {                                        // 店先の写真。押すと「遊ぶ」と同じ
       const s = el('a', 'shot'), i = el('img'); s.href = href; s.dataset.id = p.id; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
       i.alt = ''; i.width = 960; i.height = 540; i.loading = 'lazy'; i.decoding = 'async'; i.addEventListener('error', () => s.remove(), { once: true }); i.src = new URL(p.thumb, base);
       s.append(i); li.append(s);
     }
-    t.append(el('h2', '', p.title), el('p', '', p.pitch)); li.append(t);
+    t.append(el('h3', '', p.title), el('p', '', p.pitch)); li.append(t);
     const now = stages.indexOf(p.stage), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.updated || '');
     if (now >= 0 || d) {
       const s = el('p', 'state');
@@ -304,11 +374,11 @@ async function list() {
       if (d) { const u = el('time', '', `${+d[2]}月${+d[3]}日 更新`); u.dateTime = p.updated; s.append(u); }
       li.append(s);
     }
-    n.append(a, m); li.append(n); return li;
+    n.append(a); if (ul === 'games') n.append(m); li.append(n); return li;
   }));
 }
-$('games').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a && DOORS[a.dataset.id] && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a.dataset.id); } });
-for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('games').addEventListener(on, e => { const a = e.target.closest('a[data-id]'); if (a && DOORS[a.dataset.id]) invite(v ? a.dataset.id : null); });
+for (const ul of ['games', 'sites']) $(ul).addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (a) remember(ul); if (a && doors[a.dataset.id] && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a.dataset.id); } });
+for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) for (const ul of ['games', 'sites']) $(ul).addEventListener(on, e => { const a = e.target.closest('a[data-id]'); if (a && doors[a.dataset.id]) invite(v ? a.dataset.id : null); });
 
 // ---- 回す ----  ふだんは毎秒12枚。触っている間だけなめらかに描く
 let last = 0, step = 0;
@@ -318,10 +388,17 @@ function loop(ts) {
   if (inviting !== wantInvite) { inviting = calm.matches ? wantInvite : clamp(inviting + Math.sign(wantInvite - inviting) * dt * 5, 0, 1); dirty = true; }
   if (live) { const n = now(); if (n !== time) { time = n; dirty = true; } }
   step += dt; const beat = step > 1 / 12; if (beat) { step = 0; tick++; }
-  if (closing) { closing = Math.min(1, closing + dt / .8); draw(); drawIris(); if (closing === 1 && goTo) { location.href = goTo; goTo = ''; } return; }
+  if (busy) return;                                       // 次の場面の絵を読む間は、閉じたまま待つ
+  if (closing) { closing = Math.min(1, closing + dt / .8); draw(); if (scene === SCENES.kado) lean(closing); drawIris(closing); if (closing === 1 && after) { const f = after; after = null; f(); if (busy) closing = 0; } return; }
+  if (opening) { opening = Math.max(0, opening - dt / .6); draw(); if (opening) drawIris(opening); return; }
   if (dirty || (beat && !calm.matches)) draw();
 }
-list().catch(console.error);                              // 失敗しても、HTML に書いた1件が残る
-Promise.all(['day.webp', 'night.webp', 'glow.webp'].map(pixels)).then(p => {
-  [day, night, glow] = p; prepare(); resize(); new ResizeObserver(resize).observe(stage); stage.classList.add('ready'); requestAnimationFrame(loop);
+// 一覧の取り込みに失敗しても、HTML に書いた控えが残る
+list('games', 'games/lab/', 'prototypes.json', 'prototypes', 'nGames').catch(console.error);
+list('sites', 'sites/', 'sites.json', 'sites', 'nSites').catch(console.error);
+const first = start(); label(first); if (first !== 'kado') remember(first); mark('replaceState', first);
+art(SCENES[first]).then(d => {
+  [day, night, glow] = d; const S = scene = SCENES[first]; W = S.w; ({ lamps, doors, spots } = S); host = S.host;
+  prepare(); resize(); new ResizeObserver(resize).observe(stage); stage.classList.add('ready'); requestAnimationFrame(loop);
+  for (const k of ['kado', 'games', 'sites']) if (k !== first) setTimeout(() => art(SCENES[k]).catch(() => {}), 1500);   // 曲がった先を先に読んでおく
 }).catch(e => { console.error(e); stage.classList.add('failed'); });
