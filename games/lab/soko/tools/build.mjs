@@ -18,6 +18,7 @@ function frameErrors(s) {
   const has = (id) => s.frames[id]?.draw ?? s.frames[id]?.crop, e = [], ids = [...Object.values(s.anims ?? {}).flatMap((a) => a.frames), ...Object.values(s.faces ?? {}).flatMap((q) => [q.closed, q.open, ...(q.blink ? [q.blink] : [])])];
   for (const id of ids) if (!has(id)) e.push(`コマ「${id}」がない`); if (!s.char) e.push('char がない');
   if (s.kind === 'sprite' && !(s.anims?.idle && s.anims?.walk && s.foot && s.anims.walk.stride)) e.push('操作キャラには idle、walk、stride、foot が要る');
+  for (const [k, a] of Object.entries(s.anims ?? {})) if (a.ms && a.ms.length !== a.frames.length) e.push(`${k} の ms の数がコマの数と違う`);
   if (s.kind === 'talk') { if (!s.faces?.normal || !s.lines?.length) e.push('会話絵には normal の顔と lines が要る'); for (const l of s.lines ?? []) if (!s.faces[l.face]) e.push(`せりふの表情「${l.face}」がない`); } return e;
 }
 /** コマを横1列につなぐ */

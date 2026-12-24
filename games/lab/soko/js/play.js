@@ -5,6 +5,8 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 const image = (src) => new Promise((ok, ng) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ng(Error(src)); m.src = src; });
 const NEAR = 38, VW = 320, VH = 180, KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
 let stop = null;
+/** 歩き1周のどこか（0〜1）から、コマの番号を選ぶ。ms があれば、その長さの割合で分ける */
+const stepOf = (a, u) => { if (!a.ms) return Math.floor(u * a.frames.length); let r = u * a.ms.reduce((x, y) => x + y, 0), n = 0; while (n < a.ms.length - 1 && r >= a.ms[n]) r -= a.ms[n++]; return n; };
 
 /** 舞台か地図を、同じ形にそろえる: 広さ、入れるか、道順、背景と物の絵 */
 function world(o, pic) {
@@ -51,7 +53,7 @@ export async function show(M, cat, calm, onMap = false) {
   function act() { if (!talk && me.i.anims.act && me.act < 0) { me.act = 0; target = null; } }
 
   function draw(p) {
-    const A = p.i.anims, a = p.act >= 0 ? A.act : p.moving ? A.walk : A.idle, L = a.frames, n = p.act >= 0 ? Math.min(L.length - 1, Math.floor(p.act * a.fps)) : p.moving ? Math.floor(p.walked / a.stride * L.length) % L.length : calm ? 0 : Math.floor(p.t * a.fps) % L.length, [fx, fy] = p.i.foot, x = Math.round(p.x), y = Math.round(p.y);
+    const A = p.i.anims, a = p.act >= 0 ? A.act : p.moving ? A.walk : A.idle, L = a.frames, n = p.act >= 0 ? Math.min(L.length - 1, Math.floor(p.act * a.fps)) : p.moving ? stepOf(a, p.walked / a.stride % 1) : calm ? 0 : Math.floor(p.t * a.fps) % L.length, [fx, fy] = p.i.foot, x = Math.round(p.x), y = Math.round(p.y);
     g.fillStyle = 'rgba(8,10,18,.42)'; const r = Math.round(p.i.w * .2); for (let j = -2; j <= 2; j++) { const w = Math.round(r * Math.sqrt(1 - (j / 2.6) ** 2)); g.fillRect(x - w, y + j, w * 2, 1); }
     g.save(); g.translate(x, y - fy); g.scale(p.dir, 1); g.drawImage(pic[p.i.sheet], p.i.frames.indexOf(L[n]) * p.i.w, 0, p.i.w, p.i.h, -fx, 0, p.i.w, p.i.h); g.restore();
   }

@@ -549,7 +549,7 @@
    "w": 160,
    "h": 160,
    "colors": 41,
-   "steps": 2038,
+   "steps": 2074,
    "ref": "styles/gendai/ref_scene.png",
    "crop": null,
    "char": "komori",
@@ -619,7 +619,7 @@
    "w": 160,
    "h": 160,
    "colors": 43,
-   "steps": 1680,
+   "steps": 1716,
    "ref": "styles/gendai/ref_scene.png",
    "crop": null,
    "char": "suzu",
@@ -746,6 +746,79 @@
    "method": "style",
    "world": "monouri",
    "set": false,
+   "name": "寄り道の学生さん",
+   "img": "img/gendai-yoiichi_gakusei-sprite.png",
+   "json": "styles/gendai-yoiichi/works/gakusei-sprite.json",
+   "w": 58,
+   "h": 70,
+   "colors": 28,
+   "steps": 1000,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "gakusei",
+   "sheet": "img/gendai-yoiichi_gakusei-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 34,
+     "ms": [
+      140,
+      100,
+      100,
+      120,
+      140,
+      100,
+      100,
+      120
+     ],
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    27,
+    67
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
    "name": "鍋直しのゲン",
    "img": "img/gendai-yoiichi_gen-sprite.png",
    "json": "styles/gendai-yoiichi/works/gen-sprite.json",
@@ -809,6 +882,79 @@
    "method": "style",
    "world": "monouri",
    "set": false,
+   "name": "散歩のおじいさん",
+   "img": "img/gendai-yoiichi_jiichan-sprite.png",
+   "json": "styles/gendai-yoiichi/works/jiichan-sprite.json",
+   "w": 64,
+   "h": 62,
+   "colors": 30,
+   "steps": 936,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "jiichan",
+   "sheet": "img/gendai-yoiichi_jiichan-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 27,
+     "ms": [
+      140,
+      100,
+      100,
+      120,
+      140,
+      100,
+      100,
+      120
+     ],
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    28,
+    59
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
    "name": "子守のハナ",
    "img": "img/gendai-yoiichi_komori-sprite.png",
    "json": "styles/gendai-yoiichi/works/komori-sprite.json",
@@ -864,6 +1010,79 @@
    "foot": [
     40,
     78
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "かっぽう着のおばさん",
+   "img": "img/gendai-yoiichi_shufu-sprite.png",
+   "json": "styles/gendai-yoiichi/works/shufu-sprite.json",
+   "w": 60,
+   "h": 64,
+   "colors": 26,
+   "steps": 1308,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "shufu",
+   "sheet": "img/gendai-yoiichi_shufu-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 29,
+     "ms": [
+      140,
+      100,
+      100,
+      120,
+      140,
+      100,
+      100,
+      120
+     ],
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    28,
+    61
    ]
   },
   {
