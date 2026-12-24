@@ -46,7 +46,7 @@ def shell(b,r,hem,wide=8.6,shr=3.6,skirt=(9.9,5.9)):
     t=max(0,np.mean([(hp-kn)[2]/np.linalg.norm(hp-kn) for hp,kn,*_ in b.legs])); hem=hem*t+.8*(1-t)   # 座ると裾は腰まで上がる
     hip=both(put(tube(*skirt),b.root,b.Rh),zband(b.root,b.Rh,hem-2,9)); return both(blend(3,torso(b,0,r,3,wide,shr)[0],hip),put(lambda Q:hem-Q[:,2],b.root,b.Rh))
 def cuffs(b,m,r,cuff,lev=-1,w=2.0): return [(capsule(h-f*(cuff+w),h-f*(cuff-.3),r+.45),m,lev) for S,el,h,f in b.arms]
-def legs(b,skin,shoe,kind='wide',m='c_bot'):
+def legs(b,skin,shoe,kind='wide',m='c_bot',shoe_='sneaker'):
     """ズボン。wide 太い(裾を折り返す) / slim 細い(くるぶし丈) / shorts 半ズボン(横にポケット)"""
     p=[]; KEEP['b']=b
     for i,(hp,kn,an,R) in enumerate(b.legs):
@@ -56,10 +56,12 @@ def legs(b,skin,shoe,kind='wide',m='c_bot'):
         else:
             hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5))[kind]; tr=blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)); p+=[(tr,m),on(tr,sphere(kn+fw*(tw+.4),2.7),m,1),on(tr,put(box((sd*1.2,4.6,-4.2),(2.3,2.2,2.1),.5),hp,b.Rh),m,-1)]
             p+=[on(tr,zband(an,np.eye(3),-3,hem+2.4),m,1,.35)] if kind=='wide' else [on(tr,zband(an,np.eye(3),hem-.4,hem+1.0),m,-1)]
-        sho=blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5))); p+=[(put(sho,an,R),shoe),(put(both(grow(sho,.3),lambda Q:Q[:,2]+2.5),an,R),shoe,1),(put(both(grow(sho,.3),box((0,2.6,-.2),(1.2,1.2,1.3))),an,R),'rust')]
+        sho=blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5)))
+        if shoe_=='boots': bt=blend(1.2,grow(sho,.75),capsule((0,.4,7.2),(0,.3,-.5),3.25,2.9)); p+=[(put(bt,an,R),shoe),(put(both(grow(bt,.3),lambda Q:Q[:,2]+2.9),an,R),shoe,-2),(put(both(grow(bt,.3),lambda Q:np.abs(Q[:,2]-6.6)-.9),an,R),shoe,1)]
+        else: p+=[(put(sho,an,R),shoe),(put(both(grow(sho,.3),lambda Q:Q[:,2]+2.5),an,R),shoe,1),(put(both(grow(sho,.3),box((0,2.6,-.2),(1.2,1.2,1.3))),an,R),'rust')]
         if kind!='shorts': p+=[(capsule(an+V(0,0,hem+1),an,2.0),skin)]
     return p
-def tee(b,skin,inner,r=(6.9,4.9),skirt=(10.1,6.2),hem=-3.4,bare=True):
+def tee(b,skin,inner,r=(6.9,4.9),skirt=(9.6,5.55),hem=-.6,bare=True):
     """Tシャツ。裾の折り返し、首のリブ、胸ポケット。bare なら半そでの腕も作る"""
     sh=shell(b,r,hem,8.4 if bare else 8.6,3.6,skirt); C=lambda f:put(f,b.root,b.Rc)
     p=[(sh,inner),on(sh,zband(b.root,b.Rh,hem-1,hem+1.2),inner,-1),on(sh,C(box((3.4,-6,17.2),(1.7,4,1.6))),inner,-1),(put(cut(cylinder((0,-.5,0),3.5,.9,rd=.3),cylinder((0,-.5,0),2.5,3)),b.neck-b.Rc@V(0,0,2.9),b.Rc),inner,-1)]
@@ -81,27 +83,36 @@ def top(b,skin,kind='shirt',m='c_top',inner='c_in'):
         p+=[on(c,C(put(box((0,0,0),(1.5,5,4.6)),(s*3.9,-8,18.2),rot(1,-s*16))),m,1) for s in(-1,1)]+[on(c,C(box((4.6,-9,z),(.7,5,.7))),'black',1,.45) for z in(14.6,5.4)]
         return p+arms(b,m,skin,(3.8,3.4),2)+cuffs(b,m,3.4,2,-1,1.6)
     sh=cut(shell(b,(7.9,5.6),-6.2,9.2,3.6,(10.6,6.6)),C(box((0,-9,12),(2.3,6,26)))); N=b.neck
-    p=tee(b,skin,inner,(6.4,4.6),(9.6,5.7),-3.0,False)+[(sh,m),on(sh,zband(b.root,b.Rh,-8,-5.2),m,-1)]+[on(sh,C(box((s*2.95,-9,12),(.6,6,26))),m,-1) for s in(-1,1)]
+    p=tee(b,skin,inner,(6.4,4.6),(9.4,5.5),-1.4,False)+[(sh,m),on(sh,zband(b.root,b.Rh,-8,-5.2),m,-1)]+[on(sh,C(box((s*2.95,-9,12),(.6,6,26))),m,-1) for s in(-1,1)]
     p+=[on(sh,C(box((s*5.6,-7,16.4),(1.9,4,2.1),.4)),m,-1) for s in(-1,1)]+[on(sh,C(box((s*5.6,-7,18.3),(2.0,4,.5))),m,1,.45) for s in(-1,1)]
     p+=[(put(box((0,0,0),(2.7,.7,1.6),.4),N+b.Rc@V(s*3.2,-3.3,-2.5),b.Rc@rot(2,s*30)@rot(0,-40)@rot(1,s*30)),m,1) for s in(-1,1)]
     return p+arms(b,m,skin,(3.7,3.3),3)+cuffs(b,m,3.3,3,-1,2.2)
-def curls(b,m,seed=3):
-    """短いくせ毛のボブ"""
+def curls(b,m,seed=3,below=None):
+    """短いくせ毛のボブ。below を渡すと、その高さより上を切る(帽子の下からのぞく分だけ残す)"""
     r=np.random.RandomState(seed); C=[(0,1.2,3.4,6.6)]
     for i in range(26):
         t=r.uniform(0,2*np.pi); h=r.uniform(-.35,1); q=np.sqrt(1-min(1,h*h)); y=np.sin(t)*q
         if y<-.45 and h<.45: continue
         C.append((np.cos(t)*q*6.4,y*6.2+1.2,h*5.8+3.0,r.uniform(2.0,3.0)))
-    return (put(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))),b.head,b.Rn),m)
+    f=cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0)))
+    if below is not None: f=both(blend(1,cut(ellipsoid((0,1.5,-.6),(5.55,6.0,4.3)),box((0,-8.2,0),(9,6.4,9))),sphere((-3.2,6.2,-2.6),1.9),sphere((2.6,6.6,-2.2),2.0),sphere((0,6.9,-3.4),1.8)),lambda Q:Q[:,2]-below)   # 帽子の下: 横と後ろのえり足だけ
+    return (put(f,b.head,b.Rn),m)
+def hat(b,kind,m='c_hat'):
+    """帽子。beanie ニット帽(折り返しつき) / cap キャップ(つばつき)"""
+    H=lambda f,*l:(put(f,b.head,b.Rn),m,*l)
+    if kind=='beanie': d=both(blend(2.2,ellipsoid((0,.7,1.5),(6.0,6.7,6.1)),sphere((0,3.0,5.6),3.0)),lambda Q:.9-Q[:,2]); return [H(d),H(both(grow(d,.55),lambda Q:np.abs(Q[:,2]-2.3)-1.4),-1),H(both(grow(d,.6),box((4.6,-4.2,2.3),(.9,1.2,.9))),2)]
+    d=both(ellipsoid((0,.5,1.5),(5.8,6.5,5.7)),lambda Q:1.9-Q[:,2]); br=put(ellipsoid((0,0,0),(4.7,4.6,.75)),(0,-7.4,2.5),rot(0,-9))
+    return [H(d),H(br,-1),H(both(grow(d,.4),box((0,-6,4.4),(3.2,3,2.4),.8)),1),H(sphere((0,.5,7.3),.8),1),H(both(grow(d,.45),lambda Q:np.abs(Q[:,2]-2.4)-.5),-1)]
 def held(b,pose):
     p=[]
     if pose.get('hold'): c=(b.arms[0][2]+b.arms[1][2])/2; p+=[(put(box((0,-1.6,1.5),(8,.6,8)),c,b.Rc@rot(0,-18)),'cream'),(put(box((0,-2.4,1.5),(6,.4,6)),c,b.Rc@rot(0,-18)),'rust')]
     if pose.get('umb'): h,KEEP['canopy']=umbrella(b); p+=h
     if 'cup' in pose: p+=cup(b,*pose['cup'])
     return p
-def clerk(pose,top_='shirt',bottom='wide',**k):
+def clerk(pose,top_='shirt',bottom='wide',head_='curls',shoe_='sneaker',**k):
     """店員: 短いくせ毛のボブ。服は着替えられる(初めは芥子色のオーバーシャツ、白いT、太いデニム)"""
-    b=Body(pose,hip=44.3); p=legs(b,'skinA','tee',bottom)+head(b,'skinA')+top(b,'skinA',top_)+[curls(b,'hairK')]+held(b,pose)
+    b=Body(pose,hip=44.3); hd=[] if head_ is None else [curls(b,'hairK')] if head_=='curls' else hat(b,head_)+[curls(b,'hairK',below=dict(beanie=1.2,cap=2.1)[head_])]   # 頭(髪と帽子)と長靴は、重ね絵として別に焼く
+    p=legs(b,'skinA','c_shoe',bottom,shoe_=shoe_)+head(b,'skinA')+top(b,'skinA',top_)+hd+held(b,pose)
     return p,face(b,'skinA',**k)
 # ---- モブ。体つき、髪、服の形を表から選ぶだけで1人できる。wear は初めの色(枠→材質) ----
 MOBS=dict(

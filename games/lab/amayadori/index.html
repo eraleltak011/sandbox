@@ -6,7 +6,7 @@
 <title>雨やどりレコード</title>
 <meta name="description" content="雨の夜のレコード屋。部屋を出て、店をあけ、客の話を聴いて、一枚選んで、針を落とす。">
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="style.css?v=1224d">
+<link rel="stylesheet" href="style.css?v=1225c">
 </head>
 <body data-screen="loading">
 <main id="stage">
@@ -41,14 +41,16 @@
 </section>
 <section id="closet" hidden aria-label="着替える">
   <div id="fitbox"><canvas id="fitme" aria-hidden="true"></canvas><div id="fitlist"><h2 id="fittitle">着替える</h2>
+    <h3>帽子</h3><div id="fit_hat" class="chips" role="group" aria-label="帽子"></div>
     <h3>上着</h3><div id="fit_top" class="chips" role="group" aria-label="上着"></div>
     <h3>インナー</h3><div id="fit_in" class="chips" role="group" aria-label="インナー"></div>
     <h3>ズボン</h3><div id="fit_bot" class="chips" role="group" aria-label="ズボン"></div>
+    <h3>靴</h3><div id="fit_shoe" class="chips" role="group" aria-label="靴"></div>
     <p id="fitnote"></p><div class="row"><button class="b main" id="fitok" type="button">これにする</button><button class="b" id="fitback" type="button">やめる</button></div></div></div>
 </section>
 <section id="fin" hidden><h2>今夜の曲順</h2><ol id="set"></ol><p id="tail"></p><div class="row"><button class="b main" id="again" type="button">もう一度、家から</button><a class="b" href="../../../">通りへ戻る</a></div></section>
 <dialog id="book"><h2>会話の記録</h2><div id="pages"></div><button class="b" type="button" id="shut">閉じる</button></dialog>
 <noscript><p>この作品には JavaScript が必要です。</p></noscript>
-<script type="module" src="js/main.js?v=1224d"></script>
+<script type="module" src="js/main.js?v=1225c"></script>
 </body>
 </html>
