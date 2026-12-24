@@ -12,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VW = 320, VH = 180, NEAR = 38, REACH = 20, SPEED = 88, RATE = 1 / 1.4, SAVE = 'lab.yubin.v1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
-const HERO = { w: 40, h: 56, foot: [20, 54], stride: 22 }, FACES = { normal: [0, 1, 2], smile: [3, 4, 3] };   // 顔: 閉じる、開く、まばたき
+const HERO = { w: 64, h: 64, foot: [32, 60], stride: 30, idle: 2, walk: 6 }, FACES = { normal: [0, 1, 2], smile: [3, 4, 3] };   // 顔: 閉じる、開く、まばたき
 
 const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 let town, pic, land, people, looks;
@@ -130,9 +130,9 @@ function drawPerson(p, now) {
   g.save(); g.translate(x, y - fy); g.scale(p.dir, 1); g.drawImage(pic[`p_${p.id}`], 0, 0, 64, 64, -fx, 0, 64, 64); g.restore();
   if (Object.values(s.delivered).includes(p.id)) { const a = x - 5, b = y - fy - 4 + (calm ? 0 : Math.round(Math.sin(now / 500 + p.t) * 1)); g.fillStyle = '#231f2b'; g.fillRect(a - 1, b - 1, 12, 9); g.fillStyle = '#efe3c4'; g.fillRect(a, b, 10, 7); g.fillStyle = '#c8473d'; g.fillRect(a + 4, b + 2, 2, 2); }
 }
-function drawHero() {
-  const x = Math.round(me.x), y = Math.round(me.y), n = me.moving ? 1 + Math.floor(me.walked / HERO.stride * 4) % 4 : 0; shadow(x, y, 9);
-  g.save(); g.translate(x, y - HERO.foot[1] - (n === 1 || n === 3 ? 1 : 0)); g.scale(me.dir, 1); g.drawImage(pic.hero, n * HERO.w, 0, HERO.w, HERO.h, -HERO.foot[0], 0, HERO.w, HERO.h); g.restore();
+function drawHero(now) {   // 絵は立ち2コマ、歩き6コマの順に並ぶ
+  const x = Math.round(me.x), y = Math.round(me.y), n = me.moving ? HERO.idle + Math.floor(me.walked / HERO.stride * HERO.walk) % HERO.walk : calm ? 0 : Math.floor(now / 500) % HERO.idle; shadow(x, y, 10);
+  g.save(); g.translate(x, y - HERO.foot[1]); g.scale(me.dir, 1); g.drawImage(pic.hero, n * HERO.w, 0, HERO.w, HERO.h, -HERO.foot[0], 0, HERO.w, HERO.h); g.restore();
 }
 function mark(x, y, now, dots) { y = Math.round(y + (calm ? 0 : Math.sin(now / 260) * 1.5)); g.fillStyle = '#231f2b'; g.fillRect(x - 7, y - 9, 14, 8); g.fillRect(x - 2, y - 1, 4, 2); g.fillStyle = '#fff0b8'; if (dots) for (const k of [-4, -1, 2]) g.fillRect(x + k, y - 6, 2, 2); else { g.fillRect(x - 1, y - 8, 2, 4); g.fillRect(x - 1, y - 3, 2, 1); } }
 const planBox = () => { const k = Math.min(VW / town.w, VH / town.h), w = Math.round(town.w * k), h = Math.round(town.h * k); return [Math.round((VW - w) / 2), Math.round((VH - h) / 2), w, h, k]; };
@@ -152,7 +152,7 @@ function draw(now) {
   if (plan) { drawPlan(now); return; }
   const cx = Math.round(cam[0]), cy = Math.round(cam[1]); g.save(); g.translate(-cx, -cy); g.drawImage(pic.ground, cx, cy, VW, VH, cx, cy, VW, VH);
   const L = [...town.props.filter((p) => p.x < cx + VW && p.x + p.w > cx && p.y < cy + VH && p.y + p.h > cy).map((p) => ({ y: p.base, prop: p })), ...people.map((p) => ({ y: p.y, person: p })), ...(mode === 'title' ? [] : [{ y: me.y, hero: true }])].sort((a, b) => a.y - b.y);
-  for (const o of L) { if (o.prop) { const p = o.prop; g.drawImage(pic.atlas, p.sx, p.sy, p.w, p.h, p.x, p.y, p.w, p.h); } else if (o.person) drawPerson(o.person, now); else drawHero(); }
+  for (const o of L) { if (o.prop) { const p = o.prop; g.drawImage(pic.atlas, p.sx, p.sy, p.w, p.h, p.x, p.y, p.w, p.h); } else if (o.person) drawPerson(o.person, now); else drawHero(now); }
   if (mode === 'walk') { const p = nearPerson(), q = !p && nearLook(); if (p) mark(Math.round(p.x), p.y - p.foot[1] + 2, now, true); else if (q) mark(Math.round(q.x + q.w / 2), Math.max(q.y + 4, q.base - 46), now, false); }
   g.restore();
   const k = sim.night(s); if (k > .78) { g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,170,120,${((k - .78) / .22 * .3).toFixed(3)})`; g.fillRect(0, 0, VW, VH); g.restore(); }
