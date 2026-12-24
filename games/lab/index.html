@@ -66,6 +66,10 @@ h3{margin:0 0 8px;font-size:1rem;line-height:1.5}
 .memo li{position:relative;padding:4px 0 4px 22px}
 .memo li::before{content:"";position:absolute;left:4px;top:calc(4px + .9em - 4px);width:8px;height:8px;background:var(--ink)}
 
+.learned{margin:0;padding:0 0 0 1.2em}
+.learned li{padding:3px 0}
+.learned li::marker{color:var(--turq)}
+
 .skills{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 .chip{display:inline-block;padding:0 10px;margin:2px 10px 2px 2px;--px:2px;--edge:var(--line);background:var(--bench);font-size:.875rem}
 .note{display:inline-block;color:var(--muted);font-size:.925rem}
@@ -220,6 +224,11 @@ function renderEntry(p, stages) {
     const ul = el('ul');
     p.questions.forEach(q => ul.append(el('li', '', q)));
     info.append(block('見てほしい点', ul, 'memo pixel'));
+  }
+  if (arr(p.learned).length) {
+    const ul = el('ul', 'learned');
+    p.learned.forEach(q => ul.append(el('li', '', q)));
+    info.append(block('わかったこと', ul));
   }
   if (arr(p.skills).length) {
     const ul = el('ul', 'skills');

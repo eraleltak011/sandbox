@@ -3,6 +3,7 @@
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
 - 夜鳴きそばの笛：`games/lab/yonaki/`
+- 湯あがりの忘れもの：`games/lab/wasuremono/`
 - 夜間郵便：`games/lab/yubin/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
