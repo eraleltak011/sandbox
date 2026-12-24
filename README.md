@@ -58,7 +58,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 夜鳴きそばの笛は、町と屋台を `games/lab/yonaki/tools/town.mjs` で描き、住人は画風の倉庫の絵（Claude が描いたもの）を `tools/people.mjs` で写しています。曲と効果音は録音を使わず、その場で合成します。決まりの抜け道は `node --test games/lab/yonaki/sim.test.mjs`、題から大みそかまでの画面のつながりは `node games/lab/yonaki/tools/flow.mjs` で調べます。音の大きさは `tools/mix.mjs` が作る頁で測れます。
 
-トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。サイトの通りは `assets/street/sites/` です。
+トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。動く所（海、けむり、観覧車、のれん、通りの人など）は `kado/ugoki.js` と `ugoki_*.webp` で、`scene.json` の `move` を消すと止まった絵に戻ります。動きを減らす設定では読みません。サイトの通りは `assets/street/sites/` です。
 
 サイトの通りの絵は `games/lab/street/tools/` で描いています（numpy、Pillow、GNU Unifont、IPAゴシックが必要）。元の絵は、コミット 42babf0 の `assets/street/` です。
 

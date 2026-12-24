@@ -43,6 +43,12 @@ test('サイトは置いてあり、見本と分かり、書いた内容を送�
     assert.doesNotMatch(h, /href="(tel|mailto):|\bfetch\(|XMLHttpRequest|sendBeacon|<form[^>]*action=|(src|href)="https?:/, s.id);
   }
 });
+test('分かれ道の動きを変えたら、index.html の ?v= も新しくする。読む絵がそろっている', () => {
+  const src = read('assets/street/kado/ugoki.js'), v = createHash('sha256').update(src).digest('hex').slice(0, 8);
+  assert.ok(html.includes(`assets/street/kado/ugoki.js?v=${v}"`), `ugoki.js?v=${v} にする`);
+  assert.ok(html.indexOf('kado/ugoki.js') < html.indexOf('assets/street/street.js'), 'street.js より前に読む');
+  for (const n of /names = \[([^\]]+)\]/.exec(src)[1].match(/\w+/g)) assert.ok(fs.existsSync(at(`assets/street/${SCENES.kado.move}ugoki_${n}.webp`)), n);
+});
 test('分かれ道とサイトの通りの絵を変えたら、ver も新しくする', () => {
   for (const [name, S] of Object.entries(SCENES)) {
     if (!S.ver) continue;

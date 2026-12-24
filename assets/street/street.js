@@ -218,10 +218,12 @@ function drawShop() {
     for (let u = -2; u <= 2; u++) for (let v = 0; v < 4; v++) if (v || Math.abs(u) < 2) dot(x + u, y + v, v < 2 ? [[200, 57, 43], [227, 179, 65], [241, 223, 192], [28, 74, 69]][q % 4] : [241, 223, 192], .5);
   }
 }
+// 分かれ道の動く所は kado/ugoki.js にある
+function drawKado({ b, face }) { KadoUgoki.draw({ buf, street, vw, vh, camX, camY, T: calm.matches ? 130 : tick, n: nightAt(time), w: warmAt(time), level: id => glowLevel(lamps.find(l => l.id === id), time), sun: b, face }); }
 function draw() {
   if (dirty) { composeStreet(); dirty = false; showClock(); }
   for (let i = 0; i < buf.length; i++) if (street[i]) buf[i] = street[i];
-  const s = drawSky(); drawSea(s); drawFish(); drawSteam(); drawShop(); g.putImageData(img, 0, 0);
+  const s = drawSky(); drawSea(s); drawFish(); drawSteam(); drawShop(); if (scene.moves) drawKado(s); g.putImageData(img, 0, 0);
 }
 
 // ---- 時計 ----
@@ -343,7 +345,9 @@ function start() {
 }
 const art = S => S.data ??= (async () => {
   if (S.file) { const res = await fetch(new URL(DIR + S.file, document.baseURI), { cache: 'no-cache' }); if (!res.ok) throw new Error(`HTTP ${res.status}`); Object.assign(S, await res.json()); }
-  return Promise.all(['day', 'night', 'glow'].map(k => pixels(S, k)));
+  const d = await Promise.all(['day', 'night', 'glow'].map(k => pixels(S, k)));
+  if (S.move && !calm.matches) try { await KadoUgoki.load(DIR + S.move, '?v=' + S.ver); KadoUgoki.put(...d); S.moves = true; } catch (e) { console.error(e); }   // 読めないときは止まった絵のまま
+  return d;
 })().catch(e => { S.data = null; throw e; });
 // 一覧や行き先の板は、絵を待たずに切り替える
 function label(to) {
