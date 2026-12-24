@@ -1459,6 +1459,198 @@
      ]
     }
    ]
+  },
+  {
+   "id": "gendai",
+   "no": 11,
+   "name": "現代ドット",
+   "rule": "つや消しの細かい質感と、錆、貼り紙、配線などの生活感。暗い青緑の影の中で、橙の灯りだけを明るくする。",
+   "items": [
+    {
+     "kind": "scene",
+     "method": "solo",
+     "img": "img/gendai_scene_solo.png",
+     "json": "styles/gendai/solo/scene.json",
+     "w": 320,
+     "h": 180,
+     "colors": 36,
+     "steps": 1158,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "scene",
+     "method": "guided",
+     "img": "img/gendai_scene_guided.png",
+     "json": "styles/gendai/guided/scene.json",
+     "w": 320,
+     "h": 180,
+     "colors": 36,
+     "steps": 872,
+     "ref": "styles/gendai/ref_scene.png",
+     "crop": [
+      0,
+      0,
+      930,
+      523
+     ]
+    },
+    {
+     "kind": "scene",
+     "method": "edit",
+     "img": "img/gendai_scene_edit.png",
+     "json": "styles/gendai/edit/scene.json",
+     "w": 320,
+     "h": 180,
+     "colors": 48,
+     "steps": 0,
+     "ref": "styles/gendai/ref_scene.png",
+     "crop": [
+      0,
+      0,
+      930,
+      523
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/gendai_object_solo.png",
+     "json": "styles/gendai/solo/object.json",
+     "w": 64,
+     "h": 88,
+     "colors": 24,
+     "steps": 180,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/gendai_object_guided.png",
+     "json": "styles/gendai/guided/object.json",
+     "w": 64,
+     "h": 88,
+     "colors": 23,
+     "steps": 197,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      68,
+      62,
+      212,
+      412
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/gendai_object_edit.png",
+     "json": "styles/gendai/edit/object.json",
+     "w": 64,
+     "h": 88,
+     "colors": 36,
+     "steps": 0,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      24,
+      63,
+      300,
+      412
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/gendai_person_solo.png",
+     "json": "styles/gendai/solo/person.json",
+     "w": 40,
+     "h": 56,
+     "colors": 27,
+     "steps": 40,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/gendai_person_guided.png",
+     "json": "styles/gendai/guided/person.json",
+     "w": 40,
+     "h": 56,
+     "colors": 33,
+     "steps": 59,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      374,
+      112,
+      190,
+      356
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/gendai_person_edit.png",
+     "json": "styles/gendai/edit/person.json",
+     "w": 40,
+     "h": 56,
+     "colors": 36,
+     "steps": 0,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      338,
+      110,
+      259,
+      363
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/gendai_portrait_solo.png",
+     "json": "styles/gendai/solo/portrait.json",
+     "w": 136,
+     "h": 192,
+     "colors": 36,
+     "steps": 230,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/gendai_portrait_guided.png",
+     "json": "styles/gendai/guided/portrait.json",
+     "w": 136,
+     "h": 192,
+     "colors": 39,
+     "steps": 254,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      640,
+      38,
+      248,
+      484
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/gendai_portrait_edit.png",
+     "json": "styles/gendai/edit/portrait.json",
+     "w": 136,
+     "h": 192,
+     "colors": 36,
+     "steps": 0,
+     "ref": "styles/gendai/ref.png",
+     "crop": [
+      592,
+      39,
+      342,
+      484
+     ]
+    }
+   ]
   }
  ]
 }

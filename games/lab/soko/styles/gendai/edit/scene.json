@@ -1,0 +1,28 @@
+{
+ "style": "gendai",
+ "kind": "scene",
+ "method": "edit",
+ "size": [
+  320,
+  180
+ ],
+ "brief": "Gemini に頼んだ文\nCreate an image, wide 16:9, full bleed. An original pixel art game scene, native resolution about 320x180 with clearly visible square pixels: a night street corner in a worn, lived-in town. Slightly high camera angle, the ground fills the lower 40 percent. In front of an old general store stands a red Japanese round cylindrical postbox with peeling paint and rust, a small black cat curled up asleep on top. Beside it stands a small night mail carrier, an adult woman with chin-length black bob hair, navy peaked cap, navy jacket, red scarf, big brown leather bag, holding a white envelope; big head, about 3 heads tall, simple dot eyes. Around them: utility pole with sagging wires, bare light bulb, paper-screen window glowing warm, corrugated metal and brick and tile walls, air conditioner unit, potted plants, stacked wooden crates and bottles, torn posters without readable text, a puddle reflecting the light, a dark alley with far windows, dark foreground silhouettes of fence and grass. STYLE: dense hand-placed modern pixel art, matte textures, no glossy highlights, no smooth gradients, dark teal and violet shadows with only two pools of warm orange lamplight, about 40 muted colors, rich environmental storytelling. No text, no interface, no border.\n\n加工の手順\n1. 320×180ドットに縮める。1ドットごとに、元の絵でいちばん多い色のまとまりを選ぶので、ぼけない。暗い細い線は優先して残す。\n2. 48色にまとめ、1ドットだけ浮いた色を1回掃除する。\n絵は描き足していない。",
+ "source": "../ref_scene.png",
+ "process": {
+  "crop": [
+   0,
+   0,
+   930,
+   523
+  ],
+  "size": [
+   320,
+   180
+  ],
+  "keepDark": 0.42,
+  "colors": 48,
+  "contrast": 1.08,
+  "saturation": 1.12,
+  "despeckle": 1
+ }
+}

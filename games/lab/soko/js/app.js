@@ -1,20 +1,40 @@
 import { render, process } from './draw.js';
-const $ = (id) => document.getElementById(id), KIND = { object: '物', person: '人物', portrait: '立ち絵' }, HOW = { solo: ['Claude だけ', '言葉の指示だけで描いた', 'お手本なし'], guided: ['お手本を見て描いた', 'Gemini の絵の形と位置を目で写し、Claude が手順を書いた', 'お手本あり'], edit: ['Gemini の絵を加工', '背景を抜き、縮小して色数を減らした', 'お手本あり'] };
+const $ = (id) => document.getElementById(id), KIND = { scene: '場面', object: '物', person: '人物', portrait: '立ち絵' }, HOW = { solo: ['Claude だけ', 'Gemini の絵を見ずに描いた', 'お手本なし'], guided: ['お手本を見て描いた', 'Gemini の絵の形と位置を目で写し、Claude が手順を書いた', 'お手本あり'], edit: ['Gemini の絵を加工', '背景を抜き、縮小して色数を減らした', 'お手本あり'] };
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 const { styles } = await (await fetch('catalog.json', { cache: 'no-cache' })).json(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const find = (s, k, m) => s.items.find((i) => i.kind === k && i.method === m), alt = (s, i) => `${s.name}の${KIND[i.kind]}。${HOW[i.method][0]}`;
+const find = (s, k, m) => s.items.find((i) => i.kind === k && i.method === m), alt = (s, i) => `${s.name}の${i.name ?? KIND[i.kind]}。${HOW[i.method][0]}`;
 /** 枠に入るいちばん大きい倍率。画面の実際の点に対して整数倍なので、ドットの大きさがそろう */
 const dpr = Math.max(1, Math.round(devicePixelRatio || 1)), fit = (w, h, W, H) => Math.max(1, Math.floor(Math.min(W / w, H / h) * dpr)) / dpr;
 function picture(s, i, W, H) { const m = el('img'), k = fit(i.w, i.h, W, H); m.src = i.img; m.alt = alt(s, i); m.width = i.w * k; m.height = i.h * k; return m; }
 
-let filter = 'all', kind = 'portrait';
-function cell(s, k, m, W, H) { const i = find(s, k, m), hide = filter !== 'all' && (filter === 'no') !== (m === 'solo'); if (!i || hide) return el('div', 'empty', hide ? '' : 'まだ描いていません'); const b = el('button', 'cell'), t = el('span', 'slip' + (m === 'solo' ? ' no' : ''), `${HOW[m][2]}　${i.w}×${i.h}　${i.colors}色`); b.type = 'button'; b.append(picture(s, i, W, H), t); b.setAttribute('aria-label', alt(s, i) + 'を開く'); b.addEventListener('click', () => open(s, i)); return b; }
-function heads() { const h = el('div', 'heads'); h.append(el('span')); for (const m in HOW) { const d = el('div'); d.append(el('b', '', HOW[m][0]), HOW[m][1]); h.append(d); } return h; }
-const colW = () => { const w = $('main').clientWidth - 40; return innerWidth <= 760 ? w - 40 : (w - 150) / 3 - 12; };
+// ---- 並べ方。solo と ref は展示、compare は作り方の3列、blind は目隠し
+const LEAD = { solo: 'Gemini の絵を見ずに、形も色も Claude が決めた絵だけを並べています。', ref: 'Gemini の絵を使った2通りです。目で見て Claude が描き直した絵と、そのまま縮めて加工した絵があります。', compare: '同じ題材を、3通りの作り方で横に並べています。' };
+const KINDS = { ...KIND, cast: 'オリジナルキャラ' }, METHODS = { solo: ['solo'], ref: ['guided', 'edit'], compare: ['solo', 'guided', 'edit'] }, shown = [...styles].reverse(), phone = () => innerWidth <= 760;
+let kind = 'all';
+function cell(s, i, W, H, label) { const b = el('button', 'cell'), t = el('span', 'slip' + (i.method === 'solo' ? ' no' : '')); b.type = 'button'; if (label) t.append(el('b', '', label)); t.append(`${HOW[i.method][2]}　${i.w}×${i.h}　${i.colors}色`); b.append(picture(s, i, W, H), t); b.setAttribute('aria-label', alt(s, i) + 'を開く'); b.addEventListener('click', () => open(s, i)); return b; }
 function press(box, attr, v) { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset[attr] === v); }
-function filters() { const f = el('div', 'filters'); f.append('お手本'); for (const [v, t] of [['all', 'すべて'], ['no', 'なし'], ['yes', 'あり']]) { const b = el('button', '', t); b.dataset.f = v; b.setAttribute('aria-pressed', filter === v); b.addEventListener('click', () => { filter = v; route(); }); f.append(b); } return f; }
-function showStyle(s) { const M = $('main'); M.replaceChildren(el('h2', '', s.name), el('p', 'rule', s.rule), filters(), heads()); for (const k in KIND) { const r = el('section', 'shelf'); r.append(el('h3', '', KIND[k])); for (const m in HOW) r.append(cell(s, k, m, colW(), k === 'portrait' ? 520 : 300)); M.append(r); } }
-function showAll() { const M = $('main'), f = filters(); f.append('　題材'); for (const k in KIND) { const b = el('button', '', KIND[k]); b.setAttribute('aria-pressed', k === kind); b.addEventListener('click', () => { kind = k; route(); }); f.append(b); } M.replaceChildren(f, heads()); for (const s of styles) { const r = el('section', 'shelf'); r.append(el('h3', '', s.name)); for (const m in HOW) r.append(cell(s, kind, m, colW(), kind === 'portrait' ? 420 : 260)); M.append(r); } }
+/** 題材の絞り込み。いまの並びに無い題材は出さない */
+function kinds(has, all) { const f = el('div', 'filters'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', '題材'); for (const [k, t] of [...(all ? [['all', 'すべて']] : []), ...Object.entries(KINDS).filter(([k]) => has.has(k))]) { const b = el('button', '', t); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', k === kind); b.addEventListener('click', () => { kind = k; route(); document.querySelector(`.filters [data-k="${k}"]`)?.focus({ preventScroll: true }); }); f.append(b); } return f; }
+/** 棚に n 列で並べる */
+function wall(n, H, list) { const g = el('div', 'wall'), N = phone() ? 1 : n, w = ($('main').clientWidth - (phone() ? 24 : 32) - 12 * (N - 1)) / N; g.style.setProperty('--n', N); for (const [s, i, label] of list) g.append(cell(s, i, w - 8, H, label)); return g; }
+const nameOf = (i, view) => [i.name ?? KINDS[i.kind], view === 'ref' ? HOW[i.method][0] : ''].filter(Boolean).join('　');
+function showGallery(view, picked) {
+  const M = $('main'), use = picked ? [picked] : shown, ok = (i) => METHODS[view].includes(i.method), has = new Set(use.flatMap((s) => s.items.filter(ok).map((i) => i.kind))); if (kind !== 'all' && !has.has(kind)) kind = 'all'; M.replaceChildren(el('p', 'rule lead', LEAD[view]), kinds(has, true));
+  if (!picked && kind !== 'all') { const L = use.flatMap((s) => s.items.filter((i) => ok(i) && i.kind === kind).map((i) => [s, i, [s.name, i.name, view === 'ref' ? HOW[i.method][0] : ''].filter(Boolean).join('　')])); M.append(wall(kind === 'scene' ? 1 : kind === 'portrait' || kind === 'cast' ? 3 : 4, kind === 'scene' ? 760 : 520, L)); return; }
+  for (const s of use) {
+    const L = s.items.filter((i) => ok(i) && (kind === 'all' || i.kind === kind)), r = el('section', 'room'), put = (n, H, l) => { if (l.length) r.append(wall(n, H, l.map((i) => [s, i, nameOf(i, view)]))); }; if (!L.length) continue; r.append(el('h2', '', s.name), el('p', 'rule', s.rule));
+    put(1, 760, L.filter((i) => i.kind === 'scene')); for (const m of METHODS[view]) put(3, 480, L.filter((i) => i.method === m && !['scene', 'cast'].includes(i.kind))); const c = L.filter((i) => i.kind === 'cast'); if (c.length) { r.append(el('h3', '', 'オリジナルキャラ')); put(c.length === 1 || c.length === 3 ? 3 : phone() || $('main').clientWidth < 1000 ? 2 : 4, 640, c); } M.append(r);
+  }
+  if (M.children.length < 3) M.append(el('p', '', 'この組み合わせの絵は、まだありません。'));
+}
+function heads() { const h = el('div', 'heads'); h.append(el('span')); for (const m in HOW) { const d = el('div'); d.append(el('b', '', HOW[m][0]), HOW[m][1]); h.append(d); } return h; }
+const colW = () => { const w = $('main').clientWidth - 40; return phone() ? w - 40 : (w - 150) / 3 - 12; }, wideW = () => $('main').clientWidth - (phone() ? 80 : 190);
+function shelf(s, k, title, H) { const wide = k === 'scene', r = el('section', 'shelf' + (wide ? ' wide' : '')); r.append(el('h3', '', title)); for (const m in HOW) { const i = find(s, k, m); r.append(i ? cell(s, i, wide ? wideW() : colW(), wide ? 720 : H, wide || phone() ? HOW[m][0] : '') : el('div', 'empty', 'まだ描いていません')); } return r; }
+function showCompare(picked) {
+  const M = $('main'), use = picked ? [picked] : shown, has = new Set(use.flatMap((s) => s.items.map((i) => i.kind))); has.delete('cast'); if (kind === 'cast' || (kind !== 'all' && !has.has(kind))) kind = 'all'; if (!picked && kind === 'all') kind = 'portrait';
+  M.replaceChildren(el('p', 'rule lead', LEAD.compare), kinds(has, !!picked)); if (picked) M.append(el('h2', '', picked.name), el('p', 'rule', picked.rule)); M.append(heads());
+  for (const s of use) for (const k in KIND) if ((kind === 'all' || k === kind) && s.items.some((i) => i.kind === k)) M.append(shelf(s, k, picked ? KIND[k] : s.name, k === 'portrait' ? 520 : 300));
+}
 
 // ---- 目隠し
 const KEY = 'soko.votes'; let votes = []; try { votes = JSON.parse(localStorage.getItem(KEY)) ?? []; } catch { votes = []; }
@@ -40,7 +60,7 @@ async function make(spec, n) { if (spec.draw) return render(n ? { ...spec, draw:
 async function paint(n) { const c = cur; try { const r = await make(c.spec, n); if (c !== cur) return; put($('pic'), r, !$('refpic').hidden); $('err').textContent = ''; if (!n) $('i-meta').textContent = `${r.w}×${r.h}ドット　${r.colors}色${c.item.steps ? `　描画の命令${c.item.steps}個` : ''}`; } catch (e) { $('err').textContent = '描けませんでした。' + e.message; } }
 function stepText(n) { const d = cur.spec.draw && steps(cur.spec.draw); $('i-step').textContent = d ? `${n}/${d.length}　${d.slice(0, n).findLast((o) => o.note)?.note ?? ''}` : ''; }
 async function open(s, i) {
-  clearInterval(timer); cur = { s, item: i }; const c = cur; $('i-name').textContent = `${s.name}　${KIND[i.kind]}`; const t = el('span', 'tag' + (i.method === 'solo' ? ' no' : ''), HOW[i.method][2]); $('i-tags').replaceChildren(t, HOW[i.method][0]); $('refpic').hidden = true; $('ref').hidden = !i.ref; $('ref').setAttribute('aria-pressed', false); $('err').textContent = ''; $('item').showModal(); $('info').scrollTop = 0;
+  clearInterval(timer); cur = { s, item: i }; const c = cur; $('i-name').textContent = `${s.name}　${i.name ?? KIND[i.kind]}`; const t = el('span', 'tag' + (i.method === 'solo' ? ' no' : ''), HOW[i.method][2]); $('i-tags').replaceChildren(t, HOW[i.method][0]); $('refpic').hidden = true; $('ref').hidden = !i.ref; $('ref').setAttribute('aria-pressed', false); $('err').textContent = ''; $('item').showModal(); $('info').scrollTop = 0;
   c.text = await (await fetch(i.json)).text(); if (c !== cur) return; c.spec = JSON.parse(c.text); $('i-brief').textContent = c.spec.brief ?? ''; $('json').value = pretty(c.spec); const d = c.spec.draw && steps(c.spec.draw); $('stepper').hidden = !d; if (d) { $('step').max = d.length; $('step').value = d.length; stepText(d.length); } paint();
 }
 $('step').addEventListener('input', () => { clearInterval(timer); timer = 0; $('play').textContent = '再生'; const n = +$('step').value; stepText(n); paint(n); });
@@ -52,7 +72,10 @@ $('undo').addEventListener('click', () => { cur.spec = JSON.parse(cur.text); $('
 $('copy-json').addEventListener('click', (e) => copy($('json').value, e.target)); $('copy-brief').addEventListener('click', (e) => copy($('i-brief').textContent, e.target)); $('close').addEventListener('click', () => $('item').close()); $('item').addEventListener('close', () => { clearInterval(timer); timer = 0; $('play').textContent = '再生'; cur = null; }); $('item').addEventListener('click', (e) => { if (e.target === $('item')) $('item').close(); });
 
 // ---- 行き先
-$('aisle').replaceChildren(...styles.map((s) => { const b = el('button', '', s.name); b.type = 'button'; b.dataset.id = s.id; b.addEventListener('click', () => { location.hash = s.id; }); return b; }));
-for (const b of $('views').children) b.addEventListener('click', () => { location.hash = b.dataset.view === 'style' ? styles[0].id : b.dataset.view; });
-function route() { const h = location.hash.slice(1), s = styles.find((x) => x.id === h) ?? styles[0], v = h === 'all' || h === 'blind' ? h : 'style'; press($('views'), 'view', v); $('aisle').hidden = v !== 'style'; press($('aisle'), 'id', s.id); for (const n of [$('aisle'), $('views')]) { const b = n.querySelector('[aria-pressed="true"]'); if (b) n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } if (v === 'all') showAll(); else if (v === 'blind') showBlind(); else showStyle(s); }
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); }); let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (location.hash !== '#blind') route(); if (cur?.spec) paint(); }); route();
+const VIEWS = ['solo', 'ref', 'compare', 'blind']; let at = { view: 'solo', id: 'all' };
+$('aisle').replaceChildren(...[{ id: 'all', name: 'すべての画風' }, ...shown].map((s) => { const b = el('button', '', s.name); b.type = 'button'; b.dataset.id = s.id; b.addEventListener('click', () => { location.hash = `${at.view}/${s.id}`; }); return b; }));
+for (const b of $('views').children) b.addEventListener('click', () => { location.hash = b.dataset.view === 'blind' ? 'blind' : `${b.dataset.view}/${at.id}`; });
+/** #見かた/画風。前の書き方（#画風、#all）は、作り方の比較として開く */
+function where() { let [v, id = 'all'] = location.hash.slice(1).split('/'); if (v === 'all' || styles.some((s) => s.id === v)) [v, id] = ['compare', v]; return { view: VIEWS.includes(v) ? v : 'solo', id: styles.some((s) => s.id === id) ? id : 'all' }; }
+function route() { const w = where(), s = styles.find((x) => x.id === w.id); if (w.view === 'blind') w.id = at.id; at = w; press($('views'), 'view', at.view); $('aisle').hidden = at.view === 'blind'; press($('aisle'), 'id', at.id); for (const n of [$('aisle'), $('views')]) { const b = n.querySelector('[aria-pressed="true"]'); if (b) n.scrollLeft = b.offsetLeft - n.offsetLeft - (n.clientWidth - b.offsetWidth) / 2; } if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(s); else showGallery(at.view, s); }
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); }); let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (at.view !== 'blind') route(); if (cur?.spec) paint(); }); route();
