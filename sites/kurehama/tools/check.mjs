@@ -10,6 +10,10 @@ for (const f of htmls) {
     if (u.includes('../../')) continue;
     assert.ok(u.startsWith(B), `${f}: ${u}`); const p = path.join(D, u.slice(B.length)); assert.ok(fs.existsSync(p.endsWith('/') || p === D ? path.join(p, 'index.html') : p), `${f}: ${u} がない`);
   }
+  for (const [, u, id] of h.matchAll(/href="([^"#]*)#([^"]+)"/g)) {
+    if (u.includes('../../')) continue; if (id.startsWith('h') && u.endsWith('kagi/')) { assert.match(fs.readFileSync(path.join(D, 'kagi/index.html'), 'utf8'), new RegExp(`data-no="${id.slice(1)}"`), id); continue; }
+    const t = u ? fs.readFileSync(path.join(D, u.slice(B.length), 'index.html'), 'utf8') : h; assert.ok(t.includes(`id="${id}"`), `${f}: #${id} がない`);
+  }
   for (const [, set] of h.matchAll(/srcset="([^"]+)"/g)) for (const s of set.split(', ')) assert.ok(fs.existsSync(path.join(D, s.split(' ')[0].slice(B.length))), s);
   for (const [, d, y] of h.matchAll(/<time datetime="([\d-]+)"[^>]*><b[^>]*>[^<]*<\/b><span[^>]*>(.)曜/g)) assert.equal(y, '日月火水木金土'[new Date(d + 'T00:00:00Z').getUTCDay()], d);
 }

@@ -26,7 +26,8 @@ const { title, desc, ima, sora } = Astro.props;
     </header>
     <main id="main"><slot /></main>
     <footer class={sora ? 'ashi' : 'ashi hikui'}>
-      <div class="ashi-e"><Shashin n="kurumayose" alt="" /><Logo k="neon" class="neon" /></div>
+      <div class="ashi-e"><Shashin n="kurumayose" alt="" /></div>
+      <Logo k="neon" class="neon" />
       <div class="ashi-b haba">
         <p class="ashi-ji">暮浜（くれはま）岬 松林のおわる所<br />フロントは、日の入りから次の日の入りまで</p>
         <nav aria-label="ご案内（下）"><a href={R}>表紙</a>{NAV.map(([u, t]) => <a href={R + u}>{t}</a>)}<a href={R + 'kagi/'}>鍵をえらぶ</a></nav>

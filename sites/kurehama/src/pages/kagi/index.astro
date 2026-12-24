@@ -8,7 +8,7 @@ const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y
 ---
 <Waku title="鍵をえらぶ｜暮浜グランドホテル" desc="フロントの鍵棚。かかっている鍵を押すと、その部屋の写真と料金が見られます。" ima="kagi/">
   <div class="tana-p">
-    <div class="tana-k haba"><h1>鍵を、おえらびください</h1><p>かかっている鍵が、今夜あいているお部屋です。押すと、お部屋をご案内します。</p></div>
+    <div class="tana-k haba"><h1>鍵を、おえらびください</h1><p class="michibiki">かかっている鍵が、今夜あいているお部屋です。押すと、お部屋をご案内します。</p></div>
     <div class="tana haba">
       <div class="masu" id="masu">{TANA.map((t, i) => { const h = HEYA.find((x) => x.no === t.no); return h
         ? <button type="button" aria-expanded="false" aria-controls="uke" data-no={h.no} aria-label={`${h.no}号室 ${h.name}、${yen(h.yen)}`}><img src={`${R}img/kagi-${F[h.tag][0]}.webp`} width={F[h.tag][1]} height="640" alt="" /><span class="no">{h.no}</span></button>
@@ -28,7 +28,7 @@ const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y
   const D: H[] = JSON.parse($('#d').textContent!), R = $('#r').dataset.r!, k = kyo(), uke = $('#uke'), masu = $('#masu'), tana = uke.parentElement!, bs = [...masu.querySelectorAll('button')], hajime = uke.innerHTML, semai = matchMedia('(max-width:1000px)');
   const NIN = ['おひとり', 'おふたり', '三人から四人', 'それより大ぜい'];
   let hi = 0, nin = 1, ima: string | null = null;
-  const KOTO: Record<string, string> = { '201': '二十分だけ、部屋じゅうが橙色になります。', '208': 'インクは青と黒、どちらも入れておきました。', '212': 'ピアノの蓋は、開けてあります。', '301': '枕は、かたい方が左です。', '704': 'バルコニーの椅子は、西へ向けておきました。', '802': '泡のもとは、ひと瓶まで。', '906': '一曲目は、もう針の下にあります。', '1201': 'グラスを二十、冷やしておきます。' };
+  const KOTO: Record<string, string> = { '201': '20分だけ、部屋じゅうが橙色になります。', '208': 'インクは青と黒、どちらも入れておきました。', '212': 'ピアノの蓋は、開けてあります。', '301': '枕は、かたい方が左です。', '704': 'バルコニーの椅子は、西へ向けておきました。', '802': '泡のもとは、ひと瓶まで。', '906': '一曲目は、もう針の下にあります。', '1201': 'グラスを二十、冷やしておきます。' };
   $('[data-hajime]').textContent = `今日の日の入りは${ji(hinoiri(k.y, k.m, k.d))}。その時刻から、お部屋をお使いいただけます。気になる鍵を、ひとつ押してみてください。`;
   // スマホでは、押した段のすぐ下にひらく
   const oku = () => { const i = bs.findIndex((b) => b.dataset.no === ima); if (semai.matches && i >= 0) { const c = [...masu.children].filter((e) => e !== uke), n = getComputedStyle(masu).gridTemplateColumns.split(' ').length, at = c.indexOf(bs[i]); uke.classList.add('naka'); c[Math.min(c.length, (Math.floor(at / n) + 1) * n) - 1].after(uke); } else { uke.classList.remove('naka'); if (uke.parentElement !== tana) tana.append(uke); } };
@@ -46,7 +46,7 @@ const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y
   };
   const card = (h: H) => {
     const t = ($('#t-card') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment, d = tasu(k, hi);
-    $<HTMLImageElement>('[data-kagi]', t).src = bs.find((x) => x.dataset.no === h.no)!.querySelector('img')!.src; $('[data-heya]', t).textContent = `${h.no}号室　${h.name}`; $('[data-hi]', t).textContent = `${hizuke(d)}（${YOBI[d.w]}）から一泊`; $('[data-iri]', t).textContent = `${ji(hinoiri(d.y, d.m, d.d))}（日の入り）から`; $('[data-nin]', t).textContent = NIN[nin]; $('[data-y]', t).textContent = `${h.y}（1室1泊）`; $('[data-koto]', t).textContent = KOTO[h.no];
+    $<HTMLImageElement>('[data-kagi]', t).src = bs.find((x) => x.dataset.no === h.no)!.querySelector('img')!.src; $('[data-heya]', t).textContent = `${h.no}号室　${h.name}`; $('[data-hi]', t).textContent = `${hizuke(d)}（${YOBI[d.w]}）から1泊`; $('[data-iri]', t).textContent = `${ji(hinoiri(d.y, d.m, d.d))}（日の入り）から`; $('[data-nin]', t).textContent = NIN[nin]; $('[data-y]', t).textContent = `${h.y}（1室1泊）`; $('[data-koto]', t).textContent = KOTO[h.no];
     $('[data-modosu]', t).onclick = () => { const b = bs.find((x) => x.dataset.no === h.no)!; ima = null; for (const x of bs) x.setAttribute('aria-expanded', 'false'); uke.innerHTML = hajime; oku(); b.focus(); };
     uke.replaceChildren(t); $('h2', uke).focus({ preventScroll: true }); if (uke.getBoundingClientRect().top < 80) uke.scrollIntoView({ block: 'start' });
   };

@@ -6,7 +6,7 @@ import { HEYA, yen } from '../../lib/heya';
 const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '真鍮の鍵のお部屋です。廊下の床が、二か所だけ鳴ります。直しましたが、また鳴りました。'], ['shinkan', '新館', '色つきの鍵のお部屋です。エレベーターを降りると、絨毯が青緑に変わります。']];
 ---
 <Waku title="客室｜暮浜グランドホテル" desc="本館と新館、八つのお部屋。広さ、窓の向き、一泊の料金と、部屋に置いてある物。" ima="kyakushitsu/">
-  <section class="rouka"><Shashin n="corridor" alt="夜の客室廊下。赤い絨毯がまっすぐ奥へのび、扉の前に銀の盆" sizes="(max-width:700px) 100vw, 50vw" hayaku /><div><h1>客室</h1><p>お部屋は八つの種類。どの部屋も、鍵は一本だけです。なくさないように、少し重く作ってあります。</p></div></section>
+  <section class="rouka"><Shashin n="corridor" alt="夜の客室廊下。赤い絨毯がまっすぐ奥へのび、扉の前に銀の盆" sizes="(max-width:700px) 100vw, 50vw" hayaku /><div><h1>客室</h1><p class="michibiki">お部屋は八つの種類。どの部屋も、鍵は一本だけです。なくさないように、少し重く作ってあります。</p></div></section>
   {W.map(([id, w, t]) => (
     <section class="tou" id={id}>
       <div class="haba"><h2>{w}</h2><p>{t}</p>
