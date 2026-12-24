@@ -28,7 +28,9 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:450px){main{padding:10px}small{font-size:10px}.panel{font-size:13px;align-items:flex-start;flex-direction:column}}
 html,body{overscroll-behavior:none}
 html:has(dialog[open]),body:has(dialog[open]){overflow:hidden}
-.village-head{align-items:center;min-height:44px}
+.village-head{align-items:center;min-height:44px;flex-wrap:wrap}
+.village-head h1{margin-right:auto;white-space:nowrap}
+.back{display:inline-flex;align-items:center;min-height:42px;padding-right:4px;color:#d7c9a9;font-size:13px;white-space:nowrap;text-underline-offset:.25em}
 .hud{display:flex;align-items:center;gap:9px}
 #village-clock{white-space:nowrap;border:1px solid #5c684d;border-radius:6px;padding:7px 10px;font-size:13px;font-variant-numeric:tabular-nums;background:#303a2c;color:#f6dfaa}
 #menu-open,#menu-close{min-height:42px;padding:6px 12px}
@@ -54,7 +56,7 @@ dialog h3{font-size:14px;font-weight:600;color:#ddcaae;margin:0 0 8px}
 @media(max-width:450px){#village-clock{padding:6px;font-size:12px}.hud{gap:5px}#menu-open{font-size:13px;padding:5px 9px}dialog{padding:16px}}
 </style>
 <main>
-<header class="village-head"><h1>モフ村</h1>
+<header class="village-head"><a class="back" href="../../../" aria-label="試作通りへ戻る">通りへ</a><h1>モフ村</h1>
   <div class="hud"><span id="village-clock"></span><button id="menu-open" type="button" aria-haspopup="dialog">メニュー</button></div>
 </header>
 <canvas id="map" width="480" height="320" aria-label="モフ村のマップ"></canvas>
