@@ -1,0 +1,39 @@
+---
+import '../styles.css';
+import { ClientRouter } from 'astro:transitions';
+import Logo from '../components/Logo.astro';
+import { BUNRUI, SHOHIN } from '../data/mise.mjs';
+const { title, desc, ima = '' } = Astro.props, B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const depth = Astro.url.pathname.slice(B.length).split('/').filter((x) => x && x !== 'index.html').length, up = '../'.repeat(depth);
+const nav = [['list/', '新入荷・一覧', 'all'], ...BUNRUI.map((g) => [`list/${g.id}/`, g.name, g.id]), ['list/7inch/', '7インチ', '7inch']], sub = [['kaitori/', '買い取り', 'kaitori'], ['shop/', '店舗案内', 'shop']];
+const face = ['body-500:Orai Body:500', 'body-700:Orai Body:700', 'body-900:Orai Body:900', 'pop:Orai Pop:400', 'num:Orai Num:600'].map((s) => { const [f, n, w] = s.split(':'); return `@font-face{font-family:"${n}";src:url(${B}fonts/${f}.woff2) format("woff2");font-weight:${w};font-display:swap}`; }).join('');
+const dai = SHOHIN.map(({ id, t, a, l, y, f, p, vb, vj, s, lab, col, j, by, pop, note, sold, c, A, B: BB }) => ({ men: [A, BB], hito: c.map(([, n]) => n), id, t, a, l, y, f, p, vb, vj, s, lab, col, h: j, by, pop, note, sold }));
+---
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content={desc ?? '日本語ラップ、ソウル、パンク、和モノの中古レコード。架空のレコード屋のサイトです。'}>
+<link rel="icon" href={B + 'assets/icon.svg'}><link rel="preload" href={B + 'fonts/body-700.woff2'} as="font" type="font/woff2" crossorigin>
+<style is:inline set:html={face}></style>
+<ClientRouter />
+</head>
+<body>
+<a class="tobu" href="#main">本文へ</a>
+<header class="ue">
+  <div class="ue1"><a class="mise" href={B} aria-label="オーライレコード トップ"><Logo /><span><b>オーライレコード</b>中古レコードの店</span></a>
+    <form class="saga" role="search"><input type="search" name="q" placeholder="曲名、アーティスト、レーベル" aria-label="レコードを探す"><button>探す</button><a hidden class="saki" href={B + 'list/'}>一覧</a></form>
+    <nav class="ue-sub" aria-label="お店">{sub.map(([u, n, k]) => <a href={B + u} aria-current={ima === k ? 'page' : undefined}>{n}</a>)}<a class="kago" href={B + 'cart/'}>カート<b data-kazu>0</b></a></nav></div>
+  <nav class="ue2" aria-label="レコードの分類">{nav.map(([u, n, k]) => <a href={B + u} aria-current={ima === k ? 'page' : undefined}>{n}</a>)}{sub.map(([u, n, k]) => <a class="sp" href={B + u} aria-current={ima === k ? 'page' : undefined}>{n}</a>)}</nav>
+</header>
+<main id="main"><slot /></main>
+<footer class="shita">
+  <div><Logo /><p><b>オーライレコード</b><br>13時から21時<br>金・土は深夜2時まで<br>水曜休み</p></div>
+  <nav aria-label="フッター">{[...nav, ...sub].map(([u, n]) => <a href={B + u}>{n}</a>)}<a href={B + 'yomimono/touyu/'}>読みもの</a></nav>
+  <p class="kakuu">オーライレコードは架空のお店です。レコードも、演奏している人も作り話で、注文や買い取りはできません。ジャケットと写真は画像生成で作りました。6枚は、同じ作者のゲーム CITY STORY のドット絵です。<a href={`${up}../../#sites-street`}>sandboxへもどる</a></p>
+</footer>
+<div class="bar" hidden transition:persist="bar"><img alt="" width="320" height="320"><p><b></b><span></span></p><button type="button" class="tomeru">止める</button></div>
+<script type="application/json" id="daicho" set:html={JSON.stringify({ B, dai, BUNRUI })}></script>
+<script>import '../lib/mise.js';</script>
+</body>
+</html>

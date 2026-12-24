@@ -1,0 +1,12 @@
+---
+import Waku from '../../layouts/Waku.astro'; import { TENIN, MOYOOSHI, hi, youbi } from '../../data/mise.mjs'; const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Waku title="店舗案内｜オーライレコード" ima="shop">
+<div class="ten">
+  <div class="ten-ue"><div><h1>店舗案内</h1><dl><div><dt>営業時間</dt><dd>13時から21時<br>金曜と土曜は、深夜2時まで</dd></div><div><dt>休み</dt><dd>水曜</dd></div><div><dt>行きかた</dt><dd>国道808号の下り、給水塔の手前。もとガソリンスタンドの、白い大きな屋根が目印です。</dd></div><div><dt>駐車場</dt><dd>店の前に8台</dd></div><div><dt>試聴</dt><dd>5台。どの盤でも聴けます</dd></div></dl></div>
+    <img src={B + 'assets/mise.webp'} width="1536" height="1024" alt="夕方の店の外観。大きな白い屋根の下に、レコードの箱が並んでいる"></div>
+  <section><h2>店員</h2><div class="san hitotachi">{Object.values(TENIN).map((p) => <article><img src={`${B}assets/${p.img}.webp`} width="880" height="1100" loading="lazy" alt={p.alt}><h3>{p.name}<small>{p.yaku}</small></h3><p>{p.txt}</p><p class="suki">得意な棚は、{p.suki}</p></article>)}</div></section>
+  <section class="tsuhan"><h2>通信販売</h2><dl><div><dt>送料</dt><dd>全国700円。5枚からは無料</dd></div><div><dt>支払い</dt><dd>銀行振込か、代金引換</dd></div><div><dt>送り方</dt><dd>盤とジャケットを分けて、段ボールではさんで送ります</dd></div><div><dt>返品</dt><dd>届いて1週間以内。書いた状態とちがうときは、送料もお店が持ちます</dd></div></dl><p>架空のお店の、架空の決まりです。</p></section>
+  <section class="ten-m"><img src={B + 'assets/minna.webp'} width="1344" height="896" loading="lazy" alt="夜の店内で、お客さん2人と大河原が、回っている盤を囲んで聴いている"><div><h2>催し</h2><ul>{MOYOOSHI.map((s) => <li><time datetime={s.d}>{hi(s.d)}<small>{youbi(s.d)}</small></time><div><h3>{s.t}</h3><p>{s.x}</p><p class="h">{s.h}</p></div></li>)}</ul></div></section>
+</div>
+</Waku>

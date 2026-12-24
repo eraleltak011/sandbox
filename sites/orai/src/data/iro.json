@@ -1,0 +1,154 @@
+{
+"block": {
+"col": "#8d7673",
+"lab": "#815852"
+},
+"bukatsu": {
+"col": "#936445",
+"lab": "#b96b39"
+},
+"churin": {
+"col": "#8c8a89",
+"lab": "#b6b3b1"
+},
+"curb": {
+"col": "#8fa991",
+"lab": "#24654a"
+},
+"danchi": {
+"col": "#98793c",
+"lab": "#e5b24a"
+},
+"dry": {
+"col": "#c0b698",
+"lab": "#ecbb83"
+},
+"dunmore": {
+"col": "#ccc6a9",
+"lab": "#f0dec3"
+},
+"genshou": {
+"col": "#987464",
+"lab": "#a8826e"
+},
+"gravel": {
+"col": "#976c5c",
+"lab": "#592416"
+},
+"hansei": {
+"col": "#e7d5bd",
+"lab": "#e9d8c1"
+},
+"hiza": {
+"col": "#8394a1",
+"lab": "#4d8dbb"
+},
+"ida": {
+"col": "#d5af99",
+"lab": "#e9452d"
+},
+"jihanki": {
+"col": "#263325",
+"lab": "#31462f"
+},
+"joshu": {
+"col": "#a67a8a",
+"lab": "#e59b92"
+},
+"kairan": {
+"col": "#afafa4",
+"lab": "#87adbf"
+},
+"keigo": {
+"col": "#f6f2ec",
+"lab": "#fbf7f1"
+},
+"lowwater": {
+"col": "#f5e0c1",
+"lab": "#dbb589"
+},
+"mantan": {
+"col": "#dc9d8b",
+"lab": "#c62924"
+},
+"napkins": {
+"col": "#de7c31",
+"lab": "#e94503"
+},
+"officer": {
+"col": "#33271e",
+"lab": "#7b472a"
+},
+"plaza": {
+"col": "#777387",
+"lab": "#767eac"
+},
+"porch": {
+"col": "#464041",
+"lab": "#c3943d"
+},
+"r808": {
+"col": "#665568",
+"lab": "#354d89"
+},
+"rokusan": {
+"col": "#a6908b",
+"lab": "#743d3d"
+},
+"sa": {
+"col": "#b39773",
+"lab": "#833134"
+},
+"shubasu": {
+"col": "#233e3e",
+"lab": "#355d57"
+},
+"sunday": {
+"col": "#916c53",
+"lab": "#b87b53"
+},
+"super": {
+"col": "#a49080",
+"lab": "#8e2b27"
+},
+"touyu": {
+"col": "#d7ac98",
+"lab": "#e14735"
+},
+"twodecks": {
+"col": "#cbaa07",
+"lab": "#fbd303"
+},
+"wax": {
+"col": "#44474a",
+"lab": "#d4bc6a"
+},
+"yusen": {
+"col": "#37302a",
+"lab": "#786049"
+},
+"deck": {
+"col": "#8e8478",
+"lab": "#e1d4b7"
+},
+"highway": {
+"col": "#595468",
+"lab": "#314467"
+},
+"rainy": {
+"col": "#666977",
+"lab": "#344a5d"
+},
+"noodle": {
+"col": "#92644f",
+"lab": "#b86e4a"
+},
+"yukemuri": {
+"col": "#b2a28d",
+"lab": "#dab18c"
+},
+"hiscore": {
+"col": "#655c7f",
+"lab": "#394163"
+}
+}

@@ -1,0 +1,15 @@
+---
+import Waku from '../../layouts/Waku.astro'; import { BUNRUI, TENIN } from '../../data/mise.mjs'; const B = import.meta.env.BASE_URL.replace(/\/?$/, '/'), p = TENIN.s;
+---
+<Waku title="レコードの買い取り｜オーライレコード" ima="kaitori">
+<div class="uri">
+  <div class="uri-ue"><h1>レコードの<wbr>買い取り</h1><p>1枚でも、箱ごとでも大丈夫です。ジャケットが破れていても、盤が無事なら値段をつけます。</p></div>
+  <div class="mitsu" data-mitsu><h2>だいたいの金額</h2>
+    <fieldset><legend>いちばん多いジャンル</legend>{BUNRUI.map((g, i) => <label><input type="radio" name="g" value={g.id} checked={i === 0}><span>{g.name}</span></label>)}</fieldset>
+    <label class="maisu">枚数<output>40枚</output><input type="range" min="1" max="200" value="40" aria-label="枚数"></label>
+    <fieldset><legend>状態</legend>{[['1.25', 'きれい'], ['1', 'ふつう'], ['.55', '傷が多い']].map(([v, t], i) => <label><input type="radio" name="j" value={v} checked={i === 1}><span>{t}</span></label>)}</fieldset>
+    <p class="gaku" aria-live="polite"></p><p class="tada">目安です。正式な買い取り額は、お店で{p.name}が盤を見て決めます。</p></div>
+  <ol class="jun"><li><h2>持ってくる</h2><p>予約はいりません。車は店の前に停められます。</p></li><li><h2>待つ</h2><p>50枚で30分くらい。そのあいだ、試聴機は使い放題です。</p></li><li><h2>決める</h2><p>1枚ずつ金額をお見せします。売りたくない盤は、持って帰れます。</p></li></ol>
+  <div class="uri-hito"><img src={B + 'assets/shocho.webp'} width="880" height="1100" loading="lazy" alt={p.alt}><div><h2>よろこんで買う盤</h2><ul><li>90年代の日本語ラップの12インチ</li><li>聞いたことのないレーベルのソウル</li><li>学校や会社が作った自主制作盤</li><li>スケートビデオのサントラ</li></ul></div><p class="rei">{['genshou', 'porch', 'joshu', 'plaza'].map((x) => <img src={`${B}j/${x}-s.webp`} width="320" height="320" loading="lazy" alt="">)}</p></div>
+</div>
+</Waku>

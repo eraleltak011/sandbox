@@ -1,0 +1,5 @@
+---
+import { yen } from '../data/mise.mjs';
+const { b, B, big } = Astro.props;
+---
+<li class="shina" data-id={b.id} data-p={b.p} data-y={b.y} data-d={b.d} data-f={b.f}><a href={`${B}item/${b.id}/`}><span class="e"><img src={`${B}j/${b.id}${big ? '' : '-s'}.webp`} width={big ? 800 : 320} height={big ? 800 : 320} loading="lazy" alt="">{b.sold && <em>売り切れ</em>}</span><b>{b.t}</b><span>{b.a}</span><span class="ne"><strong>{yen(b.p)}</strong><small>{b.f}</small></span><span class="jotai">{/[^\x00-\x7f]/.test(b.vb) ? b.vb : `盤 ${b.vb}／ジャケット ${b.vj}`}</span></a></li>
