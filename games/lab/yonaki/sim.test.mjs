@@ -26,6 +26,9 @@ export const BOTS = {
   '先を読む': (s, m) => doing(s, m, () => pick(spots(s), (p) => p.n * 40 + later(s, p.got) * 400 - p.go - p.left * 1.2 + Math.min(p.gap, 16) * 3)),
   '先を読むが、指がぶれる': (s, m) => doing(s, m, () => pick(spots(s), (p) => p.n * 40 + later(s, p.got) * 400 - p.go - p.left * 1.2 + Math.min(p.gap, 16) * 3), 0.06),
 };
+// 人の手に近づける: 見て考える 1.6 秒の間をおき、指も少しぶれる
+BOTS['考えながら先を読む'] = (s, m) => { if (busy(s) || s.ring) m.free = s.time; if (s.hold === null && s.time - (m.free ?? 0) < 1.6) return {}; return BOTS['先を読むが、指がぶれる'](s, m); };
+BOTS['考えながら近くから一人ずつ'] = (s, m) => { if (busy(s) || s.ring) m.free = s.time; if (s.hold === null && s.time - (m.free ?? 0) < 1.6) return {}; return BOTS['近くの安全な所から一人ずつ'](s, m); };
 const line = (s) => `${s.bowls}/${s.want} 起こした${s.angry} 吹いた${s.blows} 最多${s.best} ${s.over} ${Math.round(s.time)}秒`;
 if (process.argv.includes('--table')) { for (const [k, b] of Object.entries(BOTS)) console.log(k.padEnd(26, '　'), NIGHTS.map((_, n) => line(play(n, b))).join(' ｜ ')); process.exit(); }
 

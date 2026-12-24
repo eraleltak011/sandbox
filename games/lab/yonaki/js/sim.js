@@ -6,7 +6,7 @@ export const SPEED = 62, CHARGE = 1.7, RING = 210, EAT = 3.4, STEP = 64, SLOT = 
 export const NIGHTS = [
   { name: '一日め', start: 300, sleep: ['akago'], hungry: [['kasa', 0, 60], ['toki', 5, 60], ['hiroi', 16, 60]] },
   { name: '二日め', start: 330, sleep: ['akago', 'inkyo'], hungry: [['iwa', 0, 44], ['kama', 3, 48], ['sensui', 10, 48], ['towa', 16, 46], ['nagi', 24, 46], ['kasa', 34, 46]] },
-  { name: '三日め', start: 200, sleep: ['akago', 'inkyo'], hungry: [['toki', 0, 38], ['hiroi', 2, 44], ['kage', 8, 44], ['kama', 14, 40], ['towa', 16, 44], ['iwa', 26, 40], ['nagi', 30, 44], ['kasa', 36, 44], ['sensui', 42, 44]] },
+  { name: '三日め', start: 200, sleep: ['akago', 'inkyo'], hungry: [['toki', 0, 44], ['hiroi', 2, 52], ['kage', 8, 50], ['kama', 16, 50], ['towa', 18, 54], ['iwa', 30, 50], ['nagi', 34, 54], ['kasa', 42, 54], ['sensui', 50, 54]] },
 ];
 export function create(n) {
   const N = NIGHTS[n], homes = HOMES.map((h) => {

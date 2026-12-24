@@ -15,8 +15,8 @@ function resize() {
 const screen = (v) => { body.dataset.screen = v; };
 function tip(text, hold = 7) { $('tip').textContent = text; tipT = hold; }
 const once = (id, hold) => { if (!seen.has(id)) { seen.add(id); tip(TIPS[id], hold); } };
-function label(id, text, x, y, life, mad) { for (const l of labels) if (l.id === id) { l.el.remove(); l.dead = true; } const el = document.createElement('span'); el.textContent = text; if (mad) el.className = 'mad'; $('over').append(el); labels.push({ id, el, x, y, life }); }
-function hud() { $('bowls').textContent = s.bowls; $('want').textContent = ` / ${s.want}`; $('mad').setAttribute('aria-label', `起こした回数 ${s.angry}。${ANGRY}回で店じまい`); [...$('mad').children].forEach((e, i) => e.classList.toggle('on', i < s.angry)); }
+function label(id, text, x, y, life, mad, follow) { for (const l of labels) if (l.id === id) { l.el.remove(); l.dead = true; } const el = document.createElement('span'); el.textContent = text; if (mad) el.className = 'mad'; $('over').append(el); labels.push({ id, el, x, y, life, follow }); }
+function hud() { $('bowls').textContent = s.bowls; $('want').textContent = ` / ${s.want}`; $('mad').setAttribute('aria-label', `起こした回数 ${s.angry}。${ANGRY}回で店じまい`); [...$('mad').querySelectorAll('i')].forEach((e, i) => e.classList.toggle('on', i < s.angry)); }
 function open(k) { n = k; s = create(k); dawn = 0; pal = colors(A, 0); keys.clear(); drag = null; blowing = false; labels.forEach((l) => l.el.remove()); labels = []; $('end').hidden = true; screen('play'); resize(); hud(); if (k) tip(TIPS.night[k], 12); else tip(TIPS.move, 60); sound.start(); cv.focus({ preventScroll: true }); }
 function react(e) {
   const h = e.id && homeOf(e.id), guest = s.guests.find((q) => q.id === e.id);
@@ -24,7 +24,7 @@ function react(e) {
   if (e.type === 'call') { sound.play('call'); label(e.id, 'はーい', h.x, h.win[1] - 4, 1.2); }
   if (e.type === 'door') sound.play('door');
   if (e.type === 'serve') { sound.play('serve'); setTimeout(() => sound.play('slurp'), 900); }
-  if (e.type === 'fed') { sound.play('fed'); const text = LINES[e.id]?.[n]; if (text) label(e.id, text, guest.x, GROUND - 34, 3.6); hud(); }
+  if (e.type === 'fed') { sound.play('fed'); const text = LINES[e.id]?.[n]; if (text) label(e.id, text, guest.x, GROUND - 34, 3.6, false, true); hud(); }
   if (e.type === 'sleep') { sound.play('sleep'); if (n === 0) once('sleep', 9); }
   if (e.type === 'miss') { sound.play('miss'); once('miss', 9); }
   if (e.type === 'wake') { sound.play(e.id === 'akago' ? 'baby' : 'wake'); label(e.id, h.cry ?? '寝てるんだよ', h.x, h.win[1] - 14, 2.4, true); once('wake', 9); hud(); }
@@ -46,7 +46,7 @@ function loop(now) {
   if (s.over === 'dawn' && dawn < 1) { dawn = Math.min(1, dawn + dt / 5); pal = colors(A, dawn); }
   const c = camera(s, F.vw, F.vh); cam.fx = (cam.fx ?? c.x) + (c.x - (cam.fx ?? c.x)) * Math.min(1, dt * 5); cam.x = Math.round(cam.fx); cam.y = c.y;
   render(F, A, s, cam, s.time, { dawn, calm: calmQ.matches }); for (let i = 0; i < out.length; i++) out[i] = pal[F.px[i]]; g.putImageData(img, 0, 0);
-  const W = innerWidth; labels = labels.filter((l) => { if (l.dead) return false; if ((l.life -= dt) <= 0) { l.el.remove(); return false; } const w = l.el.offsetWidth, x = (l.x - cam.x) * scale, y = (l.y - cam.y) * scale; l.el.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2)))}px,${Math.round(Math.max(60, y - l.el.offsetHeight - 6))}px)`; return true; });
+  const W = innerWidth; labels = labels.filter((l) => { if (l.dead) return false; if ((l.life -= dt) <= 0) { l.el.remove(); return false; } const who = l.follow && s.guests.find((q) => q.id === l.id); if (who) l.x = who.x; const w = l.el.offsetWidth, x = (l.x - cam.x) * scale, y = (l.y - cam.y) * scale; l.el.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2)))}px,${Math.round(Math.max(60, y - l.el.offsetHeight - 6))}px)`; return true; });
 }
 // ---- 操作 ----
 const press = (el, on, off) => { el.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); on(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, () => { if (el.classList.contains('on')) { el.classList.remove('on'); off(); } }); el.addEventListener('contextmenu', (e) => e.preventDefault()); };

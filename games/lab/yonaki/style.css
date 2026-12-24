@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text);font:600 16px/1.7 "Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-h1,h2,p{word-break:auto-phrase}
+h1,h2,p,#over span{word-break:auto-phrase;text-wrap:balance}
 #stage{position:absolute;inset:0 0 var(--bar);overflow:hidden;touch-action:none}
 #view{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;outline:none}
 #over span{position:absolute;left:0;top:0;max-width:min(15em,62vw);width:max-content;padding:4px 10px;background:var(--text);color:#181e29;font-size:14px;line-height:1.55;pointer-events:none}
@@ -18,7 +18,7 @@ h1,h2,p{word-break:auto-phrase}
 .grow{flex:1}
 #count{margin:0;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:14px;background:#11141cd9}
 #count b{color:var(--lamp);font-size:20px;margin-left:4px}#count i{font-style:normal}
-#mad{display:flex;gap:4px}#mad i{width:14px;height:14px;box-shadow:inset 0 0 0 2px #5f7d74}#mad i.on{background:var(--red);box-shadow:none}
+#mad{display:flex;gap:4px;align-items:center}#mad small{font-size:inherit;margin-right:4px}#mad i{width:14px;height:14px;box-shadow:inset 0 0 0 2px #5f7d74}#mad i.on{background:var(--red);box-shadow:none}
 #panel{position:absolute;left:0;right:0;bottom:0;height:var(--bar);padding:8px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--panel);box-shadow:inset 0 2px 0 var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px}
 #tip{margin:0;min-height:1.7em;width:100%;text-align:center;font-size:15px}
 #keys{flex:1;width:min(640px,100%);display:flex;gap:10px;min-height:0}
