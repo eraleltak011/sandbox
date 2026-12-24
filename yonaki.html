@@ -646,7 +646,7 @@ function served(id, guest) {
   label(id, text, guest.x, GROUND - 34, 4.6, false, true); sound.dip(5, 2);
   if (k + 1 === gift[0]) { got.push(id); sound.play('gift', 0, .25); tip(`${homeOf(id).name}から「${gift[1]}」をもらった。屋台に飾った。`, 9); } else sound.play('fed');
 }
-const MARKS = ['全員に届いた', 'だれも起こさない', (k) => `笛を${NIGHTS[k].par}回まで`], markText = (k, i) => i === 2 ? MARKS[2](k) : MARKS[i];
+const MARKS = ['全員に届いた', 'だれも起こさない', (k) => `笛${NIGHTS[k].par}回までで全員に`], markText = (k, i) => i === 2 ? MARKS[2](k) : MARKS[i];
 const pips = (list) => list.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('');
 function finish(how) {
   const now = marks(s), old = save.best[n] ?? [], last = n === NIGHTS.length - 1; save.best[n] = now.map((v, i) => !!(v || old[i])); if (how === 'dawn') save.open = Math.max(save.open, Math.min(n + 1, NIGHTS.length - 1)); store();
