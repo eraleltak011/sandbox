@@ -58,17 +58,16 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 夜鳴きそばの笛は、町と屋台を `games/lab/yonaki/tools/town.mjs` で描き、住人は画風の倉庫の絵（Claude が描いたもの）を `tools/people.mjs` で写しています。曲と効果音は録音を使わず、その場で合成します。決まりの抜け道は `node --test games/lab/yonaki/sim.test.mjs`、題から大みそかまでの画面のつながりは `node games/lab/yonaki/tools/flow.mjs` で調べます。音の大きさは `tools/mix.mjs` が作る頁で測れます。
 
-トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`town_`）と道しるべ（`sign_`）の2枚です。サイトの通りは `assets/street/sites/` です。
+トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。サイトの通りは `assets/street/sites/` です。
 
-角とサイトの通りの絵は `games/lab/street/tools/` で描いています（numpy、Pillow、GNU Unifont、IPAゴシックが必要）。元の絵は、コミット 42babf0 の `assets/street/` です。
+サイトの通りの絵は `games/lab/street/tools/` で描いています（numpy、Pillow、GNU Unifont、IPAゴシックが必要）。元の絵は、コミット 42babf0 の `assets/street/` です。
 
 ```
 python3 games/lab/street/tools/sites.py 元の絵 assets/street/sites
-python3 games/lab/street/tools/sites.py 元の絵 仮の場所 --no-bridge
-python3 games/lab/street/tools/kado.py 元の絵 仮の場所 assets/street/kado
+python3 games/lab/street/tools/kado.py 角の絵の場所 assets/street/kado
 ```
 
-角の絵は、ゲームの通りとサイトの通りの絵を折り曲げて作るので、通りの絵を変えたら作り直します。絵を変えたら `SCENES` の `ver` も新しくします。値は `sites/sites.test.mjs` が教えてくれます。
+`kado.py` は、描きあがった角の絵を軽くして入れ、`scene.json` の `ver` も新しくします。サイトの通りの絵を変えたら、`SCENES` の `ver` を直します。値は `sites/sites.test.mjs` が教えてくれます。
 
 ゲームの通りの建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。通りと一覧の食い違いは `node --test games/lab/street.test.mjs` で調べます。`assets/street/` を変えたら `index.html` の `?v=` も新しくします。値はこのテストが教えてくれます。
 

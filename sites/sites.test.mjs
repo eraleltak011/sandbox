@@ -13,7 +13,8 @@ const inside = (b, x, y) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3], ids 
 const card = html.slice(html.indexOf('id="sites"'));
 
 test('分かれ道の道しるべは、ある通りへつながる', () => {
-  for (const s of SCENES.kado.spots) assert.ok(SCENES[s.turn], s.turn);
+  for (const s of SCENES.kado.spots) assert.ok(s.enter ? prototypes.some((p) => p.id === s.enter) : SCENES[s.turn], s.enter ?? s.turn);
+  assert.deepEqual([...new Set(SCENES.kado.spots.map((s) => s.turn).filter(Boolean))].sort(), ['games', 'sites']);
   for (const id of ['games', 'sites']) assert.ok(html.includes(`data-to="${id}"`), id);
 });
 test('どの場面も、扉を押すとその先に入り、灯る灯りがある', () => {

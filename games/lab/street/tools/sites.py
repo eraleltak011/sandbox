@@ -1,7 +1,6 @@
 """サイトの通り（1040×378）を描く。左から、橋、もどりや、建てかけの家、四階半、空き地。
-python3 sites.py 元の絵のフォルダ 出力フォルダ [--no-bridge]
-元の絵は、コミット 42babf0 の assets/street（建てかけの家と空の倉庫があったころの通り）。
---no-bridge は、分かれ道（kado.py）で折り曲げる元にする絵。橋と掘割を描かない。"""
+python3 sites.py 元の絵のフォルダ 出力フォルダ
+元の絵は、コミット 42babf0 の assets/street（建てかけの家と空の倉庫があったころの通り）。"""
 import os, sys; from px import *
 O=load3(sys.argv[1]); PARTS=os.path.join(HERE,'../parts/')
 W=1040; p=Px(W); D,N,G,XX,YY,noise=p.D,p.N,p.G,p.XX,p.YY,p.noise; box,ell,poly,put,light,shade,line,rim=p.box,p.ell,p.poly,p.put,p.light,p.shade,p.line,p.rim
@@ -17,8 +16,6 @@ lay(990,1052,650,20); lay(752,1052,372,18)
 m=np.ones((378,1344),bool); m[326:,:26]=np.random.RandomState(1).rand(52,26)<np.linspace(0,1,26); m[:326,:116]=False; p.paste(O,0,224,664,mask=m); lay(569,741,880,10)
 
 # ---- 掘割と橋 ----
-BRIDGE='--no-bridge' not in sys.argv
-if not BRIDGE: SAVE=[A.copy() for A in (D,N,G)]
 cx=106; gy=lambda y:55*(y-252)/78
 sea=lambda y: O[0][y,1000:1052,:3].mean(0)
 row=np.array([sea(min(y,266)) for y in range(378)]); wave=((np.sin(XX*.35+YY*1.7)+np.sin(XX*.13-YY*.9))>1.15)
@@ -42,9 +39,6 @@ for x in (cx-66,cx+56):
     put(box(x,290,11,42),stone*1.12*(1-.16*((YY%14)==0)-.22*(XX>x+8)+.10*(XX<x+2))[...,None],6); put(box(x-2,287,15,4),stone*1.34,4); put(box(x-2,331,15,3),stone*.8,4)
     put(box(x+4,276,3,11),hx('3a3034'),2); b=ell(x+5.5,271,5.6,6); put(b,hx('f3e8c8')*(1-.14*(XX>x+7))[...,None],2); light(b,(150,116,60)); rim(b); put(box(x+3,264,6,2),hx('3a3034'),1)
 p.spill(cx-60,331,352,26,(130,86,38)); p.spill(cx+61,331,352,26,(130,86,38))
-
-if not BRIDGE:
-    for A,q in zip((D,N,G),SAVE): A[:]=q
 
 # ---- もどりや（靴と傘の修理店）。店の正面だけを立てた看板建築 ----
 X0,X1=188,350; C=(X0+X1)//2; och,teal,cream,wood,dark=hx('d2a75c'),hx('2c5f60'),hx('efe2c0'),hx('8a5f3c'),hx('4a342c')
@@ -211,6 +205,32 @@ put(box(M-1,308,2,18),hx('8a5f3c'),1); put(box(M-17,326,35,3),hx('a49d8e')*(1+.1
 vb=box(Q0-15,176,13,54); put(box(Q0-3,181,4,2)|box(Q0-3,222,4,2),dk,1); put(vb,red,2); light(vb,(70,16,12)); rim(vb,(60,24,20))
 for i,ch in enumerate('四階半'): p.text(ch,Q0-15,178+i*17,hx('fff0d8'),(120,96,70),font=IPA,size=13,thr=84)
 p.spill(M,328,354,50,(170,108,52)); p.spill(Q0+20,328,346,24,(150,96,44)); p.spill(Q1-20,328,346,24,(150,96,44))
+# 四階半の古び。壁のざらつき、雨だれ、はげ、ひび、根元の汚れと草。部屋の中と看板は汚さない
+def soft(seed,n):                                                 # 大きなむら。n マスごとの乱数をなめらかにつなぐ
+    r=np.random.RandomState(seed).rand(378//n+2,W//n+2); fy,fx=YY/n,XX/n; y,x=fy.astype(int),fx.astype(int); u,v=fx-x,fy-y; return (r[y,x]*(1-u)+r[y,x+1]*u)*(1-v)+(r[y+1,x]*(1-u)+r[y+1,x+1]*u)*v
+def tint(m,k): shade(m,np.round(np.asarray(k)[m]*16)[:,None]/16)
+bay=np.zeros_like(face)
+for y,h,_ in FL: bay|=box(L0-1,y-1,WW+2,h+2)|box(R0-1,y-1,WW+2,h+2)
+wall=face&~bay&~box(M-10,141,21,136)&~box(Q0-3,276,Q1-Q0+6,60); brick=side&(D[...,0]>D[...,2]*1.15); blot=soft(3,9)*.6+soft(4,4)*.4
+tint(wall|brick,1+.20*(blot-.5)-.10*(noise>.86)+.07*(noise<.07))
+for y,h,_ in FL:                                                  # 窓の下と梁の下に、雨だれと錆
+    for x0 in (Q0+1,L0+3,L0+WW-5,R0+2,R0+WW-4,Q1-5):
+        for j in range(3):
+            x=x0+j*2-(j>1); n=int(5+11*noise[y,x]); tint(box(x,y+h+1,1,n)&face&~bay,.74+.02*(YY-y-h))
+for y in (168,196,224,246,276):                                   # 横の壁の段の下も、すすける
+    tint(brick&(YY>=sl(y)+1)&(YY<sl(y)+3+6*soft(7,3)),np.full_like(noise,.84))
+win=side&~brick; win=p.grow(p.grow(p.grow(win)))
+bald=(wall|brick)&~win&(soft(21,7)*.6+soft(5,3)*.4>.735); put(bald,np.where(side[...,None],hx('a98672'),hx('d3b8a4')),7); tint(np.roll(bald,1,0)&~bald&(wall|brick),np.full_like(noise,.72))
+for y in range(150,274,5): put(brick&(np.abs(YY-sl(y))<.5)&(blot<.62),pink*.40,3)
+for a in ([(Q1-3,152),(Q1-5,160),(Q1-3,166),(Q1-4,173)],[(Q0+2,206),(Q0+4,214),(Q0+2,221)],[(S1-5,206),(S1-8,215),(S1-6,226),(S1-9,233)]): put(line(a)&(face|side)&~bay,pink*.42,2)
+top=box(Q0-3,136,Q1-Q0+5,5); tint(top,1-.16*(blot>.55)-.12*(noise>.85)); base=box(Q0-2,298,Q1-Q0+4,30); tint(base,1-.14*(noise>.88)); tint(box(Q0-2,320,Q1-Q0+4,8)|(side&(YY>=sl(316))),.90-.16*blot)
+cl=np.where(((XX-Q0)//8%2==1)&(blot>.52)&(YY>=298)&(YY<305),.86,1.); tint(box(Q0-2,298,Q1-Q0+4,7),cl)
+R=np.random.RandomState(12); gr=[hx(c) for c in ('5f7a34','7c9340','465f2c','94a552')]
+def tuft(x,y,n,h):
+    for _ in range(n):
+        q,t=x+R.randint(-3,4),R.randint(2,h+1); put(line([(q,y),(q+R.randint(-2,3),y-t)]),gr[R.randint(4)]*(.9+.2*R.rand()),4)
+for x,n,h in ((Q0-2,9,8),(Q0+6,4,4),(Q0+27,3,3),(M-19,4,4),(M+19,5,5),(Q1-24,3,3),(Q1-6,5,5),(Q1+2,8,7)): tuft(x,329,n,h)
+for x in range(Q1+7,S1+3,5): tuft(x,round(328-(x-Q1)*(328-321)/(S1-Q1)),4,5)
 # ---- 空き地 ----
 lx=880+(603-569); p.text('空き地',lx+3,267,hx('3a2010'),(6,4,2),font=IPA,size=13,step=14,thr=70)
 p.save(sys.argv[2])

@@ -260,7 +260,7 @@ const SPOTS = [
 const SCENES = {
   kado: { file: 'kado/scene.json', lamps: [], doors: {}, spots: [] },
   games: { w: 1344, art: [''], at: [524, 600], host: 'aquarium', sea: true, lamps: LAMPS, doors: DOORS, spots: SPOTS },
-  sites: { w: 1040, art: ['sites/'], ver: '3fad0add', at: [262, 520], host: 'modoriya',
+  sites: { w: 1040, art: ['sites/'], ver: 'cae9f5ad', at: [262, 520], host: 'modoriya',
     lamps: [{ id: 'yonkaihan', on: 16.6, off: 6.9, box: [650, 60, 808, 378] }, { id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
       { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'board', on: 17.2, off: 6.2, box: [366, 200, 780, 378] }],
     doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] } },
@@ -371,6 +371,20 @@ $('way').addEventListener('click', e => { const b = e.target.closest('[data-to]'
 for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('way').addEventListener(on, e => { const b = e.target.closest('[data-to]'); if (b && scene === SCENES.kado) invite(v ? b.dataset.to : null); });
 addEventListener('popstate', e => { if (!location.hash) show(Object.hasOwn(SCENES, e.state?.scene ?? '') ? e.state.scene : 'kado'); });
 
+// ---- 町を横に動かす矢印 ----  角の絵が画面に入りきらないときだけ出す。一度動かしたら、言葉の案内は消す
+let glide = null, panned = false, panState = '';
+const pans = document.querySelectorAll('.pan'), hint = $('hint');
+for (const b of pans) b.addEventListener('click', () => { const to = clamp(camX + b.dataset.pan * Math.round(vw * .7), 0, W - vw); hideSay(); if (calm.matches) { camX = to; dirty = true; } else glide = to; });
+cv.addEventListener('pointerdown', () => { glide = null; });
+let restX = null;
+function panKeys(dt) {
+  const on = scene === SCENES.kado && vw < W && !closing;
+  if (!on) glide = restX = null; else if (glide !== null) { const d = glide - camX, v = Math.max(1, Math.round(Math.abs(d) * Math.min(1, dt * 7))); camX += Math.sign(d) * Math.min(Math.abs(d), v); dirty = true; if (camX === glide) glide = null; }
+  if (on) { restX ??= camX; if (Math.abs(camX - restX) > 24) panned = true; }
+  const st = `${on && camX > 0}${on && camX < W - vw}${on && !panned}`; if (st === panState) return; panState = st;
+  pans[0].hidden = !(on && camX > 0); pans[1].hidden = !(on && camX < W - vw); hint.hidden = !on || panned;
+}
+
 // ---- 一覧 ----
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 async function list(ul, dir, file, key, count) {
@@ -411,6 +425,7 @@ function loop(ts) {
   if (live) { const n = now(); if (n !== time) { time = n; dirty = true; } }
   step += dt; const beat = step > 1 / 12; if (beat) { step = 0; tick++; }
   if (busy) return;                                       // 次の場面の絵を読む間は、閉じたまま待つ
+  panKeys(dt);
   if (closing) { closing = Math.min(1, closing + dt / .8); draw(); if (scene === SCENES.kado) lean(closing); drawIris(closing); if (closing === 1 && after) { const f = after; after = null; f(); if (busy) closing = 0; } return; }
   if (opening) { opening = Math.max(0, opening - dt / .6); draw(); if (opening) drawIris(opening); return; }
   if (dirty || (beat && !calm.matches)) draw();

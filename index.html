@@ -6,7 +6,7 @@
 <meta name="description" content="作りかけのゲームとサイトが並ぶ、海ぎわの町。道しるべで曲がって、気になる建物に入れます。">
 <title>試作通り</title>
 <link rel="icon" href="assets/street/icon.png">
-<link rel="stylesheet" href="assets/street/street.css?v=8b2c7dff">
+<link rel="stylesheet" href="assets/street/street.css?v=a1300bde">
 </head>
 <body data-scene="kado">
 <main>
@@ -22,6 +22,9 @@
       <div class="row"><button id="reset" type="button" hidden>いまの時刻に戻す</button><output id="clock" for="time"></output></div>
       <input id="time" type="range" min="0" max="1439" step="1" aria-label="通りの時刻">
     </div>
+    <button class="pan" type="button" data-pan="-1" aria-label="町を左へ動かす" hidden><i></i></button>
+    <button class="pan r" type="button" data-pan="1" aria-label="町を右へ動かす" hidden><i class="r"></i></button>
+    <p id="hint" hidden>町は横に動かせます</p>
     <p id="say" role="status" hidden></p>
   </div>
   <nav id="way" aria-label="行き先">
@@ -103,6 +106,6 @@
   </ul>
   <footer><p>絵も音も、Claude とスキルで作っています。</p><a href="games/lab/">試作室で作り方と更新の記録を読む</a></footer>
 </main>
-<script src="assets/street/street.js?v=8b2c7dff" defer></script>
+<script src="assets/street/street.js?v=a1300bde" defer></script>
 </body>
 </html>
