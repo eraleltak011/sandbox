@@ -28,6 +28,12 @@ export function waypoint(x, y, tx, ty) {
   return [gx, down ? 200 : 144];
 }
 
+/** 魚が次に通る床の穴。灯りが別の部屋なら灯りへ、同じ部屋なら大水槽へ向かう。いらなければ null。 */
+export function route(f, L) {
+  const a = room(f.x, f.y), b = room(L.x, L.y), to = a === b ? 'hall' : b;
+  return a === to ? null : { x: GAPS[a === 'up' ? to : a][0], down: a === 'up', apart: a !== b };
+}
+
 export const LAYOUT = {
   lamp: [200, 92],
   fish: [
@@ -53,7 +59,7 @@ export function createGame(layout = LAYOUT) {
       vx: 0, vy: 0, face: 1, state: 'sleep', since: 0, seed: i * 2.1, revive: 0, ax: f.home[0], ay: f.home[1], anchored: false,
     })),
     eels: layout.eels.map(([x, y], i) => ({ i, x, y, stir: 0, state: 'sleep', since: 0, tx: x, ty: y, target: -1 })),
-    jellies: layout.jellies.map(([x, y], i) => ({ i, x, y, hold: 0, lit: false, glow: 0 })),
+    jellies: layout.jellies.map(([x, y], i) => ({ i, x, y, hold: 0, lit: false, glow: 0, seen: false, near: false })),
     events: [],
   };
 }
@@ -97,9 +103,9 @@ export function step(g, pointer, dt) {
   const want = T.rMax + (T.rMin - T.rMax) * clamp(Math.hypot(L.vx, L.vy) / T.rSpeed, 0, 1);
   L.r += (want - L.r) * Math.min(1, (want > L.r ? T.grow : T.shrink) * dt);
 
-  if (g.phase === 'bloom') {
-    g.bloom += dt;
-    if (g.bloom > 13) { g.phase = 'done'; emit('done'); }
+  if (g.phase !== 'play') {
+    g.bloom += dt; // 終わった後も進める。クジラの回遊がこの時計で動く。
+    if (g.phase === 'bloom' && g.bloom > 13) { g.phase = 'done'; emit('done'); }
   }
 
   for (const f of g.fish) {
@@ -136,9 +142,10 @@ export function step(g, pointer, dt) {
   }
 
   for (const j of g.jellies) {
-    if (j.lit) { j.glow = Math.min(1, j.glow + dt * 1.5); continue; }
+    if (j.lit) { j.glow = Math.min(1, j.glow + dt * 1.5); j.seen = j.near = false; continue; }
     const seen = dist(j.x, j.y, L.x, L.y) < L.r;
     const escorted = seen && g.fish.some((f) => f.state === 'swim' && dist(f.x, f.y, j.x, j.y) < L.r + 10);
+    j.seen = seen; j.near = escorted;
     j.hold = clamp(j.hold + (escorted ? dt : -dt), 0, T.jellyHold);
     if (j.hold >= T.jellyHold) { j.lit = true; emit('jelly', { x: j.x, y: j.y, i: j.i }); }
   }

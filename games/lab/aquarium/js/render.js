@@ -1,9 +1,9 @@
 // 1フレームを 576×324 の画素配列へ直接描く。乾いた館内と海の2枚を、水のある所だけ切り替える。
-import { W, H, TANK, TUNE, homeCount } from './sim.js';
+import { W, H, TANK, TUNE, homeCount, route } from './sim.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const rgb = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
-const FOAM = rgb(196, 246, 240), RIM = rgb(96, 205, 208), GOLD = rgb(255, 206, 110), AMBER = rgb(255, 170, 60), RED = rgb(255, 84, 66), INK = rgb(12, 16, 34), PALE = rgb(214, 248, 255), GHOST = rgb(120, 138, 160);
+const FOAM = rgb(196, 246, 240), RIM = rgb(96, 205, 208), GOLD = rgb(255, 206, 110), ROSE = rgb(255, 110, 150), RED = rgb(255, 84, 66), INK = rgb(12, 16, 34), PALE = rgb(214, 248, 255), GHOST = rgb(120, 138, 160);
 
 async function pixels(url) {
   const im = new Image(); im.src = url; await im.decode();
@@ -17,6 +17,8 @@ const grey = (c, k) => { const v = ((c & 255) * 0.3 + (c >> 8 & 255) * 0.6 + (c 
 const LANTERN = [
   '...ggg...', '..g...g..', '..g...g..', '.ggggggg.', '..kwwwk..', '.kwyyywk.', '.kyywyyk.', '.kyywyyk.', '.kwyyywk.', '..kwwwk..', '.ggggggg.', '..ggggg..'];
 const DROP = ['...a...', '...a...', '..aba..', '..aba..', '.abbba.', 'abwbbba', 'abwbbba', 'abbbbba', '.abbba.', '..aaa..'];
+
+const ARROW = ['kk.......kk', 'kwk.....kwk', 'kwwk...kwwk', '.kwwk.kwwk.', '..kwwkwwk..', '...kwwwk...', '....kwk....', '.....k.....'];
 
 export async function createRenderer(canvas, base) {
   const [dry, sea, sheet, meta] = await Promise.all([
@@ -125,7 +127,9 @@ export async function createRenderer(canvas, base) {
     for (const j of g.jellies) {
       const s = sprite.jelly[(t * 5 | 0) % 4], y = j.y + Math.sin(t * 1.4 + j.i * 2) * 3;
       if (j.lit || g.phase !== 'play') blit(s, j.x, y);
-      else { const fill = 1 - j.hold / TUNE.jellyHold; blit(sprite.jelly[0], j.x, j.y, { map: (c, v) => (v > fill ? c : grey(c, 0.55)) }); }
+      else { const fill = 1 - j.hold / TUNE.jellyHold; // 光だけでも身じろぎする。魚がいなければ、上に大水槽と同じ魚の影を出す（魚が要る、のしるし）。
+        const beat = j.seen ? 0.85 + 0.25 * Math.sin(t * 5) : 0.55; blit(sprite.jelly[j.seen ? (t * 5 | 0) % 4 : 0], j.x, j.seen && !calm ? y : j.y, { map: (c, v) => (v > fill ? c : grey(c, beat)) });
+        if (j.seen && !j.near && (calm || t % 1.2 < 0.9)) { const s = sprite.clown[0]; blit(s, j.x, j.y - 25, { map: (c, v) => ((v * s.h | 0) & 1 ? GHOST : rgb(34, 48, 78)) }); } }
     }
 
     const whale = g.phase === 'play' ? null : g.bloom;
@@ -134,7 +138,7 @@ export async function createRenderer(canvas, base) {
       let x, y, flip = false;
       if (q < 11) { x = 462 - 3 * q * q * 1.7 - q * 6; y = 112 + Math.sin(q * 0.7) * 10; }
       else { const c = (q - 11) % 44, back = c < 22; flip = back; x = back ? -130 + c * 38 : W + 130 - (c - 22) * 38; y = (back ? 232 : 104) + Math.sin(c * 0.6) * 9; }
-      blit(s, x, y, { flip, wave: calm ? 0 : 7, t, wetOnly: q < 0.5 });
+      blit(s, x, y, { flip, wave: calm ? 0 : 7, t, wetOnly: q < 0.5 || q > 3 });
     }
 
     for (const e of g.eels) {
@@ -143,12 +147,28 @@ export async function createRenderer(canvas, base) {
         const q = e.since / 0.7, d = Math.min(92, Math.hypot(e.tx - e.x, e.ty - e.y) + 8);
         reach(sprite.eel[0], e.x, e.y, e.tx, e.ty, Math.max(2, d * (q < 0.3 ? q / 0.3 : q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45)));
       } else if (e.state === 'sleep') {
-        const open = e.stir, shake = open > 0.6 && !calm ? Math.round(Math.sin(t * 50)) : 0, c = open > 0.6 ? RED : AMBER;
-        const lids = open < 0.05 ? (Math.sin(t * 0.7 + e.i * 3) > 0.86 ? 0 : -1) : open < 0.35 ? 0 : open < 0.7 ? 1 : 2;
-        if (lids >= 0) for (const side of [-4, 4]) for (let j = -lids; j <= lids; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) put(e.x + side + i + shake, e.y + j, i === 0 && lids ? INK : c);
+        // ふだんは薄目で灯りを追い、ときどきまばたきする。
+        const open = e.stir, shake = open > 0.6 && !calm ? Math.round(Math.sin(t * 50)) : 0, c = open > 0.6 ? RED : ROSE, look = Math.max(-1, Math.min(1, Math.round((L.x - e.x) / 40)));
+        const lids = open > 0.35 ? 2 : open > 0.05 || (t + e.i * 1.7) % 4.2 > 0.25 ? 1 : 0;
+        if (lids >= 0) for (const side of [-4, 4]) for (let j = -lids; j <= lids; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) put(e.x + side + i + shake, e.y + j, i === look && lids && Math.abs(j) < lids ? INK : c);
         // 目覚めの目盛り
         if (open > 0.05) for (let a = 0; a < 40 * open; a++) { const th = a / 40 * 6.283 - 1.571; put(e.x + Math.cos(th) * 14 + 0.5, e.y + Math.sin(th) * 14 + 0.5, c); }
       } else if (Math.sin(t * 3) > 0) for (const side of [-4, 4]) for (let i = -2; i <= 2; i++) put(e.x + side + i, e.y + (Math.abs(i) < 2 ? 1 : 0), GHOST);
+    }
+
+    // 床の穴の矢印：起きている魚が次に通る所。灯りと床で隔てられたら、魚から穴まで泡の点でつなぐ。
+    if (g.phase === 'play') {
+      const holes = new Map();
+      for (const f of g.fish) {
+        const r = (f.state === 'swim' || f.state === 'drop') && route(f, L); if (!r) continue;
+        holes.set(r.x + (r.down ? 1 : 0), r);
+        if (!r.apart || (f.state === 'drop' ? f.since > 8 : Math.hypot(f.x - L.x, f.y - L.y) > L.r + 14)) continue;
+        const ty = r.down ? 152 : 192, d = Math.hypot(r.x - f.x, ty - f.y) || 1;
+        for (let a = 14 + (calm ? 0 : t * 16 % 8); a < d - 6; a += 8) { const x = f.x + (r.x - f.x) / d * a, y = f.y + (ty - f.y) / d * a; for (const [i, j] of [[-1, 0], [2, 0], [0, -1], [0, 2], [1, -1], [1, 2], [-1, 1], [2, 1]]) put(x + i, y + j, INK); put(x, y, FOAM); put(x + 1, y, FOAM); put(x, y + 1, FOAM); put(x + 1, y + 1, FOAM); }
+      }
+      for (const r of holes.values()) for (let n = 0; n < 3; n++) {
+        glyph(r.down ? ARROW : [...ARROW].reverse(), r.x | 0, 174 + (n - 1) * 9 * (r.down ? 1 : -1), { k: INK, w: calm || (t * 4 | 0) % 4 === n ? PALE : RIM });
+      }
     }
 
     for (const f of g.fish) {

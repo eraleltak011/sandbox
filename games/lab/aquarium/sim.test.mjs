@@ -1,6 +1,8 @@
 // node sim.test.mjs：いろいろな遊び方を機械に試させ、ルールの約束を確かめる。
 import assert from 'node:assert/strict';
-import { TUNE, createGame, step, homeCount, blocked, waypoint, GAPS, TANK, SOLIDS } from './js/sim.js';
+import { TUNE, createGame, step, homeCount, blocked, waypoint, route, GAPS, TANK, SOLIDS } from './js/sim.js';
+import { createHints } from './js/hints.js';
+import { DIR, chord, dirKey } from './js/input.js';
 if (process.env.TRY) Object.assign(TUNE, JSON.parse(process.env.TRY));
 const DT = 1 / 60, goal = [466, 245];
 const GAP_L = [66, 172], GAP_C = [340, 172];
@@ -69,4 +71,24 @@ assert(R.steady.done && R.steadyJelly.done, '落ち着いて導けば終わる')
 assert(R.slowWide.done, 'のんびり照らす人も最後まで行ける');
 assert(R.linger.strikes > 0 && R.linger.home === 0, '巣のそばに広い光で居座ると襲われる');
 assert(!R.fastNoWait.done || R.fastNoWait.t > R.steady.t, '急ぐだけでは速くならない');
+
+// 終わった後も時計が進み（クジラが戻る）、done は1度だけ
+{ const g = createGame(), m = {}, go = guide({ speed: 80 }); let done = 0;
+  for (let i = 0; i < 90 * 60; i++) { step(g, g.phase === 'play' ? go(g, m) : g.lamp, DT); done += g.events.splice(0).filter((e) => e.type === 'done').length; }
+  assert.equal(g.phase, 'done'); assert.equal(done, 1); assert(g.bloom > 40, '眺めている間も時計が進む'); }
+// 床の穴の案内：真下の大水槽へ直接は行けない
+assert.deepEqual(route({ x: 486, y: 126 }, { x: 466, y: 245 }), { x: GAPS.hall[0], down: true, apart: true });
+assert.deepEqual(route({ x: 104, y: 262 }, { x: 104, y: 250 }), { x: GAPS.coral[0], down: false, apart: false });
+assert.equal(route({ x: 400, y: 245 }, { x: 466, y: 245 }), null);
+// 光だけではクラゲは灯らないが、見られていることは伝わる
+{ const g = createGame(); for (let i = 0; i < 180; i++) step(g, { x: 214, y: 116 }, DT); const j = g.jellies[1]; assert(j.seen && !j.near && !j.lit); }
+// Cmd などとの同時押しは操作にしない
+for (const k of ['metaKey', 'ctrlKey', 'altKey']) assert(chord({ key: 'a', [k]: true }));
+assert(!chord({ key: 'a', shiftKey: true })); assert.equal(dirKey({ key: 'A' }), 'a'); assert(DIR[dirKey({ key: 'ArrowUp' })]); assert.equal(dirKey({ key: 'q' }), null); assert.equal(dirKey({ key: 'constructor' }), null);
+// 案内文：読み終わる前に消えない。危険の知らせは割り込み、消された案内は後で戻る
+{ const log = []; const h = createHints((x) => log.push(x?.id ?? null)), wait = (s) => { for (let i = 0; i < s * 60; i++) h.tick(DT); };
+  h.say('a', 'あ'.repeat(24), 8); wait(1); h.say('b', 'い'.repeat(24), 6); assert.deepEqual(log, ['a']);
+  wait(1); h.say('eel', 'う'.repeat(24), 7, { level: 1 }); wait(1); h.say('rest', 'え'.repeat(24), 6, { level: 2 }); assert.deepEqual(log, ['a', 'eel', 'rest']);
+  assert(!h.told.has('eel'), '読めなかった警告は次にまた出る'); wait(4); assert.equal(log.at(-1), 'a'); wait(4); assert.equal(log.at(-1), 'b'); wait(6.1); assert.equal(log.at(-1), null);
+  h.say('old', 'お', 4, { still: () => false }); assert.equal(log.at(-1), null); }
 }

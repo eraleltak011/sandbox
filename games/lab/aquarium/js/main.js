@@ -1,24 +1,29 @@
-import { W, H, TANK, TUNE, createGame, step, homeCount } from './sim.js';
+import { W, H, TANK, TUNE, createGame, step, homeCount, route } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
+import { createHints } from './hints.js';
+import { DIR, chord, dirKey } from './input.js';
 
 const $ = (id) => document.getElementById(id), body = document.body;
 const view = $('view'), stage = $('stage'), hint = $('hint'), map = $('map').getContext('2d');
 const base = new URL('../assets/', import.meta.url).href;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const audio = createAudio(base + 'sfx/');
-let g = createGame(), render, scale = 2, cam = 0, viewW = W, offY = 0, last = 0, started = 0, strikes = 0;
-const point = { sx: null, sy: null, x: 200, y: 92, touch: false }, keys = new Set(), told = new Set();
-const screen = (s) => { body.dataset.screen = s; };
+let g = createGame(), render, scale = 2, cam = 0, viewW = W, offY = 0, last = 0, started = 0, strikes = 0, apart = 0, peek = 0;
+const point = { sx: null, sy: null, x: 200, y: 92, touch: false }, keys = new Set();
+const screen = (s) => { body.dataset.screen = s; view.tabIndex = s === 'play' || s === 'look' ? 0 : -1; };
+// 文を「、」「。」で区切り、折り返しが語の途中に来ないようにする。
+const phrases = (el, text) => el.replaceChildren(...text.split(/(?<=[、。])/).map((t) => Object.assign(document.createElement('span'), { textContent: t })));
 try { if (localStorage.getItem('aquarium.mute') === '1') { audio.mute(true); $('mute').setAttribute('aria-pressed', 'true'); $('mute').textContent = '音 なし'; } } catch { /* 保存できない環境でも遊べる */ }
 
-// 1ドットを画面の整数ピクセルにそろえて拡大する。縦長の画面では高さを優先し、横は光を追って動かす。
+// 1ドットを画面の整数ピクセルにそろえて拡大する。上下6ドットまでは切れてよい。それでも2割より小さくなるなら端数で拡大する。
+// 縦長の画面では高さを優先し、横は光を追って動かす。
 function fit() {
   const d = devicePixelRatio || 1, vw = innerWidth * d, vh = innerHeight * d;
-  const whole = Math.min(vw / W, vh / H), tall = Math.min(vh / H, vw / 216);
-  const n = Math.max(1, Math.floor(innerWidth < innerHeight ? Math.max(whole, tall) : whole));
-  scale = n / d; viewW = Math.min(W, innerWidth / scale); offY = Math.max(0, Math.round((innerHeight - H * scale) * (viewW < W ? 0.36 : 0.5) * d) / d);
+  const most = (h) => Math.min(vh / h, vw / (innerWidth < innerHeight ? 216 : W)), n = Math.floor(most(H - 12));
+  scale = (n >= most(H) * 0.8 ? n : most(H)) / d; viewW = Math.min(W, innerWidth / scale); offY = Math.round((innerHeight - H * scale) * (viewW < W ? 0.36 : 0.5) * d) / d;
   view.style.width = W * scale + 'px'; view.style.height = H * scale + 'px'; body.classList.toggle('cropped', viewW < W - 40);
+  body.classList.toggle('short', offY + (H - 26) * scale > innerHeight - 230); // 下に地図の場所がなければ上へ移す
 }
 function place(dt) {
   const slack = viewW * 0.16, mid = cam + viewW / 2, over = g.lamp.x - mid;
@@ -27,27 +32,35 @@ function place(dt) {
   view.style.transform = `translate(${Math.round(left * d) / d}px,${offY}px)`;
   if (point.sx !== null) { point.x = (point.sx - Math.round(left * d) / d) / scale; point.y = (point.sy - offY - (point.touch ? 56 : 0)) / scale; }
 }
-const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
 function steer(dt) {
   if (!keys.size) return;
   point.sx = null; let x = 0, y = 0; for (const k of keys) { x += DIR[k][0]; y += DIR[k][1]; }
   const m = Math.hypot(x, y) || 1, v = 120 * dt; point.x = Math.max(16, Math.min(W - 16, point.x + x / m * v)); point.y = Math.max(36, Math.min(H - 28, point.y + y / m * v));
 }
 
-let hintTimer = 0;
-function say(id, text, sec = 6, warn = false) { if (told.has(id)) return; told.add(id); hint.textContent = text; hint.className = warn ? 'on warn' : 'on'; hintTimer = sec; }
+const hints = createHints((h) => { if (h) phrases(hint, h.text); hint.className = !h ? '' : h.level > 0 ? 'on warn' : 'on'; }), { say } = hints;
+const awake = () => g.fish.some((f) => f.state !== 'sleep'), lit = () => g.jellies.filter((j) => j.lit).length;
+const sayFloor = () => say('floor', '魚は床を通れない。矢印の出ている穴まで、光で連れていこう。', 7);
+// 出来事では拾えない様子を見て案内する。
+function guide(dt) {
+  apart = g.fish.some((f) => { const r = f.state === 'swim' && route(f, g.lamp); return r && r.apart && Math.abs(f.x - r.x) > 30 && Math.hypot(f.x - g.lamp.x, f.y - g.lamp.y) < g.lamp.r + 14; }) ? apart + dt : 0;
+  if (apart > 0.6) sayFloor();
+  peek = g.jellies.some((j) => j.seen) ? peek + dt : 0;
+  if (peek > 0.4 && (hints.told.has('find') || awake())) say('peek', 'クラゲは、魚を連れて照らすと灯る。', 5, { level: -1, still: () => !lit() });
+  if (hints.idle && started > 3) say('find', '暗がりで光るしずくを照らすと、魚が目を覚ます。', 9, { still: () => !awake() });
+}
 function react(e) {
   render.react(e);
-  if (e.type === 'wake') { audio.play('fish_wake', e.x); told.add('find'); say('lead', '魚は光についてくる。大水槽は右下、金の点線が目印。', 8); }
+  if (e.type === 'wake') { audio.play('fish_wake', e.x); say('lead', '魚は光についてくる。大水槽は右下、金の点線が目印。', 8, { still: () => !homeCount(g) }); }
   if (e.type === 'rejoin') audio.play('fish_wake', e.x);
-  if (e.type === 'strand') { audio.play('fish_strand', e.x); say('strand', '置いてきた魚はしずくになって待つ。もう一度照らして。', 6); }
-  if (e.type === 'jelly') { audio.play('jelly_on', e.x); say('jelly', 'クラゲ灯がついた。この水たまりの中なら、魚は安全。', 6); }
-  if (e.type === 'stir') { audio.play('eel_stir', e.x); say('eel', '巣穴でウツボが目を開ける。光をどけるか、さっと通り抜けて。', 7, true); }
+  if (e.type === 'strand') { audio.play('fish_strand', e.x); if (route(e, g.lamp)?.apart) sayFloor(); say('strand', '置いてきた魚はしずくになって待つ。もう一度照らして。', 6, { still: () => g.fish.some((f) => f.state === 'drop') }); }
+  if (e.type === 'jelly') { audio.play('jelly_on', e.x); say('jelly', '魚を連れてきたので、クラゲが灯った。この水の中なら、魚は安全。', 6); }
+  if (e.type === 'stir') { audio.play('eel_stir', e.x); say('eel', 'ウツボが起きかけている。光をどけるか、さっと通り抜けて。', 7, { level: 1, still: () => g.eels.some((x) => x.stir > 0 && x.state === 'sleep') }); }
   if (e.type === 'lunge') audio.play('eel_lunge', e.x);
-  if (e.type === 'flee') { strikes++; say('rest', '魚が逃げた。ウツボはしばらく眠るので、今のうちに。', 6, true); }
-  if (e.type === 'home') { audio.play('home', e.x); $('n').textContent = e.n; if (e.n < 3) say('home' + e.n, e.n === 1 ? 'おかえり。あと2匹。' : 'おかえり。あと1匹。', 4); }
-  if (e.type === 'bloom') { audio.play('bloom'); hint.className = ''; hintTimer = 0; }
-  if (e.type === 'done') { const s = Math.round(started); $('result').textContent = `${Math.floor(s / 60)}分${s % 60}秒で3匹が帰った。ともしたクラゲ灯は${g.jellies.filter((j) => j.lit).length}つ、ウツボに追われたのは${strikes}回。`; $('end').hidden = false; screen('end'); $('replay').focus({ preventScroll: true }); }
+  if (e.type === 'flee') { strikes++; say('rest', '魚が逃げた。ウツボはしばらく眠るので、今のうちに。', 6, { level: 2 }); }
+  if (e.type === 'home') { audio.play('home', e.x); $('n').textContent = e.n; if (e.n < 3) say('home' + e.n, e.n === 1 ? 'おかえり。あと2匹。' : 'おかえり。あと1匹。', 4, { still: () => homeCount(g) === e.n }); }
+  if (e.type === 'bloom') { audio.play('bloom'); hints.clear(); }
+  if (e.type === 'done') { const s = Math.round(started); phrases($('result'), `${Math.floor(s / 60)}分${s % 60}秒で3匹が帰った。ともしたクラゲ灯は${lit()}つ、ウツボに追われたのは${strikes}回。`); $('end').hidden = false; screen('end'); $('replay').focus({ preventScroll: true }); }
 }
 function drawMap() {
   if (!body.classList.contains('cropped')) return;
@@ -68,14 +81,13 @@ function frame(now) {
     for (let left = dt; left > 1e-6; left -= 1 / 60) step(g, point, Math.min(left, 1 / 60));
     if (g.phase === 'play' && s === 'play') started += dt;
     for (const e of g.events.splice(0)) react(e);
-    if (hintTimer > 0 && (hintTimer -= dt) <= 0) hint.className = '';
-    if (s === 'play' && g.phase === 'play' && hintTimer <= 0 && !told.has('find') && started > 3) say('find', '暗がりで光るしずくを照らすと、魚が目を覚ます。', 9);
+    hints.tick(dt); if (s === 'play' && g.phase === 'play') guide(dt);
   }
-  audio.mix(g.phase !== 'play' ? 1 : Math.min(1, (g.lamp.r - 28) / 50 + g.jellies.filter((j) => j.lit).length * 0.08));
+  audio.mix(g.phase !== 'play' ? 1 : Math.min(1, (g.lamp.r - 28) / 50 + lit() * 0.08));
   render.draw(g, dt, { calm: calm.matches }); drawMap(); requestAnimationFrame(frame);
 }
 function begin() {
-  g = createGame(); started = 0; strikes = 0; told.clear(); point.sx = null; point.x = 200; point.y = 92; $('n').textContent = '0'; $('end').hidden = true; hint.className = ''; hintTimer = 0;
+  g = createGame(); started = 0; strikes = 0; apart = peek = 0; hints.reset(); point.sx = null; point.x = 200; point.y = 92; $('n').textContent = '0'; $('end').hidden = true;
   screen('play'); audio.start(); view.focus({ preventScroll: true }); say('move', 'ランプを動かす。止まると光が広がり、急ぐと縮む。', 6);
 }
 
@@ -83,8 +95,8 @@ const aim = (e) => { point.sx = e.clientX; point.sy = e.clientY; point.touch = e
 stage.addEventListener('pointerdown', (e) => { if (body.dataset.screen === 'title') return; aim(e); try { stage.setPointerCapture(e.pointerId); } catch { /* 合成イベント */ } });
 stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' || e.buttons) aim(e); });
 for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, (e) => { if (e.pointerType === 'touch') { point.x = g.lamp.x; point.y = g.lamp.y; point.sx = null; } });
-addEventListener('keydown', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (DIR[k] && !['title', 'end'].includes(body.dataset.screen)) { if (!keys.size && point.sx !== null) { point.x = g.lamp.x; point.y = g.lamp.y; } keys.add(k); e.preventDefault(); } });
-addEventListener('keyup', (e) => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
+addEventListener('keydown', (e) => { if (chord(e)) { keys.clear(); return; } const k = dirKey(e); if (k && !['title', 'end'].includes(body.dataset.screen)) { if (!keys.size && point.sx !== null) { point.x = g.lamp.x; point.y = g.lamp.y; } keys.add(k); e.preventDefault(); } });
+addEventListener('keyup', (e) => keys.delete(dirKey(e)));
 addEventListener('blur', () => keys.clear());
 addEventListener('resize', fit);
 document.addEventListener('visibilitychange', () => { audio.pause(document.hidden); last = performance.now(); });
