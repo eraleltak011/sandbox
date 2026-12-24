@@ -1,0 +1,4 @@
+---
+import Media from '../../components/Media.astro'; import { games, sites } from '../../lib/works.js';
+---
+<Media kind="site" title="サイト" tone="day" still="still_sites" lead={`架空のお店や雑誌を、本物のように作ったサイトが${sites.length}つ。`} other={{ to: 'games', still: 'still_games', title: 'ゲームで遊ぶ', say: `${games.map(s => s.title).slice(0, 3).join('、')} など${games.length}本` }} />

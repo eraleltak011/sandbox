@@ -5,7 +5,7 @@ const top = path.resolve(import.meta.dirname, '..'), root = path.resolve(top, '.
 const FACES = { dot: 'dotgothic16', ud: 'biz-udpgothic', udb: 'biz-udpgothic:700', cherry: 'cherry-bomb-one', reggae: 'reggae-one', antique: 'shippori-antique', mochiy: 'mochiy-pop-one', kaisei: 'kaisei-decol:700', dela: 'dela-gothic-one', zen: 'zen-antique', boku: 'yuji-boku' };
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const works = [...JSON.parse(fs.readFileSync(path.join(root, 'games/lab/prototypes.json'))).prototypes, ...JSON.parse(fs.readFileSync(path.join(root, 'sites/sites.json'))).sites];
-const all = [...new Set(walk(path.join(top, 'src')).filter(f => /\.(astro|svelte|js)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('') + works.map(w => w.title + w.pitch + w.stage + (w.verb ?? '')).join('') + '0123456789月日更新')].filter(c => c >= ' ').join('');
+const all = [...new Set(walk(path.join(top, 'src')).filter(f => /\.(astro|svelte|js|md)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('') + works.map(w => w.title + w.pitch + w.stage + (w.verb ?? '')).join('') + '0123456789月日更新' + fs.readFileSync(path.join(root, 'games/lab/prototypes.json'), 'utf8'))].filter(c => c >= ' ').join('');
 fs.rmSync(path.join(top, 'public/f'), { recursive: true, force: true }); fs.mkdirSync(path.join(top, 'public/f'), { recursive: true });
 let css = '';
 for (const [id, spec] of Object.entries(FACES)) {

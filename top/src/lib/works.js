@@ -4,7 +4,8 @@ const LINK = process.env.LINK_BASE ?? import.meta.env.BASE_URL, ASSET = import.m
 const has = f => fs.existsSync(path.join(process.cwd(), 'public', f));
 const day = d => { const m = /^\d+-(\d+)-(\d+)$/.exec(d ?? ''); return m ? `${+m[1]}月${+m[2]}日` : ''; };
 const shape = (kind, dir) => p => ({ ...p, kind, look: { kind: kind === 'site' ? 'サイト' : 'ゲーム', what: p.pitch.split('。')[0], face: 'dot', at: [50, 50], ground: '#1d2238', ink: '#f6efdf', ...LOOK[p.id] }, href: `${LINK}${dir}${p.url}`, verb: p.verb ?? '遊ぶ', day: day(p.updated),
-  img: has(`e/${p.id}.webp`) ? `${ASSET}e/${p.id}.webp` : `${LINK}${dir}${p.thumb}`, clip: has(`e/${p.id}.mp4`) ? `${ASSET}e/${p.id}.mp4` : null, tall: has(`e/s_${p.id}.webp`) ? `${ASSET}e/s_${p.id}.webp` : null, wide: has(`e/w_${p.id}.webp`) ? `${ASSET}e/w_${p.id}.webp` : null, memo: kind === 'game' ? `${LINK}games/lab/#${encodeURIComponent(p.id)}` : null });
+  img: has(`e/${p.id}.webp`) ? `${ASSET}e/${p.id}.webp` : `${LINK}${dir}${p.thumb}`, clip: has(`e/${p.id}.mp4`) ? `${ASSET}e/${p.id}.mp4` : null, tall: has(`e/s_${p.id}.webp`) ? `${ASSET}e/s_${p.id}.webp` : null, wide: has(`e/w_${p.id}.webp`) ? `${ASSET}e/w_${p.id}.webp` : null, intro: fs.existsSync(path.join(root, dir, p.url, 'shokai/index.html')) ? `${LINK}${dir}${p.url}shokai/` : null, memo: kind === 'game' ? `${LINK}games/lab/#${encodeURIComponent(p.id)}` : null });
+// 紹介ページは、作品のフォルダに shokai/index.html があれば自動でつながる
 // GROW=15,8 を付けて組み立てると、作品がふえたときの並びを見られる（絵は使い回し）
 const grow = (list, n, word) => !n ? list : Array.from({ length: Math.max(n, list.length) }, (_, i) => i < list.length ? list[i] : { ...list[(i * 4 + 3) % list.length], title: `${word}${i + 1}`, id: `demo-${word}-${i}` });
 const [ng, ns] = (process.env.GROW ?? '').split(',').map(Number);

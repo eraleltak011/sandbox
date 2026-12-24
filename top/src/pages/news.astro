@@ -1,0 +1,6 @@
+---
+import Site from '../layouts/Site.astro'; import { byDay, when } from '../lib/news.js';
+---
+<Site title="新着" here="news" desc="新しいゲームとサイト、更新、読みものを、日付の新しい順に。">
+<div class="plain"><h1>新着</h1>{byDay.map(([d, list]) => { const w = when(d); return <section class="day"><h2><time datetime={d}>{w.text}<i>{w.yobi}</i></time></h2><ol class="rows">{list.map(n => <li><a href={n.href}><img src={n.img} alt="" loading="lazy" width="160" height="90"><span><em>{n.tag}</em><b>{n.title}</b>{n.of && <small>{n.of}</small>}</span></a></li>)}</ol></section>; })}</div>
+</Site>

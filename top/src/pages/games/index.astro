@@ -1,0 +1,4 @@
+---
+import Media from '../../components/Media.astro'; import { games, sites } from '../../lib/works.js';
+---
+<Media kind="game" title="ゲーム" tone="night" still="still_games" lead={`ブラウザですぐ遊べる、小さなゲームが${games.length}本。スマホでも遊べます。`} other={{ to: 'sites', still: 'still_sites', title: 'サイトを見る', say: `${sites.map(s => s.title).slice(0, 3).join('、')}` }} />

@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content'; import Site from '../../layouts/Site.astro'; import Card from '../../components/Card.astro';
+import { games, sites, BASE as B } from '../../lib/works.js'; import { articles, when } from '../../lib/news.js';
+export async function getStaticPaths() { return (await getCollection('articles')).map(a => ({ params: { id: a.id }, props: { a } })); }
+const { a } = Astro.props, { Content } = await render(a), me = articles.find(x => x.id === a.id), d = when(me.date), all = [...games, ...sites], works = me.works.map(id => all.find(w => w.id === id)).filter(Boolean), w = works[0], others = articles.filter(x => x.id !== a.id).slice(0, 3), solo = works.length === 1;
+---
+<Site title={me.title} here="read" desc={me.lead} image={me.image} type="article">
+<article class="story" data-base={B}>
+  <header><p class="tag"><em>{me.kind}</em><time datetime={me.date}>{d.text}<i>{d.yobi}</i></time></p><h1>{me.title}</h1><p class="intro">{me.lead}</p></header>
+  {solo && <a class="playbar" href={w.href}><img src={w.img} alt="" width="96" height="54" class:list={[w.look.dot && 'dot']}><span><b>{w.title}</b><small>{w.look.what}</small></span><span class="play">{w.verb}</span></a>}
+  {solo && <img class:list={['hero', w.look.dot && me.image.startsWith('e/') && 'dot']} src={me.img} alt="" style={`object-position:${me.at}`}>}
+  <div class="body"><Content /></div>
+  {!solo && <ul class="picks">{works.map(w => <li><Card w={w} h={2} /></li>)}</ul>}
+  {solo && <p class="end"><a class="play" href={w.href}>「{w.title}」を{w.verb}</a></p>}
+</article>
+<aside class="next"><h2>つづけて読む</h2><ul class="rows arts">{others.map(o => <li><a href={o.href}><img src={o.img} alt="" loading="lazy" style={`object-position:${o.at}`} width="240" height="135"><span><em>{o.kind}</em><b>{o.title}</b></span></a></li>)}</ul></aside>
+</Site>
+<script>
+  // コマ送りの図。つまみで12枚を行き来する。動かせない環境では1枚目が出る
+  const base = document.querySelector<HTMLElement>('.story')!.dataset.base;
+  for (const f of document.querySelectorAll<HTMLElement>('.koma')) { const v = document.createElement('div'); v.className = 'film'; v.style.backgroundImage = `url(${base}${f.dataset.sheet})`; const l = document.createElement('label'), a = document.createElement('span'), z = document.createElement('span'), r = document.createElement('input'); Object.assign(r, { type: 'range', min: '0', max: '11', step: '1', value: '4' }); r.setAttribute('aria-label', f.dataset.label!); a.textContent = f.dataset.start!; z.textContent = f.dataset.end!; l.append(a, r, z);
+    const set = () => { const i = +r.value; v.style.backgroundPosition = `${i % 4 / 3 * 100}% ${(i / 4 | 0) / 2 * 100}%`; }; r.addEventListener('input', set); set(); f.prepend(v, l); }
+</script>
