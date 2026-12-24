@@ -2,8 +2,8 @@
 export const DOORS = { sento: { name: '銭湯', prop: '銭湯', out: [107, 177] }, mise: { name: 'よろず屋', prop: 'よろず屋', out: [138, 416] } };
 /** band 歩ける範囲 [左, 上, 右, 下]、block 入れない所、seats 住人のいる所、host 番をする人（line より上だけ見える） */
 export const ROOMS = {
-  sento: { name: '銭湯', w: 320, h: 180, band: [18, 134, 302, 170], block: [[216, 124, 78, 20]], seats: [[236, 156], [268, 160], [296, 154]], host: { char: 'tako', at: [54, 116], line: 80, stand: [60, 140] }, shelf: [16, 28, 19] },
-  mise: { name: 'よろず屋', w: 320, h: 180, band: [18, 140, 302, 170], block: [[196, 100, 116, 40]], seats: [[96, 152], [136, 148]], host: { char: 'yadokari', at: [250, 136], line: 99, stand: [250, 148] } },
+  sento: { name: '銭湯', w: 320, h: 180, band: [18, 134, 302, 170], block: [[216, 124, 78, 20]], seats: [[212, 160], [254, 166], [294, 154]], host: { char: 'tako', at: [54, 101], line: 80, stand: [60, 140] }, shelf: [16, 28, 19] },
+  mise: { name: 'よろず屋', w: 320, h: 180, band: [18, 140, 302, 170], block: [[196, 100, 116, 40]], seats: [[60, 158], [112, 150]], host: { char: 'yadokari', at: [250, 117], line: 99, stand: [250, 148] } },
 };
 export const LIFE = { from: 16.5, to: 24, seconds: 280,
   stops: {

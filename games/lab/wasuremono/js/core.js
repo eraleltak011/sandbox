@@ -30,8 +30,10 @@ export function begin(town, owner, seed = 1) {
     else { const r = town.rooms[g.where]; L.push({ do: 'host', char: r.host.char, at: r.host.stand, d: dist(me, r.host.stand), max: RULE.near }, { do: 'exit', at: [160, 168], d: Math.hypot(me.x - 160, (me.y - 168) * 2) + 8, max: 30 }); if (r.shelf && g.shelf.length) L.push({ do: 'shelf', at: [92, 138], d: dist(me, [92, 138]), max: 26 }); }
     return L.filter((q) => q.d <= q.max).sort((a, b) => a.d - b.d);
   };
+  /** 話す人の、となりに立つ所。重ならないように、来た側の横へ */
+  const beside = (x, y) => { const s = Math.sign(me.x - x) || 1; return [[s * 30, 0], [-s * 30, 0], [s * 24, 8], [-s * 24, 8], [0, 14]].map(([a, b]) => [x + a, y + b]).find((q) => maps[g.where].free(...q) && maps[g.where].reach(me.x, me.y)(...q)) ?? [x, y]; };
   /** 歩いて行って、着いたら act をする（画面をさわったとき） */
-  g.go = (x, y, act = null) => { g.path = maps[g.where].route(me.x, me.y, x, y); g.goal = act; };
+  g.go = (x, y, act = null) => { if (act?.do === 'talk') [x, y] = beside(x, y); g.path = maps[g.where].route(me.x, me.y, x, y); g.goal = act; };
   g.enter = (room) => { g.where = room; Object.assign(me, { x: 160, y: 164, dir: -1 }); g.path = []; g.goal = null; };
   g.exit = () => { const [x, y] = town.doors[g.where].out; g.where = 'town'; Object.assign(me, { x, y }); g.path = []; g.goal = null; };
   g.take = (k) => { if (g.bag.length >= RULE.carry || !g.shelf.includes(k)) return false; g.shelf.splice(g.shelf.indexOf(k), 1); g.bag.push(k); return true; };
@@ -41,6 +43,8 @@ export function begin(town, owner, seed = 1) {
     g.met.add(c); if (!g.bag.includes(k)) return false; if (owner[k] === c) { g.bag.splice(g.bag.indexOf(k), 1); g.done.push({ item: k, char: c, at: g.clock }); if (g.done.length === g.items.length) g.over = 'all'; return true; }
     g.wrong++; for (let h = 0; h < RULE.lost - 1e-6 && !g.over; h += RULE.lost / 60) pass(RULE.lost / 60 * town.life.seconds / (town.life.to - town.life.from), of(c).p); return false;
   };
+  /** 向かい合う */
+  g.face = (c) => { const p = g.seen().find((q) => q.char === c); if (!p) return; me.dir = Math.sign(p.x - me.x) || me.dir; p.dir = -me.dir; };
   /** 話した人が、ほかの人を1人教えてくれる。まだ会っていない人を先に */
   g.tip = (c) => { const L = people.map((p) => p.char).filter((k) => k !== c), fresh = L.filter((k) => !g.met.has(k)); g.met.add(c); const k = pick(fresh.length ? fresh : L); return { char: k, ...g.whereIs(k) }; };
   /** よろず屋の店主が教えてくれる3人。まだ届いていない持ち主を先に */
@@ -54,13 +58,13 @@ export function begin(town, owner, seed = 1) {
     if (r) { g.path = []; g.goal = null; const step = (a, b) => m.free(me.x + a, me.y + b) && (me.x += a, me.y += b, true), a = dir[0] / r * d, b = dir[1] / r * d; if (!step(a, b)) step(a, 0) || step(0, b); }
     else if (g.path.length) {
       // 追いかけている人が動いたら、道を引きなおす
-      if (g.goal?.do === 'talk') { const p = g.seen().find((q) => q.char === g.goal.char); if (!p) { g.path = []; g.goal = null; } else if (dist(p, g.goal.at) > 14) { const goal = { ...g.goal, at: [p.x, p.y] }; g.go(p.x, p.y, goal); } else if (dist(me, [p.x, p.y]) < 26) g.path = []; }
+      if (g.goal?.do === 'talk') { const p = g.seen().find((q) => q.char === g.goal.char); if (!p) { g.path = []; g.goal = null; } else if (dist(p, g.goal.at) > 14) { const goal = { ...g.goal, at: [p.x, p.y] }; g.go(p.x, p.y, goal); } }
       while (d > 0 && g.path.length) { const [tx, ty] = g.path[0], q = Math.hypot(tx - me.x, ty - me.y); if (q <= d) { me.x = tx; me.y = ty; d -= q; g.path.shift(); } else { me.x += (tx - me.x) / q * d; me.y += (ty - me.y) / q * d; d = 0; } }
-      if (!g.path.length && g.goal) { act = g.goal; g.goal = null; if (act.do === 'talk') me.dir = Math.sign(act.at[0] - me.x) || me.dir; }
+      if (!g.path.length && g.goal) { act = g.goal; g.goal = null; }
     }
     // 斜めの道で角をかすったら、いちばん近い歩ける所へ寄せる
     if (!m.free(me.x, me.y)) { const s = [1, 2, 3, 4].flatMap((k) => [[k, 0], [-k, 0], [0, k], [0, -k], [k, k], [-k, k], [k, -k], [-k, -k]]).find(([a, b]) => m.free(me.x + a, me.y + b)); if (s) { me.x += s[0]; me.y += s[1]; } }
-    const v = Math.hypot(me.x - x0, me.y - y0); me.moving = v > 0.05; me.walked += v; if (Math.abs(me.x - x0) > 0.05) me.dir = Math.sign(me.x - x0); return act;
+    const v = Math.hypot(me.x - x0, me.y - y0); me.moving = v > 0.05; me.walked += v; if (Math.abs(me.x - x0) > 0.05) me.dir = Math.sign(me.x - x0); if (act?.do === 'talk') g.face(act.char); return act;
   };
   // はじまる前に少し進めて、みんなを持ち場へ散らしておく
   for (let i = 0; i < 90; i++) life.step(0.1); g.clock = life.clock; return g;
