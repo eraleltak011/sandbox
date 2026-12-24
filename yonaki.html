@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text);font:600 16px/1.7 "Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-h1,h2,p{word-break:auto-phrase}
+h1,h2,p,#over span{word-break:auto-phrase;text-wrap:balance}
 #stage{position:absolute;inset:0 0 var(--bar);overflow:hidden;touch-action:none}
 #view{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;outline:none}
 #over span{position:absolute;left:0;top:0;max-width:min(15em,62vw);width:max-content;padding:4px 10px;background:var(--text);color:#181e29;font-size:14px;line-height:1.55;pointer-events:none}
@@ -27,7 +27,7 @@ h1,h2,p{word-break:auto-phrase}
 .grow{flex:1}
 #count{margin:0;padding:6px 12px;min-height:44px;display:flex;align-items:center;gap:14px;background:#11141cd9}
 #count b{color:var(--lamp);font-size:20px;margin-left:4px}#count i{font-style:normal}
-#mad{display:flex;gap:4px}#mad i{width:14px;height:14px;box-shadow:inset 0 0 0 2px #5f7d74}#mad i.on{background:var(--red);box-shadow:none}
+#mad{display:flex;gap:4px;align-items:center}#mad small{font-size:inherit;margin-right:4px}#mad i{width:14px;height:14px;box-shadow:inset 0 0 0 2px #5f7d74}#mad i.on{background:var(--red);box-shadow:none}
 #panel{position:absolute;left:0;right:0;bottom:0;height:var(--bar);padding:8px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--panel);box-shadow:inset 0 2px 0 var(--edge);display:flex;flex-direction:column;align-items:center;gap:6px}
 #tip{margin:0;min-height:1.7em;width:100%;text-align:center;font-size:15px}
 #keys{flex:1;width:min(640px,100%);display:flex;gap:10px;min-height:0}
@@ -56,7 +56,7 @@ body:not([data-screen=play]) #keys{opacity:.45;pointer-events:none}
 </main>
 <header id="bar">
   <a class="b" href="../" aria-label="試作室へ戻る">試作室</a>
-  <p id="count"><span>どんぶり <b id="bowls">0</b><i id="want"></i></span><span id="mad" role="img" aria-label="起こした回数 0"><i></i><i></i><i></i></span></p>
+  <p id="count"><span>どんぶり <b id="bowls">0</b><i id="want"></i></span><span id="mad" role="img" aria-label="起こした回数 0"><small>起こした</small><i></i><i></i><i></i></span></p>
   <span class="grow"></span>
   <button class="b" id="mute" type="button" aria-pressed="false">音 あり</button>
 </header>
@@ -65,7 +65,7 @@ body:not([data-screen=play]) #keys{opacity:.45;pointer-events:none}
   <p>腹ぺこの窓まで、笛を響かせよう。<br>寝ている人は、起こさないように。</p>
   <div class="row"><button class="b main" id="start" type="button" disabled>読み込み中</button></div>
   <div class="row" id="nights" hidden></div>
-  <p class="sub">音が出ます。三晩で5分ほど。</p>
+  <p class="sub">音が出ます。三晩で4分ほど。</p>
 </section>
 <section id="end" hidden>
   <h2 id="how"></h2><p id="result"></p><p id="note"></p>
@@ -128,7 +128,7 @@ const SPEED = 62, CHARGE = 1.7, RING = 210, EAT = 3.4, STEP = 64, SLOT = 30, ANG
 const NIGHTS = [
   { name: '一日め', start: 300, sleep: ['akago'], hungry: [['kasa', 0, 60], ['toki', 5, 60], ['hiroi', 16, 60]] },
   { name: '二日め', start: 330, sleep: ['akago', 'inkyo'], hungry: [['iwa', 0, 44], ['kama', 3, 48], ['sensui', 10, 48], ['towa', 16, 46], ['nagi', 24, 46], ['kasa', 34, 46]] },
-  { name: '三日め', start: 200, sleep: ['akago', 'inkyo'], hungry: [['toki', 0, 38], ['hiroi', 2, 44], ['kage', 8, 44], ['kama', 14, 40], ['towa', 16, 44], ['iwa', 26, 40], ['nagi', 30, 44], ['kasa', 36, 44], ['sensui', 42, 44]] },
+  { name: '三日め', start: 200, sleep: ['akago', 'inkyo'], hungry: [['toki', 0, 44], ['hiroi', 2, 52], ['kage', 8, 50], ['kama', 16, 50], ['towa', 18, 54], ['iwa', 30, 50], ['nagi', 34, 54], ['kasa', 42, 54], ['sensui', 50, 54]] },
 ];
 function create(n) {
   const N = NIGHTS[n], homes = HOMES.map((h) => {
@@ -411,8 +411,8 @@ function resize() {
 const screen = (v) => { body.dataset.screen = v; };
 function tip(text, hold = 7) { $('tip').textContent = text; tipT = hold; }
 const once = (id, hold) => { if (!seen.has(id)) { seen.add(id); tip(TIPS[id], hold); } };
-function label(id, text, x, y, life, mad) { for (const l of labels) if (l.id === id) { l.el.remove(); l.dead = true; } const el = document.createElement('span'); el.textContent = text; if (mad) el.className = 'mad'; $('over').append(el); labels.push({ id, el, x, y, life }); }
-function hud() { $('bowls').textContent = s.bowls; $('want').textContent = ` / ${s.want}`; $('mad').setAttribute('aria-label', `起こした回数 ${s.angry}。${ANGRY}回で店じまい`); [...$('mad').children].forEach((e, i) => e.classList.toggle('on', i < s.angry)); }
+function label(id, text, x, y, life, mad, follow) { for (const l of labels) if (l.id === id) { l.el.remove(); l.dead = true; } const el = document.createElement('span'); el.textContent = text; if (mad) el.className = 'mad'; $('over').append(el); labels.push({ id, el, x, y, life, follow }); }
+function hud() { $('bowls').textContent = s.bowls; $('want').textContent = ` / ${s.want}`; $('mad').setAttribute('aria-label', `起こした回数 ${s.angry}。${ANGRY}回で店じまい`); [...$('mad').querySelectorAll('i')].forEach((e, i) => e.classList.toggle('on', i < s.angry)); }
 function open(k) { n = k; s = create(k); dawn = 0; pal = colors(A, 0); keys.clear(); drag = null; blowing = false; labels.forEach((l) => l.el.remove()); labels = []; $('end').hidden = true; screen('play'); resize(); hud(); if (k) tip(TIPS.night[k], 12); else tip(TIPS.move, 60); sound.start(); cv.focus({ preventScroll: true }); }
 function react(e) {
   const h = e.id && homeOf(e.id), guest = s.guests.find((q) => q.id === e.id);
@@ -420,7 +420,7 @@ function react(e) {
   if (e.type === 'call') { sound.play('call'); label(e.id, 'はーい', h.x, h.win[1] - 4, 1.2); }
   if (e.type === 'door') sound.play('door');
   if (e.type === 'serve') { sound.play('serve'); setTimeout(() => sound.play('slurp'), 900); }
-  if (e.type === 'fed') { sound.play('fed'); const text = LINES[e.id]?.[n]; if (text) label(e.id, text, guest.x, GROUND - 34, 3.6); hud(); }
+  if (e.type === 'fed') { sound.play('fed'); const text = LINES[e.id]?.[n]; if (text) label(e.id, text, guest.x, GROUND - 34, 3.6, false, true); hud(); }
   if (e.type === 'sleep') { sound.play('sleep'); if (n === 0) once('sleep', 9); }
   if (e.type === 'miss') { sound.play('miss'); once('miss', 9); }
   if (e.type === 'wake') { sound.play(e.id === 'akago' ? 'baby' : 'wake'); label(e.id, h.cry ?? '寝てるんだよ', h.x, h.win[1] - 14, 2.4, true); once('wake', 9); hud(); }
@@ -442,7 +442,7 @@ function loop(now) {
   if (s.over === 'dawn' && dawn < 1) { dawn = Math.min(1, dawn + dt / 5); pal = colors(A, dawn); }
   const c = camera(s, F.vw, F.vh); cam.fx = (cam.fx ?? c.x) + (c.x - (cam.fx ?? c.x)) * Math.min(1, dt * 5); cam.x = Math.round(cam.fx); cam.y = c.y;
   render(F, A, s, cam, s.time, { dawn, calm: calmQ.matches }); for (let i = 0; i < out.length; i++) out[i] = pal[F.px[i]]; g.putImageData(img, 0, 0);
-  const W = innerWidth; labels = labels.filter((l) => { if (l.dead) return false; if ((l.life -= dt) <= 0) { l.el.remove(); return false; } const w = l.el.offsetWidth, x = (l.x - cam.x) * scale, y = (l.y - cam.y) * scale; l.el.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2)))}px,${Math.round(Math.max(60, y - l.el.offsetHeight - 6))}px)`; return true; });
+  const W = innerWidth; labels = labels.filter((l) => { if (l.dead) return false; if ((l.life -= dt) <= 0) { l.el.remove(); return false; } const who = l.follow && s.guests.find((q) => q.id === l.id); if (who) l.x = who.x; const w = l.el.offsetWidth, x = (l.x - cam.x) * scale, y = (l.y - cam.y) * scale; l.el.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x - w / 2)))}px,${Math.round(Math.max(60, y - l.el.offsetHeight - 6))}px)`; return true; });
 }
 // ---- 操作 ----
 const press = (el, on, off) => { el.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on'); on(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, () => { if (el.classList.contains('on')) { el.classList.remove('on'); off(); } }); el.addEventListener('contextmenu', (e) => e.preventDefault()); };
