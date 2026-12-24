@@ -53,6 +53,23 @@
 ## 加工（生成画像からドット絵へ）
 `draw` の代わりに `"source": "../ref.png"` と `process` を書く。`crop` 切り出す範囲、`size` 出来上がり、`key` 抜く背景色、`tolerance`、`holes` 内側の背景も抜く、`palette` 寄せる色 または `colors` 色数、`dither` 0〜1、`flat` 決めた色に近い所を網かけせず無地で残す幅（0〜0.4）、`contrast` `saturation` `brightness`、`despeckle` 浮いたドットを消す回数、`outline` 縁の色、`fringe` 縁に混ざった背景色を外側からはがす回数、`tile` `[8, 3]` なら8×8ドットのマスごとに3色まで、`despill` それでも残った背景の色みを引く強さ（小さいほど強い。12前後）、`keepDark` 1ドットの中でこの割合を超えた暗い色（目や口）を優先、`average` いちばん多い色ではなく平均を使う、`rank` 色を `palette` と同じ数にまとめてから明るさの順に割り当てる。
 
+# 動く絵と、表情のある絵
+`draw` のかわりに `frames` を持つ。部品は `defs` に置き、コマごとに `use` の `at` `rot` で動かすと、形がそろう。`node tools/sheet.mjs 絵.json 出力.png --zoom 4` で全コマを並べて見る。
+
+```json
+{ "kind": "sprite", "char": "tanuki", "size": [64, 64], "foot": [32, 60],
+  "frames": { "idle1": { "name": "立ち1", "draw": [ { "use": "body", "at": [0, 1] } ] } },
+  "anims": { "idle": { "name": "立ち", "fps": 3, "frames": ["idle1", "idle2"] },
+             "walk": { "name": "歩き", "fps": 9, "stride": 26, "frames": ["walk1", "..."] },
+             "act":  { "name": "丼を差し出す", "fps": 6, "frames": ["act1", "..."] } } }
+```
+- **操作キャラ（sprite）**: 右向きで描く（左は裏返す）。`foot` は足もとの中心で、全コマで同じ。`stride` は歩き1周で進むドット数。
+- **会話絵（talk）**: `"faces": { "normal": { "name": "ふつう", "closed": "コマ名", "open": "コマ名", "blink": "コマ名" } }` と、`"lines": [{ "face": "normal", "text": "せりふ" }]`。`blink` は省ける。
+- 同じ人の絵は `char` をそろえる。「動かす」の画面で、操作キャラと会話絵が組になる。
+
+# 舞台（「動かす」の画面）
+`soko.json` の `stages` に `scene`（場面の JSON）、`top` `bottom` `left` `right`（歩ける範囲）を書く。`skip` に書いた note の手順は抜き、`front` は人より手前に重ねる。
+
 # 増やし方
 JSON を置いて `node tools/build.mjs` を動かすと、倉庫に並ぶ。画面のコードは変えなくてよい。間違いがあると `NG` と理由が出る。
 
@@ -65,4 +82,4 @@ JSON を置いて `node tools/build.mjs` を動かすと、倉庫に並ぶ。画
 | 作り方を比べる絵 | `styles/<id>/{solo,guided,edit}/<題材>.json` を置く |
 | 題材の種類 | `soko.json` の `kinds`。`"span": 2` で2列ぶんの幅になる |
 
-`node tools/build.mjs gendai bit32` のように id を付けると、その画風だけ描き直す。お手本なし（solo）の絵に `reference` があると `NG` になる。
+`node tools/build.mjs gendai gendai-kin` のように id を付けると、その画風だけ描き直す。お手本なし（solo）の絵に `reference` があると `NG` になる。

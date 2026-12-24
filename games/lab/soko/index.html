@@ -10,9 +10,9 @@
 <header>
   <a class="back" href="../../../">試作通りへ戻る</a>
   <h1>画風の倉庫</h1>
-  <p>お手本なしの Claude が、どこまでオリジナルのドット絵を描けるかの実験です。画風と世界観ごとに絞り込めて、Gemini のお手本を使った絵とも比べられます。</p>
+  <p>お手本なしの Claude が、どこまでオリジナルのドット絵を描けるかの実験です。画風と世界観ごとに絞り込めて、Gemini のお手本を使った絵とも比べられます。「動かす」では、キャラを歩かせて話せます。</p>
 </header>
-<nav id="views" aria-label="見かた"><button data-view="solo">Claude だけ</button><button data-view="ref">お手本あり</button><button data-view="compare">作り方を比べる</button><button data-view="blind">目隠しで選ぶ</button></nav>
+<nav id="views" aria-label="見かた"><button data-view="solo">Claude だけ</button><button data-view="style">画風だけお手本</button><button data-view="ref">お手本あり</button><button data-view="compare">作り方を比べる</button><button data-view="blind">目隠しで選ぶ</button><button data-view="play">動かす</button></nav>
 <div id="bar" role="search" aria-label="絞り込みと並べ方"></div>
 <main id="main" tabindex="-1"></main>
 <dialog id="item" aria-labelledby="i-name">
@@ -20,6 +20,7 @@
   <div id="info">
     <div class="top"><h2 id="i-name"></h2><button id="close" type="button">閉じる</button></div>
     <p id="i-tags"></p><p id="i-meta"></p>
+    <div class="row" id="moves" role="group" aria-label="動きと表情"></div>
     <div id="stepper"><label for="step">描く順番</label><input id="step" type="range" min="1" step="1"><button id="play" type="button">再生</button><p id="i-step" role="status"></p></div>
     <div class="row"><button id="bg" type="button">背景を替える</button><button id="ref" type="button" aria-pressed="false">お手本を並べる</button></div>
     <h3>指示</h3><p id="i-brief"></p><button id="copy-brief" type="button">指示をコピー</button>

@@ -1,0 +1,10 @@
+// node tools/sheet.mjs 絵.json 出力.png [--zoom 4] [--only walk] [--bg 7f918a]
+// コマ（frames）を持つ絵を、動きや表情ごとに1段ずつ並べて描く。足もとの線（foot）と、コマどうしのずれも調べる
+import fs from 'node:fs'; import { render } from '../js/draw.js'; import * as png from './png.mjs';
+const a = process.argv.slice(2), opt = (n, d) => { const i = a.indexOf('--' + n); return i < 0 ? d : a.splice(i, 2)[1]; }, zoom = +opt('zoom', 4), only = opt('only'), bg = opt('bg', '7f918a'), [src, out] = a;
+const s = JSON.parse(fs.readFileSync(src, 'utf8')), [w, h] = s.size, made = {}, frame = (id) => (made[id] ??= render({ ...s, draw: (s.frames[id] ?? (() => { throw Error('コマがない: ' + id); })()).draw }));
+const rows = s.anims ? Object.entries(s.anims).map(([k, v]) => [k, v.frames]) : Object.entries(s.faces).map(([k, v]) => [k, [v.closed, v.open, v.blink].filter(Boolean)]), use = rows.filter(([k]) => !only || k === only), N = Math.max(...use.map((r) => r[1].length)), gap = 2, W = N * (w + gap), H = use.length * (h + gap), o = new Uint8ClampedArray(W * H * 4), B = [0, 2, 4].map((i) => parseInt(bg.slice(i, i + 2), 16));
+for (let i = 0; i < W * H; i++) o.set([...B, 255], i * 4);
+use.forEach(([k, L], r) => { const info = []; L.forEach((id, c) => { const f = frame(id); let low = -1, l = w, rt = -1, top = h; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (f.rgba[i + 3]) { low = Math.max(low, y); top = Math.min(top, y); l = Math.min(l, x); rt = Math.max(rt, x); o.set(f.rgba.subarray(i, i + 4), ((r * (h + gap) + y) * W + c * (w + gap) + x) * 4); } } info.push(`${id}:${l}-${rt},${top}-${low}`); }); console.log(k, info.join('  ')); });
+for (let r = 1; r < use.length; r++) for (let x = 0; x < W; x++) for (let g = 1; g <= gap; g++) o.set([40, 46, 50, 255], ((r * (h + gap) - g) * W + x) * 4);
+png.write(out, { w: W, h: H, rgba: o }, zoom); const used = new Set(Object.values(made).flatMap((f) => f.used ?? [])), idle = Object.keys(s.palette).filter((k) => !used.has(k)); console.log(`${w}x${h} コマ${Object.keys(s.frames).length} 使っている色${used.size}`, idle.length && !only ? '使っていない色 ' + idle.join(' ') : '');

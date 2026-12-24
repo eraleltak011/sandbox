@@ -10,6 +10,14 @@
    "name": "オリジナルキャラ"
   },
   {
+   "id": "talk",
+   "name": "会話絵"
+  },
+  {
+   "id": "sprite",
+   "name": "操作キャラ"
+  },
+  {
    "id": "portrait",
    "name": "立ち絵"
   },
@@ -28,6 +36,13 @@
    "name": "Claude だけ",
    "note": "Gemini の絵を見ずに描いた",
    "tag": "お手本なし"
+  },
+  {
+   "id": "style",
+   "name": "画風だけお手本",
+   "note": "Gemini の絵から色、線、光の使い方だけを学び、人物は Claude が考えた",
+   "tag": "画風だけお手本",
+   "ref": "style"
   },
   {
    "id": "guided",
@@ -90,6 +105,79 @@
    "id": "shokudo",
    "name": "星間トラックの食堂",
    "text": "長距離の貨物船が立ち寄る、宇宙の古い食堂。"
+  }
+ ],
+ "stages": [
+  {
+   "scene": "styles/gendai/solo/scene.json",
+   "name": "夜の街角",
+   "skip": [
+    "戸を背にした配達員の長い影",
+    "足もとの影",
+    "配達員",
+    "仕上げ"
+   ],
+   "front": [
+    "手前の影絵"
+   ],
+   "top": 131,
+   "bottom": 166,
+   "left": 14,
+   "right": 306
+  },
+  {
+   "scene": "styles/gendai-minato/works/scene.json",
+   "name": "真昼の港",
+   "skip": [
+    "氷を背負う娘",
+    "娘の足もとの影",
+    "掃除"
+   ],
+   "top": 142,
+   "bottom": 172,
+   "left": 112,
+   "right": 240
+  },
+  {
+   "scene": "styles/gendai-awayuki/works/scene.json",
+   "name": "雪の観測所",
+   "skip": [
+    "帰り道のトワ",
+    "雪尺の杖",
+    "トワ。",
+    "雪の試し筒を積んだそり",
+    "掃除"
+   ],
+   "front": [
+    "前景の杭",
+    "前景の日照計",
+    "手前の雪だまり"
+   ],
+   "top": 134,
+   "bottom": 168,
+   "left": 14,
+   "right": 276
+  },
+  {
+   "scene": "styles/gendai-kin/works/scene.json",
+   "name": "きのこの森の底",
+   "skip": [
+    "まるばあの影",
+    "まるばあの後ろ",
+    "橋をわたる汁売り",
+    "足もとの影",
+    "ひだすきのサヤ",
+    "ひだを梳く長いくし",
+    "くしを握る腕と手",
+    "掃除"
+   ],
+   "front": [
+    "手前の"
+   ],
+   "top": 140,
+   "bottom": 168,
+   "left": 136,
+   "right": 300
   }
  ]
 }

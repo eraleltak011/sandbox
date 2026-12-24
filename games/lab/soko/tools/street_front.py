@@ -1,4 +1,4 @@
-"""通りの左端の倉庫に看板をかけ、シャッターを半分あけて、中にこの倉庫の絵を並べる。
+"""通りの左端の倉庫に看板をかけ、シャッターを半分あけて、カウンターの向こうに操作キャラを立たせる。
 python street_front.py 元の絵のフォルダ 出力フォルダ   元の絵は変えない。先に node tools/build.mjs を実行しておく。"""
 import os,sys; import numpy as np; from PIL import Image,ImageDraw,ImageFont
 S,O=sys.argv[1:3]; IMG=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../img/'); A={n:np.array(Image.open(f'{S}/{n}.webp').convert('RGBA')).astype(float) for n in('day','night','glow')}; D,N,G=A['day'],A['night'],A['glow']; H,W=D.shape[:2]
@@ -15,13 +15,12 @@ for n in A:                 # 上がったぶんのシャッターを、箱の�
     if n!='glow': A[n][278:281,X0:X1,:3]=A[n][320:323,X0:X1,:3]*.8
 put(X0,Y0+1,X1-X0,Y1-Y0-1,hx('4a4238'),.62); yy=np.linspace(1,.72,Y1-Y0-1)[:,None,None]
 for P in(D,N,G): P[Y0+1:Y1,X0:X1,:3]*=yy
-for y in(303,): put(X0,y,X1-X0,2,hx('8a6238'),.8); put(X0,y+2,X1-X0,1,hx('3a2a1c'),.3)
-put(X0,Y1-2,X1-X0,2,hx('5b5348'),.5)
 def sprite(f,x,base,crop=None,sc=1):
     i=Image.open(IMG+f+'.png').convert('RGBA'); i=i.crop(crop) if crop else i; i=i.resize((max(1,round(i.width*sc)),max(1,round(i.height*sc))),Image.NEAREST if sc>=1 else Image.BOX); a=np.array(i).astype(float); m=a[...,3]>127; h,w=m.shape; y=base-h
     k=(np.mgrid[:h,:w][0]+y>Y0)&(np.mgrid[:h,:w][1]+x<X1); m&=k
     for P,g in((D,1.),(N,NIGHT),(G,.75)): P[y:y+h,x:x+w][m,:3]=(a[...,:3]*g)[m]
-for f,x,b,c,s in JOBS if (JOBS:=[('yonshoku_person_solo',12,303,(0,0,24,21),1),('rinkaku_object_solo',38,303,(4,1,52,30),.42),('pcadv_person_solo',60,303,(6,0,50,38),.55),('ichibit_object_solo',13,322,None,.19),('atsunuri_object_solo',33,322,None,.16),('yonshoku_object_solo',50,322,None,.36),('rinkaku_portrait_solo',68,322,(20,0,100,80),.2)]) else []: sprite(f,x,b,c,s)
+for f,x,b,c in [('gendai_diver-sprite',9,322,(28,3,58,46)),('gendai_tanuki-sprite',36,322,(16,1,64,46))]: sprite(f,x,b,c)
+put(X0,Y1-5,X1-X0,2,hx('a87848'),.8); put(X0,Y1-3,X1-X0,3,hx('5a3d26'),.45)   # 手前のカウンター
 # 夜: 地面にこぼれる灯り
 yy,xx=np.mgrid[:H,:W]; r=np.random.RandomState(2).rand(H,W); g=(yy>=324)&(yy<352); k=np.clip(1-np.abs(xx-47)/(42+(yy-324)*1.1),0,1)*np.clip(1-(yy-324)/30,0,1); k=np.floor(k*6+r*.6)/6; G[g,:3]=np.maximum(G[g,:3],(k[...,None]*np.array([140,100,52]))[g]); G[...,3]=255
 for n in A: Image.fromarray(np.clip(A[n],0,255).astype(np.uint8)).save(f'{O}/{n}.webp',lossless=True,quality=80,method=4)
