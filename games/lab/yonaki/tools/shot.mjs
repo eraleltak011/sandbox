@@ -1,0 +1,8 @@
+// node tools/shot.mjs 出力.png 夜(0〜2) 秒 [幅x高さ] [倍率] [bot|hold]   本物の遊びを機械に進めさせ、その場面を PNG にする
+import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; import * as png from '../../soko/tools/png.mjs';
+import { createAssets, colors, frame, render, camera } from '../js/render.js'; import { create, step, radius } from '../js/sim.js'; import { BOTS } from '../sim.test.mjs';
+const here = (p) => fileURLToPath(new URL('../assets/' + p, import.meta.url));
+export const load = () => createAssets({ town: png.read(here('town.png')), cart: png.read(here('cart.png')), people: png.read(here('people.png')), info: JSON.parse(fs.readFileSync(here('people.json'), 'utf8')) });
+export function shoot(A, s, vw, vh, file, zoom = 2, fx = {}) { const F = frame(vw, vh), pal = colors(A, fx.dawn ?? 0); render(F, A, s, camera(s, vw, vh), s.time, fx); const o = new Uint8ClampedArray(vw * vh * 4); new Uint32Array(o.buffer).set(Array.from(F.px, (v) => pal[v])); png.write(file, { w: vw, h: vh, rgba: o }, zoom); }
+const [out, n = 0, sec = 10, size = '400x225', zoom = 3, mode = 'bot'] = process.argv.slice(2);
+if (out && process.argv[1].endsWith('shot.mjs')) { const s = create(+n), m = {}, bot = BOTS['先を読む']; let seen = 0; while (s.time < sec || (mode === 'hold' && !(s.hold !== null && radius(s.hold) > 60)) || (mode === 'ring' && !(s.ring && s.ring.r > 70)) || (mode === 'eat' && s.guests.filter((g) => g.state === 'eat').length < 1)) { step(s, bot(s, m), 1 / 60); if (s.over || seen++ > 9e4) break; } const [w, h] = size.split('x').map(Number); shoot(load(), s, w, h, out, +zoom); console.log(s.time.toFixed(1), s.over, s.bowls); }
