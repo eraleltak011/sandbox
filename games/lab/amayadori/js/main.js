@@ -1,8 +1,8 @@
 import * as T from './script.js'; import * as St from './story.js'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js'; import { createAudio } from './audio.js'; import { effect } from './mood.js';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
-const json = (f) => retry(() => fetch(A + f).then((r) => r.json())), art = {}, clips = {};
-const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['shop', 'city', 'jackets', 'logo', 'cat', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png'); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png'); }), ...['cat', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
+const json = (f) => retry(() => fetch(A + f).then((r) => r.json())), art = {}, clips = {}, geo = {};
+const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'street', 'city', 'jackets', 'logo', 'cat', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png'); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png'); }), ...['cat', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
 art.whale = 1 + pal.names.indexOf('denim') * 5;
 const luts = makeLuts(pal), idx = (n, l) => 1 + pal.names.indexOf(n) * 5 + l, live = Float32Array.from(luts.none), rgba = toRgba(live), scr = new Screen($('view')), CW = 72, CH = 104;
 const DECK = { x: 640, plate: [640, 119] }, HOME = { mio: [232, 184], kuga: [536, 191], saeko: [846, 192] };
@@ -10,6 +10,8 @@ let S = St.fresh(), scale = 3, viewW = 384, cam = 300, time = 0, raining = 1, sp
 const actor = (x, y) => ({ x, y, flip: false, dist: 0, clip: 'idle', t: 0, goal: null, then: null, speak: 0, bark: null });
 const me = actor(480, 200), guests = {}, keys = new Set(), log = [];
 globalThis.shop = { get S() { return S; }, me, guests, audio, ms: [], get cam() { return cam; }, get busy() { return busy; } };
+// いまいる場所。題字のあいだは店を見せる
+const PL = () => body.dataset.screen === 'title' ? 'shop' : S.place, PW = () => PL() === 'shop' ? WORLD : geo[PL()].w, LIM = () => PL() === 'shop' ? [40, WORLD - 30] : [22, PW() - 22];
 const lineOf = (id) => T.RECORDS.find((r) => r.id === id), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---- 画面の大きさ: 店の絵は整数倍。残りは下の会話欄
@@ -42,36 +44,67 @@ function pick(choices) { $('next').hidden = true; return new Promise((ok) => { $
 async function run(it) { busy = true; keys.clear(); me.goal = null; openTalk(true); let r = it.next(); while (!r.done) { for (const l of r.value.lines) await say(l); r = it.next(r.value.choices ? await pick(r.value.choices) : undefined); } openTalk(false); busy = false; save(); hint(); $('view').focus({ preventScroll: true }); return r.value; }
 const lines = (l) => run((function* () { yield { lines: l }; })());
 function hint() {
-  const left = St.PEOPLE.filter((p) => S.here.includes(p) && !S.met[p]).map((p) => p), last = S.phase === 'last';
-  $('hint').textContent = last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
-  const r = S.rec && lineOf(S.rec); $('now').textContent = r ? `いまの曲　${r.title}（${r.kind}）` : 'いまの曲　なし'; $('cover').hidden = !r; if (r) { paint($('cover'), art.jackets, T.RECORDS.indexOf(r) * 60, 60, 60, 1, BASE); $('cover').style.width = $('cover').style.height = ''; }
+  const left = St.PEOPLE.filter((p) => S.here.includes(p) && !S.met[p]).map((p) => p), last = S.phase === 'last', P = S.place;
+  $('open').hidden = !(P === 'shop' && !S.open && S.phase === 'shop');
+  $('hint').textContent = P === 'home' ? '支度をして、玄関から出る。' : P === 'street' ? (S.open ? '軒先。中の音が、少しだけ届く。' : '通りを右へ。店は、いちばん奥。') : !S.open ? '看板とランプをつけて、一枚かける。支度ができたら、開店する。' : last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
+  const r = P === 'shop' && S.rec && lineOf(S.rec); $('now').textContent = P === 'home' ? '自宅' : P === 'street' ? '店までの通り' : r ? `いまの曲　${r.title}（${r.kind}）` : 'いまの曲　なし'; $('cover').hidden = !r; if (r) { paint($('cover'), art.jackets, T.RECORDS.indexOf(r) * 60, 60, 60, 1, BASE); $('cover').style.width = $('cover').style.height = ''; }
 }
 
 // ---- 歩いて、触る
-const THING = [['door', 24, 34, 62, 140, 'ドア'], ['window', 98, 30, 228, 102, '窓'], ['stand', 88, 118, 20, 56, '傘立て'], ['bench', 112, 150, 200, 28, 'ベンチ'], ['neon', 340, 16, 28, 28, '看板'], ['clock', 532, 24, 22, 22, '時計'], ['cat', 698, 86, 36, 28, 'モノラル'], ['register', 564, 100, 34, 32, 'レジ'], ['amp', 688, 110, 52, 22, 'アンプ'], ['plant', 730, 124, 44, 54, '植木'], ['poster', 828, 30, 48, 70, 'ポスター'], ['sofa', 806, 118, 92, 56, 'ソファ'], ['lamp', 928, 50, 32, 128, 'ランプ'], ['speaker', 764, 84, 36, 90, 'スピーカー'], ['speaker', 900, 84, 28, 90, 'スピーカー']];
+const THING = [['window', 98, 30, 228, 102, '窓'], ['stand', 88, 118, 20, 56, '傘立て'], ['bench', 112, 150, 200, 28, 'ベンチ'], ['neon', 340, 16, 28, 28, '看板'], ['clock', 532, 24, 22, 22, '時計'], ['cat', 698, 86, 36, 28, 'モノラル'], ['register', 564, 100, 34, 32, 'レジ'], ['amp', 688, 110, 52, 22, 'アンプ'], ['plant', 730, 124, 44, 54, '植木'], ['poster', 828, 30, 48, 70, 'ポスター'], ['sofa', 806, 118, 92, 56, 'ソファ'], ['lamp', 928, 50, 32, 128, 'ランプ'], ['speaker', 764, 84, 36, 90, 'スピーカー'], ['speaker', 900, 84, 28, 90, 'スピーカー']];
 const REACH = [['crate', 344, 40, 186, 136, 'レコードを選ぶ'], ['deck', 606, 108, 74, 26, 'プレーヤー']];
 function spots() {
+  const P = S.place; if (P !== 'shop') { const g = geo[P]; return g.things.map(([id, x, y, w, h]) => { const b = { id, box: [x, y, w, h], top: Math.max(30, y - 2), label: T.LABEL[id] };
+    return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' || id === 's_ash' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: x + w / 2 }; }); }
   const o = S.here.filter((p) => guests[p]?.home).map((p) => ({ id: p, who: p, x: guests[p].x, box: [guests[p].x - 16, guests[p].y - 92, 32, 94], top: guests[p].y - (p === 'mio' && sits() ? 70 : 94), label: T.NAMES[p] + 'と話す' }));
   for (const [id, x, y, w, h, label] of REACH) o.push({ id, x: id === 'crate' ? null : DECK.x, x0: x + 12, x1: x + w - 12, box: [x, y, w, h], top: id === 'crate' ? 122 : 106, label });
+  o.push({ id: 'door', x: 62, to: 'street', at: geo.street.shop, box: [24, 34, 62, 140], top: 60, label: '外に出る' });
   for (const [id, x, y, w, h, label] of THING) o.push({ id, thing: true, x: x + w / 2, box: [x, y, w, h], top: Math.max(30, y - 2), label }); return o;
 }
 const near = (s) => s.x == null ? Math.max(0, s.x0 - me.x, me.x - s.x1) : Math.abs(s.x - me.x);
 function nearest() { let b = null, bd = 1e9; for (const s of spots()) { if (s.thing) continue; const d = near(s) + (!s.who ? 8 : (s.x > me.x) !== me.flip ? -50 : 0); if (near(s) < (s.who ? 54 : 30) && d < bd) { b = s; bd = d; } } if (b) return b; for (const s of spots()) if (s.thing && near(s) < 18 && near(s) < bd) { b = s; bd = near(s); } return b; }
-function go(x, then) { me.goal = Math.max(40, Math.min(WORLD - 30, x)); me.then = then; }
+function go(x, then) { const [lo, hi] = LIM(); me.goal = Math.max(lo, Math.min(hi, x)); me.then = then; }
 function use(s) {
+  if (me.face === 'smoke') return;
   const side = s.who ? (me.x < s.x ? -1 : 1) * (s.who === 'mio' ? 40 : 36) : 0, x = s.x == null ? Math.max(s.x0, Math.min(s.x1, me.x)) : s.x + side;
   go(x, async () => {
     if (s.who) { me.flip = me.x > s.x; guests[s.who].turn = me.x < s.x; const it = St.talk(S, s.who), was = S.ok[s.who]; focus = (me.x + s.x) / 2; await run(watch(it, s.who)); focus = null; guests[s.who].turn = null; guests[s.who].bark = null; if (!was && S.ok[s.who]) await found(); }
     else if (s.id === 'crate') openCrate(); else if (s.id === 'deck') { if (S.rec) { audio.stop(); St.play(S, null); hint(); drop(false); } else { me.face = 'up'; say1('回っていない。棚から一枚。'); } }
-    else touch(s.id);
+    else if (s.to) travel(s.to, s.at); else if (s.smoke) smoke(); else touch(s.id);
   });
 }
 function* watch(it, who) { let r = it.next(); while (!r.done) { const a = yield r.value; r = it.next(a); } }
 let thought = null;
 function say1(t) { thought = { t, until: time + 1.6 + t.length * 0.09 }; $('sr').textContent = t; }
 function touch(id) {
-  const l = T.THINGS[id], n = S.seen[id] ?? 0; S.seen[id] = n + 1; say1(l[n % l.length]);
-  if (id === 'cat') { audio.shot(n % 4 === 3 ? 'cat' : 'purr'); } if (id === 'register') audio.shot('register'); if (id === 'door') audio.shot('bell', { gain: 0.6 }); if (id === 'neon') { neon = !neon; audio.shot('click'); } if (id === 'lamp') { lampOn = !lampOn; audio.shot('click'); }
+  const l = T.THINGS[id === 's_sign' && neon ? 's_sign_on' : id], n = S.seen[id] ?? 0; S.seen[id] = n + 1; say1(l[n % l.length]);
+  if (id === 'cat') { audio.shot(n % 4 === 3 ? 'cat' : 'purr'); } if (id === 'register') audio.shot('register'); if (id === 'door') audio.shot('bell', { gain: 0.6 }); if (id === 'neon') { neon = !neon; audio.shot('click'); } if (id === 'lamp') { lampOn = !lampOn; audio.shot('click'); } if (id === 'h_radio' || id === 's_vend') audio.shot('click', { gain: 0.6 });
+}
+
+// ---- 場所を移る、店をあける、一服する
+const stage = $('stage'); stage.style.transition = 'opacity .28s';
+/** 雨と曲の聴こえ方を、いる場所に合わせる */
+function air() { const P = S.place, k = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.4 : 1; raining = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.35 : 1; audio.rain(k * (P === 'home' ? 0.55 : P === 'street' ? 1.3 : 1)); audio.far(P === 'shop' ? 1 : P === 'street' ? 0.2 : 0); }
+async function travel(to, at) {
+  if (to === 'home' && S.open) return say1('店をあけたまま、帰るわけにはいかない。');
+  const from = S.place; busy = true; keys.clear(); audio.shot(to === 'shop' || from === 'shop' ? 'bell' : 'click', { gain: 0.6 }); stage.style.opacity = 0; await wait(300);
+  S.place = to; Object.assign(me, { x: at, goal: null, then: null, face: null, moving: false, flip: to === 'home' || from === 'shop' }); puffs.length = 0; thought = null; cam = me.x - viewW / 2; air(); hint(); save(); stage.style.opacity = 1; await wait(260); busy = false;
+  if (!S.seen['_' + to]) { S.seen['_' + to] = 1; if (to === 'shop') await lines(T.SCENES.arrive); else if (to === 'street') say1(T.SMOKE.out); save(); }
+}
+$('open').addEventListener('click', () => { if (busy || S.open || S.place !== 'shop') return; $('open').hidden = true; go(64, async () => { me.flip = true; audio.shot('bell', { gain: 0.7 }); doorT = 0.6; St.openShop(S); neon = lampOn = true; await lines(T.SCENES.opened); }); });
+const PACK = 5, puffs = []; let puffI = -1, wisp = 0;
+function smoke() {
+  if (S.smokes >= PACK) return say1(T.SMOKE.empty);
+  const l = T.SMOKE[S.place], n = S.smokes++; Object.assign(me, { face: 'smoke', t: 0, flip: S.place === 'street' }); puffI = -1; audio.shot('click', { gain: 0.5 }); setTimeout(() => { if (me.face === 'smoke') say1(S.smokes >= PACK ? T.SMOKE.last : l[n % l.length]); }, 1900); save();
+}
+const SMOKE_F = 0.45, tipAt = (i) => { const [tx, ty] = clips.clerk.tip[i]; return [me.x + (me.flip ? 36 - tx : tx - 36), me.y - 99 + ty]; };
+function fume(dt, c) {
+  if (me.face === 'smoke') { const i = Math.floor(me.t / SMOKE_F) % 8, [x, y] = tipAt(i); if (me.t > SMOKE_F * 16) me.face = null;
+    if (i !== puffI) { puffI = i; if (clips.clerk.puff.includes(i)) for (let k = 0; k < 7; k++) puffs.push({ x: x + (me.flip ? -3 : 3) - Math.random() * 2, y: y - 1 + Math.random() * 3, vx: (me.flip ? -1 : 1) * (5 + Math.random() * 6), vy: -3 - Math.random() * 4, t: 0, life: 2.2 + Math.random(), big: 1 }); }
+    if ((wisp -= dt) < 0) { wisp = 0.16; puffs.push({ x, y: y - 1, vx: Math.random() - 0.5, vy: -9, t: 0, life: 1.5, big: 0 }); } }
+  const up = S.place === 'home' ? -4 : 0;
+  for (let k = puffs.length - 1; k >= 0; k--) { const p = puffs[k]; if (!calm.matches) { p.t += dt; p.x += (p.vx + Math.sin(p.t * 3 + k) * 3) * dt; p.y += (p.vy + up) * dt; p.vx *= 1 - dt * 0.9; } if (p.t > p.life) { puffs.splice(k, 1); continue; }
+    const a = p.t / p.life, r = p.big ? 1 + a * 3 : a > 0.5 ? 1 : 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (i * i + j * j > r * r + 1) continue; const X = Math.round(p.x) + i, Y = Math.round(p.y) + j; if (a > 0.45 && ((X + Y) & 1)) continue; if (a > 0.8 && (X & 1)) continue; scr.up(X - c, Y, 1); } }
 }
 
 // ---- レコード
@@ -90,11 +123,11 @@ async function putOn(id) {
   if (S.phase === 'last') return finale(id);
   if (S.played.length === 1) setTimeout(() => say1('よし。雨の音とも合う。'), 1500);
 }
-async function found() { if (!St.allFound(S)) return; busy = true; await wait(1400); raining = 0.35; audio.rain(0.4); S.phase = 'last'; await lines(T.SCENES.last); }
+async function found() { if (!St.allFound(S)) return; busy = true; await wait(1400); S.phase = 'last'; air(); await lines(T.SCENES.last); }
 async function finale(id) {
   busy = true; await wait(2600); raining = 0; audio.rain(0); await wait(900); await lines(St.ending(S, id)); busy = true; S.phase = 'end'; try { localStorage.removeItem('amayadori'); } catch { /* 保存できない環境 */ }
   for (const p of ['kuga', 'saeko', 'mio']) { const g = guests[p]; if (!g) continue; g.y = 192; g.home = false; g.goal = 54; g.then = () => { audio.shot('bell', { gain: 0.7 }); delete guests[p]; }; await wait(900); }
-  await wait(3800); $('set').replaceChildren(...S.played.map((r) => { const li = document.createElement('li'), s = document.createElement('small'); li.textContent = lineOf(r).title; s.textContent = lineOf(r).kind; li.append(s); return li; })); $('tail').textContent = `雨はやんだ。最後の一枚は「${lineOf(id).title}」。`; $('fin').hidden = false; body.dataset.screen = 'end'; $('again').focus({ preventScroll: true });
+  await wait(3800); $('set').replaceChildren(...S.played.map((r) => { const li = document.createElement('li'), s = document.createElement('small'); li.textContent = lineOf(r).title; s.textContent = lineOf(r).kind; li.append(s); return li; })); $('tail').textContent = `雨はやんだ。最後の一枚は「${lineOf(id).title}」。${S.smokes ? `タバコは${S.smokes}本。` : ''}`; $('fin').hidden = false; body.dataset.screen = 'end'; $('again').focus({ preventScroll: true });
 }
 
 // ---- 客の出入り
@@ -103,31 +136,39 @@ let doorT = 0;
 function enter(p) { St.arrive(S, p); const g = (guests[p] = actor(54, 192)); g.home = false; doorT = 1.2; audio.shot('bell'); g.goal = HOME[p][0]; g.then = () => { g.home = true; g.y = HOME[p][1]; hint(); }; save(); }
 function seat(p) { const g = (guests[p] = actor(...HOME[p])); g.home = true; }
 let calmT = 0;
-function director(dt) { if (busy || S.phase !== 'shop' || body.dataset.screen !== 'play') { calmT = 0; return; } const p = St.nextGuest(S); if (!p) { calmT = 0; return; } calmT += dt; if (calmT > (p === 'mio' ? 5 : 3)) { calmT = 0; enter(p); } }
+function director(dt) { if (busy || S.phase !== 'shop' || S.place !== 'shop' || body.dataset.screen !== 'play') { calmT = 0; return; } const p = St.nextGuest(S); if (!p) { calmT = 0; return; } calmT += dt; if (calmT > (p === 'mio' ? 5 : 3)) { calmT = 0; enter(p); } }
 
 // ---- 1コマ
 function walk(a, dt, speed) {
   let d = 0; if (a === me && !busy) for (const k of keys) d += k; if (d && a === me) { a.goal = a.then = null; a.face = null; } if (!d && a.goal != null) { const l = a.goal - a.x; if (Math.abs(l) <= speed * dt + 0.5) { a.x = a.goal; a.goal = null; const f = a.then; a.then = null; f?.(); } else d = Math.sign(l); }
-  a.moving = !!d; if (d) { a.flip = d < 0; const o = a.x; a.x = Math.max(40, Math.min(WORLD - 30, a.x + Math.sign(d) * speed * dt)); const s0 = Math.floor(a.dist / 23); a.dist += Math.abs(a.x - o); if (Math.floor(a.dist / 23) !== s0) audio.shot('step', { gain: a === me ? 0.8 : 0.45, pan: Math.max(-1, Math.min(1, (a.x - cam - viewW / 2) / viewW * 1.4)) }); }
+  a.moving = !!d; if (d) { a.flip = d < 0; const o = a.x; const [lo, hi] = a === me ? LIM() : [40, WORLD - 30]; a.x = Math.max(lo, Math.min(hi, a.x + Math.sign(d) * speed * dt)); const s0 = Math.floor(a.dist / 23); a.dist += Math.abs(a.x - o); if (Math.floor(a.dist / 23) !== s0) audio.shot('step', { gain: a === me ? 0.8 : 0.45, pan: Math.max(-1, Math.min(1, (a.x - cam - viewW / 2) / viewW * 1.4)) }); }
 }
 function pose(p, a, beat) {
   const g = beat === null || S.rec === 'reizoko' ? -1 : Math.floor(beat / 2 * 8) % 8, C = clips[p], f8 = (n, sp = 3) => calm.matches ? 0 : Math.floor(time * sp + (p.length)) % n;
-  if (p === 'clerk') { if (a.moving) return [a.hold ? 'carry' : 'walk', Math.floor(a.dist / 46 * 8) % 8]; if (a.face === 'drop') return ['drop', Math.min(3, Math.floor(a.t * 4))]; if (a.face === 'up') return ['browse', f8(4, 4)]; if (a.speak) return ['talk', f8(4, 6)]; return g >= 0 && !busy ? ['groove', g] : ['idle', f8(4)]; }
+  if (p === 'clerk') { const wet = PL() === 'street' && (a.x < geo.street.roof[0] || a.x > geo.street.roof[1]); if (a.moving) return [wet ? 'umb' : a.hold ? 'carry' : 'walk', Math.floor(a.dist / 46 * 8) % 8]; if (a.face === 'smoke') return ['smoke', Math.floor(a.t / SMOKE_F) % 8]; if (wet) return ['umbidle', f8(4)]; if (a.face === 'drop') return ['drop', Math.min(3, Math.floor(a.t * 4))]; if (a.face === 'up') return ['browse', f8(4, 4)]; if (a.speak) return ['talk', f8(4, 6)]; return g >= 0 && !busy ? ['groove', g] : ['idle', f8(4)]; }
   if (a.moving || !a.home) return ['walk', Math.floor(a.dist / 40 * 8) % 8];
   if (p === 'mio') { if (a.speak) return ['sittalk', f8(4, 6)]; if (!sits()) return ['groove', g]; return g >= 0 ? ['sitgroove', g] : ['sit', f8(4, 2)]; }
   if (p === 'saeko') { if (a.speak) return ['talk', f8(4, 6)]; if (S.rec === 'mirror' && g >= 0) return ['dance', Math.floor(beat / 4 * 8) % 8]; return g >= 0 ? ['groove', g] : ['idle', f8(4)]; }
   const n = S.ok.kuga ? '2' : ''; if (a.speak && n) return ['talk2', f8(4, 6)]; return g >= 0 ? ['groove' + n, g] : ['idle' + n, f8(4)];
 }
 let focus = null;
+const fall = Array.from({ length: 150 }, () => ({ x: Math.random() * 990, y: Math.random() * 200, v: 190 + Math.random() * 90, l: 4 + (Math.random() * 5 | 0), end: 150 + Math.random() * 64 })), rings = [];
 const drops = Array.from({ length: 130 }, () => ({ x: Math.random() * 320, y: Math.random() * 110, v: 150 + Math.random() * 90, l: 3 + (Math.random() * 4 | 0) })), beads = Array.from({ length: 26 }, () => ({ x: 104 + Math.random() * 214, y: 40 + Math.random() * 80, w: Math.random() * 6 }));
 function draw(dt) {
-  const c = Math.round(cam), beat = audio.beat(), f = scr.f; f.fill(idx('black', 0));
+  const P = PL(), c = Math.round(cam), beat = P === 'shop' ? audio.beat() : null, f = scr.f; f.fill(idx('black', 0));
   // 窓の外
-  const par = Math.round(c * 0.12); for (let y = 0; y < 110; y++) for (let x = Math.max(0, 10 - c); x < Math.min(viewW, 330 - c); x++) f[(y + 34) * viewW + x] = art.city.d[y * 320 + ((x + c - 10 + par) % 320)];
-  if (c < 330) { for (let i = 0; i < drops.length * raining; i++) { const d = drops[i]; if (!calm.matches) { d.y += d.v * dt; if (d.y > 112) { d.y = -6; d.x = Math.random() * 320; } } for (let k = 0; k < d.l; k++) { const y = d.y + k; if (y >= 0 && y < 110) scr.up(d.x + 10 - c, y + 34, 1); } }
+  const G = P === 'shop' ? [10, 34, 320, 110] : P === 'home' ? geo.home.glass : null;
+  if (G) { const par = Math.round(c * 0.12), gh = Math.min(110, G[3]); for (let y = 0; y < gh; y++) for (let x = Math.max(0, G[0] - c); x < Math.min(viewW, G[0] + G[2] - c); x++) f[(y + G[1]) * viewW + x] = art.city.d[y * 320 + (((x + c - G[0] + par) % 320 + 320) % 320)];
+    for (let i = 0; i < drops.length * raining; i++) { const d = drops[i]; if (!calm.matches) { d.y += d.v * dt; if (d.y > 112) { d.y = -6; d.x = Math.random() * 320; } } if (d.x < G[2]) for (let k = 0; k < d.l; k++) { const y = d.y + k; if (y >= 0 && y < gh) scr.up(d.x + G[0] - c, y + G[1], 1); } } }
+  if (P === 'shop') {
     for (const b of beads) { if (!calm.matches && raining && (b.w -= dt) < 0) { b.y += 14 * dt; if (Math.random() < 0.02) b.w = 1 + Math.random() * 5; if (b.y > 122) { b.y = 38; b.x = 104 + Math.random() * 214; } } if (raining) { scr.up(b.x - c, b.y, 2); scr.up(b.x - c, b.y - 1, 1); } } }
-  // 店
-  const sh = art.shop; for (let y = 0; y < H; y++) for (let x = 0, r = y * WORLD + c, q = y * viewW; x < viewW; x++) { const v = sh.d[r + x]; if (v) f[q + x] = v; }
+  // 背景
+  const sh = art[P]; for (let y = 0; y < H; y++) for (let x = Math.max(0, -c), r = y * sh.w + c, q = y * viewW, x1 = Math.min(viewW, sh.w - c); x < x1; x++) { const v = sh.d[r + x]; if (v) f[q + x] = v; }
+  if (P === 'street') { const g = geo.street, [r0, r1] = g.roof, ry = g.roofY ?? 70;
+    if (!neon) { const [, x, y, w, h] = g.things.find((t) => t[0] === 's_sign'); for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) scr.up(i - c, j, -2); }
+    for (let i = 0; i < fall.length * raining; i++) { const d = fall[i]; if (!calm.matches) { d.y += d.v * dt; d.x -= d.v * dt * 0.08; if (d.y > d.end) { if (d.end > 172 && !(d.x >= r0 && d.x <= r1)) rings.push({ x: d.x, y: d.end, t: 0 }); d.y = -8; d.x = Math.random() * 990; d.end = 150 + Math.random() * 64; } } if (d.x >= r0 && d.x <= r1 && d.y > ry) continue; for (let k = 0; k < d.l; k++) scr.up(d.x - c, d.y + k, 1); }
+    for (let k = rings.length - 1; k >= 0; k--) { const o = rings[k]; o.t += dt; if (o.t > 0.3) { rings.splice(k, 1); continue; } const w = 1 + Math.floor(o.t * 10); scr.up(o.x - w - c, o.y, 1); scr.up(o.x + w - c, o.y, 1); if (o.t < 0.1) scr.up(o.x - c, o.y - 1, 2); } }
+  if (P === 'shop') {
   if (doorT > 0) { doorT -= dt; for (let y = 34; y < 172; y++) for (let x = 78; x < 86; x++) if (x - c >= 0 && x - c < viewW) scr.up(x - c, y, 1); }
   T.RECORDS.forEach((r, i) => { const x = 368 + (i % 4) * 37 - c, y = 44 + (i >> 2) * 40, on = r.id === S.rec; for (let j = 0; j < 30; j++) for (let k = 0; k < 30; k++) { const v = art.jackets.d[j * 2 * 480 + i * 60 + k * 2]; scr.px(x + k, y + j, on ? v : shift(v, j + k > 40 ? -1 : 0)); } if (on) for (let k = -2; k < 32; k++) { scr.px(x + k, y - 2, idx('lamp', 3)); scr.px(x + k, y + 31, idx('lamp', 3)); scr.px(x - 2, y + k, idx('lamp', 3)); scr.px(x + 31, y + k, idx('lamp', 3)); } });
   // 盤とアーム、メーター、スピーカー
@@ -141,28 +182,29 @@ function draw(dt) {
   if (!lampOn) for (let y = 20; y < H; y++) for (let x = Math.max(0, 850 - c); x < viewW; x++) scr.up(x, y, -1);
   effect(scr, { id: beat === null ? null : S.rec, c, t: calm.matches ? 0 : time, beat: calm.matches ? 0 : beat ?? 0, art, flash });
   { const k = beat === null ? (time % 40 < 25 ? 'sit' : 'sleep') : ['reizoko', 'kujira'].includes(S.rec) ? 'sleep' : 'nod', [o, n] = clips.cat[k], i = k === 'nod' ? Math.floor(beat * 4) % 4 : calm.matches ? 0 : Math.floor(time * (k === 'sleep' ? 0.8 : 2.5)) % n; scr.blit(art.cat, (o + i) * 40, 0, 40, 34, 716 - 20 - c, 112 - 31); }
+  }
   // 人と床の映り込み
-  const cast = [['clerk', me], ...Object.entries(guests)].sort((a, b) => a[1].y - b[1].y);
+  const cast = (P === 'shop' ? [['clerk', me], ...Object.entries(guests)] : [['clerk', me]]).sort((a, b) => a[1].y - b[1].y);
   for (const [p, a] of cast) { const [k, i] = pose(p, a, beat), n = clips[p][k][0] + i, sx = (n % 8) * CW, sy = (n >> 3) * CH, flip = p === 'clerk' || a.moving || !a.home ? a.flip : a.turn == null ? false : p === 'mio' ? a.turn : !a.turn, x = a.x - (flip ? CW - 1 - 36 : 36) - c;
     if (x < -CW || x > viewW) continue; for (let w = -13; w <= 13; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 13 - Math.abs(j) * 4) scr.up(a.x + w - c, a.y + j, -1);
     if (!(p === 'mio' && a.home && sits())) scr.blit(art[p], sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2, dither: true }); scr.blit(art[p], sx, sy, CW, CH, x, a.y - 99, { flip }); }
-  scr.show(rgba);
+  fume(dt, c); scr.show(rgba);
 }
 const bubbles = $('over');
 function overlay() {
   const L = parseFloat($('view').style.left) || 0, at = (x, y) => [L + (x - Math.round(cam)) * scale, y * scale], out = [];
-  for (const [p, a] of Object.entries(guests)) if (a.bark && !busy) { if (time > a.bark.until) a.bark = null; else out.push([a.bark.t, a.x, a.y - (p === 'mio' && sits() ? 72 : 97), a.bark.t.startsWith('（') ? 'quiet' : '']); }
+  if (S.place === 'shop') for (const [p, a] of Object.entries(guests)) if (a.bark && !busy) { if (time > a.bark.until) a.bark = null; else out.push([a.bark.t, a.x, a.y - (p === 'mio' && sits() ? 72 : 97), a.bark.t.startsWith('（') ? 'quiet' : '']); }
   if (thought) { if (time > thought.until || busy) thought = null; else out.push([thought.t, me.x, me.y - 97, 'quiet']); }
   while (bubbles.children.length > out.length) bubbles.lastChild.remove(); while (bubbles.children.length < out.length) bubbles.append(document.createElement('span'));
   const put = []; out.forEach(([t, x, y, k], i) => { const e = bubbles.children[i], [X, Y] = at(x, y); if (e.textContent !== t) e.textContent = t; e.className = k; const w = e.offsetWidth / 2 + 6; e.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; let l = +e.style.left.slice(0, -2), T0 = Y - 4; for (const q of put) if (Math.abs(q.l - l) < q.w + w && Math.abs(q.t - T0) < 28) T0 = q.t - 28; put.push({ l, w, t: T0 }); e.style.top = T0 + 'px'; });
-  const b = $('act'), s = !busy && body.dataset.screen === 'play' && me.goal == null && !thought ? nearest() : null; b.hidden = !s; if (s) { const t = s.id === 'deck' && S.rec ? '針を上げる' : s.label; if (b.textContent !== t) b.textContent = t; const [X, Y] = at(s.x ?? me.x, s.top), w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; b.style.top = Math.max(96, Y - 6) + 'px'; }
+  const b = $('act'), s = !busy && body.dataset.screen === 'play' && me.goal == null && !thought && me.face !== 'smoke' ? nearest() : null; b.hidden = !s; if (s) { const t = s.id === 'deck' && S.rec ? '針を上げる' : s.label; if (b.textContent !== t) b.textContent = t; const [X, Y] = at(s.x ?? me.x, s.top), w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; b.style.top = Math.max(96, Y - 6) + 'px'; }
 }
 let prev = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000), t0 = performance.now(); prev = now; time += dt; me.t += dt; flash = Math.max(0, flash - dt * 1.5); const scrn = body.dataset.screen;
   if (scrn !== 'title') { walk(me, dt, 92); for (const g of Object.values(guests)) walk(g, dt, 82); director(dt); } else cam = 250 + Math.sin(time * 0.06) * 240;
-  if (scrn !== 'title') { const want = Math.max(0, Math.min(WORLD - viewW, (focus ?? me.x) - viewW / 2 + (focus ? 0 : me.moving ? (me.flip ? -24 : 24) : 0))); cam += (want - cam) * Math.min(1, dt * 4); } cam = Math.max(0, Math.min(WORLD - viewW, cam));
-  const target = luts[S.rec && dropping ? S.rec : 'none']; let moved = false; for (let i = 3; i < live.length; i++) { const d = target[i] - live[i]; if (Math.abs(d) > 0.002) { live[i] += d * Math.min(1, dt * 2.2); moved = true; } } if (moved) toRgba(live, rgba);
+  const pw = PW(); if (scrn !== 'title') { const want = Math.max(0, Math.min(pw - viewW, (focus ?? me.x) - viewW / 2 + (focus ? 0 : me.moving ? (me.flip ? -24 : 24) : 0))); cam += (want - cam) * Math.min(1, dt * 4); } cam = pw <= viewW ? (pw - viewW) / 2 : Math.max(0, Math.min(pw - viewW, cam));
+  const target = luts[S.rec && dropping && PL() === 'shop' ? S.rec : 'none']; let moved = false; for (let i = 3; i < live.length; i++) { const d = target[i] - live[i]; if (Math.abs(d) > 0.002) { live[i] += d * Math.min(1, dt * 2.2); moved = true; } } if (moved) toRgba(live, rgba);
   draw(dt); overlay(); shop.ms.push(performance.now() - t0); if (shop.ms.length > 400) shop.ms.shift(); requestAnimationFrame(frame);
 }
 
@@ -182,10 +224,10 @@ addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerC
 $('log').addEventListener('click', () => { $('pages').replaceChildren(...log.slice(-150).map(([w, t]) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = T.NAMES[w]; p.append(b, t); return p; })); if (!log.length) $('pages').textContent = 'まだ何も話していない。'; $('book').showModal(); $('pages').scrollTop = 1e6; }); $('shut').addEventListener('click', () => $('book').close());
 function setMute(m) { audio.mute(m); $('mute').ariaPressed = m; $('mute').textContent = m ? '音 なし' : '音 あり'; try { localStorage.setItem('amayadori.mute', m ? '1' : '0'); } catch { /* 保存できない環境 */ } } $('mute').addEventListener('click', () => setMute(!audio.muted)); try { if (localStorage.getItem('amayadori.mute') === '1') setMute(true); } catch { /* 同上 */ }
 function save() { if (S.phase !== 'end') try { localStorage.setItem('amayadori', JSON.stringify(S)); } catch { /* 保存できない環境でも遊べる */ } }
-function reset() { S = St.fresh(); for (const p of St.PEOPLE) delete guests[p]; Object.assign(me, actor(690, 200), { flip: true }); log.length = 0; raining = 1; drop(false); neon = lampOn = true; busy = false; }
-async function begin() { $('fin').hidden = true; audio.stop(false); reset(); body.dataset.screen = 'play'; await audio.start(); audio.rain(1); hint(); cam = me.x - viewW / 2; await wait(500); await lines(T.SCENES.open); }
+function reset() { S = St.fresh(); for (const p of St.PEOPLE) delete guests[p]; Object.assign(me, actor(geo.home.start, 200)); log.length = 0; raining = 1; drop(false); neon = lampOn = false; busy = false; puffs.length = 0; thought = null; stage.style.opacity = 1; }
+async function begin() { $('fin').hidden = true; audio.stop(false); reset(); body.dataset.screen = 'play'; await audio.start(); air(); hint(); cam = me.x - viewW / 2; await wait(500); await lines(T.SCENES.home); }
 $('start').addEventListener('click', begin); $('again').addEventListener('click', begin);
-let saved = null; try { saved = JSON.parse(localStorage.getItem('amayadori')); if (!(saved && Array.isArray(saved.here) && saved.played.length)) saved = null; } catch { saved = null; } $('resume').hidden = !saved;
-$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); if (S.phase === 'last') { raining = 0.35; audio.rain(0.4); } if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop') await found(); hint(); });
+let saved = null; try { saved = JSON.parse(localStorage.getItem('amayadori')); if (!(saved && Array.isArray(saved.here) && (saved.played.length || saved.place))) saved = null; } catch { saved = null; } $('resume').hidden = !saved;
+$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; if (!saved.place) { S.place = 'shop'; S.open = true; } if (!geo[S.place] && S.place !== 'shop') S.place = 'home'; neon = lampOn = S.open; me.x = S.place === 'shop' ? 690 : S.place === 'home' ? geo.home.start : geo.street.smoke; me.flip = S.place !== 'home'; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); air(); cam = me.x - viewW / 2; if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop' && S.place === 'shop') await found(); hint(); });
 addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { audio.pause(document.hidden); prev = performance.now(); });
 fit(); hint(); openTalk(false); $('load').remove(); body.dataset.screen = 'title'; requestAnimationFrame(frame);

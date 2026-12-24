@@ -3,7 +3,8 @@ import { retry } from './gfx.js';
 const base = new URL('../assets/audio/', import.meta.url).href;
 export async function createAudio() {
   let man = { records: {}, sfx: {} }; try { man = await retry(async () => (await fetch(base + 'audio.json')).json()); } catch { /* 音なしで続ける */ }
-  let ctx, out, music, sfx, cur = null, muted = false, rainG; const buf = {}, last = {};
+  let ctx, out, music, sfx, cur = null, muted = false, rainG, far = 1, ducked = false;
+  const level = () => { if (!ctx) return; music.gain.setTargetAtTime((ducked ? 0.62 : 1) * far, ctx.currentTime, 0.25); if (cur?.c) cur.c.g.gain.setTargetAtTime(cur.c.v * far, ctx.currentTime, 0.25); }; const buf = {}, last = {};
   const get = (f) => (buf[f] ??= fetch(base + f).then((r) => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { delete buf[f]; return null; }));
   // flip1〜4 のような番号つきは、ひとつの名前にまとめる
   for (const k of ['flip', 'step']) { const v = [1, 2, 3, 4].map((i) => man.sfx[k + i]).filter(Boolean); if (v.length) man.sfx[k] = { files: v.flatMap((x) => x.files ?? [x.file]), gain: v[0].gain }; }
@@ -23,12 +24,14 @@ export async function createAudio() {
       A.stop(false); const token = (A.token = {}), r = man.records[id]; if (!ctx || !r) { cur = { id, r, t0: performance.now() / 1000, fake: true }; return; }
       shot('needle'); const [b] = await Promise.all([get(r.file), new Promise((ok) => setTimeout(ok, 700))]); if (A.token !== token) return; if (!b) { cur = { id, r, t0: performance.now() / 1000, fake: true }; return; }
       const n = ctx.createBufferSource(), g = ctx.createGain(); n.buffer = b; n.loop = true; n.loopStart = r.loopStart; n.loopEnd = r.loopEnd; g.gain.value = 1; n.connect(g).connect(music); const t0 = ctx.currentTime + 0.05; n.start(t0, r.loopStart); cur = { id, r, n, g, t0 };
-      const c = await loop('crackle'); if (c && A.token !== token) c.n.stop(); else if (cur) cur.c = c;
+      const c = await loop('crackle'); if (c && A.token !== token) c.n.stop(); else if (cur) { cur.c = c; level(); }
     },
     stop(sound = true) { A.token = null; const c = cur; cur = null; if (!c) return; if (sound) shot('needle_up'); if (c.n) { c.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); c.n.stop(ctx.currentTime + 0.5); } if (c.c) c.c.n.stop(ctx.currentTime + 0.3); },
     /** 鳴り始めてからの拍。鳴っていなければ null */
     beat() { if (!cur) return null; const t = (cur.fake ? performance.now() / 1000 : ctx.currentTime) - cur.t0; if (t < 0) return 0; const r = cur.r ?? { bpm: 90, beat0: 0, loopStart: 0 }; return Math.max(0, t - ((r.beat0 ?? 0) - (r.loopStart ?? 0))) * r.bpm / 60; },
-    duck(on) { if (ctx) music.gain.setTargetAtTime(on ? 0.62 : 1, ctx.currentTime, 0.25); },
+    duck(on) { ducked = on; level(); },
+    /** 店の外にいるときは、曲を遠くする。1 店内、0 聴こえない */
+    far(v) { far = v; level(); },
     rain(v) { if (rainG) rainG.g.gain.setTargetAtTime(rainG.v * v, ctx.currentTime, 1.6); },
     pause(p) { if (ctx) p ? ctx.suspend() : ctx.resume(); }, get state() { return { id: cur?.id ?? null, ctx: ctx?.state, loaded: Object.keys(buf).length }; },
   };

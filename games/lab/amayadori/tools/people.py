@@ -42,7 +42,18 @@ def clerk(pose,**k):
         C.append((np.cos(t)*q*6.4,y*6.2+1.2,h*5.8+3.0,r.uniform(2.0,3.0)))
     p+=[H(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))))]
     if pose.get('hold'): c=(b.arms[0][2]+b.arms[1][2])/2; p+=[(put(box((0,-1.6,1.5),(8,.6,8)),c,b.Rc@rot(0,-18)),'cream'),(put(box((0,-2.4,1.5),(6,.4,6)),c,b.Rc@rot(0,-18)),'rust')]
+    if pose.get('umb'): held,KEEP['canopy']=umbrella(b); p+=held
     return p,face(b,'skinA',**k)
+def umbrella(b,arm=1,r=21,h=7.5,top=52.4,fwd=-8.5,tip=6,m='navy'):
+    """傘。(手に持つ柄, 布) を返す。布は人に影を落とさないよう別に焼いて上に重ねる。arm の手が柄を握り、布は頭のすぐ上で前へ tip 度傾ける"""
+    S,el,hd,f=b.arms[arm]; g=hd+f*1.6; ap=b.root+V(1.6,fwd,top); a=(ap-g)/np.linalg.norm(ap-g); R=rot(0,tip); c=ap-R@V(0,0,h); U=lambda q:put(q,c,R)
+    dome=both(cut(ellipsoid((0,0,0),(r,r,h)),ellipsoid((0,0,-.9),(r-.6,r-.6,h-.2))),lambda P:-P[:,2])
+    pt=lambda t,u,k=1.0:V(np.sin(t)*r*np.sin(u)*k,-np.cos(t)*r*np.sin(u)*k,h*np.cos(u)*k); ribs=[]; rim=[]
+    for i in range(8):
+        t=np.pi/8+i*np.pi/4; us=np.radians([6,30,55,75,90]); ribs+=[capsule(pt(t,u0,1.02),pt(t,u1,1.02),1.0) for u0,u1 in zip(us,us[1:])]
+    for i in range(24): rim.append(capsule(pt(i*np.pi/12,np.pi/2),pt((i+1)*np.pi/12,np.pi/2),1.1))
+    held=[(capsule(g+a*2.5,ap,.75),'metal',1),(blend(.6,capsule(g-a*3.4,g+a*2.2,1.15),capsule(g-a*3.4,g-a*3.4+b.Rc@V(0,-1.6,-.5),1.0)),'wood',1)]
+    return held,[(U(dome),m),(U(union(*ribs)),m,1),(U(union(*rim)),m,4),(capsule(ap,ap+a*2.0,.8,.45),'metal',1)]
 def mio(pose,**k):
     """ミオ: 黄色いレインコートの学生。フードを下ろし、濡れた外はね"""
     b=Body(pose,hip=40,thigh=20,shin=18.6,torso=22,sh=7.4); p=basic(b,'skinA','stock','rainco',2.7,2.5,1,pose.get('hem',22.5)+1.5)

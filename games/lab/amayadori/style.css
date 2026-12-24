@@ -46,3 +46,4 @@ h1,h2,p,li{word-break:auto-phrase}
 @media (max-width:640px){#sleeve{flex-direction:column;align-items:flex-start;gap:14px}#rack{grid-template-columns:repeat(4,60px)}#crate{gap:18px;justify-content:flex-start;align-items:flex-start}#note h2{font-size:22px}#title{left:16px;top:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:none;right:16px}#talk{padding:12px 18px 18px}#picks{flex-direction:column}}
 @media (max-height:480px){#line{min-height:1.75em;font-size:16px}#title{padding:12px 18px}#title p{margin-bottom:8px}#crate{padding-top:12px;gap:10px;justify-content:flex-start}#idle{padding:8px 20px}#rack{grid-template-columns:repeat(8,48px)}#rack button{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){#next::after{animation:none}}
+#open{margin-left:auto;flex:none}.tall #open{margin-left:0}

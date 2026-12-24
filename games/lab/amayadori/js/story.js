@@ -1,12 +1,14 @@
 // 進行の決まり。画面を持たないので node でも動く。
 import * as T from './script.js';
 export const PEOPLE = ['mio', 'saeko', 'kuga'];
-export const fresh = () => ({ rec: null, played: [], here: [], met: {}, ok: {}, asked: {}, reacted: {}, flags: [], phase: 'shop', since: 0, seen: {} });
+export const fresh = () => ({ rec: null, played: [], here: [], met: {}, ok: {}, asked: {}, reacted: {}, flags: [], phase: 'shop', since: 0, seen: {}, place: 'home', open: false, smokes: 0 });
 const askedOf = (S, who) => Object.keys(S.asked).filter((k) => k.startsWith(who + ':')).length;
-/** 次に入ってくる客。前の客と話し、曲を替えるか二つ聞くか探し当てると来る。 */
+/** 札を「営業中」に返す。客が来るのは、ここから。 */
+export function openShop(S) { S.open = true; }
+/** 次に入ってくる客。最初のひとりは開店のあと。次からは、前の客と話し、曲を替えるか二つ聞くか探し当てると来る。 */
 export function nextGuest(S) {
   if (S.phase !== 'shop') return null;
-  const i = S.here.length; if (i >= 3) return null; if (i === 0) return S.played.length ? 'mio' : null;
+  const i = S.here.length; if (i >= 3) return null; if (i === 0) return S.open ? 'mio' : null;
   const prev = PEOPLE[i - 1]; return S.met[prev] && (S.since > 0 || S.ok[prev] || askedOf(S, prev) >= 2) ? PEOPLE[i] : null;
 }
 export function arrive(S, who) { S.here.push(who); S.since = 0; }
