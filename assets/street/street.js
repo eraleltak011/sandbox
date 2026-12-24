@@ -198,10 +198,10 @@ function drawSteam() {
   }
 }
 // 四階半の昇降機と観覧車。4階、四階半、5階と止まりながら行き来する
-const LIFT = { x: 725, stops: [253, 203, 173, 147, 173, 203] }, WHEEL = { x: 694, y: 111, r: 18 };
+const LIFT = { x: 725, stops: [253, 203, 173, 147, 173, 203] }, WHEEL = { x: 694, y: 111, r: 18 }, DOOR = { x0: 460, y0: 262, w: 23, h: 60 };
 function drawShop() {
   if (scene !== SCENES.sites) return;
-  const n = nightAt(time), w = warmAt(time) * .8, T = calm.matches ? 130 : tick, lit = glowLevel(lamps.find(l => l.id === 'yonkaihan'), time);
+  const n = nightAt(time), w = warmAt(time) * .8, T = calm.matches ? 130 : tick; let lit = glowLevel(lamps.find(l => l.id === 'yonkaihan'), time);
   const dot = (wx, wy, c, glow = 0) => {
     const x = wx - camX, y = wy - camY; if (x < 0 || x >= vw || y < 0 || y >= vh) return;
     const v = c.map((q, i) => Math.min(255, q * (1 + (([.36, .39, .5][i]) - 1) * n) * [1 + .07 * w, 1 - .13 * w, 1 - .25 * w][i] + q * glow * lit * [.6, .5, .3][i]));
@@ -216,6 +216,14 @@ function drawShop() {
   for (let q = 0; q < 8; q++) {
     const a = q * Math.PI / 4 + T * .012, x = Math.round(WHEEL.x + Math.cos(a) * WHEEL.r), y = Math.round(WHEEL.y + Math.sin(a) * WHEEL.r);
     for (let u = -2; u <= 2; u++) for (let v = 0; v < 4; v++) if (v || Math.abs(u) < 2) dot(x + u, y + v, v < 2 ? [[200, 57, 43], [227, 179, 65], [241, 223, 192], [28, 74, 69]][q % 4] : [241, 223, 192], .5);
+  }
+  // 留守の間の引き戸。だれもいないので閉まっている。行き先に選ぶと、左右に開く
+  lit = glowLevel(lamps.find(l => l.id === 'rusunoma'), time);
+  const slide = host === 'rusunoma' ? Math.round(ease(inviting, 0, 1) * 18) : 0, { x0, y0, w: dw, h: dh } = DOOR;
+  for (let v = 0; v < dh; v++) for (let u = slide; u < dw; u++) {
+    const glass = v > 3 && v < 38 && u > 2 && u < dw - 3, bar = u % 6 === 2 || v % 11 === 4, board = v > 40 && v < dh - 3 && u > 2 && u < dw - 3;
+    const c = glass ? bar ? [70, 120, 124] : [196, 208, 200] : board ? [96, 160, 166] : [78, 136, 142], k = (u === 0 || v === 0 ? 1.12 : 1) * (board && u % 5 === 0 ? .9 : 1) * (.96 + .08 * hash(u, v)), e = glass && !bar ? .9 : 0;
+    dot(x0 + u - slide, y0 + v, c.map(q => q * k), e); dot(x0 + dw * 2 - 1 - u + slide, y0 + v, c.map(q => q * k), e);
   }
 }
 function draw() {
@@ -260,15 +268,18 @@ const SPOTS = [
 const SCENES = {
   kado: { file: 'kado/scene.json', lamps: [], doors: {}, spots: [] },
   games: { w: 1344, art: [''], at: [524, 600], host: 'aquarium', sea: true, lamps: LAMPS, doors: DOORS, spots: SPOTS },
-  sites: { w: 1040, art: ['sites/'], ver: 'cae9f5ad', at: [262, 520], host: 'modoriya',
+  sites: { w: 1040, art: ['sites/'], ver: '86209566', at: [262, 520], host: 'modoriya',
     lamps: [{ id: 'yonkaihan', on: 16.6, off: 6.9, box: [650, 60, 808, 378] }, { id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
-      { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'board', on: 17.2, off: 6.2, box: [366, 200, 780, 378] }],
-    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] } },
+      { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'rusunoma', on: 22, off: 4, box: [366, 150, 650, 378] }],
+    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] }, rusunoma: { x: 482, y: 296, lit: ['rusunoma'] } },
     spots: [
       { box: [166, 212, 188, 246], say: '長ぐつの看板。つぎ当てのあとが、ちゃんとある。' },
       { box: [188, 160, 362, 332], enter: 'modoriya' }, { box: [212, 86, 326, 160], enter: 'modoriya' },
       { box: [38, 262, 176, 334], say: '掘割にかかる橋。下で、小さな舟がひと休みしている。' },
-      { box: [372, 136, 604, 334], say: '次のサイトを建てているところ。' },
+      { box: [440, 164, 467, 186], say: '屋根の上の猫。この家の、たったひとりの留守番。' },
+      { box: [440, 270, 457, 330], say: 'たまった新聞。もう何日も、だれも取りこんでいない。' },
+      { box: [608, 214, 655, 330], say: '柿の木。食べごろを、だれも知らない。' },
+      { box: [380, 176, 608, 332], enter: 'rusunoma' },
       { box: [676, 92, 713, 136], say: '屋上の観覧車。だれも乗っていないのに、回っている。' },
       { box: [654, 118, 808, 332], enter: 'yonkaihan' },
       { box: [846, 176, 878, 344], lamp: 'lamp' },

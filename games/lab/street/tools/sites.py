@@ -1,4 +1,4 @@
-"""サイトの通り（1040×378）を描く。左から、橋、もどりや、建てかけの家、四階半、空き地。
+"""サイトの通り（1040×378）を描く。左から、橋、もどりや、留守の間、四階半、空き地。
 python3 sites.py 元の絵のフォルダ 出力フォルダ
 元の絵は、コミット 42babf0 の assets/street（建てかけの家と空の倉庫があったころの通り）。"""
 import os, sys; from px import *
@@ -12,7 +12,7 @@ def lay(sx0,sx1,dx,fade=14):
         hole=p.D[:,dx:dx+fade,3]<128; m[:,sx0:sx0+fade]|=hole
     p.paste(O,sx0,sx1,dx,mask=m)
 lay(709,748,0,0); lay(975,1052,14,30); lay(975,1052,70,20); lay(972,1052,120); lay(972,1052,180); lay(980,1052,245); lay(975,1052,305)
-lay(990,1052,650,20); lay(752,1052,372,18)
+lay(975,1052,362,14); lay(972,1052,425); lay(980,1052,490); lay(975,1052,550); lay(972,1052,610); lay(990,1052,650,20)
 m=np.ones((378,1344),bool); m[326:,:26]=np.random.RandomState(1).rand(52,26)<np.linspace(0,1,26); m[:326,:116]=False; p.paste(O,0,224,664,mask=m); lay(569,741,880,10)
 
 # ---- 掘割と橋 ----
@@ -136,8 +136,6 @@ p.warm(dome|pt,np.clip(1.15-(uy-YY)/44,0,1)*.9,(.62,.52,.34)); light(dome&(YY>uy
 put(box(ux-2,uy-1,5,3),hx('ffe9b0'),0); light(box(ux-2,uy-1,5,3),(150,120,70))
 p.spill(C,326,352,60,(165,108,46)); p.spill(X0+38,326,346,30,(150,100,44)); p.spill(X1-38,326,346,30,(150,100,44))
 
-# ---- 建てかけの家: 次のサイト ----
-bx=372+(806-752); sg=box(bx+2,262,60,34); put(box(bx,260,64,38),dark); put(sg,hx('f0e4c4')*(1-.05*(noise>.8))[...,None],3); put(box(bx+2,262,60,5),np.where((((XX+YY)//4)%2==0)[...,None],hx('e3b341'),hx('2a2624')),1); light(sg,(24,18,10)); p.text('工事中',bx+8,272,hx('5a2f24'),(10,6,2),bold=True)
 # ---- 四階半（架空のセレクトショップ）。まん中に昇降機の通る、細長い百貨店 ----
 # 昇降機の箱と観覧車のかごは動くので、street.js の drawShop が描く。ここには通り道と輪だけを描く
 Q0,Q1=670,780; M=(Q0+Q1)//2; pink,dk,red,crm=hx('dc8a74'),hx('1c4a45'),hx('c8392b'),hx('f1dfc0'); S1=Q1+27
@@ -231,6 +229,66 @@ def tuft(x,y,n,h):
         q,t=x+R.randint(-3,4),R.randint(2,h+1); put(line([(q,y),(q+R.randint(-2,3),y-t)]),gr[R.randint(4)]*(.9+.2*R.rand()),4)
 for x,n,h in ((Q0-2,9,8),(Q0+6,4,4),(Q0+27,3,3),(M-19,4,4),(M+19,5,5),(Q1-24,3,3),(Q1-6,5,5),(Q1+2,8,7)): tuft(x,329,n,h)
 for x in range(Q1+7,S1+3,5): tuft(x,round(328-(x-Q1)*(328-321)/(S1-Q1)),4,5)
+# ---- 留守の間（架空の雑誌）。だれもいない平屋。引き戸は動くので、street.js の drawRusu が描く。ここには戸の奥の土間だけを描く ----
+H0,H1=392,574; hc=482; E0,E1=379,587; SE=612; slate,plas,ita,aqua,cream2=hx('5f6d74'),hx('d8cfb8'),hx('5b463a'),hx('6fb9bd'),hx('efe6cf')
+# 柿の木（家の右うしろ）
+def bough(x,y,a,l,w):
+    if l<4: return
+    x2,y2=x+np.cos(a)*l,y+np.sin(a)*l; m=line([(x,y),(x2,y2)],w)&(XX<655); put(m,hx('5a4a40'),6)
+    if w>1: put(np.roll(m,1,1)&~m&(D[...,3]>0)&(YY>190),hx('41352f'),3)
+    for d,k in ((-.55+.3*TR.rand(),.74),(.45+.3*TR.rand(),.68)): bough(x2,y2,a+d,l*k,max(1,w-1))
+    tips.append((x2,y2))
+TR=np.random.RandomState(6); tips=[]; bough(632,322,-1.62,34,5)
+for x,y in tips[::3]:
+    if y<275: m=ell(x,y+3,3.1,2.9)&(x<650); put(m,hx('e8862e')*(1.12-.10*(YY-y))[...,None],3); put(box(round(x)-1,round(y),3,1)&(x<650),hx('5f7a34'),0)
+# 横の壁と、寄棟の屋根
+hs=lambda y: y+(XX-H1)*(.36*(236-y)/100); sw=(XX>=H1)&(XX<SE-10)&(YY>=230)&(YY<hs(322)); put(sw&(YY<258),plas*.62,6); put(sw&(YY>=258),ita*.62*(1-.18*(((XX-H1)%6)==0))[...,None],5); put(sw&(np.abs(YY-hs(258))<1.5),ita*.45,2)
+w=poly([(H1+8,266),(H1+20,266),(H1+20,284),(H1+8,285)]); put(w,hx('39474c'),3); rim(w,ita*.45); shade(poly([(SE-10,316),(SE+6,316),(SE-8,331),(H1,331)]),.72)
+hip=poly([(548,186),(E1,236),(SE,228)]); put(hip,slate*.62*(1-.22*((((YY-186)*1.0+(XX-548)*.12)%6)<1.4))[...,None],6)
+roof=poly([(416,186),(548,186),(E1,236),(E0,236)]); u=(YY-186)/50.; q=(XX-hc)/(66+38*u)                    # 裾へ広がる瓦のすじ
+rib=np.abs((q*17)%1-.5); row=(YY-186)%6; put(roof,slate*(1.10-.16*u+.18*(rib>.36)-.26*(row>4.4)-.10*(row<1)+.10*(noise>.93))[...,None],6)
+put(box(412,181,140,6),slate*1.28*(1-.30*(YY>184)-.14*((XX%9)==0))[...,None],4); 
+for x in (408,549): m=box(x,177,7,11); put(m,slate*1.05,4); rim(m,hx('2f383d'))
+for a,z in (((548,188),(E1,235)),((416,188),(E0,235))): put(line([a,z],3),slate*1.22,4)
+put(line([(E1,236),(SE,228)],3),slate*.8,3); put(box(E0,234,E1-E0,4),slate*1.2*(1-.34*(((XX+2)%7)<1))[...,None],3); put(box(E0+3,238,E1-E0-6,2),ita*.6,2)
+# 正面の壁
+hf=box(H0,239,H1-H0,83); put(hf&(YY<260),plas*(1-.22*(YY<244))[...,None],6); put(hf&(YY>=260),ita*(1-.20*(((XX-H0)%8)==0)+.10*(((XX-H0)%8)==1))[...,None],7); put(box(H0,258,H1-H0,3),ita*.72,3)
+for x in (H0,H1-5,455,506): put(box(x,239,4 if x in(H0,455,506) else 5,83),ita*.8*(1+.12*((XX-x)==0))[...,None],4)
+put(box(H0-3,322,H1-H0+5,7),hx('8d877a')*(1-.20*(((XX-H0)%19)<1)+.12*(YY<324))[...,None],6)
+# 題字の板
+bd=box(hc-37,240,75,20); put(bd,cream2,3); rim(bd,hx('2f2824')); p.text('留守の間',hc-34,242,hx('1d1a1a'),font=IPA,size=16,step=17,thr=72,bold=True); light(bd,(34,30,24))
+# 左の窓: 食堂。二十二時から四時までだけ灯る
+wx0,wy0,ww,wh=402,266,46,34; put(box(wx0-3,wy0-3,ww+6,wh+6),ita*.62,3); gl=box(wx0,wy0,ww,wh); put(gl,hx('46585c')*(1.12-.010*(YY-wy0))[...,None],4); put(gl&(((XX-wx0)+(YY-wy0))%23<5),hx('62777a'),3)
+light(gl,(232,160,76),1-.012*(YY-wy0)); sil=(box(wx0+7,wy0+17,32,3)|box(wx0+11,wy0+20,2,14)|box(wx0+33,wy0+20,2,14)|box(wx0+15,wy0+11,6,6)|ell(wx0+30,wy0+14,3,3)); G[sil&gl,:3]*=.35; put_cord=box(wx0+22,wy0,1,5); G[put_cord,:3]*=.3; light(ell(wx0+22.5,wy0+7,4,2.4),(60,60,50))
+for x in (wx0+15,wx0+30): put(box(x,wy0,1,wh),ita*.7,2)
+put(box(wx0,wy0+17,ww,1),ita*.7,2); put(box(wx0-4,wy0+wh+3,ww+8,3),ita*1.3,4)
+z=poly([(wx0+6,wy0+wh+1),(wx0+24,wy0+wh+1),(wx0+25,wy0+wh+15),(wx0+5,wy0+wh+15)]); put(z,hx('e59a34')*(1.05-.02*(YY-wy0-wh)+.08*((XX%6)<1))[...,None],4); rim(z,hx('7a4a1c')); put(ell(wx0+15,wy0+wh+8,1.4,1.4),cream2,0)   # 干したままの座ぶとん
+# 右の雨戸
+ax,ay,aw,ah=524,264,42,56; put(box(ax-2,ay-3,aw+4,ah+4),ita*.6,3); put(box(ax,ay,aw,ah),hx('8b7459')*(1-.22*(((YY-ay)%7)==0)-.10*(((XX-ax)//14)%2)+.05*(noise>.9))[...,None],6)
+for x in (ax+13,ax+14,ax+28): put(box(x,ay,1,ah),ita*.8,2)
+# 引き戸の奥の土間。戸は street.js
+dx0,dy0,dw,dh=460,262,46,60; put(box(dx0-3,dy0-2,dw+6,dh+2),ita*.5,2); dm=box(dx0,dy0,dw,dh); put(dm,hx('2e2826')*(1+.5*(YY>dy0+46))[...,None],3); light(dm,(214,146,70),.55+.45*(YY-dy0)/dh)
+for x,c in ((dx0+14,'c8392b'),(dx0+20,'c8392b')): put(box(x,dy0+53,4,2),hx(c),0)
+put(box(dx0+9,dy0+44,28,3),hx('8a6a4a'),3); put(box(hc-26,322,52,4),hx('a49d8e')*(1+.12*(YY<324))[...,None],4); put(box(hc-22,326,44,4),hx('8f897c'),4)
+# 表札、ふくれた郵便受け、束の新聞
+np_=box(510,268,11,25); put(np_,hx('f3ecd8'),2); rim(np_,ita*.5)
+for k,ch in enumerate('留守'): p.text(ch,510,269+k*11,hx('2a2220'),font=IPA,size=10,thr=88)
+mb=box(449,280,7,11); put(mb,hx('b8412f'),3); rim(mb,hx('4a1f18')); put(poly([(450,274),(453,273),(454,281),(451,281)])|poly([(453,275),(456,275),(456,281),(453,281)]),cream2*.95,3)
+for k in range(4): put(box(440-(k%2),326-k*2,15,2),cream2*(.96-.12*(k%2)),3)
+put(box(446,319,1,9),hx('8a5a34'),0)
+# 猫。屋根の上で留守番
+ct=ell(452,177,7,5)|ell(445,172,3.6,3.4)|poly([(442,170),(443,166),(445,169)])|poly([(446,169),(448,166),(449,171)]); put(ct,hx('2f2a2c'),2); put(box(443,172,1,1)|box(446,172,1,1),hx('e3c04a'),0); put(line([(459,179),(464,181),(465,185)],2),hx('2f2a2c'),2)
+# 古び
+hw=hf&~p.grow(box(wx0-3,wy0-3,ww+6,wh+20))&~box(dx0-3,dy0-2,dw+6,dh+2)&~p.grow(bd)&~box(ax-2,ay-3,aw+4,ah+4)&~p.grow(p.grow(np_))&~p.grow(p.grow(mb))
+tint(hw|sw,1+.24*(blot-.5)-.10*(noise>.87)); tint(roof|hip,1+.22*(blot-.5)-.10*(noise>.9)); tint(hw&(YY>308),.86-.10*blot)
+moss=(roof|hip)&(soft(31,8)*.6+soft(8,3)*.4>.70)&(YY>204); put(moss,hx('65704a')*(1-.2*(row>4.4))[...,None],7)
+bare=hw&(YY<258)&(soft(17,6)>.72); put(bare,hx('a98f6a'),7)
+for x in (398,430,470,500,540,566):
+    n=int(6+10*noise[245,x]); tint(box(x,244,1,n)&hw,np.full_like(noise,.8)); tint(box(x+2,244,1,n//2)&hw,np.full_like(noise,.86))
+for x,n,h in ((H0-2,9,9),(H0+8,5,5),(H0+30,4,4),(510,4,4),(530,5,5),(556,5,6),(H1-2,8,8),(630,12,9),(638,8,7)): tuft(x,330,n,h)
+for x in range(H1+6,SE-8,5): tuft(x,round(326-(x-H1)*.22),4,6)
+for x,y in ((622,327),(641,329),(648,326)): m=ell(x,y,2.6,2.2); put(m,hx('d9772a'),3); put(box(x,y-2,1,1),hx('5f7a34'),0)
+p.spill(wx0+23,330,350,30,(150,104,50)); p.spill(hc,330,350,22,(120,82,40))
 # ---- 空き地 ----
 lx=880+(603-569); p.text('空き地',lx+3,267,hx('3a2010'),(6,4,2),font=IPA,size=13,step=14,thr=70)
 p.save(sys.argv[2])

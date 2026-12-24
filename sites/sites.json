@@ -6,6 +6,16 @@
   ],
   "sites": [
     {
+      "id": "rusunoma",
+      "title": "留守の間",
+      "url": "rusunoma/",
+      "thumb": "rusunoma/assets/thumb.webp",
+      "pitch": "だれもいない時間にだけ取材に行く、架空の雑誌。時刻を動かすと、そのとき留守の場所が出る。",
+      "stage": "見られる形",
+      "updated": "2026-12-25",
+      "verb": "読む"
+    },
+    {
       "id": "yonkaihan",
       "title": "四階半",
       "url": "yonkaihan/",

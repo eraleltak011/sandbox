@@ -37,6 +37,9 @@ test('行き先の板の数は、一覧の数と同じ', () => {
 });
 test('サイトは置いてあり、見本と分かり、書いた内容を送らない', () => {
   for (const s of sites) {
+    if (fs.existsSync(at(`sites/${s.url}package.json`))) {   // 組み立てるサイト。できたページの中身は、そのサイトの tools/check.mjs が見る
+      assert.ok(fs.existsSync(at(`sites/${s.url}public/${s.thumb.slice(s.url.length)}`)), s.thumb); assert.ok(fs.existsSync(at(`sites/${s.url}tools/check.mjs`)), `${s.id}: tools/check.mjs`); continue;
+    }
     for (const f of [s.url + 'index.html', s.thumb]) assert.ok(fs.existsSync(at('sites/' + f)), f);
     const h = read(`sites/${s.url}index.html`) + fs.readdirSync(at(`sites/${s.url}`)).filter((f) => f.endsWith('.js')).map((f) => read(`sites/${s.url}${f}`)).join('');
     assert.match(h, /架空/, s.id); assert.ok(h.includes('../../#sites-street'), `${s.id}: 通りへ戻るリンク`);
