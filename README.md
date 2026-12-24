@@ -2,9 +2,10 @@
 
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
+- 雨やどりレコード：`games/lab/amayadori/`
 - 真夜中の水族館：`games/lab/aquarium/`
+- 資材置き場（歩く試験）：`games/lab/yard/`
 - 試作室（作り方と更新の記録）：`games/lab/`
-- 資材置き場（次の試作に向けた、歩く試験。トップには出していない）：`games/lab/yard/`
 
 次の2本はトップから外しています。ファイルとURLは残っているので、`index.html` にリンクを足せば戻せます。
 
@@ -29,3 +30,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 トップの通りは `assets/street/` にあります。昼（`day.webp`）と夜（`night.webp`）の絵を見ている人の時刻で混ぜ、灯り（`glow.webp`）を1つずつ足しています。通りの物を触ったときの動きは `street.js` の `SPOTS` で決めます。
 
 資材置き場の人・建物・道具は、画像を描かずに `games/lab/yard/tools/` の数式の立体から焼いています。`python games/lab/yard/tools/build.py`（numpy と Pillow が必要）で全部作り直せます。火花と煙だけは PixelForge（MIT）で作りました。
+
+雨やどりレコードの絵と音は、画像も録音も使わずに `games/lab/amayadori/tools/` で作っています。人物は `bake_people.py`、店内は `shop.py save`、曲と効果音は `music/build.py`、通りに建つ店は `street_front.py` です。絵は色の番号だけを持ち、曲ごとに色の表を差し替えます。会話の抜けは `node games/lab/amayadori/story.test.mjs` で調べます。
+
+建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。

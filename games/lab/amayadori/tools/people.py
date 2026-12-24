@@ -1,0 +1,84 @@
+"""登場人物の服と髪。"""
+from figure import *
+I=lambda m,l:START[m]+l
+KEEP={}
+def face(b,skin,eye=True,brow='hairK',mouth=0,blink=False,glasses=False):
+    st=[]; n=b.Rn@V(0,-1,0)
+    for s in(-1,1): st.append((b.head+b.Rn@V(s*2.7,-5.6,-.6),b.Rn@V(s*.45,-.9,0),1 if blink else 1,1 if blink else 2,I('eye',0) if not blink else I(skin,1)))
+    if mouth: st.append((b.head+b.Rn@V(0,-5.4,-4.6),n,2,mouth,I('rust',1)))
+    return st
+def basic(b,skin,trouser,shoe,tw=3.9,flare=3.6,hem=5,top=99):
+    p=[]; KEEP['b']=b
+    for hp,kn,an,R in b.legs:
+        p+=[(both(blend(1.5,capsule(hp,kn,5.3,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,flare)),lambda P:P[:,2]-top),trouser)]
+        p+=[(put(blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5))),an,R),shoe),(capsule(an+V(0,0,hem+1),an,2.0),skin)]
+    p+=[(capsule(b.neck-b.Rc@V(0,0,3),b.head,2.35),skin),(put(blend(4.2,ellipsoid((0,0,.6),(5.0,5.7,5.9)),ellipsoid((0,-1.6,-3.6),(3.3,3.5,3.5))),b.head,b.Rn),skin,1),(put(ellipsoid((0,-5.6,-1.6),(.8,1.2,1.2)),b.head,b.Rn),skin,1)]
+    for s in(-1,1): p.append((put(ellipsoid((s*4.9,.6,-.9),(.9,1.3,1.7)),b.head,b.Rn),skin))
+    return p
+def torso(b,m,r=(7.6,5.0),hem=2,wide=8.6,shr=3.6):
+    mid=lambda z:b.root+b.Rc@V(0,0,z)
+    sh=[ellipsoid(S+b.Rc@V(-np.sign(i-.5)*1.2,0,-.6),(shr,shr,shr-.4)) for i,(S,*_) in enumerate(b.arms)]; return (blend(3.4,*sh,put(ellipsoid((0,0,0),(wide,5.2,6.4)),mid(19.5),b.Rc),put(ellipsoid((0,0,0),(r[0],r[1],8)),mid(11),b.Rc),put(ellipsoid((0,0,0),(r[0]-.2,r[1]+.2,6)),mid(hem),b.Rh)),m)
+def locks(b,m,seed,n=22,top=(0,1.0,7.2),r=(6.3,6.9),low=(-6,-1),front=1.6,w=(2.0,.55),flick=.6,skip=None):
+    """つむじから垂れる毛束。front は顔の前で止まる高さ"""
+    q=np.random.RandomState(seed); C=[ellipsoid((0,1.0,2.6),(r[0]-.7,r[1]-.9,5.6))]
+    for i in range(n):
+        a=2*np.pi*(i+q.uniform(-.3,.3))/n; x,y=np.sin(a),-np.cos(a); f=np.clip((y*-1-.35)/.35,0,1); z=q.uniform(*low)*(1-f)+(front+q.uniform(-.7,.9))*f
+        if skip and skip(x,y): continue
+        A=V(top[0]+x*1.8,top[1]+y*1.8,top[2]-.6); K=V(x*r[0]*.76,1+y*r[1]*.76,5.7+(top[2]-7.2)*.5); B=V(x*r[0]*.98,1+y*r[1]*.98,2.0 if front<3 else 3.2); E=V(x*(r[0]+flick*(z<0)),1+y*(r[1]+flick*(z<0)*.5),z); C.append(blend(1.0,capsule(A,K,w[0]*.8,w[0]*.95),capsule(K,B,w[0]*.95,w[0]),capsule(B,E,w[0],w[1])))
+    return (put(blend(.45,*C),b.head,b.Rn),m)
+def arms(b,m,skin,r=(3.3,2.7),cuff=2):
+    p=[]
+    for S,el,h,f in b.arms: p+=[(blend(1,capsule(S*.86+el*.14,el,r[0]-.1,r[0]),capsule(el,h-f*cuff,r[0]-.1,r[1])),m),(blend(.6,capsule(h-f*cuff,h,1.6),ellipsoid(h+f*1.6,(1.7,1.9,2.2))),skin)]
+    return p
+def clerk(pose,**k):
+    """店員: 芥子色のオーバーシャツ、短いボブ、太いデニム"""
+    b=Body(pose,hip=44.3); p=basic(b,'skinA','denim','tee',4.6,5.2,4)
+    p+=[torso(b,'tee',(6.4,4.6)),(cut(torso(b,'must',(7.9,5.6),0,9.2)[0],put(box((0,-9,12),(2.3,6,26)),b.root,b.Rc)),'must')]+arms(b,'must','skinA',(3.7,3.3),3)
+    H=lambda f:(put(f,b.head,b.Rn),'hairK')
+    r=np.random.RandomState(3); C=[(0,1.2,3.4,6.6)]
+    for i in range(26):
+        t=r.uniform(0,2*np.pi); h=r.uniform(-.35,1); q=np.sqrt(1-min(1,h*h)); y=np.sin(t)*q
+        if y<-.45 and h<.45: continue
+        C.append((np.cos(t)*q*6.4,y*6.2+1.2,h*5.8+3.0,r.uniform(2.0,3.0)))
+    p+=[H(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))))]
+    if pose.get('hold'): c=(b.arms[0][2]+b.arms[1][2])/2; p+=[(put(box((0,-1.6,1.5),(8,.6,8)),c,b.Rc@rot(0,-18)),'cream'),(put(box((0,-2.4,1.5),(6,.4,6)),c,b.Rc@rot(0,-18)),'rust')]
+    return p,face(b,'skinA',**k)
+def mio(pose,**k):
+    """ミオ: 黄色いレインコートの学生。フードを下ろし、濡れた外はね"""
+    b=Body(pose,hip=40,thigh=20,shin=18.6,torso=22,sh=7.4); p=basic(b,'skinA','stock','rainco',2.7,2.5,1,pose.get('hem',22.5)+1.5)
+    sk=[capsule(b.root+V(0,0,3),b.legs[i][0]*.1+b.legs[i][1]*.9-V(0,0,4),6.6,8.0) for i in(0,1)]
+    p+=[(both(blend(4,torso(b,'rainco',(7.8,5.8),0,8.4)[0],*sk),lambda P:pose.get('hem',22.5)-P[:,2]),'rainco'),(put(blend(1.5,ellipsoid((0,4.2,-6.6),(6.6,4,3.6)),ellipsoid((0,1,-8.4),(5.8,5,2))),b.head,b.Rc),'rainco',1)]+arms(b,'rainco','skinA',(3.9,3.7),2)
+    H=lambda f:(put(f,b.head,b.Rn),'hairB')
+    p+=[locks(b,'hairB',7,24,r=(5.9,6.5),low=(-7.6,-5.2),front=pose.get('front',2.7),flick=1.3,w=(1.8,.5))]
+    return p,face(b,'skinA',brow='hairB',**k)
+def saeko(pose,**k):
+    """冴子: 銀髪のシニヨン、えんじの長いコート、青緑のスカーフ"""
+    b=Body(pose,hip=42.5,torso=23,sh=7.4,hw=3.4); p=basic(b,'skinB','stock','black',2.5,2.1,1,18)
+    sk=[capsule(b.root+V(0,0,1),b.legs[i][1]*.75+b.legs[i][2]*.25,6.4,8.6) for i in(0,1)]
+    p+=[(both(blend(4.5,torso(b,'burg',(6.4,5.0),0,8.0)[0],*sk),lambda P:15.5-P[:,2]),'burg'),(put(cylinder((0,0,8.4),6.7,1.0,rd=.5),b.root,b.Rc),'black')]+arms(b,'burg','skinB',(3.1,3.0),2)
+    p+=[(put(blend(1.2,ellipsoid((0,-.6,-7.6),(4.6,4.6,2.3)),capsule((1.5,-4.6,-8.2),(3.0,-6.0,-15),1.8,1.4)),b.head,b.Rc),'scarf')]
+    H=lambda f,m='hairS':(put(f,b.head,b.Rn),m)
+    p+=[locks(b,'hairS',5,18,top=(0,5.2,4.6),r=(5.7,6.3),low=(-1.6,.4),front=3.4,w=(1.8,1.2),flick=0),H(ellipsoid((0,6.6,3.6),(3.7,3.4,3.6))),H(sphere((-5.4,-.6,-3.2),1.0),'brass'),H(sphere((5.4,-.6,-3.2),1.0),'brass')]
+    return p,face(b,'skinB',**k)
+def kuga(pose,**k):
+    """久我: 紺のロングコート、ヘッドホン、無精ひげ。背が高い"""
+    b=Body(pose,hip=46,thigh=23,shin=21.6,torso=26,sh=9.4,hw=4.6,ua=14.5,fa=13.5); p=basic(b,'skinC','black','black',4.0,3.8,3,18)
+    sk=[capsule(b.root+V(0,.6,2),b.legs[i][1]*.8+b.legs[i][2]*.2+V(0,.8,0),7.6,8.4) for i in(0,1)]
+    c=both(blend(4,torso(b,'navy',(8.4,5.8),0,10)[0],*sk),lambda P:15-P[:,2]); p+=[torso(b,'knit',(7,5),4,7.6,1.5),(cut(c,put(prism([(-.4,-32),(.4,-32),(3.6,27),(-3.6,27)],-14,-2),b.root,b.Rc)),'navy')]+arms(b,'navy','skinC',(3.9,3.5),2)
+    p+=[(blend(.8,capsule(b.neck-b.Rc@V(0,0,3.4),b.neck+b.Rc@V(0,0,.6),3.5,3.1)),'knit')]
+    H=lambda f,m='hairK':(put(f,b.head,b.Rn),m)
+    p+=[locks(b,'hairK',9,20,r=(5.5,6.2),low=(-2.4,-.8),front=3.3,w=(1.6,.8),flick=0),H(cut(blend(4.2,ellipsoid((0,0,.6),(5.12,5.8,6.0)),ellipsoid((0,-1.6,-3.6),(3.5,3.72,3.7))),box((0,0,5.6),(12,12,9.0)),box((0,8.6,0),(12,6.4,12)),ellipsoid((0,-5.8,-4.3),(1.5,2,.75)))),
+        ]
+    if pose.get('hp','on')=='on': p+=[H(cut(cylinder((0,.6,2.0),7.7,1.2,axis=1,rd=.4),cylinder((0,.6,2.0),6.5,3,axis=1),box((0,0,-9),(12,12,9.6))),'metal'),H(cylinder((-6.4,.6,-.8),3.0,1.3,axis=0,rd=.6),'rust'),H(cylinder((6.4,.6,-.8),3.0,1.3,axis=0,rd=.6),'rust')]
+    else:
+        N=lambda f,m:(put(f,b.neck,b.Rc),m); p+=[N(cut(cylinder((0,1.5,0),6.4,.9),cylinder((0,1.5,0),5.2,3),box((0,-9,0),(12,7,5))),'metal'),N(cylinder((-5.2,-2.6,-1.6),2.7,1.2,axis=1,rd=.5),'rust'),N(cylinder((5.2,-2.6,-1.6),2.7,1.2,axis=1,rd=.5),'rust')]
+    return p,face(b,'skinC',**k)
+WHO=dict(clerk=clerk,mio=mio,saeko=saeko,kuga=kuga)
+
+def cat(pose):
+    """モノラル: アンプの上の黒猫"""
+    g=pose.get; hb=g('bob',0); t=g('tail',0); K='cat'; hd=V(-6.5,-1,12.5+hb)
+    if g('sleep'): p=[(blend(2,ellipsoid((0,0,4.2),(9.5,5.5,4.2+g('br',0))),ellipsoid((-7,-2,4),(4.2,3.8,3.6))),K),(cone((-9.2,-2,6.4),1.6,.2,3),K),(cone((-5.6,-2,6.8),1.6,.2,3),K),(blend(.5,capsule((8,-1,2.6),(4,-6,1.8),1.5),capsule((4,-6,1.8),(-5,-6,1.6),1.5,1.0)),K)]; return p,[(V(-8.6,-5.6,4.2),V(0,-1,0),2,1,START['cat']+4),(V(-5.4,-5.6,4.2),V(0,-1,0),2,1,START['cat']+4)]
+    p=[(blend(2.5,ellipsoid((2,0,5.4),(6.2,4.8,5.4)),ellipsoid((-2.4,0,8.6),(4,3.8,5.2)),capsule((-5,-1.4,7),(-5.2,-1.6,1),1.5),capsule((-5,1.4,7),(-5.2,1.6,1),1.5)),K),(ellipsoid(hd,(4.3,4,3.7)),K),(put(cone((0,0,0),1.9,.2,3.8),hd+V(-2.5,0,2.4),rot(1,-10)),K),(put(cone((0,0,0),1.9,.2,3.8),hd+V(2.3,0,2.4),rot(1,10)),K),
+       (blend(.6,capsule((7,0,2.4),(11.5,0,3.4+t*2),1.4),capsule((11.5,0,3.4+t*2),(13.5+t,0,9+t*3),1.4,1.0)),K)]
+    e=START['lamp']+3; w=g('shut',0); return p,[(hd+V(s*1.8,-3.8,.3),V(0,-1,0),2 if w else 1,1 if w else 2,START['cat']+4 if w else e) for s in(-1,1)]

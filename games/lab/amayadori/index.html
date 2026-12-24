@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雨やどりレコード</title>
+<meta name="description" content="雨の夜のレコード屋。客の話を聴いて、一枚選んで、針を落とす。">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="レコード屋の店内。左右キーで歩き、スペースキーで話す・調べる"></canvas>
+  <div id="over" aria-hidden="true"></div>
+  <button id="act" type="button" hidden></button>
+</main>
+<header id="bar">
+  <a class="b" href="../../../">通りへ</a><span class="grow"></span>
+  <button class="b" id="log" type="button">会話の記録</button>
+  <button class="b" id="mute" type="button" aria-pressed="false">音 あり</button>
+</header>
+<p id="load" role="status">店の鍵をあけています</p>
+<section id="title">
+  <h1 aria-label="雨やどりレコード"><canvas id="logo" aria-hidden="true"></canvas></h1>
+  <p>雨の夜のレコード屋。<br>客の話を聴いて、一枚選んで、針を落とす。</p>
+  <div class="row"><button class="b main" id="start" type="button">店をあける</button><button class="b" id="resume" type="button" hidden>つづきから</button></div>
+  <p class="sub">音が出ます。10分ほどで終わります。</p>
+</section>
+<section id="panel">
+  <canvas id="face" aria-hidden="true"></canvas>
+  <div id="talk" hidden>
+    <p id="who"></p><p id="line"></p><p id="sr" class="sr" role="status"></p>
+    <div id="picks"></div>
+    <button id="next" type="button" aria-label="次へ"></button>
+  </div>
+  <div id="idle"><canvas id="cover" aria-hidden="true" hidden></canvas><div><p id="hint"></p><p id="now"></p></div></div>
+</section>
+<section id="crate" hidden aria-label="レコードを選ぶ">
+  <div id="sleeve"><canvas id="big" width="60" height="60" aria-hidden="true"></canvas><div id="note"><p id="kind"></p><h2 id="name"></h2><p id="by"></p><p id="memo"></p><div class="row"><button class="b main" id="drop" type="button">針を落とす</button><button class="b" id="back" type="button">戻す</button></div></div></div>
+  <div id="rack" role="group" aria-label="棚の8枚"></div>
+</section>
+<section id="fin" hidden><h2>今夜の曲順</h2><ol id="set"></ol><p id="tail"></p><div class="row"><button class="b main" id="again" type="button">もう一度あける</button><a class="b" href="../../../">通りへ戻る</a></div></section>
+<dialog id="book"><h2>会話の記録</h2><div id="pages"></div><button class="b" type="button" id="shut">閉じる</button></dialog>
+<noscript><p>この作品には JavaScript が必要です。</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

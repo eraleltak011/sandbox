@@ -1,0 +1,203 @@
+{
+ "records": {
+  "yunagi": {
+   "file": "yunagi.m4a",
+   "bpm": 123.04688,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 24,
+   "loopStart": 0.10102,
+   "loopEnd": 46.912449
+  },
+  "mirror": {
+   "file": "mirror.m4a",
+   "bpm": 118.125,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 20,
+   "loopStart": 0.146259,
+   "loopEnd": 40.781179
+  },
+  "reizoko": {
+   "file": "reizoko.m4a",
+   "bpm": 48.0,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 8,
+   "loopStart": 0.154512,
+   "loopEnd": 40.154512
+  },
+  "kasa": {
+   "file": "kasa.m4a",
+   "bpm": 91.875,
+   "beat0": 0.15,
+   "beatsPerBar": 3,
+   "bars": 24,
+   "loopStart": 0.125669,
+   "loopEnd": 47.146077
+  },
+  "danchi": {
+   "file": "danchi.m4a",
+   "bpm": 102.08333,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 16,
+   "loopStart": 0.107234,
+   "loopEnd": 37.72356
+  },
+  "amadare": {
+   "file": "amadare.m4a",
+   "bpm": 72.0,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 12,
+   "loopStart": 0.139093,
+   "loopEnd": 40.139093
+  },
+  "hoshikuzu": {
+   "file": "hoshikuzu.m4a",
+   "bpm": 132.3,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 20,
+   "loopStart": 0.19805,
+   "loopEnd": 36.479229
+  },
+  "kujira": {
+   "file": "kujira.m4a",
+   "bpm": 58.33333,
+   "beat0": 0.15,
+   "beatsPerBar": 4,
+   "bars": 10,
+   "loopStart": 0.154195,
+   "loopEnd": 41.297052
+  }
+ },
+ "sfx": {
+  "crackle": {
+   "file": "crackle.m4a",
+   "gain": 0.6551,
+   "loop": true,
+   "loopStart": 0.184694,
+   "loopEnd": 5.584694
+  },
+  "rain": {
+   "file": "rain.m4a",
+   "gain": 0.417,
+   "loop": true,
+   "loopStart": 0.130227,
+   "loopEnd": 10.130227
+  },
+  "purr": {
+   "file": "purr.m4a",
+   "gain": 0.2131,
+   "loop": true,
+   "loopStart": 0.107483,
+   "loopEnd": 2.907483
+  },
+  "needle": {
+   "file": "needle.wav",
+   "gain": 1.1285
+  },
+  "needle_up": {
+   "file": "needle_up.wav",
+   "gain": 0.9941
+  },
+  "bell": {
+   "file": "bell.wav",
+   "gain": 0.2476
+  },
+  "cat": {
+   "file": "cat.wav",
+   "gain": 0.2315
+  },
+  "tap": {
+   "file": "tap.wav",
+   "gain": 0.7791
+  },
+  "pick": {
+   "file": "pick.wav",
+   "gain": 0.3642
+  },
+  "register": {
+   "file": "register.wav",
+   "gain": 0.2569
+  },
+  "click": {
+   "file": "click.wav",
+   "gain": 0.879
+  },
+  "flip1": {
+   "file": "flip1.wav",
+   "gain": 0.714
+  },
+  "flip2": {
+   "file": "flip2.wav",
+   "gain": 0.714
+  },
+  "flip3": {
+   "file": "flip3.wav",
+   "gain": 0.714
+  },
+  "flip4": {
+   "file": "flip4.wav",
+   "gain": 0.714
+  },
+  "step1": {
+   "file": "step1.wav",
+   "gain": 0.6513
+  },
+  "step2": {
+   "file": "step2.wav",
+   "gain": 0.6513
+  },
+  "step3": {
+   "file": "step3.wav",
+   "gain": 0.6513
+  },
+  "step4": {
+   "file": "step4.wav",
+   "gain": 0.6513
+  },
+  "voice_mio": {
+   "files": [
+    "voice_mio_1.wav",
+    "voice_mio_2.wav",
+    "voice_mio_3.wav",
+    "voice_mio_4.wav",
+    "voice_mio_5.wav"
+   ],
+   "gain": 0.176
+  },
+  "voice_saeko": {
+   "files": [
+    "voice_saeko_1.wav",
+    "voice_saeko_2.wav",
+    "voice_saeko_3.wav",
+    "voice_saeko_4.wav",
+    "voice_saeko_5.wav"
+   ],
+   "gain": 0.1658
+  },
+  "voice_kuga": {
+   "files": [
+    "voice_kuga_1.wav",
+    "voice_kuga_2.wav",
+    "voice_kuga_3.wav",
+    "voice_kuga_4.wav",
+    "voice_kuga_5.wav"
+   ],
+   "gain": 0.2402
+  },
+  "voice_me": {
+   "files": [
+    "voice_me_1.wav",
+    "voice_me_2.wav",
+    "voice_me_3.wav",
+    "voice_me_4.wav",
+    "voice_me_5.wav"
+   ],
+   "gain": 0.1543
+  }
+ }
+}

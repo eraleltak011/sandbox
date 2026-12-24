@@ -1,0 +1,48 @@
+:root{--ink:#f8e8c4;--dim:#a58670;--bg:#0d1219;--panel:#14161f;--edge:#5a3732;--hot:#ff6f73;--lamp:#f4b548;--s:3px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 16px/1.75 "Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{image-rendering:pixelated;display:block}
+#stage{position:absolute;left:0;top:0;right:0;overflow:hidden}
+#view{position:absolute;top:0;touch-action:none;outline:none;cursor:pointer}
+#view:focus-visible{box-shadow:inset 0 0 0 3px var(--lamp)}
+#over span{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#1a1a26;padding:1px 9px;font-size:13px;line-height:1.7;white-space:nowrap;pointer-events:none}
+#over span::after{content:"";position:absolute;left:50%;bottom:-5px;width:6px;height:5px;background:var(--ink)}
+#over span.quiet{background:none;color:var(--ink);text-shadow:0 1px 0 #000,0 0 4px #000}#over span.quiet::after{display:none}
+.b,#act,#picks button{font:inherit;color:var(--ink);background:#221a24;border:0;box-shadow:inset 0 0 0 2px var(--edge);padding:8px 16px;min-height:44px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.b:hover,#picks button:hover{background:#3a2a30}
+.b:focus-visible,#act:focus-visible,#picks button:focus-visible,#rack button:focus-visible,#next:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.b.main{background:var(--lamp);color:#1b131a;box-shadow:none}.b.main:hover{background:#ffdc85}
+#act{position:absolute;transform:translate(-50%,-100%);background:var(--lamp);color:#1b131a;box-shadow:none;padding:4px 14px;white-space:nowrap}
+#bar{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;font-size:13px;z-index:3}
+.grow{flex:1}.row{display:flex;gap:10px;flex-wrap:wrap}
+#load{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px}
+#title{position:absolute;left:clamp(16px,6vw,90px);top:50%;transform:translateY(-50%);z-index:2;background:#0d1219e6;padding:22px 26px 14px;max-width:calc(100vw - 32px)}
+#title h1{margin:0 0 8px}#title p{margin:0 0 14px}#title .sub{font-size:13px;color:var(--dim);margin:12px 0 0}
+#panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel);box-shadow:inset 0 2px 0 var(--edge)}
+#talk{position:relative;max-width:760px;margin:0 auto;min-height:100%;padding:12px 24px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;cursor:pointer}
+#who{margin:0;color:var(--lamp);font-size:14px;min-height:1.75em}#line{margin:0;font-size:17px;min-height:3.5em}
+#line i{font-style:normal;opacity:0}
+#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#next{position:absolute;right:14px;bottom:12px;width:44px;height:44px;background:none;border:0;cursor:pointer}
+#next::after{content:"";position:absolute;left:15px;top:15px;width:12px;height:12px;background:var(--hot);animation:bob .9s steps(2) infinite}
+#next.wait::after{opacity:0}
+@keyframes bob{50%{transform:translateY(4px)}}
+#face{position:absolute;bottom:100%;z-index:1;pointer-events:none}
+#idle{max-width:760px;margin:0 auto;padding:14px 24px;display:flex;gap:18px;align-items:center}#cover{width:60px;height:60px;flex:none}.tall #idle{flex-direction:column-reverse;align-items:flex-start;padding:18px}.tall #cover{width:180px;height:180px}.tall #line{font-size:18px}#hint{margin:0;font-size:16px}#now{margin:2px 0 0;font-size:13px;color:var(--dim)}
+#crate{position:absolute;inset:0;z-index:4;background:#0d1219f2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;padding:60px 16px 20px;overflow:auto}
+#sleeve{display:flex;gap:28px;align-items:center;max-width:760px}#big{width:var(--big);height:var(--big);flex:none}
+#note p,#note h2{margin:0}#note h2{font-size:26px;line-height:1.35}#kind{color:var(--hot);font-size:14px}#by{color:var(--dim);font-size:14px}#memo{margin:12px 0 18px!important;max-width:24em}
+#rack{display:grid;grid-template-columns:repeat(8,60px);gap:10px}#rack button{padding:0;border:0;background:none;cursor:pointer;position:relative;width:60px;height:60px}#rack button[aria-pressed=true]{box-shadow:0 0 0 3px var(--lamp)}
+#rack button.on::after{content:"再生中";position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:18px;background:var(--hot);color:#1b131a}
+#fin{position:absolute;inset:0;z-index:4;background:#0d1219d9;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:20px;overflow:auto}
+#fin h2{margin:0;font-size:20px;color:var(--lamp)}#fin ol{margin:0;padding-left:1.6em;max-height:46vh;overflow:auto}#fin li small{color:var(--dim);margin-left:.8em}#tail{margin:8px 0 14px;color:var(--dim);text-align:center}
+#book{background:var(--panel);color:var(--ink);border:0;box-shadow:inset 0 0 0 2px var(--edge);width:min(640px,calc(100vw - 24px));max-height:80vh;padding:20px}#book::backdrop{background:#000a}#book h2{margin:0 0 8px;font-size:18px}#pages{max-height:54vh;overflow:auto;margin-bottom:12px}#pages p{margin:0 0 6px}#pages b{color:var(--lamp);margin-right:.8em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+body[data-screen=title] #panel,body[data-screen=loading] #panel,body[data-screen=loading] #title,body[data-screen=title] #log{visibility:hidden}
+body:not([data-screen=title]) #title{display:none}
+body[data-screen=end] #idle{display:none}
+h1,h2,p,li{word-break:auto-phrase}
+@media (max-width:640px){#sleeve{flex-direction:column;align-items:flex-start;gap:14px}#rack{grid-template-columns:repeat(4,60px)}#crate{gap:18px;justify-content:flex-start;align-items:flex-start}#note h2{font-size:22px}#title{left:16px;top:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:none;right:16px}#talk{padding:12px 18px 18px}#picks{flex-direction:column}}
+@media (max-height:480px){#line{min-height:1.75em;font-size:16px}#title{padding:12px 18px}#title p{margin-bottom:8px}#crate{padding-top:12px;gap:10px;justify-content:flex-start}#idle{padding:8px 20px}#rack{grid-template-columns:repeat(8,48px)}#rack button{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){#next::after{animation:none}}

@@ -1,0 +1,20 @@
+// node story.test.mjs : 台本の抜けと、行き止まりがないかを調べる
+import assert from 'node:assert/strict'; import * as T from './js/script.js'; import * as St from './js/story.js';
+const ids = T.RECORDS.map((r) => r.id), moods = new Set([undefined, 'calm', 'smile', 'shut', 'wow', 'sad']); let lines = 0; const long = [];
+const check = (l, at) => { assert(Array.isArray(l) && l[0] in T.NAMES && typeof l[1] === 'string' && moods.has(l[2]), at + JSON.stringify(l)); lines++; if (l[1].length > 62) long.push(l[1]); };
+for (const id of ids) { assert(T.ENDING[id], id); T.ENDING[id].forEach((l) => check(l, 'end ' + id)); for (const p of St.PEOPLE) { assert(T.BARKS[id][p]); if (T.WANT[p] !== id) T.REACT[p][id].forEach((l) => check(l, p + id)); } }
+for (const p of St.PEOPLE) { const t = T.TALK[p]; [...t.hello, ...T.HUB[p], ...[...t.ask, ...t.after].flatMap((q) => q.lines), ...t.others.flatMap((o) => o[2])].forEach((l) => check(l, p)); T.FOUND[p].filter(Array.isArray).forEach((l) => check(l, p)); for (const [, to] of T.FOUND[p].find((x) => x.choices).choices) { assert(T.SCENES[to], to); assert(T.EPILOGUE[to], to); } }
+Object.values(T.SCENES).flat().forEach((l) => check(l, 'scene')); Object.values(T.EPILOGUE).flat().forEach((l) => check(l, 'epi')); Object.values(T.THINGS).flat().forEach((s) => assert(s.length < 60, s));
+// 乱数の客あしらいで最後まで行けるか
+let seed = 1; const R = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; }; const steps = [], used = new Set();
+for (let run = 0; run < 400; run++) {
+  const S = St.fresh(); let n = 0;
+  while (!St.allFound(S)) {
+    assert(++n < 600, '進めない ' + JSON.stringify(S)); const g = St.nextGuest(S); if (g) St.arrive(S, g);
+    if (!S.here.length || R(3) === 0) St.play(S, ids[R(8)]);
+    else { const it = St.talk(S, S.here[R(S.here.length)]); let r = it.next(), k = 0; while (!r.done) { assert(++k < 40); r.value.lines.forEach((l) => used.add(l[1])); const c = r.value.choices; r = it.next(c ? c[R(c.length)][1] : undefined); } }
+  }
+  for (const id of ids) St.ending(S, id).forEach((l) => used.add(l[1])); steps.push(n);
+}
+steps.sort((a, b) => a - b); const all = new Set([...Object.values(T.REACT).flatMap((o) => Object.values(o).flat()), ...Object.values(T.TALK).flatMap((t) => [...t.hello, ...[...t.ask, ...t.after].flatMap((q) => q.lines), ...t.others.flatMap((o) => o[2])]), ...Object.entries(T.SCENES).filter(([k]) => k.startsWith('found')).flatMap(([, v]) => v), ...Object.values(T.EPILOGUE).flat()].map((l) => l[1]));
+console.log('文', lines, '/ 長すぎ', long, '/ 乱数で完走 400回、手数の中央値', steps[200], '最大', steps.at(-1), '/ 一度も出なかった文', [...all].filter((x) => !used.has(x)));

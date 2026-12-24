@@ -6,6 +6,49 @@
   ],
   "prototypes": [
     {
+      "id": "amayadori",
+      "title": "雨やどりレコード",
+      "url": "amayadori/",
+      "thumb": "amayadori/assets/thumb.webp",
+      "pitch": "雨の夜のレコード屋。客の話を聴いて、一枚選んで、針を落とす。",
+      "stage": "遊べる形",
+      "updated": "2026-12-24",
+      "questions": [
+        "曲が替わったときの、店の空気の変わり方は気持ちいいか",
+        "客の話から、探している曲を選べるか",
+        "8曲の音色と、効果音の大きさ",
+        "会話の長さとテンポ"
+      ],
+      "skills": [
+        {
+          "name": "dialogue-systems",
+          "note": "会話の行き止まりを、400回の自動会話で調べた"
+        },
+        {
+          "name": "game-storytelling",
+          "note": "8曲すべてに3人の反応をつけた"
+        },
+        {
+          "name": "ja-humanizer",
+          "note": "せりふを声に出せる長さに整えた"
+        },
+        {
+          "name": "bake-3d-pixel-sprites",
+          "note": "人と猫と顔を、数式の立体から焼いた"
+        },
+        {
+          "name": "interactive-pixel-scene",
+          "note": "歩く、触る、スマホ縦に対応した"
+        }
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-24",
+          "text": "最初の公開"
+        }
+      ]
+    },
+    {
       "id": "aquarium",
       "title": "真夜中の水族館",
       "url": "aquarium/",
@@ -50,6 +93,39 @@
         {
           "date": "2026-12-24",
           "text": "床の穴を矢印で示した。ウツボの目を赤くして見つけやすくした。案内がすぐ消える、地図がゴールを隠す、最後にクジラが戻ってこない不具合を直した"
+        },
+        {
+          "date": "2026-12-24",
+          "text": "最初の公開"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "title": "資材置き場",
+      "url": "yard/",
+      "thumb": "yard/assets/thumb.webp",
+      "pitch": "8方向に歩いて、資材を押したり壊したりする試験場。",
+      "stage": "さわり心地",
+      "updated": "2026-12-24",
+      "questions": [
+        "歩く速さと、押したときの重さはちょうどいいか",
+        "壊したときの手ごたえは気持ちいいか"
+      ],
+      "skills": [
+        {
+          "name": "bake-3d-pixel-sprites",
+          "note": "人と資材を数式の立体から焼いた"
+        },
+        {
+          "name": "pixel-art",
+          "note": "火花と煙をPixelForgeで作った"
+        }
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-24",
+          "text": "通りの空き地から入れるようにした"
         },
         {
           "date": "2026-12-24",

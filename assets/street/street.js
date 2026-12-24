@@ -29,14 +29,16 @@ const LAMPS = [
   { id: 'win', on: 17.15, off: 6.5, box: [250, 178, 297, 224] }, { id: 'win', on: 17.5, off: 6.35, box: [375, 178, 422, 224] },
   { id: 'win', on: 17.7, off: 6.6, box: [250, 258, 297, 303] }, { id: 'win', on: 17.3, off: 6.45, box: [375, 258, 422, 303] },
   { id: 'door', on: 16.9, off: 6.7, box: [286, 230, 380, 378] }, { id: 'lamp', on: 17.6, off: 5.7, box: [0, 170, 286, 378] },
+  { id: 'record', on: 16.6, off: 6.8, box: [735, 130, 972, 378] },
   { id: 'bus', on: 17.4, off: 5.9, box: [1040, 226, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
   { id: 'lamp2', on: 17.8, off: 5.6, box: [1212, 170, 1344, 378] }];
 const flip = {};                       // 触って切り替えた街灯
-let inviting = 0;                      // 入口に近づいた間は水族館が明るくなる
+const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] } };
+let inviting = 0, host = 'aquarium';   // 入口に近づいた間は、その建物が明るくなる
 const glowLevel = (l, t) => {
   let v = t > 12 ? ease(t, l.on, l.on + .12) : 1 - ease(t, l.off - .12, l.off);
   if (flip[l.id]) v = 1 - v;
-  if (l.id === 'win' || l.id === 'door') v = Math.max(v, inviting);
+  if (DOORS[host].lit.includes(l.id)) v = Math.max(v, inviting);
   return v * (.45 + .55 * nightAt(t));
 };
 
@@ -74,7 +76,7 @@ function prepare() {
 let vw = 0, vh = 0, scale = 1, camX = 0, camY = 0, img, buf, street;
 function resize() {
   const r = stage.getBoundingClientRect(), dpr = devicePixelRatio || 1, dw = Math.round(r.width * dpr), dh = Math.round(r.height * dpr);
-  const want = Math.min((r.width < r.height * 1.2 ? dh - 100 * dpr : dh) / 270, dw / 225);   // 縦長の画面では題字のぶん空をあける
+  const tall = r.width < r.height * 1.2, want = Math.min((tall ? dh - 100 * dpr : dh) / 270, dw / (r.width < 700 ? 225 : 790));   // 縦長の画面では題字のぶん空をあける
   let s = Math.max(1, Math.floor(want));
   if (s < want * .72) s = Math.floor(want * 4) / 4;      // 整数倍だと小さくなりすぎるとき
   s = Math.max(s, dw / W);
@@ -83,8 +85,8 @@ function resize() {
   cv.width = vw; cv.height = vh; cv.style.width = vw * scale + 'px'; cv.style.height = vh * scale + 'px';
   img = g.createImageData(vw, vh); buf = new Uint32Array(img.data.buffer); street = new Uint32Array(vw * vh);
   camY = Math.min(H, Math.max(362, 92 + vh)) - vh;       // 上は空を足し、下は道路を少し切る
-  // 広い画面では水族館を左寄りに、狭い画面では中央に置く
-  camX = clamp(Math.round(mid === null ? (vw < 420 ? 336 - vw / 2 : 0) : mid - vw / 2), 0, W - vw);
+  // 広い画面では水族館からレコード屋までを一目に、狭い画面ではいちばん新しい店を中央に置く
+  camX = clamp(Math.round(mid === null ? (vw < 700 ? 838 : 600) - vw / 2 : mid - vw / 2), 0, W - vw);
   dirty = true; hideSay();
 }
 
@@ -188,13 +190,13 @@ $('reset').addEventListener('click', () => { live = true; time = now(); for (con
 // ---- 触る ----
 const SPOTS = [
   { box: [228, 100, 452, 156], say: '屋根の上のクジラの骨。館内にも、同じ骨がぶら下がっている。' },
-  { box: [226, 156, 452, 332], enter: true },
-  { box: [0, 176, 138, 332], say: 'シャッターは下りたまま。中は空っぽらしい。' },
+  { box: [226, 156, 452, 332], enter: 'aquarium' },
+  { box: [0, 176, 138, 332], say: 'シャッターは下りたまま。次の店は、ここに入るかもしれない。' },
   { box: [180, 176, 214, 344], lamp: 'lamp' },
   { box: [496, 292, 562, 338], say: 'だれかの自転車。水族館の人のものかもしれない。' },
-  { box: [600, 260, 654, 328], say: '何も書かれていない立て札。この空き地は、まだだれも使っていない。' },
-  { box: [752, 134, 972, 330], say: '建てかけの家。次のゲームは、ここに建つ。' },
-  { box: [972, 285, 990, 328], say: '建てかけの家。次のゲームは、ここに建つ。' },
+  { box: [905, 286, 990, 332], say: '家を建てたときの残り。隣の資材置き場へ運ぶ予定らしい。' },
+  { box: [745, 134, 972, 330], enter: 'amayadori' },
+  { box: [596, 224, 768, 336], enter: 'yard' },
   { box: [1052, 234, 1180, 334], say: 'バス停。時刻表は白紙のまま。' },
   { box: [1180, 258, 1232, 334], say: '自動販売機。夜になると、この通りでいちばん明るい。' },
   { box: [1244, 176, 1284, 344], lamp: 'lamp2' }];
@@ -217,11 +219,11 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => {
   const p = at(e);
-  if (!drag) { const s = spotAt(p), over = s && (!isSky(p) || s.lamp); cv.style.cursor = over ? 'pointer' : isSky(p) ? 'grab' : vw < W ? 'ew-resize' : ''; invite(!!(over && s.enter)); return; }
+  if (!drag) { const s = spotAt(p), over = s && (!isSky(p) || s.lamp); cv.style.cursor = over ? 'pointer' : isSky(p) ? 'grab' : vw < W ? 'ew-resize' : ''; invite(over ? s.enter : null); return; }
   if (e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x;
   if (!drag.moved && Math.abs(dx) < 6) return;
-  if (!drag.moved) { drag.moved = true; hideSay(); invite(false); }
+  if (!drag.moved) { drag.moved = true; hideSay(); invite(null); }
   if (drag.sky) { cv.style.cursor = 'grabbing'; setTime(drag.time + dx / (vw * scale) * 12); }
   else { const c = clamp(Math.round(drag.camX - dx / scale), 0, W - vw); if (c !== camX) { camX = c; dirty = true; } }
 });
@@ -229,25 +231,25 @@ cv.addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d || d.moved || e.pointerId !== d.id) return;
   const s = spotAt(d.p); hideSay();
   if (!s || (d.sky && !s.lamp)) return;
-  if (s.enter) enter($('play')); else if (s.lamp) { flip[s.lamp] = !flip[s.lamp]; dirty = true; } else showSay(s.say, d.p);
+  if (s.enter) enter(s.enter); else if (s.lamp) { flip[s.lamp] = !flip[s.lamp]; dirty = true; } else showSay(s.say, d.p);
 });
 cv.addEventListener('pointercancel', () => { drag = null; });
-cv.addEventListener('pointerleave', () => { if (!drag) invite(false); });
+cv.addEventListener('pointerleave', () => { if (!drag) invite(null); });
 addEventListener('keydown', e => { if (e.key === 'Escape') hideSay(); });
 
 let wantInvite = 0;
-const invite = v => { wantInvite = v ? 1 : 0; };
+const invite = id => { if (id && id !== host) { host = id; inviting = 0; dirty = true; } wantInvite = id ? 1 : 0; };
 
 // ---- 入口へ ----  扉に向かって画面を丸く閉じてから移動する
 let closing = 0, goTo = '';
-function enter(a) {
-  if (closing || !a) return;
+function enter(id) {
+  const a = document.querySelector(`#games a.play[data-id="${id}"]`); if (closing || !a) return;
   if (calm.matches) { location.href = a.href; return; }
-  goTo = a.href; closing = .001; invite(true); hideSay();
-  if (331 < camX + 30 || 331 > camX + vw - 30) { camX = clamp(331 - (vw >> 1), 0, W - vw); dirty = true; }
+  goTo = a.href; closing = .001; invite(id); hideSay();
+  const x = DOORS[id].x; if (x < camX + 30 || x > camX + vw - 30) { camX = clamp(x - (vw >> 1), 0, W - vw); dirty = true; }
 }
 function drawIris() {
-  const cx = 331 - camX, cy = 295 - camY, far = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)), r = far * (1 - closing) ** 2.2;
+  const cx = DOORS[host].x - camX, cy = DOORS[host].y - camY, far = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)), r = far * (1 - closing) ** 2.2;
   for (let y = 0, o = 0; y < vh; y++) for (let x = 0; x < vw; x++, o++) if (Math.hypot(x - cx, y - cy) > r + BAYER[(y & 3) * 4 + (x & 3)] * 8 - 8) buf[o] = rgb(8, 12, 28);
   g.putImageData(img, 0, 0);
 }
@@ -261,13 +263,13 @@ async function list() {
   const { prototypes } = await res.json(); if (!Array.isArray(prototypes) || !prototypes.length) return;
   $('games').replaceChildren(...prototypes.map(p => {
     const li = el('li'), t = el('div', 'about'), a = el('a', 'play', '遊ぶ'), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go');
-    a.href = new URL(p.url, base); a.setAttribute('aria-label', `${p.title}を遊ぶ`); if (p.id === 'aquarium') a.id = 'play';
+    a.href = new URL(p.url, base); a.setAttribute('aria-label', `${p.title}を遊ぶ`); a.dataset.id = p.id;
     m.href = new URL('#' + encodeURIComponent(p.id), base); m.setAttribute('aria-label', `${p.title}の作り方を見る`);
     t.append(el('h2', '', p.title), el('p', '', p.pitch)); n.append(a, m); li.append(t, n); return li;
   }));
 }
-$('games').addEventListener('click', e => { const a = e.target.closest('#play'); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a); } });
-for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('games').addEventListener(on, e => { if (e.target.closest('#play')) invite(v); });
+$('games').addEventListener('click', e => { const a = e.target.closest('a.play'); if (a && DOORS[a.dataset.id] && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)) { e.preventDefault(); enter(a.dataset.id); } });
+for (const [on, v] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) $('games').addEventListener(on, e => { const a = e.target.closest('a.play'); if (a && DOORS[a.dataset.id]) invite(v ? a.dataset.id : null); });
 
 // ---- 回す ----  ふだんは毎秒12枚。触っている間だけなめらかに描く
 let last = 0, step = 0;
