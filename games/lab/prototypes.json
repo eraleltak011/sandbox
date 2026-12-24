@@ -49,6 +49,31 @@
       ]
     },
     {
+      "id": "mofu-home",
+      "title": "モフ村",
+      "url": "mofu-home/",
+      "thumb": "mofu-home/assets/thumb.webp",
+      "pitch": "畑を育てて花鉢を持ち帰る。朝から夜へ移り変わる村で、しろの家や銭湯、雑貨屋を訪ねよう。",
+      "stage": "遊べる形",
+      "updated": "2026-12-24",
+      "questions": [
+        "屋根や窓の形で建物の用途を見分けられるか",
+        "村の小道と出入口を迷わずたどれるか"
+      ],
+      "skills": [
+        {
+          "name": "procedural-blender-prop",
+          "note": "同じカメラと縮尺で、6棟の屋根・窓・入口を造形した"
+        }
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-24",
+          "text": "v11の単体HTMLを追加。6棟の外観と、朝・昼・夕・夜の変化を収録した"
+        }
+      ]
+    },
+    {
       "id": "soko",
       "title": "画風の倉庫",
       "url": "soko/",
@@ -234,31 +259,6 @@
         {
           "date": "2026-12-24",
           "text": "最初の公開"
-        }
-      ]
-    },
-    {
-      "id": "mofu-home",
-      "title": "モフ村",
-      "url": "mofu-home/",
-      "thumb": "mofu-home/assets/thumb.webp",
-      "pitch": "畑を育てて花鉢を持ち帰る。朝から夜へ移り変わる村で、しろの家や銭湯、雑貨屋を訪ねよう。",
-      "stage": "遊べる形",
-      "updated": "2026-12-24",
-      "questions": [
-        "屋根や窓の形で建物の用途を見分けられるか",
-        "村の小道と出入口を迷わずたどれるか"
-      ],
-      "skills": [
-        {
-          "name": "procedural-blender-prop",
-          "note": "同じカメラと縮尺で、6棟の屋根・窓・入口を造形した"
-        }
-      ],
-      "changelog": [
-        {
-          "date": "2026-12-24",
-          "text": "v11の単体HTMLを追加。6棟の外観と、朝・昼・夕・夜の変化を収録した"
         }
       ]
     }

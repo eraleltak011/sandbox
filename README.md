@@ -3,6 +3,7 @@
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
 - 夜間郵便：`games/lab/yubin/`
+- モフ村：`games/lab/mofu-home/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
 - 真夜中の水族館：`games/lab/aquarium/`
