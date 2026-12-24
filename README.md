@@ -2,6 +2,7 @@
 
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
+- もういいかい（題は仮）：`games/lab/tobidasu/`
 - 夜鳴きそばの笛：`games/lab/yonaki/`
 - 湯あがりの忘れもの：`games/lab/wasuremono/`
 - 夜間郵便：`games/lab/yubin/`
@@ -41,6 +42,8 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 資材置き場の人・建物・道具は、画像を描かずに `games/lab/yard/tools/` の数式の立体から焼いています。`python games/lab/yard/tools/build.py`（numpy と Pillow が必要）で全部作り直せます。火花と煙だけは PixelForge（MIT）で作りました。
 
 雨やどりレコードの絵と音は、画像も録音も使わずに `games/lab/amayadori/tools/` で作っています。人物は `bake_people.py`(服は `people.py` の部品で、`clerk_上着_ズボン` の名前で形ちがいを焼く。モブは同じファイルの `MOBS` の表に1行足す)、古着屋の店内は `furugi.py save`、店内は `shop.py save`、自宅は `home.py save`、店までの通りは `street.py save`、曲と効果音は `music/build.py`、通りに建つ店は `street_front.py` です。絵は色の番号だけを持ち、曲ごとに色の表を差し替えます。会話の抜けは `node games/lab/amayadori/story.test.mjs` で調べます。
+
+もういいかいの町と人は、画風の倉庫の「紙町」と同じ切り絵の描き方で、開いたときにその場で描いています。直し方は `games/lab/tobidasu/README.md`、最後まで遊べるかは `tools/playthrough.mjs` で確かめます。
 
 夜間郵便は、画風の倉庫の町（Gemini の絵を加工したもの）と住人（画風だけお手本の、アニメ付きの絵）を使っています。`node games/lab/yubin/tools/build.mjs` で倉庫から素材を写します。配達員は、住人と同じ画風のお手本（倉庫の `styles/gendai/ref.png` と `ref_scene.png`。Gemini の絵）を見て、Claude の担当が描画手順（`art/hero.json`、`art/hero_face.json`）で一から描いたものです。`node games/lab/yubin/tools/hero_bake.mjs` でゲーム用のコマに焼きます。決まりと物語の抜けは `node games/lab/yubin/sim.test.mjs` で調べます。
 
