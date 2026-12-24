@@ -66,7 +66,7 @@ function prepare() {
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
     const p = i * 4;
     land[i] = day[p + 3] > 127 ? 1 : 0;
-    if (y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 600)) sea[i] = 1;
+    if (y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 600) && !(x > 763 && x < 972)) sea[i] = 1;
     if (glow[p] + glow[p + 1] + glow[p + 2]) group[i] = LAMPS.findIndex(({ box: b }) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) & 255;
   }
   // 横に長い雲
