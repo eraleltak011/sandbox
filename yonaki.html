@@ -266,6 +266,8 @@ function render(F, A, s, cam, t, fx = {}) {
   shadow(F, cx, foot, 17); sprite(F, A, 'tanuki', serve ? P.idle + P.walk + Math.floor(t * 6) % P.act : moving ? walking(A, 'tanuki', c.roll) : idle(A, 'tanuki', t), cx, foot + (hold && !calm ? Math.floor(t * 14) & 1 : 0), serve ? s.guests.some((g) => g.x < c.x) : c.dir < 0);
   for (const g of s.guests) if (g.state === 'eat') { person(F, A, g, foot, idle(A, g.id, t + g.x)); const bx = g.x + g.dir * 17 - 4, y = foot - 24; glyph(F, G.bowl, bx, y - (calm ? 0 : Math.floor(t * 4) & 1), { w: at.w2, r: at.r3, s: (t * 4 | 0) & 1 ? at.n5 : 0 }); }
   sound(F, A, s, cx, t, calm);
+  // 画面の外で待っている人。はしに小さなどんぶりと矢印を出す
+  for (const h of s.homes) if (h.state === 'hungry') { const left = h.win[0] + h.win[2] < cam.x + 8, right = h.win[0] > cam.x + vw - 8; if (!left && !right) continue; const x = left ? cam.x + 3 : cam.x + vw - 22, y = h.win[1] + 2 + (calm ? 0 : Math.sin(t * 4) > 0 ? 1 : 0), hot = h.t / h.wait > .75 && (t * 6 | 0) & 1, bg = hot ? at.r4 : at.w2; F.box(x - 1, y, 21, 14, at.n0); F.box(x, y - 1, 19, 16, at.n0); F.box(x, y, 19, 14, bg); glyph(F, G.bowl, left ? x + 8 : x + 2, y + 3, { w: at.r2, r: at.a3, s: at.w1 }); for (let k = 0; k < 4; k++) F.box(left ? x + 2 + k : x + 16 - k, y + 7 - k, 1, 1 + k * 2, at.r2); }
 }
 function shadow(F, x, y, w) { for (let i = -w; i <= w; i++) for (let j = -1; j <= 2; j++) if ((i / w) ** 2 + (j / 2.6) ** 2 < 1) F.set(x + i, y + j, at.e0); }
 function person(F, A, g, y, n) { shadow(F, Math.round(g.x), y, 13); sprite(F, A, g.id, n, Math.round(g.x), y, g.dir < 0); }
