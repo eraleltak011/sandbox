@@ -1,0 +1,47 @@
+---
+import '../styles.css';
+import Daiji from '../components/Daiji.astro';
+import { BUNRUI, SHASHIN } from '../lib/data';
+interface Props { title: string; desc: string; ima?: string }
+const { title, desc, ima } = Astro.props;
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// 通りはサイトの2つ上。記事の階層からでも同じ所へ戻る
+const toori = R + '../../#sites-street';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={R + 'assets/icon.svg'} />
+    <link rel="preload" as="font" type="font/woff2" href={R + 'fonts/plex-400.woff2'} crossorigin />
+    <style set:html={['400', '600'].map((w) => `@font-face{font-family:Plex;font-weight:${w};font-display:swap;src:url(${R}fonts/plex-${w}.woff2) format("woff2")}`).join('')} is:inline></style>
+  </head>
+  <body>
+    <a class="tobu" href="#main">本文へ</a>
+    <p class="mihon"><span>架空の雑誌の見本です</span><a href={toori}>通りへもどる</a></p>
+    <header class="atama">
+      <a class="logo" href={R} aria-label="留守の間（るすのま） 表紙へ"><Daiji /></a>
+      <p class="setsumei">だれもいない時間にだけ、<br />取材に行く雑誌。</p>
+      <nav aria-label="分類">{Object.entries(BUNRUI).map(([k, v]) => <a href={`${R}bunrui/${k}/`} aria-current={ima === k ? 'page' : undefined}>{v}</a>)}</nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="ashi">
+      <a class="logo" href={R} aria-label="表紙へ"><Daiji /></a>
+      <div class="ashi-b">
+        <p>この雑誌は架空の見本です。人も店も出来事も、実在しません。</p>
+        <p>読みは「るすのま」。留守のあいだ、という意味と、留守の部屋、という意味があります。</p>
+        <p>取材に行った場所には、来たときと同じ物だけを残して帰ります。</p>
+        <details><summary>写真について</summary>
+          <p>写真はすべて、だれでも使えるもの（CC0）です。写っている場所や撮った人は、記事の内容と関係ありません。色と大きさを少し整え、港の写真は題字を入れるためにクレーンを切り抜きました。</p>
+          <ul>{SHASHIN.map(([n, by, f]) => <li>{n}：{by}「{f}」Wikimedia Commons</li>)}</ul>
+          <p>書体は IBM Plex Sans JP、M PLUS 1、Zen Old Mincho、Zen Maru Gothic、Kaisei Tokumin、Klee One、Stick（SIL OFL 1.1）。</p>
+        </details>
+        <p><a href={toori}>通りへもどる</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

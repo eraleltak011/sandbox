@@ -1,0 +1,15 @@
+{
+  "name": "rusunoma",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "9.1.7",
+    "astro": "7.5.3",
+    "svelte": "5.63.0"
+  }
+}

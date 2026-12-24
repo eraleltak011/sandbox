@@ -1,0 +1,7 @@
+---
+import { srcs } from '../lib/img';
+interface Props { id: string; alt: string; sizes?: string; eager?: boolean; max?: number }
+const { id, alt, sizes = '100vw', eager = false, max } = Astro.props;
+const i = await srcs(id, max);
+---
+<img src={i.src} srcset={i.srcset} sizes={sizes} width={i.width} height={i.height} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />

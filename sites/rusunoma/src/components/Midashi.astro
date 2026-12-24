@@ -1,0 +1,11 @@
+---
+// 写真の下に置く、分類と留守の時間と題
+import { BUNRUI } from '../lib/data';
+const { k, h = 'h2' } = Astro.props;
+const H = h;
+---
+<div class="midashi">
+  <p class="fuda"><span>{BUNRUI[k.data.bunrui]}</span><span>留守 {k.data.rusu}</span></p>
+  <H>{k.data.title}</H>
+  <p class="lede">{k.data.lede}</p>
+</div>

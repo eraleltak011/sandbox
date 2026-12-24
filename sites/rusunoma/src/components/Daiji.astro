@@ -1,0 +1,16 @@
+---
+// 題字「留守の間」。「間」の門が開く
+import d from '../lettering/daiji.json';
+interface Props { kaku?: boolean }
+const { kaku } = Astro.props;
+---
+<svg class="daiji" viewBox={kaku ? '-8 6 116 94' : `0 6 ${d.w + 2} 94`} aria-hidden="true">
+  {!kaku && <path d={d.head} />}
+  <g transform={`translate(${kaku ? 0 : d.x})`}><path class="mon hi" d={d.left} /><path class="mon mi" d={d.right} /><path class="naka" d={d.sun} /></g>
+</svg>
+<style>
+  .daiji { display: block; fill: currentColor; overflow: visible; }
+  .mon { transition: transform .45s cubic-bezier(.77, 0, .175, 1); }
+  .hi { transform: translateX(calc(var(--aki, 0) * -9px)); } .mi { transform: translateX(calc(var(--aki, 0) * 9px)); }
+  :global(a:hover) > .daiji, :global(a:focus-visible) > .daiji { --aki: 1; }
+</style>

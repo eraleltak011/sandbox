@@ -5,14 +5,42 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  build:
+  # package.json のあるサイトだけを組み立てる。ここが落ちても、下の build は進む
+  sites:
     runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 12
+    outputs:
+      failed: ${{ steps.make.outputs.failed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: sites/.node-version
+      - name: Build framework sites
+        id: make
+        run: node sites/tools/publish.mjs build "$RUNNER_TEMP/built"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-sites
+          path: ${{ runner.temp }}/built
+          if-no-files-found: ignore
+          retention-days: 7
+  build:
+    needs: sites
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    outputs:
+      missing: ${{ steps.place.outputs.failed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -26,17 +54,25 @@ jobs:
             --exclude 'tests/' --exclude 'tools/' \
             --exclude 'README.md' --exclude '*.test.*' \
             games/ _site/games/
-          # sites/ 以下は見本のサイト。除くものはゲームと同じ
-          rsync -a \
-            --exclude 'tests/' --exclude 'tools/' \
-            --exclude 'README.md' --exclude '*.test.*' \
-            sites/ _site/sites/
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: built-sites
+          path: ${{ runner.temp }}/built
+      # sites/ は、素のサイトをそのまま、組み立てるサイトはできた物だけを置く。できなかった所は工事中のページになる
+      - name: Place sites
+        id: place
+        run: node sites/tools/publish.mjs place "$RUNNER_TEMP/built" _site/sites
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -44,3 +80,15 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  # 公開は済ませたうえで、工事中になったサイトがあれば赤くして知らせる
+  tell:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.build.outputs.missing != '' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          MISSING: ${{ needs.build.outputs.missing }}
+        run: |
+          echo "::error title=工事中になったサイト::$MISSING"
+          exit 1

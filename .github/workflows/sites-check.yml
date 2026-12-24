@@ -1,0 +1,24 @@
+name: Check sites
+# 公開はしない。サイトを組み立てて、公開と同じ形に並ぶかだけを見る
+on:
+  pull_request:
+    paths: ['sites/**', '.github/workflows/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: sites/.node-version
+      - run: node --test sites/tools/publish.test.mjs
+      - id: make
+        run: node sites/tools/publish.mjs build "$RUNNER_TEMP/built"
+      - run: node sites/tools/publish.mjs place "$RUNNER_TEMP/built" "$RUNNER_TEMP/pub"
+      - if: ${{ steps.make.outputs.failed != '' }}
+        run: exit 1
