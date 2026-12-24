@@ -30,7 +30,7 @@ const KadoUgoki = (() => {
   }
 
   // 影を落とす灯り: [x, y, 広がり, つく側]
-  const LIGHTS = [[485, 300, 44, 'left'], [607, 310, 34, 'left'], [768, 310, 46, 'right'], [958, 350, 46, 'right'], [527, 318, 40, 'left']];
+  const LIGHTS = [[485, 300, 44, 'left'], [607, 310, 34, 'left'], [768, 310, 46, 'right'], [958, 350, 46, 'right'], [553, 318, 40, 'left']];
   const WHO = ['nagi', 'kasa', 'toki', 'towa', 'kage', 'kama'], FOOT = { nagi: [40, 61], kasa: [39, 60], toki: [34, 61], towa: [32, 60], kage: [30, 60], kama: [37, 61] }, STRIDE = { toki: 40, towa: 24, kage: 32, kama: 32 };
 
   // o: { buf, street, vw, vh, camX, camY, T, n, w, level(id), sun:{x}, face:[r,g,b] }
@@ -71,7 +71,7 @@ const KadoUgoki = (() => {
     ends.forEach((e, j) => { const f = ends[(j + 1) % 6]; rod(e[0], e[1], f[0], f[1], [122, 84, 62]); rod(...hub, e[0], e[1], [104, 72, 66]); });
     ends.forEach((e, j) => { const s = [0, 2, 4, 1, 3, 2][j], x0 = Math.round(e[0]) - 8, y0 = Math.round(e[1]) - 2; for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const p = (y * K.w + s * 17 + x) * 4; if (K.d[p + 3] < 128) continue; const lamp = y > 3 && y < 8 ? L.right * n * 1.5 : 0; dot(x0 + x, y0 + y, K.d[p], K.d[p + 1], K.d[p + 2], inSky, 1 + lamp); } });
     // 布: 裾が風の順に少しずつ上がり、ひだの明るい所が流れる
-    for (const [x0, y0, x1, y1, lift, len] of [[392, 256, 439, 273, 2.4, 15], [459, 306, 519, 319, 2.4, 14], [828, 137, 926, 186, 0, 26]])
+    for (const [x0, y0, x1, y1, lift, len] of [[392, 256, 439, 273, 2.4, 15], [474, 305, 524, 322, 2.4, 17], [828, 137, 926, 186, 0, 26]])
       for (let wx = x0; wx < x1; wx++) {
         const f = S((wx - x0) / len * TAU - T * .22), up = lift ? Math.round(clamp(f * .8 + gust, 0, 1) * lift) : 0;
         for (let wy = y0; wy < y1; wy++) {
@@ -85,12 +85,12 @@ const KadoUgoki = (() => {
     for (const [x0, x1, ya, yb] of [[437, 526, 256, 258], [711, 839, 258, 260]]) for (let wx = x0; wx < x1; wx++) { if (S((wx - x0) / 17 * TAU - T * .2) + gust < .75) continue; for (let wy = ya; wy < yb; wy++) { const i = at(wx, wy), q = at(wx, wy + 1); if (i >= 0 && q >= 0 && !front[wy * W + wx]) buf[i] = street[q]; } }
     // 屋台のちょうちん、街灯のまたたき
     const near = (cx, cy, r, k) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d > r) continue; const i = at(cx + x, cy + y); if (i >= 0 && buf[i]) buf[i] = mul(buf[i], 1 + k * (1 - d / r)); } };
-    if (L.left > .2) near(527, 316, 16, (S(T * .9) * .4 + S(T * .37 + 1) * .6) * .16 * L.left);
-    const out = T % 340; if (L.right > .2 && (out === 3 || out === 5 || out === 6)) near(934, 208, 9, -.6);
+    if (L.left > .2) near(553, 310, 16, (S(T * .9) * .4 + S(T * .37 + 1) * .6) * .16 * L.left);
+    const out = T % 340; if (L.right > .2 && (out === 3 || out === 5 || out === 6)) near(920, 243, 11, -.6);
     // もどりやの2階: ときどき人影が横切る
     if (L.right > .3) { const q = T % 620 - 60, cx = q < 0 ? -99 : 716 + q * .55; if (cx < 840) for (const [x0, x1, y0, y1] of [[726, 750, 204, 232], [767, 790, 205, 231], [805, 825, 206, 230]]) for (let wx = x0; wx < x1; wx++) for (let wy = y0 + 2; wy < y1 - 1; wy++) { const d = wx - cx, body = wy > y0 + 15 ? Math.abs(d) < 7 : Math.hypot(d, wy - y0 - 10) < 4.6; const i = at(wx, wy); if (body && i >= 0) { const v = buf[i]; if ((v & 255) + (v >> 8 & 255) > 230) buf[i] = mul(v, .55); } } }
     // くまのまばたき
-    if (T % 51 < 2) for (const x of [321, 322, 327, 328]) { const i = at(x, 329); if (i >= 0) buf[i] = pack(36 * tone[0] + 10, 24 * tone[1] + 8, 20 * tone[2] + 8); }
+    if (T % 51 < 2) for (const x of [318, 323, 324]) { const i = at(x, 330); if (i >= 0) buf[i] = street[at(x, 328) < 0 ? i : at(x, 328)]; }
 
     // 人: 立っている2人は息をして、まばたく。ときどき、だれかが道を横切る
     const M = art.hito, person = (name, col, x, y, flip, shade) => {
@@ -105,7 +105,7 @@ const KadoUgoki = (() => {
     const names = ['toki', 'towa', 'kage', 'kama'], TRIP = 660, t = T + 215, k = t / TRIP | 0, who = names[k % 4], back = (k >> 1) & 1, way = (t % TRIP) * STRIDE[who] / 8, x = Math.round(back ? W + 40 - way : way - 40);
     if (x > -60 && x < W + 60) person(who, 4 + t % 8, x, 361, !!back, true);
     // そば鍋の湯気。いちばん手前
-    for (let j = 0; j < 5; j++) { const a = (T * .035 + j / 5) % 1; puff(473 + S(a * 6 + j) * 3, 329 - a * 13, 1.5 + a * 2, (1 - a) * .8, [255, 255 - 29 * n, 255 - 75 * n], .42, (i, x, y) => y > 319); }
+    for (let j = 0; j < 5; j++) { const a = (T * .035 + j / 5) % 1; puff(505 + S(a * 6 + j) * 3, 329 - a * 12, 1.5 + a * 2, (1 - a) * .8, [255, 255 - 29 * n, 255 - 75 * n], .42, (i, x, y) => y > 321); }
   }
   return { load, put, draw };
 })();
