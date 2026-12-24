@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 const at = (p) => new URL('../../' + p, import.meta.url), read = (p) => fs.readFileSync(at(p), 'utf8');
 const js = read('assets/street/street.js'), html = read('index.html'), { prototypes } = JSON.parse(read('games/lab/prototypes.json'));
 const pick = (name) => { const a = js.indexOf(`const ${name} = `) + `const ${name} = `.length, open = js[a], close = open === '[' ? ']' : '}'; let d = 0, i = a; do { if (js[i] === open) d++; else if (js[i] === close) d--; i++; } while (d); return new Function('return ' + js.slice(a, i))(); };
@@ -31,4 +32,8 @@ test('控えの一覧は prototypes.json と同じ順、同じ中身', () => {
 });
 test('ゲームと写真の置き場所が、本当にある', () => {
   for (const p of prototypes) for (const f of [p.url + 'index.html', p.thumb]) assert.ok(fs.existsSync(at('games/lab/' + f)), f);
+});
+test('通りの絵か動きを変えたら、index.html の ?v= も新しくする', () => {
+  const h = createHash('sha256'); for (const f of ['street.js', 'street.css', 'day.webp', 'night.webp', 'glow.webp']) h.update(fs.readFileSync(at('assets/street/' + f)));
+  const v = h.digest('hex').slice(0, 8); for (const f of ['street.js', 'street.css']) assert.ok(html.includes(`assets/street/${f}?v=${v}"`), `${f}?v=${v} にする`);
 });
