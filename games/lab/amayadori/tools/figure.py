@@ -30,12 +30,17 @@ def bake_index(parts,size,origin,yaw=0,pitch=5,scale=1,ss=3,key=(-.35,-.75,.8),r
         if (V(*nn)@D)>-.25: continue
         q=R@V(*pos); x=int(np.floor(q[0]*scale+origin[0]-(ww-1)/2+.0)); y=int(np.floor(origin[1]-(q@u)*scale-(hh-1)/2)); img[max(0,y):y+hh,max(0,x):x+ww]=c
     return img
+def snap(p,yaw,pitch=5):
+    """点を、焼く向き(yaw)から見た画面のドットの格子にそろえる。腰と頭をこれで決めると、体と頭が1ドット単位で動き、
+    コマごとに目や輪郭が半ドットずれて見えるのを防げる。yaw が None なら何もしない"""
+    if yaw is None: return p
+    R=rot(2,yaw); q=R@p; a=np.radians(pitch); u=V(0,np.sin(a),np.cos(a)); x=q[0]; y=q@u; return p+R.T@(V(1,0,0)*(np.round(x)-x)+u*(np.round(y)-y))
 class Body:
     """関節の位置を決める。pose は角度(度)の辞書"""
     def __init__(s,pose,H=1.0,hip=43,thigh=21.5,shin=20,torso=24,sh=8.2,hw=4.2,ua=13.5,fa=12.5):
         g=pose.get; s.p=pose; bob=g('bob',0); s.lean=g('lean',0); s.tw=g('twist',0)
-        s.root=V(g('sway',0),0,hip+bob); s.Rh=rot(2,s.tw*.6); s.Rc=rot(2,-s.tw)@rot(0,s.lean)@rot(1,g('tilt',0)); s.chest=s.root+s.Rc@V(0,0,torso); s.neck=s.chest+s.Rc@V(0,-.6,3)
-        s.Rn=s.Rc@rot(2,g('look',0))@rot(0,g('nod',0))@rot(1,g('cock',0)); s.head=s.neck+s.Rn@V(0,-1.0,7.6); s.legs=[]; s.arms=[]
+        s.root=V(g('sway',0),0,hip+bob); s.root=snap(s.root,g('snap')); s.Rh=rot(2,s.tw*.6); s.Rc=rot(2,-s.tw)@rot(0,s.lean)@rot(1,g('tilt',0)); s.chest=s.root+s.Rc@V(0,0,torso); s.neck=s.chest+s.Rc@V(0,-.6,3)
+        s.Rn=s.Rc@rot(2,g('look',0))@rot(0,g('nod',0))@rot(1,g('cock',0)); s.head=snap(s.neck+s.Rn@V(0,-1.0,7.6),g('snap')); s.legs=[]; s.arms=[]
         for i,sd in enumerate((-1,1)):
             hp=s.root+s.Rh@V(sd*hw,0,0); f=g('feet',((-1,0,0,0),(1,0,0,0)))[i]; ank=V(sd*hw+f[0],f[1],3.2+f[2]); kn=ik(hp,ank,thigh,shin,V(sd*.15,-1,0)); s.legs.append((hp,kn,ank,rot(2,g('toe',12)*sd)@rot(0,f[3])))
             S=s.root+s.Rc@V(sd*sh,0,torso-1.5); a=g('arms',((4,-6,12),(4,-6,12)))[i]   # (前へ, 外へ, ひじ)
