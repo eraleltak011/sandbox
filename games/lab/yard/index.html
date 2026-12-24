@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>資材置き場（歩く試験）</title>
+<link rel="icon" href="../../../assets/street/icon.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#3c6c4c;font:15px/1.6 system-ui,sans-serif;color:#fff6dc}
+canvas{position:fixed;inset:0;image-rendering:pixelated;touch-action:none;outline:none}
+header{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:10px;align-items:start;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+a,button{font:inherit;color:#fff6dc;background:#1d2a33;border:2px solid #e4b25a;padding:8px 14px;min-height:44px;box-sizing:border-box;text-decoration:none;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hit{position:fixed;right:20px;bottom:24px;min-width:88px;min-height:64px;touch-action:none;user-select:none;-webkit-user-select:none}
+#tip{position:fixed;left:12px;bottom:24px;margin:0;max-width:min(30em,calc(100% - 150px));background:#1d2a33e8;padding:8px 12px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<canvas id="v" tabindex="0" aria-label="建築現場を作業員が歩く画面"></canvas>
+<header><a href="../../../">試作通りへ戻る</a></header>
+<p id="tip">画面を押した方向へ歩く。矢印キーでも動く。木箱や樽は押せて、ハンマーで壊せる。</p>
+<button id="hit" type="button">たたく</button>
+<script type="module" src="yard.js"></script>
+</body>
+</html>

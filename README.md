@@ -4,6 +4,7 @@
 
 - 真夜中の水族館：`games/lab/aquarium/`
 - 試作室（作り方と更新の記録）：`games/lab/`
+- 資材置き場（次の試作に向けた、歩く試験。トップには出していない）：`games/lab/yard/`
 
 次の2本はトップから外しています。ファイルとURLは残っているので、`index.html` にリンクを足せば戻せます。
 
@@ -26,3 +27,5 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると、トップの道路の部分と試作室の両方に並びます。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
 
 トップの通りは `assets/street/` にあります。昼（`day.webp`）と夜（`night.webp`）の絵を見ている人の時刻で混ぜ、灯り（`glow.webp`）を1つずつ足しています。通りの物を触ったときの動きは `street.js` の `SPOTS` で決めます。
+
+資材置き場の人・建物・道具は、画像を描かずに `games/lab/yard/tools/` の数式の立体から焼いています。`python games/lab/yard/tools/build.py`（numpy と Pillow が必要）で全部作り直せます。火花と煙だけは PixelForge（MIT）で作りました。
