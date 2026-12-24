@@ -71,6 +71,7 @@
 `soko.json` の `stages` に `scene`（場面の JSON）、`top` `bottom` `left` `right`（歩ける範囲）を書く。`skip` に書いた note の手順は抜き、`front` は人より手前に重ねる。
 
 # 増やし方
+`js/` や `style.css` を直したときも、最後に `node tools/build.mjs` を実行する。`index.html` の版の印が変わり、見ている人に古いファイルが残らない。
 JSON を置いて `node tools/build.mjs` を動かすと、倉庫に並ぶ。画面のコードは変えなくてよい。間違いがあると `NG` と理由が出る。
 
 | 増やす物 | すること |

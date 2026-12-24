@@ -1,6 +1,6 @@
 // node tools/build.mjs [画風id...]   soko.json と styles/ を読み、絵を描いて img/ と catalog.json を作る。
 // 画風idを付けると、その画風だけ描き直す（ほかは前の catalog.json の結果を使う）。書き方は FORMAT.md の「増やし方」。
-import fs from 'node:fs';
+import { createHash } from 'node:crypto'; import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, process as proc, count } from '../js/draw.js';
@@ -53,6 +53,9 @@ conf.stages.forEach((g, n) => {
   g.back = `img/stage${n + 1}.png`; png.write(at(g.back), render({ ...s, draw: s.draw.filter((o) => !hit(g.skip)(o) && !hit(g.front)(o)) })); if (g.front) { g.fore = `img/stage${n + 1}_front.png`; png.write(at(g.fore), render({ ...s, draw: s.draw.filter(hit(g.front)) })); }
 });
 fs.writeFileSync(at('catalog.json'), JSON.stringify({ ...conf, styles, items }, null, 1) + '\n');
+// 版の印: 中身から決まる短い記号を index.html に書く。更新した直後に、古い js や絵が混ざらない
+const h = createHash('sha1'); for (const f of ['catalog.json', 'style.css', ...list('js').map((x) => 'js/' + x), ...list('img').sort().map((x) => 'img/' + x)]) h.update(f).update(fs.readFileSync(at(f)));
+const mark = h.digest('hex').slice(0, 8), page = fs.readFileSync(at('index.html'), 'utf8'), stamped = page.replace(/(href="style\.css|src="js\/app\.js)(\?v=\w+)?"/g, `$1?v=${mark}"`); need((stamped.match(/\?v=\w+"/g) ?? []).length === 2, 'index.html', '版の印を2か所に付けられない'); fs.writeFileSync(at('index.html'), stamped);
 const used = new Set(items.flatMap((i) => [i.img, i.sheet]).concat(conf.stages.flatMap((g) => [g.back, g.fore])).filter(Boolean).map((x) => x.slice(4))), stray = list('img').filter((x) => x.endsWith('.png') && !used.has(x));
 console.log(`${styles.length}画風 ${items.length}枚`, styles.map((s) => `${s.id} ${items.filter((i) => i.style === s.id).length}`).join('  '));
 if (stray.length) console.log('使われていない画像:', stray.join(' '));

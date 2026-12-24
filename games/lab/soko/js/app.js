@@ -1,8 +1,10 @@
-import { render, process } from './draw.js';
+const V = new URL(import.meta.url).search, { render, process } = await import('./draw.js' + V);   // V は版の印。古いファイルが混ざらないように、全部の読みこみに付ける
 const $ = (id) => document.getElementById(id), el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 // 画風、世界観、題材、作り方の名前は、すべて soko.json と styles/ から来る（tools/build.mjs が catalog.json にまとめる）
-const cat = await (await fetch('catalog.json', { cache: 'no-cache' })).json(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cat = await (await fetch('catalog.json' + V)).json(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const by = (L) => Object.assign(Object.create(null), Object.fromEntries(L.map((x) => [x.id, x]))), KIND = by(cat.kinds), HOW = by(cat.methods), WORLD = by(cat.worlds), FAMILY = by(cat.families), STYLE = by(cat.styles), items = cat.items;
+for (const o of [...items, ...cat.stages]) for (const k of ['img', 'sheet', 'ref', 'back', 'fore', 'json']) if (o[k]) o[k] += V;
+
 cat.styles = cat.styles.filter((s) => items.some((i) => i.style === s.id)); cat.worlds = cat.worlds.filter((w) => items.some((i) => i.world === w.id));   // 絵がまだ無い画風と世界観は出さない
 for (const s of cat.styles) s.full = [FAMILY[s.family]?.name, s.name].filter(Boolean).join(' ');
 const nameOf = (i) => i.name ?? KIND[i.kind].name, alt = (i) => `${STYLE[i.style].full}の${nameOf(i)}。${HOW[i.method].name}`, phone = () => innerWidth <= 760;
@@ -114,6 +116,6 @@ $('copy-json').addEventListener('click', (e) => copy($('json').value, e.target))
 // ---- 行き先
 for (const b of $('views').children) b.hidden = !items.some(VIEWS[b.dataset.view].has);
 for (const b of $('views').children) b.addEventListener('click', () => go({ view: b.dataset.view, kind: '' }));
-function route() { at = where(); if (at.view !== 'play') globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play') { const M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js').then((p) => { if (at.view === 'play') p.show(M, cat, calm); }); } else showGallery(); }
+function route() { at = where(); if (at.view !== 'play') globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play') { const M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js' + V).then((p) => { if (at.view === 'play') p.show(M, cat, calm); }); } else showGallery(); }
 let lastView = where().view; addEventListener('hashchange', () => { route(); if (at.view !== lastView) { scrollTo(0, 0); $('main').focus({ preventScroll: true }); } else if (scrollY > $('bar').offsetTop) scrollTo(0, $('views').offsetTop); lastView = at.view; });
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (at.view !== 'blind' && at.view !== 'play') route(); if (cur?.spec) paint(); }); route();
