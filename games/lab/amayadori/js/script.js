@@ -1,6 +1,6 @@
 // 台本。行は [話す人, 文, 表情]。me は店員、'' は地の文。DOM にも音にも触れない（node で全部たどって検査する）。
 export const NAMES = { me: '店員', mio: 'ミオ', saeko: '冴子', kuga: '久我', keeper: '古着屋', '': '' };
-// ---- 服。slot: top 上着 / in インナー / bot ズボン。shape は絵の形(シートの名前)、color は色の表の材質
+// ---- 服。slot: hat 帽子 / top 上着 / in インナー / bot ズボン / shoe 靴。shape は絵の形(シートの名前)、color は色の表の材質
 export const CLOTHES = [
   { id: 't_must', slot: 'top', shape: 'shirt', color: 'must', name: '芥子のオーバーシャツ', note: '店に立つ日の、いつもの一枚。' },
   { id: 't_denim', slot: 'top', shape: 'shirt', color: 'denim', name: 'デニムのシャツ', note: '肘だけ色が抜けている。前の持ち主は、頬杖をつく人。' },
@@ -19,9 +19,18 @@ export const CLOTHES = [
   { id: 'b_olive', slot: 'bot', shape: 'slim', color: 'olive', name: '軍もののズボン', note: 'ポケットが多い。入れる物は、そんなにない。' },
   { id: 'b_ash', slot: 'bot', shape: 'shorts', color: 'ash', name: '灰色の半ズボン', note: '雨の日は、裾が濡れなくていい。' },
   { id: 'b_knit', slot: 'bot', shape: 'shorts', color: 'knit', name: 'らくだ色の半ズボン', note: '夏の残りもの。' },
+  { id: 'h_knit_brick', slot: 'hat', shape: 'beanie', color: 'brick', name: 'れんが色のニット帽', note: '折り返しに、小さな札。字はすり切れている。' },
+  { id: 'h_knit_ash', slot: 'hat', shape: 'beanie', color: 'ash', name: '灰色のニット帽', note: '少しのびている。前の人は、頭が大きかった。' },
+  { id: 'h_cap_navy', slot: 'hat', shape: 'cap', color: 'navy', name: '紺のキャップ', note: 'つばの曲げ方に、前の持ち主のこだわり。' },
+  { id: 'h_cap_olive', slot: 'hat', shape: 'cap', color: 'olive', name: 'オリーブのキャップ', note: '釣り具屋の景品だったらしい。' },
+  { id: 's_white', slot: 'shoe', shape: 'sneaker', color: 'tee', name: '白いスニーカー', note: '白かったのは、最初の一週間。' },
+  { id: 's_black', slot: 'shoe', shape: 'sneaker', color: 'black', name: '黒いスニーカー', note: '汚れが目立たない。それだけで、えらい。' },
+  { id: 's_brick', slot: 'shoe', shape: 'sneaker', color: 'brick', name: '赤いスニーカー', note: '左右で、ひもの色が少しちがう。' },
+  { id: 's_boots_knit', slot: 'shoe', shape: 'boots', color: 'knit', name: '茶色のブーツ', note: '雨の日のための靴。今夜のための靴だ。' },
+  { id: 's_boots_black', slot: 'shoe', shape: 'boots', color: 'black', name: '黒いブーツ', note: 'かかとが、片方だけ減っている。' },
 ];
-export const WEAR0 = { top: 't_must', in: 'i_tee', bot: 'b_denim' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand'];
-export const WEAR = { bare: 'Tシャツ一枚。腕が、少し心もとない。', home: 'たんすの中。持っている服だけ。', shop: '気になる服を押すと、鏡の中で着替える。',
+export const WEAR0 = { hat: null, top: 't_must', in: 'i_tee', bot: 'b_denim', shoe: 's_white' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand', 's_white'];
+export const WEAR = { bare: 'Tシャツ一枚。腕が、少し心もとない。', nohat: '帽子はなし。髪が、いつもの形に戻る。', home: 'たんすの中。持っている服だけ。', shop: '気になる服を押すと、鏡の中で着替える。',
   done: ['……うん。今日は、これで。', '鏡がないから、窓に映して確かめる。'], got: ['着て帰ることにした。前の服は、袋に入れてもらう。', '袖を通すと、知らない人の暮らしが少しついてくる。'], same: '結局、いつものに戻った。' };
 export const KEEPER = [[['keeper', '雨の日は、だれも来ない。だから雨の日がいちばん好き。']], [['keeper', 'それ、前の持ち主は絵描き。ペンキのあとは、おまけ。']], [['keeper', 'レコード屋さん、こんど店でかかってるやつ、教えて。']], [['keeper', '服は、二人めからが本番だよ。']]];
 export const WANT = { mio: 'yunagi', saeko: 'mirror', kuga: 'reizoko' };

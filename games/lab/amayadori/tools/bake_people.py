@@ -49,20 +49,28 @@ def frame(a):
     w,c,i,*fit=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n)
     if pose.get('mouth'): k['mouth']=pose['mouth']
     if pose.get('blink'): k['blink']=True
-    if fit: k.update(top_=fit[0],bottom=fit[1])
-    parts,st=WHO[w](pose,**k); img=bake_index(parts,(CW,CH),CO,yaw=yaw,stamps=st)
-    if 'cig' in pose: cig(img,pose,yaw)
-    if pose.get('umb'): import people; top=bake_index(people.KEEP['canopy'],(CW,CH),CO,yaw=yaw); img=np.where(top>0,top,img)
+    # fit: (上着, ズボン) は体のシート(髪なし)。('h', 髪か帽子) と ('s', 靴, ズボン) は重ね絵で、その材質のドットだけを残す
+    lay=fit[0] if fit and fit[0] in('h','s') else None
+    if lay=='h': k.update(head_=fit[1])
+    elif lay=='s': k.update(top_='tee',bottom=fit[2],shoe_=fit[1],head_=None)
+    elif fit: k.update(top_=fit[0],bottom=fit[1],head_=None)
+    parts,st=WHO[w](pose,**k); img=bake_index(parts,(CW,CH),CO,yaw=yaw,stamps=() if lay else st)
+    if lay:
+        keep=np.zeros(256,bool)
+        for m in(('hairK','c_hat') if lay=='h' else ('c_shoe',)): keep[START[m]:START[m]+5]=True
+        img=np.where(keep[img],img,0)
+    elif 'cig' in pose: cig(img,pose,yaw)
+    if pose.get('umb'): import people; top=bake_index(people.KEEP['canopy'],(CW,CH),CO,yaw=yaw); img=np.where(top>0,0 if lay else top,img)
     return img
 def fcat(a): c,i=a; n,f=CATS[c]; p,st=cat(f(i,n)); return bake_index(p,(40,34),(20,31),yaw=18,pitch=8,stamps=st)
 def fport(a): return portrait(*a[:2],top_=a[2])
 MOODS=('calm','smile','shut','wow','sad','talk')
 def go(w):
     from shop import save
-    with Pool(5) as p:
+    with Pool(7) as p:
         if w=='cat': F=p.map(fcat,[(c,i) for c in CATS for i in range(CATS[c][0])],1); meta={c:CATS[c][0] for c in CATS}; save(np.hstack(F),OUT+'/cat.png')
         elif w.startswith('face_'): who,_,tp=w[5:].partition('_'); F=p.map(fport,[(who,m,tp or 'shirt') for m in MOODS],1); save(np.hstack(F),OUT+'/'+w+'.png'); return
-        else: w0,*fit=w.split('_'); F=p.map(frame,[(w0,c,i,*fit) for c in CL[w0] for i in range(CL[w0][c][0])],1); w0,w=w,w0; meta={c:CL[w][c][0] for c in CL[w]}; save(np.vstack([np.hstack((F[r:r+8]+[np.zeros((CH,CW),int)]*8)[:8]) for r in range(0,len(F),8)]),OUT+'/'+w0+'.png')
+        else: w0,*fit=w.split('_'); fit=fit or (['shirt','wide'] if w0=='clerk' else []); F=p.map(frame,[(w0,c,i,*fit) for c in CL[w0] for i in range(CL[w0][c][0])],1); w0,w=w,w0; meta={c:CL[w][c][0] for c in CL[w]}; save(np.vstack([np.hstack((F[r:r+8]+[np.zeros((CH,CW),int)]*8)[:8]) for r in range(0,len(F),8)]),OUT+'/'+w0+'.png')
     if w0!=w: return
     o=0; q={}
     for c,n in meta.items(): q[c]=[o,n]; o+=n
