@@ -2,6 +2,7 @@
 
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
+- 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
 - 真夜中の水族館：`games/lab/aquarium/`
 - 資材置き場（歩く試験）：`games/lab/yard/`
@@ -26,6 +27,8 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 ゲーム本体・素材・テストは各ゲームのディレクトリにまとめています。ゲーム内の相対パスと保存キーを維持しているため、同じ公開ドメインでの既存セーブを継続して使えます。札付き探偵のテストは `node --test games/satsutsuki/tests/*.test.cjs` で実行できます。
 
 試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると、トップの道路の部分と試作室の両方に並びます。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
+
+画風の倉庫の絵は `games/lab/soko/styles/<画風>/<作り方>/<題材>.json` の手順から描いています。書き方は `games/lab/soko/FORMAT.md`、1枚だけ確かめるには `node games/lab/soko/tools/render.mjs 手順.json 出力.png --zoom 6`、全部作り直すには `node games/lab/soko/tools/build.mjs` です。
 
 トップの通りは `assets/street/` にあります。昼（`day.webp`）と夜（`night.webp`）の絵を見ている人の時刻で混ぜ、灯り（`glow.webp`）を1つずつ足しています。通りの物を触ったときの動きは `street.js` の `SPOTS` で決めます。
 

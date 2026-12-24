@@ -1,0 +1,9 @@
+// node render.mjs 手順.json 出力.png [--zoom 6] [--bg 6aa8d0] [--crop x,y,w,h]   手順を描いて PNG にする。拡大は見るため用
+import fs from 'node:fs'; import path from 'node:path'; import { render, process as proc, count } from '../js/draw.js'; import * as png from './png.mjs';
+const a = process.argv.slice(2), opt = (n) => { const i = a.indexOf('--' + n); return i < 0 ? undefined : a.splice(i, 2)[1]; }, zoom = +(opt('zoom') ?? 1), bg = opt('bg'), crop = opt('crop'), [src, out] = a;
+const s = JSON.parse(fs.readFileSync(src, 'utf8')); let r = s.draw ? render(s) : proc(png.read(path.join(path.dirname(src), s.source)), s.process);
+let stray = 0; for (let y = 1; y < r.h - 1; y++) for (let x = 1; x < r.w - 1; x++) { const q = (i, j) => { const k = ((y + j) * r.w + x + i) * 4; return r.rgba[k + 3] ? r.rgba[k] << 16 | r.rgba[k + 1] << 8 | r.rgba[k + 2] : -1; }, c = q(0, 0); if (c >= 0 && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([i, j]) => q(i, j) !== c)) stray++; }
+let x0 = r.w, y0 = r.h, x1 = -1, y1 = -1; for (let i = 0; i < r.w * r.h; i++) if (r.rgba[i * 4 + 3]) { x0 = Math.min(x0, i % r.w); x1 = Math.max(x1, i % r.w); y0 = Math.min(y0, i / r.w | 0); y1 = Math.max(y1, i / r.w | 0); }
+console.log(`${r.w}x${r.h} 色${r.colors}${s.draw ? ' 命令' + count(s.draw, s.defs) : ''} 絵の範囲 ${x0},${y0}〜${x1},${y1} 孤立ドット ${stray}`); if (s.palette && r.used) { const n = Object.keys(s.palette).filter((k) => !r.used.includes(k)); if (n.length) console.log('使っていない色', n.join(' ')); }
+if (crop) { const [x, y, w, h] = crop.split(',').map(Number), c = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (x + i < r.w && y + j < r.h) for (let k = 0; k < 4; k++) c[(j * w + i) * 4 + k] = r.rgba[((y + j) * r.w + x + i) * 4 + k]; r = { w, h, rgba: c }; }
+if (out) png.write(out, r, zoom, bg && [0, 2, 4].map((i) => parseInt(bg.slice(i, i + 2), 16)));

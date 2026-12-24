@@ -6,6 +6,37 @@
   ],
   "prototypes": [
     {
+      "id": "soko",
+      "title": "画風の倉庫",
+      "url": "soko/",
+      "thumb": "soko/thumb.webp",
+      "verb": "見る",
+      "pitch": "同じ人と物を、6つの画風と3通りの作り方で描いて比べる。",
+      "stage": "遊べる形",
+      "updated": "2026-12-24",
+      "questions": [
+        "画像生成なしの絵は、どの画風なら使えるか",
+        "お手本があると、人物と立ち絵はどれだけ良くなるか",
+        "加工した絵と、手順から描いた絵のどちらを使いたいか"
+      ],
+      "skills": [
+        {
+          "name": "interactive-pixel-scene",
+          "note": "素材の背景抜き、色数、孤立したドットの決まりを使った"
+        },
+        {
+          "name": "frontend-design",
+          "note": "棚と荷札の画面を作った"
+        }
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-24",
+          "text": "最初の公開"
+        }
+      ]
+    },
+    {
       "id": "amayadori",
       "title": "雨やどりレコード",
       "url": "amayadori/",

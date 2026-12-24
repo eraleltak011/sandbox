@@ -28,12 +28,13 @@ function skyAt(t) {
 const LAMPS = [
   { id: 'win', on: 17.15, off: 6.5, box: [250, 178, 297, 224] }, { id: 'win', on: 17.5, off: 6.35, box: [375, 178, 422, 224] },
   { id: 'win', on: 17.7, off: 6.6, box: [250, 258, 297, 303] }, { id: 'win', on: 17.3, off: 6.45, box: [375, 258, 422, 303] },
+  { id: 'soko', on: 16.8, off: 6.75, box: [0, 214, 100, 356] },
   { id: 'door', on: 16.9, off: 6.7, box: [286, 230, 380, 378] }, { id: 'lamp', on: 17.6, off: 5.7, box: [0, 170, 286, 378] },
   { id: 'record', on: 16.6, off: 6.8, box: [735, 130, 972, 378] },
   { id: 'bus', on: 17.4, off: 5.9, box: [1040, 226, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
   { id: 'lamp2', on: 17.8, off: 5.6, box: [1212, 170, 1344, 378] }];
 const flip = {};                       // 触って切り替えた街灯
-const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] } };
+const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] }, soko: { x: 47, y: 304, lit: ['soko'] } };
 let inviting = 0, host = 'aquarium';   // 入口に近づいた間は、その建物が明るくなる
 const glowLevel = (l, t) => {
   let v = t > 12 ? ease(t, l.on, l.on + .12) : 1 - ease(t, l.off - .12, l.off);
@@ -191,7 +192,7 @@ $('reset').addEventListener('click', () => { live = true; time = now(); for (con
 const SPOTS = [
   { box: [228, 100, 452, 156], say: '屋根の上のクジラの骨。館内にも、同じ骨がぶら下がっている。' },
   { box: [226, 156, 452, 332], enter: 'aquarium' },
-  { box: [0, 176, 138, 332], say: 'シャッターは下りたまま。次の店は、ここに入るかもしれない。' },
+  { box: [0, 176, 138, 332], enter: 'soko' },
   { box: [180, 176, 214, 344], lamp: 'lamp' },
   { box: [496, 292, 562, 338], say: 'だれかの自転車。水族館の人のものかもしれない。' },
   { box: [905, 286, 990, 332], say: '家を建てたときの残り。隣の資材置き場へ運ぶ予定らしい。' },
@@ -262,8 +263,8 @@ async function list() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { prototypes } = await res.json(); if (!Array.isArray(prototypes) || !prototypes.length) return;
   $('games').replaceChildren(...prototypes.map(p => {
-    const li = el('li'), t = el('div', 'about'), a = el('a', 'play', '遊ぶ'), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go');
-    a.href = new URL(p.url, base); a.setAttribute('aria-label', `${p.title}を遊ぶ`); a.dataset.id = p.id;
+    const li = el('li'), t = el('div', 'about'), v = p.verb ?? '遊ぶ', a = el('a', 'play', v), m = el('a', 'memo', '作り方を見る'), n = el('div', 'go');
+    a.href = new URL(p.url, base); a.setAttribute('aria-label', `${p.title}を${v}`); a.dataset.id = p.id;
     m.href = new URL('#' + encodeURIComponent(p.id), base); m.setAttribute('aria-label', `${p.title}の作り方を見る`);
     t.append(el('h2', '', p.title), el('p', '', p.pitch)); n.append(a, m); li.append(t, n); return li;
   }));

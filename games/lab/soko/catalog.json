@@ -1,0 +1,880 @@
+{
+ "styles": [
+  {
+   "id": "yonshoku",
+   "no": 1,
+   "name": "四色の携帯機",
+   "rule": "緑がかった4色と太い輪郭。足りない色は市松の網かけで補う。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/yonshoku_object_solo.png",
+     "json": "styles/yonshoku/solo/object.json",
+     "w": 40,
+     "h": 48,
+     "colors": 4,
+     "steps": 33,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/yonshoku_object_guided.png",
+     "json": "styles/yonshoku/guided/object.json",
+     "w": 40,
+     "h": 48,
+     "colors": 4,
+     "steps": 36,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      40,
+      112,
+      270,
+      324
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/yonshoku_object_edit.png",
+     "json": "styles/yonshoku/edit/object.json",
+     "w": 40,
+     "h": 48,
+     "colors": 4,
+     "steps": 0,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      26,
+      108,
+      274,
+      329
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/yonshoku_person_solo.png",
+     "json": "styles/yonshoku/solo/person.json",
+     "w": 24,
+     "h": 32,
+     "colors": 4,
+     "steps": 12,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/yonshoku_person_guided.png",
+     "json": "styles/yonshoku/guided/person.json",
+     "w": 24,
+     "h": 32,
+     "colors": 4,
+     "steps": 13,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      352,
+      122,
+      237,
+      316
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/yonshoku_person_edit.png",
+     "json": "styles/yonshoku/edit/person.json",
+     "w": 24,
+     "h": 32,
+     "colors": 4,
+     "steps": 0,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      345,
+      114,
+      246,
+      327
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/yonshoku_portrait_solo.png",
+     "json": "styles/yonshoku/solo/portrait.json",
+     "w": 80,
+     "h": 112,
+     "colors": 4,
+     "steps": 131,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/yonshoku_portrait_guided.png",
+     "json": "styles/yonshoku/guided/portrait.json",
+     "w": 80,
+     "h": 112,
+     "colors": 4,
+     "steps": 145,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      606,
+      14,
+      296,
+      414
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/yonshoku_portrait_edit.png",
+     "json": "styles/yonshoku/edit/portrait.json",
+     "w": 80,
+     "h": 112,
+     "colors": 4,
+     "steps": 0,
+     "ref": "styles/yonshoku/ref.png",
+     "crop": [
+      575,
+      17,
+      361,
+      506
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rpg16",
+   "no": 2,
+   "name": "16ビットのRPG",
+   "rule": "素材ごとに3〜4段。影は青紫へ、光は黄へ寄せ、輪郭にも色をつける。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/rpg16_object_solo.png",
+     "json": "styles/rpg16/solo/object.json",
+     "w": 48,
+     "h": 64,
+     "colors": 21,
+     "steps": 73,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/rpg16_object_guided.png",
+     "json": "styles/rpg16/guided/object.json",
+     "w": 48,
+     "h": 64,
+     "colors": 17,
+     "steps": 63,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      48,
+      112,
+      240,
+      320
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/rpg16_object_edit.png",
+     "json": "styles/rpg16/edit/object.json",
+     "w": 48,
+     "h": 64,
+     "colors": 28,
+     "steps": 0,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      51,
+      121,
+      233,
+      311
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/rpg16_person_solo.png",
+     "json": "styles/rpg16/solo/person.json",
+     "w": 32,
+     "h": 48,
+     "colors": 26,
+     "steps": 31,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/rpg16_person_guided.png",
+     "json": "styles/rpg16/guided/person.json",
+     "w": 32,
+     "h": 48,
+     "colors": 26,
+     "steps": 19,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      377,
+      160,
+      180,
+      270
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/rpg16_person_edit.png",
+     "json": "styles/rpg16/edit/person.json",
+     "w": 32,
+     "h": 48,
+     "colors": 28,
+     "steps": 0,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      380,
+      164,
+      174,
+      261
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/rpg16_portrait_solo.png",
+     "json": "styles/rpg16/solo/portrait.json",
+     "w": 112,
+     "h": 152,
+     "colors": 29,
+     "steps": 203,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/rpg16_portrait_guided.png",
+     "json": "styles/rpg16/guided/portrait.json",
+     "w": 112,
+     "h": 152,
+     "colors": 29,
+     "steps": 166,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      574,
+      36,
+      357,
+      485
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/rpg16_portrait_edit.png",
+     "json": "styles/rpg16/edit/portrait.json",
+     "w": 112,
+     "h": 152,
+     "colors": 28,
+     "steps": 0,
+     "ref": "styles/rpg16/ref.png",
+     "crop": [
+      597,
+      42,
+      353,
+      479
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pcadv",
+   "no": 3,
+   "name": "深夜のパソコンADV",
+   "rule": "16色と規則的な網かけ。細い主線、つやの帯が入った髪、桃色と青紫の夜。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/pcadv_object_solo.png",
+     "json": "styles/pcadv/solo/object.json",
+     "w": 96,
+     "h": 112,
+     "colors": 16,
+     "steps": 85,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/pcadv_object_guided.png",
+     "json": "styles/pcadv/guided/object.json",
+     "w": 96,
+     "h": 112,
+     "colors": 14,
+     "steps": 116,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      58,
+      82,
+      212,
+      415
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/pcadv_object_edit.png",
+     "json": "styles/pcadv/edit/object.json",
+     "w": 96,
+     "h": 112,
+     "colors": 16,
+     "steps": 0,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      -10,
+      88,
+      349,
+      407
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/pcadv_person_solo.png",
+     "json": "styles/pcadv/solo/person.json",
+     "w": 56,
+     "h": 112,
+     "colors": 16,
+     "steps": 93,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/pcadv_person_guided.png",
+     "json": "styles/pcadv/guided/person.json",
+     "w": 56,
+     "h": 112,
+     "colors": 16,
+     "steps": 113,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      350,
+      62,
+      170,
+      434
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/pcadv_person_edit.png",
+     "json": "styles/pcadv/edit/person.json",
+     "w": 56,
+     "h": 112,
+     "colors": 16,
+     "steps": 0,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      327,
+      64,
+      215,
+      431
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/pcadv_portrait_solo.png",
+     "json": "styles/pcadv/solo/portrait.json",
+     "w": 176,
+     "h": 240,
+     "colors": 16,
+     "steps": 209,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/pcadv_portrait_guided.png",
+     "json": "styles/pcadv/guided/portrait.json",
+     "w": 176,
+     "h": 240,
+     "colors": 16,
+     "steps": 218,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      580,
+      18,
+      332,
+      505
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/pcadv_portrait_edit.png",
+     "json": "styles/pcadv/edit/portrait.json",
+     "w": 176,
+     "h": 240,
+     "colors": 16,
+     "steps": 0,
+     "ref": "styles/pcadv/ref.png",
+     "crop": [
+      559,
+      22,
+      367,
+      501
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rinkaku",
+   "no": 4,
+   "name": "輪郭なし",
+   "rule": "線を引かず、大きな色の面だけで形を見せる。顔はほとんど描かない。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/rinkaku_object_solo.png",
+     "json": "styles/rinkaku/solo/object.json",
+     "w": 56,
+     "h": 72,
+     "colors": 13,
+     "steps": 41,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/rinkaku_object_guided.png",
+     "json": "styles/rinkaku/guided/object.json",
+     "w": 56,
+     "h": 72,
+     "colors": 12,
+     "steps": 44,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      88,
+      132,
+      206,
+      348
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/rinkaku_object_edit.png",
+     "json": "styles/rinkaku/edit/object.json",
+     "w": 56,
+     "h": 72,
+     "colors": 14,
+     "steps": 0,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      58,
+      135,
+      268,
+      345
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/rinkaku_person_solo.png",
+     "json": "styles/rinkaku/solo/person.json",
+     "w": 40,
+     "h": 88,
+     "colors": 13,
+     "steps": 38,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/rinkaku_person_guided.png",
+     "json": "styles/rinkaku/guided/person.json",
+     "w": 40,
+     "h": 88,
+     "colors": 13,
+     "steps": 42,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      389,
+      76,
+      172,
+      407
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/rinkaku_person_edit.png",
+     "json": "styles/rinkaku/edit/person.json",
+     "w": 40,
+     "h": 88,
+     "colors": 14,
+     "steps": 0,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      385,
+      80,
+      181,
+      399
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/rinkaku_portrait_solo.png",
+     "json": "styles/rinkaku/solo/portrait.json",
+     "w": 128,
+     "h": 200,
+     "colors": 14,
+     "steps": 100,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/rinkaku_portrait_guided.png",
+     "json": "styles/rinkaku/guided/portrait.json",
+     "w": 128,
+     "h": 200,
+     "colors": 14,
+     "steps": 104,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      632,
+      41,
+      224,
+      482
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/rinkaku_portrait_edit.png",
+     "json": "styles/rinkaku/edit/portrait.json",
+     "w": 128,
+     "h": 200,
+     "colors": 14,
+     "steps": 0,
+     "ref": "styles/rinkaku/ref.png",
+     "crop": [
+      594,
+      48,
+      304,
+      475
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ichibit",
+   "no": 5,
+   "name": "白黒1ビット",
+   "rule": "墨と生成りの2色。線と点の模様を変えて、鉄、布、革、髪を描き分ける。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/ichibit_object_solo.png",
+     "json": "styles/ichibit/solo/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 2,
+     "steps": 74,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/ichibit_object_guided.png",
+     "json": "styles/ichibit/guided/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 2,
+     "steps": 66,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      45,
+      95,
+      240,
+      385
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/ichibit_object_edit.png",
+     "json": "styles/ichibit/edit/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 2,
+     "steps": 0,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      24,
+      99,
+      286,
+      381
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/ichibit_person_solo.png",
+     "json": "styles/ichibit/solo/person.json",
+     "w": 48,
+     "h": 88,
+     "colors": 2,
+     "steps": 69,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/ichibit_person_guided.png",
+     "json": "styles/ichibit/guided/person.json",
+     "w": 48,
+     "h": 88,
+     "colors": 2,
+     "steps": 46,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      390,
+      100,
+      150,
+      380
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/ichibit_person_edit.png",
+     "json": "styles/ichibit/edit/person.json",
+     "w": 48,
+     "h": 88,
+     "colors": 2,
+     "steps": 0,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      361,
+      102,
+      207,
+      379
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/ichibit_portrait_solo.png",
+     "json": "styles/ichibit/solo/portrait.json",
+     "w": 144,
+     "h": 200,
+     "colors": 2,
+     "steps": 150,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/ichibit_portrait_guided.png",
+     "json": "styles/ichibit/guided/portrait.json",
+     "w": 144,
+     "h": 200,
+     "colors": 2,
+     "steps": 153,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      596,
+      35,
+      320,
+      444
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/ichibit_portrait_edit.png",
+     "json": "styles/ichibit/edit/portrait.json",
+     "w": 144,
+     "h": 200,
+     "colors": 2,
+     "steps": 0,
+     "ref": "styles/ichibit/ref.png",
+     "crop": [
+      583,
+      40,
+      348,
+      483
+     ]
+    }
+   ]
+  },
+  {
+   "id": "atsunuri",
+   "no": 6,
+   "name": "厚塗り",
+   "rule": "色数を使い、面で彫るように塗る。冷たい月明かりと、店の橙の灯り。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/atsunuri_object_solo.png",
+     "json": "styles/atsunuri/solo/object.json",
+     "w": 88,
+     "h": 112,
+     "colors": 40,
+     "steps": 226,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/atsunuri_object_guided.png",
+     "json": "styles/atsunuri/guided/object.json",
+     "w": 88,
+     "h": 112,
+     "colors": 39,
+     "steps": 228,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      72,
+      76,
+      206,
+      412
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/atsunuri_object_edit.png",
+     "json": "styles/atsunuri/edit/object.json",
+     "w": 88,
+     "h": 112,
+     "colors": 56,
+     "steps": 0,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      14,
+      80,
+      320,
+      407
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/atsunuri_person_solo.png",
+     "json": "styles/atsunuri/solo/person.json",
+     "w": 64,
+     "h": 112,
+     "colors": 45,
+     "steps": 197,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/atsunuri_person_guided.png",
+     "json": "styles/atsunuri/guided/person.json",
+     "w": 64,
+     "h": 112,
+     "colors": 49,
+     "steps": 213,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      398,
+      86,
+      146,
+      406
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/atsunuri_person_edit.png",
+     "json": "styles/atsunuri/edit/person.json",
+     "w": 64,
+     "h": 112,
+     "colors": 56,
+     "steps": 0,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      357,
+      90,
+      227,
+      397
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/atsunuri_portrait_solo.png",
+     "json": "styles/atsunuri/solo/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 50,
+     "steps": 372,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/atsunuri_portrait_guided.png",
+     "json": "styles/atsunuri/guided/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 55,
+     "steps": 382,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      605,
+      30,
+      310,
+      493
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/atsunuri_portrait_edit.png",
+     "json": "styles/atsunuri/edit/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 56,
+     "steps": 0,
+     "ref": "styles/atsunuri/ref.png",
+     "crop": [
+      588,
+      37,
+      340,
+      486
+     ]
+    }
+   ]
+  }
+ ]
+}

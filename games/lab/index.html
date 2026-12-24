@@ -197,9 +197,9 @@ function renderEntry(p, stages) {
   }
   const url = safeUrl(p.url);
   if (url) {
-    const play = el('a', 'play pixel', '遊ぶ');
+    const play = el('a', 'play pixel', p.verb ?? '遊ぶ');
     play.href = url;
-    play.setAttribute('aria-label', `${p.title}を遊ぶ`);
+    play.setAttribute('aria-label', `${p.title}を${p.verb ?? '遊ぶ'}`);
     main.append(play);
   }
 

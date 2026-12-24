@@ -1,0 +1,111 @@
+{
+  "style": "yonshoku", "kind": "person", "method": "solo", "size": [24, 32],
+  "brief": "四色の携帯機風のドット絵。使う色は緑がかった4色だけ（最も濃い緑 #0f2f14、濃い緑 #30662f、黄緑 #86aa1e、明るい黄緑 #cfe07c）。背景は透明、輪郭は最も濃い緑の1ドット線、ぼかしなし。色が足りない分は塗り方で素材を分ける。黒い物は最も濃い緑のベタに細いつやだけ、紺の服は濃い緑のベタ、赤い物は黄緑のベタ、茶色の革は濃い緑と黄緑の市松、紙・肌・金具は明るい黄緑。光は左上。影は右と下に形で置き、広い面の境目だけ市松の網かけを2〜4ドット挟む。大きさは横24縦32。夜の郵便配達員の女性の全身を、頭と帽子で上半分を使う2頭身で描く。顔は頭の中で右へ寄せ、右の髪を薄くして斜め右向きに見せる。描く順は、左へなびくマフラーの端、長靴、上着と斜めのベルト、鞄、首のマフラー、頭、つば付き帽子、右へ差し出した封筒、手。目は幅2高さ3の塊、口は横2ドット、ほおは黄緑を1ドットずつ。髪はあごまでの黒いボブで、額には帽子の影として黄緑を置く。帽子は、明るい横線を帯、2×2の明るい塊を徽章、黄緑の短い線をつばの照りにする。鞄は市松に留め金1ドット。注意点は、封筒の折り目を谷形の数ドットだけにすること、手と封筒の間に必ず濃い線を1本入れること、マフラーを顔の幅より広くして首元の目印にすること。",
+  "palette": {"ink": "#0f2f14", "dark": "#30662f", "mid": "#86aa1e", "light": "#cfe07c"},
+  "draw": [
+    { "note": "なびくマフラーの端", "group": [
+      { "at": [0, 14], "map": {"k": "ink", "d": "dark", "m": "mid"}, "px": [
+          "k.....",
+          "kkkkkk",
+          "kmmmmm",
+          "kmmddm",
+          ".kddkk",
+          "..kk.."
+      ] }
+    ] },
+    { "note": "長靴", "group": [
+      { "at": [6, 27], "map": {"k": "ink", "d": "dark"}, "px": [
+          "kkkkk.kkkkk.",
+          "kdkkk.kdkkk.",
+          "kdkkk.kdkkk.",
+          "kkkkk.kkkkkk",
+          "kkkkk.kkkkkk"
+      ] }
+    ] },
+    { "note": "体と上着。ベルトは肩から左の腰へ", "group": [
+      { "at": [4, 18], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "...kddddddddk..",
+          "..kdddddddmdkk.",
+          ".kddkdddlmddkdk",
+          ".kddkdddmdddkdk",
+          ".kddkddmldddkdk",
+          ".kddkdmdddddkkk",
+          ".kllkmddlddddk.",
+          "..kkddddddddddk",
+          "..kkkkkkkkkkkkk"
+      ] }
+    ] },
+    { "note": "鞄（革は市松）", "group": [
+      { "at": [2, 25], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "kkkkkkk",
+          "kmdmdmk",
+          "kdmlmdk",
+          "kmdmdmk",
+          "kkkkkkk"
+      ] }
+    ] },
+    { "note": "首に巻いたマフラー", "group": [
+      { "at": [5, 16], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "kmmmmmmmmmmmk",
+          "kmllmmmmmmddk",
+          "kkmmmmmmdddkk",
+          ".kkddddddkkk.",
+          "...kkkkkkk..."
+      ] }
+    ] },
+    { "note": "頭。顔は右寄りに置いて斜め向きに見せる", "group": [
+      { "at": [3, 8], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "..kkkkkkkkkkkkkkk.",
+          "..kkkkmmkmmmmkkk..",
+          ".kkkkmmmkmmmmmkkk.",
+          ".kdkklkkllllkklkk.",
+          ".kdkklkkllllkklkk.",
+          ".kkkklkkllllkklkk.",
+          ".kkkkmlllkklllmkk.",
+          "..kkkklllllllkkk..",
+          "..kkk.kkkkkkk.kk.."
+      ] }
+    ] },
+    { "note": "制帽", "group": [
+      { "at": [3, 0], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "......kkkkkkk.....",
+          "...kkkdddddddkk...",
+          "..kdmmddddddddkk..",
+          ".kdmdddddddllddkk.",
+          ".kkddddddddllddkk.",
+          "...kkllllllllllk..",
+          "...kkkkkkkkkkkkkk.",
+          "...kkkkkmmmmmmkkkk"
+      ] }
+    ] },
+    { "note": "右腕のそで。封筒の方へ出す", "at": [15, 19], "map": {"d": "dark"}, "px": [
+        "dd",
+        "dd"
+    ] },
+    { "note": "髪とマフラーの境を締める", "at": [8, 16], "map": {"k": "ink"}, "px": [
+        "k.......k"
+    ] },
+    { "note": "差し出した封筒", "group": [
+      { "at": [17, 19], "map": {"k": "ink", "d": "dark", "l": "light"}, "px": [
+          "kkkkkkk",
+          "kdllldk",
+          "kldldlk",
+          "klldllk",
+          "klllllk",
+          "kkkkkkk"
+      ] }
+    ] },
+    { "note": "封筒を持つ手", "group": [
+      { "at": [14, 21], "map": {"k": "ink", "l": "light"}, "px": [
+          "kkkk",
+          "klll",
+          "klll",
+          "kkkk"
+      ] },
+      { "at": [17, 22], "map": {"k": "ink"}, "px": [
+          "k",
+          "k"
+      ] }
+    ] }
+  ]
+}

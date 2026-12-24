@@ -1,0 +1,86 @@
+{
+  "style": "yonshoku", "kind": "object", "method": "solo", "size": [40, 48],
+  "brief": "四色の携帯機風のドット絵。使う色は緑がかった4色だけ（最も濃い緑 #0f2f14、濃い緑 #30662f、黄緑 #86aa1e、明るい黄緑 #cfe07c）。背景は透明、輪郭は最も濃い緑の1ドット線、ぼかしなし。色が足りない分は塗り方で素材を分ける。黒い物は最も濃い緑のベタに細いつやだけ、紺の服は濃い緑のベタ、赤い物は黄緑のベタ、茶色の革は濃い緑と黄緑の市松、紙・肌・金具は明るい黄緑。光は左上。影は右と下に形で置き、広い面の境目だけ市松の網かけを2〜4ドット挟む。大きさは横40縦48。丸型の郵便ポストを正面から描く。上3割が丸屋根で、下の縁を弓なりにして円柱に見せる。胴は幅20、下に少し広い台座。描く順は、台座、胴、屋根、横長の差込口、封筒、郵便記号、猫、草。差込口は最も濃い緑の帯にし、封筒は上辺を描かず穴に隠して、折り返しの線が途中から見えるようにする。郵便記号は横棒2本と縦棒を太さ2で描き、濃い緑で縁取って網かけから離す。黒猫は頭を左に丸く寝かせ、背中、首の境、前へ巻いたしっぽだけを濃い緑の線で示す。閉じた目は小さな谷形を2つ。注意点は、猫の中に線を増やさないこと、記号の上に網かけを重ねないこと。左右の足元に草を1株ずつ置く。",
+  "palette": {"ink": "#0f2f14", "dark": "#30662f", "mid": "#86aa1e", "light": "#cfe07c"},
+  "defs": {
+    "grass": [
+      { "at": [0, 0], "map": {"k": "ink", "m": "mid"}, "px": [
+          ".k...k..",
+          "kmk.kmk.",
+          "kmmkmmkk",
+          ".kmmmkmk",
+          "..kkkkk."
+      ] }
+    ]
+  },
+  "draw": [
+    { "note": "台座", "group": [
+      {"fill": "mid", "smooth": [[8, 40, 1], [32, 40, 1], [32, 44, 1], [20, 46.5], [8, 44, 1]]},
+      {"note": "右の影", "fill": "dark", "on": ["mid"], "rect": [25, 38, 10, 10]},
+      {"note": "影の境の網かけ", "tone": {"mid": "dark"}, "pattern": "check", "mix": 0.5, "rect": [21, 38, 4, 10]},
+      {"note": "照り", "line": "light", "pts": [[10.5, 43.5], [14.5, 44.5]]},
+      {"edge": "ink"}
+    ] },
+    { "note": "胴（赤は中間色のベタ。影は右へ、網かけを挟んで濃い色）", "group": [
+      {"fill": "mid", "smooth": [[10, 18, 1], [30, 18, 1], [30, 40, 1], [20, 42], [10, 40, 1]]},
+      {"note": "右の影", "fill": "dark", "on": ["mid"], "rect": [26, 18, 4, 25]},
+      {"note": "影の境の網かけ", "tone": {"mid": "dark"}, "pattern": "check", "mix": 0.5, "rect": [23, 18, 3, 25]},
+      {"note": "左の照り", "fill": "light", "rect": [12, 30, 2, 8]},
+      {"note": "屋根が落とす影", "fill": "dark", "on": ["mid"], "smooth": [[9, 18], [31, 18], [30, 21], [20, 24.6], [10, 22]]},
+      {"edge": "ink"}
+    ] },
+    { "note": "屋根", "group": [
+      {"fill": "mid", "smooth": [[5.5, 19, 1], [6, 15.5], [12, 11], [20, 10], [28, 11], [34, 15.5], [34.5, 19, 1], [27, 20.6], [20, 21.3], [13, 20.6]]},
+      {"note": "右の影", "fill": "dark", "on": ["mid"], "smooth": [[27, 9], [30, 14], [29, 22], [37, 21], [35, 12]]},
+      {"note": "影の境の網かけ", "tone": {"mid": "dark"}, "pattern": "check", "mix": 0.5, "smooth": [[23, 9], [26, 14], [25, 22], [31, 22], [31, 11]]},
+      {"note": "照り", "line": "light", "curve": [[8.5, 16.5], [10.5, 14.5], [13.5, 13.5]]},
+      {"edge": "ink"}
+    ] },
+    { "note": "差込口（ひさしは黒、下の縁は明るく）", "group": [
+      {"fill": "ink", "rect": [12, 23, 16, 4]},
+      {"line": "light", "pts": [[12.5, 27.5], [27.5, 27.5]]}
+    ] },
+    { "note": "半分出ている封筒", "group": [
+      { "at": [15, 25], "map": {"k": "ink", "d": "dark", "l": "light"}, "px": [
+          "klldlllldlk",
+          "kllldlldllk",
+          "kllllddlllk",
+          "klllllllllk",
+          "klllllllllk",
+          "kkkkkkkkkkk"
+      ] }
+    ] },
+    { "note": "白い郵便の記号", "group": [
+      { "at": [16, 32], "map": {"l": "light"}, "px": [
+          "llllllll",
+          "llllllll",
+          "........",
+          "llllllll",
+          "llllllll",
+          "...ll...",
+          "...ll...",
+          "...ll..."
+      ] },
+      {"edge": "dark"}
+    ] },
+    {"note": "記号の右に残る半端な網かけをならす", "fill": "dark", "on": ["mid"], "rect": [24, 31, 2, 6]},
+    { "note": "眠る黒猫（頭は左、しっぽを前へ巻く）", "group": [
+      { "at": [8, 1], "map": {"k": "ink", "d": "dark", "m": "mid", "l": "light"}, "px": [
+          "..............kkkkk......",
+          "..kk....kk.kkdddddkk....",
+          "..kdk..kdkkddkkkkkkddk...",
+          ".kkddkkddkkkkkkkkkkkkdk..",
+          ".kkkkkkkkkkkkkkkkkkkkkdk.",
+          ".kkkkkkkkkkkkkkkkkkkkkkk.",
+          "kklklklklkkkdkkkkkkkkkkkk",
+          "kkklkkklkkkkdkkkkkkkkkkkk",
+          "kkkkkmkkkkkkdkkdddddddkkk",
+          ".kkkkkkkkkkddkdkkkkkkkdkk",
+          "..kkkkkkkkkkkkddddddddkk.",
+          "....kkkkkkkkkkkkkkkkkk..."
+      ] }
+    ] },
+    {"note": "足元の草", "use": "grass", "at": [3, 42]},
+    {"use": "grass", "flip": 4, "at": [29, 42]}
+  ]
+}
