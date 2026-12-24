@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c101d">
+<meta name="description" content="ランプの光の中だけ、海が戻る。迷子の魚を大水槽へ連れて帰る、ドット絵の小品。">
+<title>真夜中の水族館</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<div id="stage"><canvas id="view" width="576" height="324" tabindex="0" aria-label="閉館した水族館の断面図。ランプの光を動かして魚を大水槽へ導く。"></canvas></div>
+<header id="bar">
+  <a class="btn" href="../" aria-label="試作室へ戻る">試作室</a>
+  <p id="count" aria-live="polite">おかえり <b id="n">0</b> / 3</p>
+  <span class="grow"></span>
+  <button class="btn" id="mute" type="button" aria-pressed="false">音 あり</button>
+  <button class="btn" id="again" type="button">はじめから</button>
+</header>
+<p id="hint" role="status"></p>
+<canvas id="map" width="144" height="81" aria-hidden="true"></canvas>
+<section id="title" class="panel">
+  <h1 aria-label="真夜中の水族館"><canvas id="logo" aria-hidden="true"></canvas></h1>
+  <p>ランプの光の中だけ、海が戻る。<br>迷子の魚を3匹、大水槽へ連れて帰ろう。</p>
+  <button class="btn main" id="start" type="button" disabled>読み込み中</button>
+  <p class="keys">マウス、指、矢印キーで動かす。音が出ます。</p>
+</section>
+<section id="end" class="panel" hidden>
+  <h2>海が戻った。</h2>
+  <p id="result"></p>
+  <div class="row"><button class="btn main" id="replay" type="button">もう一度</button><button class="btn" id="look" type="button">しばらく眺める</button></div>
+</section>
+<noscript><p class="panel">この作品には JavaScript が必要です。</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

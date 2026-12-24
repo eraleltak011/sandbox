@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1726">
+<meta name="description" content="作りかけのゲームを遊べるページです。">
+<title>試作室</title>
+<style>
+:root{
+  --night:#0f1726; --bench:#1c2740; --sheet:#131b2d; --line:#4b5d7f;
+  --lamp:#e4bc7d; --text:#f4eee3; --muted:#b1bdce; --turq:#5fd0c5; --turq-dim:#2f7a78;
+  --paper:#efdfbe; --ink:#2a2318; --px:4px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bench);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;line-height:1.8;overflow-wrap:anywhere}
+a{color:var(--lamp);text-underline-offset:.25em}
+:focus-visible{outline:3px solid var(--turq);outline-offset:7px}
+.wrap{width:min(1040px,100%);margin:auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 角の欠けたドット枠。--edge の色で四辺だけに影を置く */
+.pixel{box-shadow:0 calc(var(--px)*-1) 0 var(--edge),0 var(--px) 0 var(--edge),calc(var(--px)*-1) 0 0 var(--edge),var(--px) 0 0 var(--edge)}
+
+/* 上は夜の壁、下は作業台 */
+.wall{background:var(--night);overflow:hidden}
+.wall .wrap{padding-top:16px}
+.back{display:inline-flex;align-items:center;min-height:44px}
+h1{margin:20px 0 12px;font-size:3.4rem;line-height:1.3;color:var(--lamp)}
+h1 canvas{display:block;image-rendering:pixelated}
+.lead{margin:0;max-width:24em}
+.scene{display:block;width:576px;height:216px;margin:8px 0 0 calc(50% - 318px)}
+.edge{height:12px;background:var(--line);border-bottom:4px solid var(--night)}
+.blink{animation:blink 1.6s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+main.wrap{padding-top:36px;padding-bottom:56px}
+.message{margin:0}
+.failure{--edge:var(--line);background:var(--sheet);padding:20px}
+.failure p{margin:0 0 12px}
+.failure a{display:inline-flex;align-items:center;min-height:44px}
+#list{display:grid;gap:56px}
+
+.entry{--edge:var(--line);background:var(--sheet);padding:16px;display:grid;gap:24px;scroll-margin-top:24px}
+.entry>*{min-width:0}
+.shot{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--night)}
+.noshot{display:grid;place-items:center;color:var(--muted)}
+h2{margin:16px 0 4px;font-size:1.6rem;line-height:1.4}
+.pitch{margin:0}
+.updated{margin:8px 0 0;color:var(--muted);font-size:.9rem}
+.play,.retry{--edge:var(--lamp);display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 24px;border:0;background:var(--lamp);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.play{margin:20px 4px 4px;font-size:1.15rem}
+.retry{margin:4px 4px 16px;min-height:48px}
+.play:hover,.retry:hover{--edge:var(--text)}
+.play:active,.retry:active{transform:translateY(4px)}
+
+h3{margin:0 0 8px;font-size:1rem;line-height:1.5}
+.info{display:grid;gap:28px;align-content:start}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none;font-size:.875rem;color:var(--muted)}
+.stages li::before{content:"";display:block;height:12px;margin-bottom:6px;background:var(--bench);border:2px solid var(--line)}
+.stages .done::before{background:var(--turq-dim);border-color:var(--turq-dim)}
+.stages .now::before{background:var(--turq);border-color:var(--turq)}
+.stages .now{color:var(--text);font-weight:700}
+
+.memo{--edge:var(--paper);margin:4px;padding:14px 16px;background:var(--paper);color:var(--ink)}
+.memo ul{margin:0;padding:0;list-style:none}
+.memo li{position:relative;padding:4px 0 4px 22px}
+.memo li::before{content:"";position:absolute;left:4px;top:calc(4px + .9em - 4px);width:8px;height:8px;background:var(--ink)}
+
+.skills{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.chip{display:inline-block;padding:0 10px;margin:2px 10px 2px 2px;--px:2px;--edge:var(--line);background:var(--bench);font-size:.875rem}
+.note{display:inline-block;color:var(--muted);font-size:.925rem}
+video{display:block;width:100%;height:auto;background:var(--night)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+summary::before{content:"";width:10px;height:10px;margin-right:10px;border:2px solid var(--lamp)}
+[open]>summary::before{background:var(--lamp)}
+.log{margin:0;padding:0;list-style:none}
+.log li{padding:4px 0}
+.log time{display:block;color:var(--muted);font-size:.875rem}
+
+@media(min-width:800px){
+  .wall .wrap{display:grid;grid-template-columns:1fr 576px;align-items:end}
+  .intro{align-self:stretch;padding-bottom:32px}
+  .scene{margin:8px 0 0}
+  h1{margin-top:28px}
+  main.wrap{padding-top:48px}
+  .entry{grid-template-columns:1.1fr 1fr;gap:36px;padding:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  .blink{animation:none}
+  .play:active,.retry:active{transform:none}
+}
+</style>
+</head>
+<body>
+<header class="wall">
+  <div class="wrap">
+    <div class="intro">
+      <a class="back" href="../../">ゲーム一覧へ戻る</a>
+      <h1 id="title">試作室</h1>
+      <p class="lead">作りかけのゲームを置いています。遊んで、気になったところを教えてください。</p>
+    </div>
+    <!-- 1マス=3px のドット絵。192×72マス -->
+    <svg class="scene" viewBox="0 0 192 72" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- 窓と月 -->
+      <path fill="#4b5d7f" d="M46 8h34v34h-34z"/>
+      <path fill="#1c2f50" d="M48 10h14v14h-14zM64 10h14v14h-14zM48 26h14v14h-14zM64 26h14v14h-14z"/>
+      <path fill="#f4eee3" d="M69 13h4v1h-4zM68 14h3v1h-3zM67 15h3v3h-3zM68 18h3v1h-3zM69 19h4v1h-4zM52 14h1v1h-1zM57 19h1v1h-1zM54 31h1v1h-1zM72 34h1v1h-1z"/>
+      <path fill="#4b5d7f" d="M44 42h38v2h-38z"/>
+      <!-- 光 -->
+      <path fill="#26304a" d="M106 30h30v3h-30zM103 33h36v3h-36zM100 36h42v3h-42zM97 39h48v3h-48zM94 42h54v3h-54zM91 45h60v3h-60zM88 48h66v3h-66zM85 51h72v3h-72zM82 54h78v3h-78zM79 57h84v3h-84zM76 60h90v3h-90zM73 63h96v3h-96zM70 66h102v3h-102zM67 69h108v3h-108z"/>
+      <path fill="#4a4549" d="M113 30h16v3h-16zM111 33h20v3h-20zM109 36h24v3h-24zM107 39h28v3h-28zM105 42h32v3h-32zM103 45h36v3h-36zM101 48h40v3h-40zM99 51h44v3h-44zM97 54h48v3h-48zM95 57h52v3h-52zM93 60h56v3h-56zM91 63h60v3h-60zM89 66h64v3h-64zM87 69h68v3h-68z"/>
+      <!-- ランプ -->
+      <path fill="#8d6f49" d="M144 66h18v4h-18zM141 70h24v2h-24zM152 40h3v26h-3zM150 37h3v3h-3zM147 34h3v3h-3zM144 31h3v3h-3zM141 28h3v3h-3zM138 25h3v3h-3zM135 22h3v3h-3zM132 19h3v3h-3z"/>
+      <path fill="#e4bc7d" d="M115 15h12v3h-12zM112 18h18v3h-18zM109 21h24v3h-24zM106 24h30v4h-30zM150 40h7v3h-7z"/>
+      <path fill="#f4eee3" d="M113 28h16v2h-16zM116 17h4v1h-4z"/>
+      <!-- 作りかけのゲーム機 -->
+      <path fill="#b1bdce" d="M104 48h34v22h-34z"/>
+      <path fill="#73839f" d="M104 70h34v2h-34z"/>
+      <path fill="#0f1726" d="M112 51h18v13h-18zM106 55h1v5h-1zM105 57h4v1h-4zM133 54h2v2h-2zM133 59h2v2h-2z"/>
+      <path fill="#5fd0c5" d="M116 56h5v3h-5zM121 57h1v1h-1zM114 55h1v1h-1zM114 59h1v1h-1zM115 56h1v3h-1z"/>
+      <path class="blink" fill="#5fd0c5" d="M125 54h1v1h-1zM126 60h1v1h-1z"/>
+      <!-- 外したネジとドライバー -->
+      <path fill="#b1bdce" d="M96 70h3v1h-3zM97 71h1v1h-1zM90 70h3v1h-3zM91 71h1v1h-1zM62 70h12v1h-12z"/>
+      <path fill="#e4bc7d" d="M50 68h12v4h-12z"/>
+    </svg>
+  </div>
+  <div class="edge"></div>
+</header>
+
+<main class="wrap">
+  <p class="message" id="status" role="status">読み込んでいます。</p>
+  <noscript><p>一覧の表示には JavaScript が必要です。<a href="aquarium/">真夜中の水族館を遊ぶ</a></p></noscript>
+  <section class="failure pixel" id="failure" hidden>
+    <p>試作の一覧を読み込めませんでした。通信を確認して、もう一度読み込んでください。</p>
+    <button class="retry pixel" id="retry" type="button">もう一度読み込む</button>
+    <a href="aquarium/">真夜中の水族館を遊ぶ</a>
+  </section>
+  <div id="list"></div>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+// 文字は必ず textContent で入れる
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const arr = v => Array.isArray(v) ? v : [];
+
+// http(s) 以外のリンクは使わない
+function safeUrl(v) {
+  if (typeof v !== 'string' || !v) return null;
+  try {
+    const u = new URL(v, document.baseURI);
+    return /^https?:$/.test(u.protocol) ? u.href : null;
+  } catch { return null; }
+}
+
+function timeEl(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const t = el('time', '', m ? `${+m[1]}年${+m[2]}月${+m[3]}日` : date);
+  if (m) t.dateTime = date;
+  return t;
+}
+
+function block(title, body, cls) {
+  const s = el('section', cls);
+  s.append(el('h3', '', title), body);
+  return s;
+}
+
+function noShot() { return el('div', 'shot noshot', '画像はまだありません'); }
+
+function renderEntry(p, stages) {
+  const a = el('article', 'entry pixel');
+  if (p.id) a.id = p.id;
+
+  const main = el('div');
+  const src = safeUrl(p.thumb);
+  if (src) {
+    const img = el('img', 'shot');
+    img.width = 960; img.height = 540;
+    img.alt = `${p.title}の画面`;
+    img.addEventListener('error', () => img.replaceWith(noShot()), { once: true });
+    img.src = src;
+    main.append(img);
+  } else main.append(noShot());
+  main.append(el('h2', '', p.title), el('p', 'pitch', p.pitch));
+  if (p.updated) {
+    const u = el('p', 'updated', '更新日 ');
+    u.append(timeEl(p.updated));
+    main.append(u);
+  }
+  const url = safeUrl(p.url);
+  if (url) {
+    const play = el('a', 'play pixel', '遊ぶ');
+    play.href = url;
+    play.setAttribute('aria-label', `${p.title}を遊ぶ`);
+    main.append(play);
+  }
+
+  const info = el('div', 'info');
+  const now = stages.indexOf(p.stage);
+  if (now >= 0) {
+    const ol = el('ol', 'stages');
+    stages.forEach((name, i) => {
+      const li = el('li', i < now ? 'done' : i === now ? 'now' : '', name);
+      if (i === now) li.setAttribute('aria-current', 'step');
+      if (i < now) li.append(el('span', 'sr', '（済み）'));
+      ol.append(li);
+    });
+    info.append(block('段階', ol));
+  } else if (p.stage) info.append(block('段階', el('p', 'pitch', p.stage)));
+
+  if (arr(p.questions).length) {
+    const ul = el('ul');
+    p.questions.forEach(q => ul.append(el('li', '', q)));
+    info.append(block('見てほしい点', ul, 'memo pixel'));
+  }
+  if (arr(p.skills).length) {
+    const ul = el('ul', 'skills');
+    p.skills.forEach(s => {
+      const li = el('li');
+      li.append(el('span', 'chip pixel', s.name), el('span', 'note', s.note));
+      ul.append(li);
+    });
+    info.append(block('使ったスキル', ul));
+  }
+  const video = safeUrl(p.video);
+  if (video) {
+    const v = el('video');
+    v.controls = true; v.preload = 'none'; v.playsInline = true;
+    if (src) v.poster = src;
+    v.src = video;
+    v.setAttribute('aria-label', `${p.title}の動画`);
+    info.append(block('動画', v));
+  }
+  if (arr(p.changelog).length) {
+    const d = el('details'), ul = el('ul', 'log');
+    d.append(el('summary', '', '更新の記録'));
+    p.changelog.forEach(c => {
+      const li = el('li');
+      if (c.date) li.append(timeEl(c.date));
+      li.append(el('span', '', c.text));
+      ul.append(li);
+    });
+    d.append(ul);
+    info.append(d);
+  }
+  a.append(main, info);
+  return a;
+}
+
+async function load() {
+  $('failure').hidden = true;
+  $('status').hidden = false;
+  $('status').textContent = '読み込んでいます。';
+  try {
+    const res = await fetch('prototypes.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data.prototypes)) throw new Error('prototypes がありません');
+    // 新しい順
+    const items = [...data.prototypes].sort((x, y) => String(y.updated || '').localeCompare(String(x.updated || '')));
+    $('list').replaceChildren(...items.map(p => renderEntry(p, arr(data.stages))));
+    $('status').textContent = items.length ? '' : '試作はまだありません。';
+    $('status').hidden = items.length > 0;
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  } catch (e) {
+    console.error(e);
+    $('list').replaceChildren();
+    $('status').hidden = true;
+    $('failure').hidden = false;
+  }
+}
+
+// 見出しを小さく描いて拡大し、ドット文字にする。文字そのものは読み上げ用に残す
+function pixelTitle() {
+  const h = $('title'), text = h.textContent, size = 28, scale = 3;
+  const c = document.createElement('canvas');
+  c.width = size * text.length; c.height = size + 4;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  if (!g) return;
+  const css = getComputedStyle(h);
+  g.font = `500 ${size}px ${css.fontFamily}`;
+  g.fillStyle = css.color;
+  g.textBaseline = 'middle';
+  g.fillText(text, 0, c.height / 2 + 1);
+  const d = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 120 ? 255 : 0;
+  g.putImageData(d, 0, 0);
+  c.style.width = c.width * scale + 'px';
+  c.setAttribute('aria-hidden', 'true');
+  h.replaceChildren(el('span', 'sr', text), c);
+}
+
+try { pixelTitle(); } catch (e) { console.error(e); }
+$('retry').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

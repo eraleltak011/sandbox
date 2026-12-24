@@ -4,7 +4,7 @@
 
 - 札付き探偵「消えた一等賞」：`games/satsutsuki/prize/`
 - 3D散策「夕暮れ小路」：`games/yugure/`
-- 夕暮れ小路（3D散策）：`games/yugure/`
+- 試作室（作りかけのゲーム）：`games/lab/`。今は「真夜中の水族館」（`games/lab/aquarium/`）
 - ゲームの開発資料：[札付き探偵のREADME](games/satsutsuki/README.md)／[夕暮れ小路のREADME](games/yugure/README.md)
 
 ## ローカル起動
@@ -20,3 +20,5 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 ゲーム本体・素材・テストは各ゲームのディレクトリにまとめています。ゲーム内の相対パスと保存キーを維持しているため、同じ公開ドメインでの既存セーブを継続して使えます。札付き探偵のテストは `node --test games/satsutsuki/tests/*.test.cjs` で実行できます。
 
 新しいゲームを追加する際は `games/<ゲームID>/` に配置し、トップの `index.html` にリンクを追加します。`games/` 以下は自動で公開されます（`tests/`・`tools/`・`README.md` は公開対象外）。
+
+試作は `games/lab/<ID>/` に置き、`games/lab/prototypes.json` に1件追加すると試作室に並びます。
