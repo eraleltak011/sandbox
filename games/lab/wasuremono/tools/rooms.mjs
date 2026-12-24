@@ -55,3 +55,22 @@ export const items = {
   tsumami: I(['', '....yy....yy....', '...yyyy..yyyy...', '...yooy..yooy...', '...yyyyyyyyyy...', '....yyyooyyy....', '......yooy......', '....yyyooyyy....', '...yyyyyyyyyy...', '...yooy..yooy...', '...yyyy..yyyy...', '....yy....yy....', ''], { y: 'y1', o: 'd3' }),
   hake: I(['', '......dd........', '......dd........', '......dd........', '......dd........', '.....dddd.......', '....wwwwwwww....', '....wwwwwwww....', '....ggggggggg...', '....gGgGgGgGg...', '....gGgGgGgGg...', '....g.gGg.gGg...', ''], { d: 'd4', w: 'l1', g: 'g2', G: 'g3' }),
 };
+Object.assign(items, {
+  kippu: I(['', '', '', '..wwwwwwwwwwww..', '..wrrrrrrrrrrw..', '..wwwwwwwwwwww..', '..w.wdddddddww..', '....wwwwwwwwww..', '..w.wddddwwwww..', '..wwwwwwwwwrrw..', '..wwwwwwwwwrrw..', '..wwwwwwwwwwww..', ''], { w: 'w3', r: 'r2', d: 'd3' }),
+  uki: I(['', '......k.........', '......k.........', '.....rrr........', '....rrRrr.......', '...rrRrrrr......', '...rrrrrrr......', '...wwwwwww......', '...wwwwwww......', '....wwwww.......', '.....www........', '......k...s.....', '......s..s......', '.......ss.......'], { k: 'd1', r: 'r2', R: 'r3', w: 'w4', s: 'w2' }),
+  goen: I(['', '..r.........r...', '...r.......r....', '....r.....r.....', '.....r...r......', '......r.r.......', '....yyyryyy.....', '...yYyyryyyo....', '..yYyy...yyoo...', '..yYy.....yoo...', '..yyyy...yyoo...', '...yyyyyyyoo....', '....yyooooo.....', '.....ooooo......', ''], { r: 'r2', y: 'y1', Y: 'y2', o: 'd3' }),
+  shiori: I(['', '..........gg....', '........gggg....', '......gGgggg....', '.....gggGggg....', '....gggggGg.....', '....gGgggg......', '....ggGgg.......', '....gggG........', '...G.gg.........', '...G............', '..r.............', '..rr............', '.r..r...........'], { g: 'g3', G: 'g1', r: 'r2' }),
+  kitte: I(['', '', '..w.w.w.w.w.w...', '..wwwwwwwwwww...', '...wbbbbbbbw....', '..wwbbbbbbbww...', '...wbbwwbbbw....', '..wwbwwwwbbww...', '...wbbwwbbbw....', '..wwbbbbbbbww...', '...wggggbggw....', '..wwwwwwwwwww...', '..w.w.w.w.w.w...'], { w: 'w4', b: 'b2', g: 'g3' }),
+  furoshiki: I(['', '....p.....p.....', '....pp...pp.....', '.....pp.pp......', '......ppp.......', '.....pPpPp......', '...pppPpPppp....', '..pppppppppppp..', '..ppwpppppwppp..', '.pppppppppppppp.', '.ppppwppppwpppp.', '.pppppppppppppp.', '..pppppppppppp..', '....pppppppp....'], { p: 'g2', P: 'g1', w: 'g4' }),
+  koma: I(['', '.......w........', '.......w........', '.......w........', '....dddddddd....', '...ddDdDdDddd...', '...dDdDdDdDdd...', '...yyyyyyyyyy...', '...yYyyyyyyoo...', '....yYyyyyoo....', '.....yyyyoo.....', '......yyoo......', '.......oo.......'], { w: 'w3', d: 'd3', D: 'd2', y: 'd5', Y: 'd6', o: 'd4' }),
+});
+/** 縁日のやぐら（60×84）。上に太鼓、紅白の幕 */
+export const yagura = { palette: P, size: [60, 84], draw: [{ group: [
+  F('d3', 10, 34, 4, 48), F('d3', 46, 34, 4, 48), F('d2', 16, 30, 3, 40), F('d2', 41, 30, 3, 40), F('d2', 12, 58, 36, 3), F('d1', 12, 72, 36, 2), { line: 'd2', pts: [[14, 80], [46, 60]], w: 2 }, { line: 'd2', pts: [[14, 60], [46, 80]], w: 2 },
+  F('d5', 5, 34, 50, 4), F('d6', 5, 34, 50, 1), ...Array.from({ length: 10 }, (_, i) => F(i % 2 ? 'r2' : 'w4', 5 + i * 5, 38, 5, 9)), ...Array.from({ length: 10 }, (_, i) => F(i % 2 ? 'r1' : 'w2', 5 + i * 5, 45, 5, 2)),
+  { fill: 'r1', ellipse: [30, 25, 11, 9] }, { fill: 'w3', ellipse: [30, 25, 7.5, 7] }, { fill: 'w4', ellipse: [29, 24, 5, 4.5] }, F('d3', 20, 32, 4, 3), F('d3', 36, 32, 4, 3),
+  F('d3', 7, 12, 3, 23), F('d3', 50, 12, 3, 23), { fill: 'r1', poly: [[2, 14], [30, 2], [58, 14], [56, 17], [4, 17]] }, { fill: 'r2', poly: [[4, 13], [30, 3], [30, 6], [8, 14]] }, F('y1', 3, 16, 54, 1)] , }, { edge: 'ink' }] };
+/** 小物。番傘3色（44×22）と、綱のちょうちん、手のちょうちん */
+const kasa = (a, b, c) => ({ palette: P, size: [44, 22], draw: [{ group: [{ fill: a, poly: [[1, 14], [8, 6], [22, 1], [36, 6], [43, 14], [36, 13], [29, 15], [22, 13], [15, 15], [8, 13]] }, { fill: b, poly: [[8, 6], [22, 1], [15, 14], [8, 12], [3, 13]] }, { fill: c, poly: [[22, 1], [29, 14], [22, 12], [15, 14]] }, { line: 'ink', pts: [[22, 1], [15, 14]] }, { line: 'ink', pts: [[22, 1], [29, 14]] }, F('d2', 21, 0, 2, 2)] }, { edge: 'ink' }, F('d3', 22, 14, 1, 8)] });
+export const kasas = [kasa('r1', 'r2', 'r2'), kasa('b1', 'b2', 'b2'), kasa('d4', 'd5', 'd5')];
+export const chochin = { palette: P, size: [9, 12], draw: [{ group: [F('d1', 2, 0, 5, 2), { fill: 'y1', ellipse: [4.5, 6, 3.6, 4.2] }, F('y2', 3, 4, 3, 4), F('r2', 1, 6, 7, 1), F('d1', 3, 10, 3, 1)] }] };

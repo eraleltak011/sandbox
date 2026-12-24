@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d1826">
 <title>湯あがりの忘れもの</title>
-<meta name="description" content="銭湯に残った忘れ物の持ち主を、町の人の暮らしぶりから見抜いて届ける夜。">
+<meta name="description" content="銭湯に残った忘れ物の持ち主を、町の人の仕事と寄り道から見抜いて届ける。夕焼け、雨、縁日、停電の晩がある。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="title">
 <main id="stage"><canvas id="view" tabindex="0" aria-label="夕暮れの町。矢印キーか、行きたい所を押して歩く。スペースキーで話す、入る"></canvas><p id="tag" aria-hidden="true" hidden></p></main>
-<header id="bar"><a class="b" href="../../../">通りへ</a><p id="clock" aria-label="いまの時刻"></p><div id="bag" role="group" aria-label="持っている忘れ物"></div><span class="grow"></span><p id="count"></p><button class="b" id="mute" type="button" aria-pressed="false">音 あり</button></header>
+<header id="bar"><a class="b" href="../../../">通りへ</a><p id="clock" aria-label="いまの時刻"></p><div id="bag" role="group" aria-label="持っている忘れ物"></div><button class="b" id="note" type="button">手帳</button><span class="grow"></span><p id="count"></p><button class="b" id="mute" type="button" aria-pressed="false" aria-label="音を消す">音</button></header>
+<p id="toast" role="status" hidden></p>
 <button id="act" class="b main" type="button" hidden></button>
 <section id="talk" hidden aria-label="会話"><canvas id="face" width="160" height="160" aria-hidden="true"></canvas><div><p id="who"></p><p id="line" aria-hidden="true"></p><p id="sr" class="sr" role="status"></p><div id="picks"></div><button id="next" class="b" type="button">つづき</button></div></section>
 <section id="shelf" class="sheet" hidden aria-label="忘れ物の棚"><h2>忘れ物の棚</h2><p class="sub">二つまで持てます。</p><ul id="things"></ul><button id="close" class="b main" type="button">棚を離れる</button></section>
-<section id="title" class="noren"><h1>湯あがりの<br>忘れもの</h1><p>銭湯に残った、五つの忘れ物。<br>町の人の暮らしぶりを見て、<br>持ち主に届けよう。</p><button id="start" class="b main" type="button" disabled>町の絵をひらいています</button><p class="sub">のれんが下りる、夜の十二時まで。1回5分ほど。<br>押した所へ歩く。矢印キーとスペースでも遊べる。</p></section>
-<section id="end" class="sheet" hidden aria-label="今夜の結果"><h2 id="how"></h2><p id="score"></p><ul id="done"></ul><p id="best" class="sub"></p><div class="row"><button id="again" class="b main" type="button">もう一晩</button><a class="b" href="../../../">通りへ</a></div></section>
+<section id="title" class="noren"><h1>湯あがりの<br>忘れもの</h1><p>銭湯に残った、七つの忘れ物。<br>町の人の仕事と寄り道を見て、<br>持ち主に届けよう。</p><p id="nth"></p><div id="kinds" role="group" aria-label="今夜の天気と行事"></div><button id="start" class="b main" type="button" disabled>町の絵をひらいています</button><p class="sub">のれんが下りる、夜の十二時まで。1回5分ほど。<br>押した所へ歩く。矢印キーとスペースでも遊べる。</p></section>
+<section id="end" class="sheet" hidden aria-label="今夜の結果"><h2 id="how"></h2><p id="score"></p><ul id="done"></ul><p id="tales"></p><p id="best" class="sub"></p><div class="row"><button id="again" class="b main" type="button">もう一晩</button><a class="b" href="../../../">通りへ</a></div></section>
+<section id="book" class="sheet" hidden aria-label="手帳"><h2>手帳</h2><p class="sub">見たことと、聞いたこと。持ち主をさがす手がかりになる。</p><ul id="pages"></ul><button id="shut" class="b main" type="button">手帳をとじる</button></section>
 <noscript><p class="sheet">遊ぶには JavaScript が必要です。</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -19,13 +19,16 @@ export function lifeErrors(life, map) {
 }
 
 /** people は { char, x, y, dir, moving, walked } を持つ物の一覧。その場で書き換える */
-export function live(life, map, people, seed = 7) {
-  let n = seed, clock = life.from, all = people.map((p) => ({ p, my: life.people[p.char] })).filter((q) => q.my); const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, stops = Object.entries(life.stops), span = life.to - life.from;
+/** tonight は { habits: { 人: { stop, hours: [[始め, 終わり]] } }, off: [閉めた行き先], speed }。寄り道と行事は、おなかや疲れより先にする */
+export function live(life, map, people, seed = 7, tonight = {}) {
+  let n = seed, clock = life.from, all = people.map((p) => ({ p, my: life.people[p.char] })).filter((q) => q.my); const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, stops = Object.entries(life.stops).filter(([id]) => !tonight.off?.includes(id)), within = (H) => H.some(([a, b]) => clock >= a && clock < b), span = life.to - life.from;
   for (const q of all) Object.assign(q, { hunger: rnd() * 0.5, fatigue: rnd() * 0.4, alone: rnd() * 0.5, at: null, seat: -1, path: [], left: rnd() * 6 });
   const taken = (id, i, me) => all.some((q) => q !== me && q.at === id && q.seat === i), room = (id, me) => life.stops[id].seats.findIndex((_, i) => !taken(id, i, me)), here = (q) => q.at && !q.path.length;
   const working = (q) => clock >= q.my.hours[0] && clock < q.my.hours[1];
   function want(q, id, s) {
-    if (room(id, q) < 0) return 0; const mates = all.filter((o) => o !== q && o.at === id).length;
+    if (room(id, q) < 0) return 0; const h = tonight.habits?.[q.p.char];
+    if (s.for === 'habit') return h?.stop === id && within(h.hours) ? 0.95 : 0; if (s.for === 'event') return within(s.hours) ? 0.8 : 0;
+    const mates = all.filter((o) => o !== q && o.at === id).length;
     const job = q.my.work.includes(id), v = job ? 0.62 * blend([working(q) ? 1 : 0, 1 - 0.5 * q.fatigue]) - (q.at === id && q.my.work.length > 1 ? RULE.same : 0) : s.for === 'eat' ? blend([urge(q.hunger)]) : s.for === 'rest' ? 0.95 * blend([urge(q.fatigue, 0.6)]) : s.for === 'chat' ? 0.9 * blend([urge(q.alone, 0.5), mates ? 1 : 0.7]) : 0;
     return v + (q.at === id ? RULE.keep : 0);
   }
@@ -48,7 +51,7 @@ export function live(life, map, people, seed = 7) {
         up('hunger', RULE.hungry, s?.for === 'eat'); up('fatigue', RULE.tired, s?.for === 'rest'); up('alone', RULE.lonely, s?.for === 'chat' && all.some((o) => o !== q && o.at === q.at && here(o)));
         p.moving = false; if (p === held) continue;
         if (q.path.length) {
-          let d = RULE.speed * dt; const x0 = p.x, y0 = p.y; while (d > 0 && q.path.length) { const [tx, ty] = q.path[0], r = Math.hypot(tx - p.x, ty - p.y); if (r <= d) { p.x = tx; p.y = ty; d -= r; q.path.shift(); } else { p.x += (tx - p.x) / r * d; p.y += (ty - p.y) / r * d; d = 0; } }
+          let d = (tonight.speed ?? RULE.speed) * dt; const x0 = p.x, y0 = p.y; while (d > 0 && q.path.length) { const [tx, ty] = q.path[0], r = Math.hypot(tx - p.x, ty - p.y); if (r <= d) { p.x = tx; p.y = ty; d -= r; q.path.shift(); } else { p.x += (tx - p.x) / r * d; p.y += (ty - p.y) / r * d; d = 0; } }
           if (Math.abs(p.x - x0) > 0.05) p.dir = Math.sign(p.x - x0); p.walked += Math.hypot(p.x - x0, p.y - y0); p.moving = true; if (!q.path.length) { p.moving = false; arrive(q); }
         } else if ((q.left -= dt) <= 0) choose(q);
       }
