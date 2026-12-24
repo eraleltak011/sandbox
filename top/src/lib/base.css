@@ -1,0 +1,18 @@
+:root{--night:#141a2c;--night2:#1e2640;--day:#d9ecec;--ink:#121b34;--text:#f6efdf;--lamp:#ffd98a;--water:#7ce7e2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--night)}
+body{margin:0;color:var(--text);font:400 1rem/1.7 f-ud,"Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-break:strict}
+ul,ol,h1,h2,h3,p,dl,dd{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}img,video,canvas{display:block}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dot,.dot video{image-rendering:pixelated}
+/* 作品の説明。どの案でも、いちばん下に1か所だけ */
+.notes{padding:40px clamp(16px,4vw,56px) calc(48px + env(safe-area-inset-bottom));background:var(--night);color:var(--text)}
+.notes h2{font:400 1.25rem/1.4 f-dot;margin-bottom:14px}
+.notes ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px 36px}
+.notes h3{font-size:1rem;line-height:1.5}.notes h3 a{text-decoration-thickness:1px;text-underline-offset:.25em}
+.notes p{font-size:.875rem;color:#b9c0cf}.notes small{font-size:.8125rem;color:#b9c0cf}.notes small a{display:inline-block;padding:6px 0;color:var(--lamp)}
+.notes footer{margin-top:32px;font-size:.875rem;color:#b9c0cf}.notes footer a{color:var(--lamp)}
+.town canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0}.town canvas[data-on]{opacity:1}
+.text{display:block;line-height:1.5}.text b{display:block}.what{display:block}
+.meta{display:flex;align-items:center;gap:12px}.meta em{font-style:normal;font-weight:700}.go{display:inline-flex;align-items:center;gap:6px}.go svg{width:8px;height:10px;flex:none}

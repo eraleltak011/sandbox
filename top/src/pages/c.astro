@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro'; import Notes from '../components/Notes.astro'; import Text from '../components/Text.astro';
+import { games, sites, BASE } from '../lib/works.js';
+const all = [...games, ...sites];
+---
+<Base title="試作通り" id="c" theme="#101639">
+<main class:list={['shelf', all.length > 16 && 'many']}>
+  <header><div class="town"><canvas id="town" data-dir={`${BASE}town/`} aria-hidden="true"></canvas></div><h1><img src={`${BASE}town/title.png`} alt="試作通り" width="171" height="47"></h1></header>
+  <ul class="row">
+    {all.map((w, i) => (
+      <li class:list={[w.kind, i === 0 && 'open']} style={`--g:${w.look.ground};--i:${w.look.ink};--f:f-${w.look.face}`}>
+        <a href={w.href} data-work={w.id} data-clip={w.clip} data-at={`${w.look.at?.[0] ?? 50}% ${w.look.at?.[1] ?? 0}%`} class:list={[w.look.dot && 'dot']} >
+          <span class="pic"><img src={w.kind === 'site' ? (w.tall ?? w.img) : w.img} alt="" style={w.kind === 'site' ? 'object-position:50% 0' : `object-position:${w.look.at[0]}% ${w.look.at[1]}%`}></span>
+          <Text w={w} />
+        </a>
+      </li>))}
+  </ul>
+</main>
+<Notes />
+<script>
+  import { preview } from '../lib/preview.js';
+  const row = document.querySelector('.row'), cv = document.querySelector('#town'); let T = null, open = row.querySelector('.open');
+  preview(row, { onShow: el => { const li = el?.closest('li') ?? row.firstElementChild; if (li !== open) { open.classList.remove('open'); li.classList.add('open'); open = li; } T?.invite(!el ? 0 : li.classList.contains('site') ? 1 : -1); } });
+  document.querySelector('.shelf').addEventListener('pointermove', e => { if (e.pointerType === 'mouse') T?.aim((e.clientX / innerWidth - .5) * 2, 0); });
+  const small = matchMedia('(max-width:760px)');
+  (async () => { try { const { town } = await import('../lib/town.js'); T = await town(cv, { dir: cv.dataset.dir, streets: [], time: () => 17.9, frame: (w, h) => { const k = small.matches ? 1.02 : Math.max(w / 1290, 1.05); return { x: 640 - w / k / 2, y: small.matches ? 92 : 84, w: w / k }; } }); } catch (e) { console.warn('止まった絵のまま', e); } })();
+</script>
+</Base>
+<style>
+.shelf{height:100svh;min-height:680px;display:grid;grid-template-rows:clamp(120px,20svh,210px) minmax(0,1fr);background:#1a1c30}
+header{position:relative;overflow:hidden;background:#6a4a7e}.town{position:absolute;inset:0}
+h1{position:absolute;left:clamp(14px,1.5vw,24px);top:clamp(12px,2.4svh,22px);line-height:0}h1 img{width:clamp(150px,17vw,256px);height:auto;image-rendering:pixelated}
+.row{--s:clamp(96px,7.6vw,128px);display:flex;min-height:0}
+.row li{flex:1 1 0;min-width:0;transition:flex-grow .3s cubic-bezier(.2,.7,.2,1)}.row li.open{flex-grow:4.6}.row li.site.open{flex-grow:3}
+.row a{position:relative;display:block;height:100%;text-decoration:none;background:var(--g);color:var(--i);overflow:hidden}
+.pic{position:absolute;inset:auto 0 0 0;height:32%;overflow:hidden;transition:height .3s cubic-bezier(.2,.7,.2,1),left .3s cubic-bezier(.2,.7,.2,1)}.open .pic{height:100%;left:var(--s)}
+.pic img,.pic :global(video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic :global(video){opacity:0;transition:opacity .16s}.row a:global(.live) .pic :global(video){opacity:1}
+.row :global(.text){position:absolute;left:0;top:0;height:68%;width:100%;max-width:var(--s);display:grid;grid-template:auto 1fr/auto auto;justify-content:center;column-gap:7px;row-gap:10px;padding:12px 0 0}
+.row :global(.meta){grid-area:1/1/2/3;flex-direction:column;gap:2px;font-size:.8125rem;line-height:1.4;justify-self:center;white-space:nowrap}
+.row :global(.text b){grid-area:2/2;writing-mode:vertical-rl;font:700 clamp(1.375rem,min(2vw,3.9svh),2.125rem)/1.15 var(--f),f-dot;letter-spacing:.03em;white-space:nowrap}
+.row :global(.what){grid-area:2/1;writing-mode:vertical-rl;font-size:.875rem;line-height:1.45;letter-spacing:.03em;color:color-mix(in srgb,var(--i) 25%,#fff);max-height:19em}.row .site :global(.what){color:inherit}
+.row a:focus-visible{outline-offset:-6px}
+.many{overflow-x:auto}.many .row li{min-width:92px}
+@media(max-width:760px){
+ .shelf{height:auto;min-height:0;grid-template-rows:clamp(110px,15svh,136px) auto}h1{left:10px;top:9px}h1 img{width:98px}
+ .row{display:block}.row li{min-height:96px}.row li:first-child{min-height:150px}.row a{min-height:inherit;height:100%}
+ .pic,.open .pic{height:auto;inset:0 0 0 60%;transition:none}
+ .row :global(.text){position:relative;height:auto;max-width:60%;display:block;padding:10px 10px 11px 14px}
+ .row :global(.text b),.row :global(.what){writing-mode:horizontal-tb;max-height:none;letter-spacing:0}.row :global(.text b){font-size:1.25rem;line-height:1.35}.row li:first-child :global(b){font-size:1.75rem}
+ .row :global(.what){font-size:.875rem;line-height:1.45}.row :global(.meta){flex-direction:row;gap:12px;margin-top:3px}
+}
+@media(prefers-reduced-motion:reduce){.row li,.pic{transition:none}}
+</style>

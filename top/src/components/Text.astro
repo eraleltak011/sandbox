@@ -1,0 +1,5 @@
+---
+// 絵のそばに必ず出す言葉。題、何をするか、種類、始められる印
+const { w } = Astro.props;
+---
+<span class="text"><b>{w.title}</b><span class="what">{w.look.what}</span><span class="meta"><em>{w.look.kind}</em><span class="go">{w.verb}<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M1 0h2v1h2v1h1v1h1v1h1v2H7v1H6v1H5v1H3v1H1z" fill="currentColor"/></svg></span></span></span>

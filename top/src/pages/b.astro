@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro'; import Notes from '../components/Notes.astro'; import Text from '../components/Text.astro';
+import { games, sites, BASE } from '../lib/works.js';
+const all = [...games, ...sites];
+---
+<Base title="試作通り" id="b" theme="#0c1224">
+<main class:list={['select', all.length > 14 && 'many']}>
+  <div class="stage" aria-hidden="true">
+    <div class="town"><canvas id="town" data-dir={`${BASE}town/`}></canvas></div>
+    {all.map(w => <div class:list={['view', w.look.dot && 'dot']} data-view={w.id} style={`--g:${w.look.ground}`}><span class="pic"><img data-src={w.wide ?? w.img} alt="" style={w.wide ? 'object-position:50% 0' : `object-position:${w.look.at[0]}% ${w.look.at[1]}%`}></span></div>)}
+  </div>
+  <h1><img src={`${BASE}town/title.png`} alt="試作通り" width="171" height="47"></h1>
+  <nav class="menu" aria-label="作品">
+    {[['ゲーム', games, 'games'], ['サイト', sites, 'sites']].map(([name, list, id]) => <section id={id}><h2>{name}</h2><ul>{list.map(w => (
+      <li><a href={w.href} data-work={w.id} data-clip={w.clip} ><span class:list={['thumb', w.look.dot && 'dot']}><img src={w.wide ?? w.img} alt=""></span><Text w={w} /></a></li>))}</ul></section>)}
+  </nav>
+</main>
+<Notes />
+<script>
+  import { preview } from '../lib/preview.js';
+  const main = document.querySelector('.select'), views = new Map([...document.querySelectorAll('[data-view]')].map(v => [v.dataset.view, v])), cv = document.querySelector('#town'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let T = null, on = null; const ready = v => { const i = v.querySelector('img'); if (i.dataset.src) { i.src = i.dataset.src; delete i.dataset.src; } return i; };
+  const stage = el => { const v = el ? views.get(el.dataset.work) : null; if (v === on) return; on?.classList.remove('on'); on?.querySelector('video')?.pause(); on = v; main.classList.toggle('picked', !!v); if (!v) return; ready(v); v.classList.add('on');
+    if (calm.matches || !el.dataset.clip) return; let m = v.querySelector('video'); if (!m) { m = document.createElement('video'); Object.assign(m, { muted: true, loop: true, playsInline: true, src: el.dataset.clip }); m.style.objectPosition = v.querySelector('img').style.objectPosition; v.querySelector('.pic').append(m); m.addEventListener('playing', () => v.classList.add('moving')); } m.currentTime = 0; m.play().catch(() => {}); };
+  const menu = document.querySelector('.menu'); const pick = e => e.target.closest?.('[data-work]');
+  menu.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && pick(e)) stage(pick(e)); }); menu.addEventListener('focusin', e => stage(pick(e))); 
+  menu.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') stage(pick(e)); });
+  main.addEventListener('pointerleave', () => stage(null));
+  addEventListener('load', () => setTimeout(() => views.forEach(ready), 800));
+  main.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') T?.aim((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2); });
+  const small = matchMedia('(max-width:760px)');
+  (async () => { try { const { town } = await import('../lib/town.js'); T = await town(cv, { dir: cv.dataset.dir, streets: [], time: () => 19.6, wet: () => 1, frame: (w, h) => { const k = small.matches ? Math.max(1.05, h / 268) : Math.max(h / 300, w / 1000); return small.matches ? { x: 676 - w / k / 2, y: 82, w: w / k, moon: [742, 104] } : { x: Math.min(1344 - w / k, 640 - w / k * .36), y: 376 - h / k, w: w / k, moon: [560, 116] }; } }); } catch (e) { console.warn('止まった絵のまま', e); } })();
+</script>
+</Base>
+<style>
+.select{position:relative;display:grid;grid-template-columns:clamp(440px,37vw,580px) 1fr;min-height:100svh;background:#0c1224}
+.stage{position:sticky;top:0;height:100svh;min-height:560px;grid-column:2;grid-row:1;overflow:hidden}
+.town,.view,.view .pic,.view img,.view :global(video){position:absolute;inset:0;width:100%;height:100%}
+.view{opacity:0;background:var(--g);transition:opacity .16s}.view.on{opacity:1}.view img,.view :global(video){object-fit:cover}.view :global(video){opacity:0}.view.moving :global(video){opacity:1}
+h1{position:absolute;z-index:2;right:clamp(16px,2.6vw,38px);top:calc(100svh - clamp(70px,11vw,120px));line-height:0}h1 img{width:clamp(150px,17vw,256px);height:auto;image-rendering:pixelated;transition:opacity .16s}.picked h1 img{opacity:0}
+.menu{grid-column:1;grid-row:1;padding:12px 0 20px}
+h2{font:400 1.0625rem/1.4 f-dot;color:var(--lamp);padding:8px 24px 6px}
+.menu a{position:relative;display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;padding:6px 20px 6px 24px;text-decoration:none}
+.thumb{height:64px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}
+.menu :global(.text){display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:baseline}
+.menu :global(.text b){font:400 1.25rem/1.35 f-dot}#sites :global(.text b){font:700 1.125rem/1.4 f-ud}
+.menu :global(.what){grid-column:1/-1;grid-row:2;font-size:.875rem;line-height:1.5;color:#c3cbdc}
+.menu :global(.meta){font-size:.8125rem;grid-row:1}.menu :global(em){color:var(--water)}.menu :global(.go){color:var(--lamp)}
+.menu a:hover,.menu a:focus-visible{background:#26304f;outline-offset:-4px}
+.menu a:hover::after,.menu a:focus-visible::after{content:"";position:absolute;left:100%;top:0;height:100%;width:18px;background:#26304f;clip-path:polygon(0 20%,100% 50%,0 80%)}
+@media(max-width:760px){
+ .select{display:block}.stage{position:relative;height:clamp(150px,22svh,200px);min-height:0}.view{display:none}
+ h1{top:10px;left:10px;right:auto}h1 img{width:98px}
+ .menu{padding:4px 0 14px}h2{padding:10px 14px 4px}.menu a{grid-template-columns:116px 1fr;gap:13px;padding:7px 14px}.thumb{height:78px}
+ .menu :global(.text){display:block}.menu :global(.text b){font-size:1.1875rem}.menu :global(.what){font-size:.875rem;line-height:1.45}.menu a:hover::after{display:none}
+}
+</style>
