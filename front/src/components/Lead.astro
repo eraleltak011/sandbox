@@ -6,7 +6,7 @@ const { list, here } = Astro.props, w = list[0], c = await covers(w), p = c ?? {
 ---
 <div class="open"><h1><img src={g ? games : sites} alt={g ? 'ゲーム' : 'サイト'} width={g ? 504 : 413} height="104"></h1><nav aria-label={g ? 'ゲームの名前' : 'サイトの名前'}>{list.map((x) => <a href={`#${x.id}`}>{x.title}</a>)}</nav></div>
 <div class="head">
-  <section class="feat" id={w.id}><a href={to}><picture>{p.tall && <source media="(max-width:760px)" srcset={p.tall.set} sizes="100vw" width={p.tall.w} height={p.tall.h} />}<img src={p.wide.src} srcset={p.wide.set} sizes="(max-width:760px) 100vw, 62vw" width={p.wide.w} height={p.wide.h} alt={w.title} fetchpriority="high"></picture></a></section>
+  <section class="feat" id={w.id}><h2 class="sr">{w.title}</h2><a href={to} aria-label={`${w.title}の${w.intro ? "紹介" : "ページ"}`}><picture>{p.tall && <source media="(max-width:760px)" srcset={p.tall.set} sizes="100vw" width={p.tall.w} height={p.tall.h} />}<img src={p.wide.src} srcset={p.wide.set} sizes="(max-width:760px) 100vw, 62vw" width={p.wide.w} height={p.wide.h} alt="" fetchpriority="high"></picture></a></section>
   <div class="side"><p class="lead">{g ? w.pitch : w.line}</p><Act w={w} big />
     <section class="new" id="new"><h2><img src={fresh} alt="新着" width="327" height="102"></h2><ol>{items.map((n) => <li><a href={`#${n.id}`}><time datetime={n.iso}>{n.text}<i>{n.yobi}</i></time><span>{n.title}<br>{n.what}</span></a></li>)}</ol></section></div>
 </div>

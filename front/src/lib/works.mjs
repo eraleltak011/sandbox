@@ -29,5 +29,5 @@ export const shown = (list) => list.toSorted((a, b) => (a.place ?? 999) - (b.pla
 export function legacy(type, root = ROOT) {
   const { dir, list, key } = KINDS[type], old = json(path.join(root, dir, list));
   const hide = ['type', 'line', 'kind', 'place', 'show', 'pixel', 'named', 'dir', 'intro'];
-  return { file: dir + list, data: { ...old, [key]: load(type, root).map((w) => { const { id, title, thumb, verb, ...r } = w; for (const k of hide) delete r[k]; return { id, title, url: `${id}/`, thumb: `${id}/${thumb}`, ...(w.named ? { verb } : {}), ...r }; }) } };
+  return { file: dir + list, data: { ...old, [key]: load(type, root).map((w) => { const { id, title, thumb, verb, ...r } = w; for (const k of hide) delete r[k]; const o = { id, title, url: `${id}/`, thumb: `${id}/${thumb}`, ...(w.named ? { verb } : {}), ...r }, was = Object.keys(old[key].find((p) => p.id === id) ?? {}); return Object.fromEntries([...new Set([...was, ...Object.keys(o)])].filter((k) => k in o).map((k) => [k, o[k]])); }) } };
 }

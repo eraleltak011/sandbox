@@ -12,6 +12,6 @@ const { a } = Astro.props, { Content } = await render(a), w = [...games, ...site
 <script>
   // コマ送りの図。つまみで12枚を行き来する。動かせない環境では1枚がそのまま見える
   for (const f of document.querySelectorAll<HTMLElement>('.koma')) { const v = f.querySelector<HTMLElement>('.film')!, l = document.createElement('label'), a = document.createElement('span'), z = document.createElement('span'), r = document.createElement('input');
-    Object.assign(r, { type: 'range', min: '0', max: '11', step: '1', value: f.dataset.at ?? '6' }); r.setAttribute('aria-label', f.dataset.label!); a.textContent = f.dataset.start!; z.textContent = f.dataset.end!; l.append(a, r, z);
+    Object.assign(r, { type: 'range', min: '0', max: '11', step: '1', value: f.dataset.at ?? "8" }); r.setAttribute('aria-label', f.dataset.label!); a.textContent = f.dataset.start!; z.textContent = f.dataset.end!; l.append(a, r, z);
     const set = () => { const i = +r.value; v.style.backgroundPosition = `${i % 4 / 3 * 100}% ${(i / 4 | 0) / 2 * 100}%`; }; r.addEventListener('input', set); set(); v.after(l); }
 </script>
