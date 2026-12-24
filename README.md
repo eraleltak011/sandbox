@@ -24,6 +24,7 @@
 ## サイトの通り
 
 - もどりや（靴と傘の修理店。架空のお店の見本）：`sites/modoriya/`
+- 四階半（セレクトショップ。架空のお店の見本）：`sites/yonkaihan/`
 
 サイトは `sites/<ID>/` に置き、`sites/sites.json` に1件追加します。トップに建物を出すには、`assets/street/street.js` の `SCENES.sites` の `doors` と `spots` と `lamps` に足し、`index.html` の控えの一覧にも同じ1件を足します。食い違いと、見本だと分かる表示、何も送らないことは `node --test sites/sites.test.mjs` で調べます。
 

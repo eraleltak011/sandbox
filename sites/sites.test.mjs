@@ -37,7 +37,7 @@ test('行き先の板の数は、一覧の数と同じ', () => {
 test('サイトは置いてあり、見本と分かり、書いた内容を送らない', () => {
   for (const s of sites) {
     for (const f of [s.url + 'index.html', s.thumb]) assert.ok(fs.existsSync(at('sites/' + f)), f);
-    const h = read(`sites/${s.url}index.html`);
+    const h = read(`sites/${s.url}index.html`) + fs.readdirSync(at(`sites/${s.url}`)).filter((f) => f.endsWith('.js')).map((f) => read(`sites/${s.url}${f}`)).join('');
     assert.match(h, /架空/, s.id); assert.ok(h.includes('../../#sites-street'), `${s.id}: 通りへ戻るリンク`);
     assert.doesNotMatch(h, /href="(tel|mailto):|\bfetch\(|XMLHttpRequest|sendBeacon|<form[^>]*action=|(src|href)="https?:/, s.id);
   }

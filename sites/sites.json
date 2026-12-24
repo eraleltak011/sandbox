@@ -6,6 +6,16 @@
   ],
   "sites": [
     {
+      "id": "yonkaihan",
+      "title": "四階半",
+      "url": "yonkaihan/",
+      "thumb": "yonkaihan/assets/thumb.webp",
+      "pitch": "百貨店の四階と五階のあいだにある、架空のセレクトショップ。読みものを読んでいるうちに、品物に出会う。",
+      "stage": "見られる形",
+      "updated": "2026-12-25",
+      "verb": "見る"
+    },
+    {
       "id": "modoriya",
       "title": "もどりや",
       "url": "modoriya/",

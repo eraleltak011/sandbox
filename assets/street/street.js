@@ -197,10 +197,31 @@ function drawSteam() {
     const px = x - camX, py = y - camY; if (px >= 0 && px < vw && py >= 1 && py < vh) buf[py * vw + px] = y === 277 ? rgb(36, 24, 20) : street[(275 - camY) * vw + px];
   }
 }
+// 四階半の昇降機と観覧車。4階、四階半、5階と止まりながら行き来する
+const LIFT = { x: 725, stops: [253, 203, 173, 147, 173, 203] }, WHEEL = { x: 694, y: 111, r: 18 };
+function drawShop() {
+  if (scene !== SCENES.sites) return;
+  const n = nightAt(time), w = warmAt(time) * .8, T = calm.matches ? 130 : tick, lit = glowLevel(lamps.find(l => l.id === 'yonkaihan'), time);
+  const dot = (wx, wy, c, glow = 0) => {
+    const x = wx - camX, y = wy - camY; if (x < 0 || x >= vw || y < 0 || y >= vh) return;
+    const v = c.map((q, i) => Math.min(255, q * (1 + (([.36, .39, .5][i]) - 1) * n) * [1 + .07 * w, 1 - .13 * w, 1 - .25 * w][i] + q * glow * lit * [.6, .5, .3][i]));
+    buf[y * vw + x] = rgb(...v);
+  };
+  const LEG = 60, i = T / LEG | 0, k = ease(T % LEG, 24, LEG), at = j => LIFT.stops[j % 6], y = Math.round(at(i) + (at(i + 1) - at(i)) * k);
+  for (let a = -7; a <= 7; a++) for (let b = 0; b < 18; b++) {
+    const edge = Math.abs(a) === 7 || b === 0 || b === 17, bars = (a + b) % 5 === 0 || (a - b + 20) % 5 === 0;
+    const man = b > 5 && Math.hypot(a + 1, b - 7) < 2 ? [232, 184, 150] : b > 8 && Math.abs(a + 1) <= (b > 11 ? 2 : 1) ? [28, 74, 69] : null;
+    dot(LIFT.x + a, y + b, edge ? [200, 57, 43] : man ?? (bars ? [150, 104, 44] : [236, 190, 104]), edge ? .3 : man ? .4 : 1);
+  }
+  for (let q = 0; q < 8; q++) {
+    const a = q * Math.PI / 4 + T * .012, x = Math.round(WHEEL.x + Math.cos(a) * WHEEL.r), y = Math.round(WHEEL.y + Math.sin(a) * WHEEL.r);
+    for (let u = -2; u <= 2; u++) for (let v = 0; v < 4; v++) if (v || Math.abs(u) < 2) dot(x + u, y + v, v < 2 ? [[200, 57, 43], [227, 179, 65], [241, 223, 192], [28, 74, 69]][q % 4] : [241, 223, 192], .5);
+  }
+}
 function draw() {
   if (dirty) { composeStreet(); dirty = false; showClock(); }
   for (let i = 0; i < buf.length; i++) if (street[i]) buf[i] = street[i];
-  const s = drawSky(); drawSea(s); drawFish(); drawSteam(); g.putImageData(img, 0, 0);
+  const s = drawSky(); drawSea(s); drawFish(); drawSteam(); drawShop(); g.putImageData(img, 0, 0);
 }
 
 // ---- 時計 ----
@@ -239,16 +260,17 @@ const SPOTS = [
 const SCENES = {
   kado: { file: 'kado/scene.json', lamps: [], doors: {}, spots: [] },
   games: { w: 1344, art: [''], at: [524, 600], host: 'aquarium', sea: true, lamps: LAMPS, doors: DOORS, spots: SPOTS },
-  sites: { w: 1040, art: ['sites/'], ver: '514a7a0e', at: [262, 520], host: 'modoriya',
-    lamps: [{ id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
+  sites: { w: 1040, art: ['sites/'], ver: '3fad0add', at: [262, 520], host: 'modoriya',
+    lamps: [{ id: 'yonkaihan', on: 16.6, off: 6.9, box: [650, 60, 808, 378] }, { id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
       { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'board', on: 17.2, off: 6.2, box: [366, 200, 780, 378] }],
-    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] } },
+    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] } },
     spots: [
       { box: [166, 212, 188, 246], say: '長ぐつの看板。つぎ当てのあとが、ちゃんとある。' },
       { box: [188, 160, 362, 332], enter: 'modoriya' }, { box: [212, 86, 326, 160], enter: 'modoriya' },
       { box: [38, 262, 176, 334], say: '掘割にかかる橋。下で、小さな舟がひと休みしている。' },
       { box: [372, 136, 604, 334], say: '次のサイトを建てているところ。' },
-      { box: [664, 176, 800, 330], say: '空き店舗。どんなサイトが入るだろう。' },
+      { box: [676, 92, 713, 136], say: '屋上の観覧車。だれも乗っていないのに、回っている。' },
+      { box: [654, 118, 808, 332], enter: 'yonkaihan' },
       { box: [846, 176, 878, 344], lamp: 'lamp' },
       { box: [896, 258, 1040, 334], say: '空き地。サイトが増えたら、ここにも建つ。' }] } };
 let scene = SCENES.kado, { lamps, doors, spots } = scene;
