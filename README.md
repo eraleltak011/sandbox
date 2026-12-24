@@ -13,6 +13,7 @@
 - モフ村：`games/lab/mofu-home/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
+- 夜ふけのスケート：`games/lab/skate/`（雨やどりレコードの主人公で滑る。絵は `tools/skater.py save` と `tools/town.py save`）
 - 真夜中の水族館：`games/lab/aquarium/`
 - 資材置き場（歩く試験）：`games/lab/yard/`
 - 試作室（作り方と更新の記録）：`games/lab/`
