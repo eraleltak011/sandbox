@@ -100,27 +100,150 @@ def draw():
     cone(946,66,86,2.6); e=np.hypot((X-930)/70,(Y-196)/18); L+=(Y>=FL)*np.clip(1-e,0,1)*1.8; cone(354,30,46,.9)
     for x0,x1 in((36,76),(108,172),(180,244),(252,316)): sk=(Y-FL)*1.3; L+=(Y>=FL+3)*((X>x0+sk)&(X<x1+sk))*np.clip(1-(Y-FL)/60,0,1)*.85
     L-=np.clip((26-Y)/26,0,1)*.6; L=L*1.35+.95; return s,L,s.bake(L)
-def city():
-    """窓の外。雨の夜の通り。320×110"""
-    w,h=320,110; m=np.zeros((h,w),int); y,x=np.mgrid[0:h,0:w]; r=np.random.RandomState(8); D=BAY[y%4,x%4]
-    g=np.clip(np.floor(.4+y/h*2.6+D),0,4).astype(int); m[:]=START['night']+g
-    for z,(b,mat) in enumerate(((52,'night'),(30,'navy'))):
-        i=-6
-        while i<w:
-            bw=r.randint(22,46); top=r.randint(12+z*18,40+z*22); m[top:,max(0,i):i+bw]=START[mat]+(1 if z==0 else 0)
-            for wy in range(top+4,h-22,6):
-                for wx in range(max(0,i)+3,min(w,i+bw)-3,5):
-                    if r.rand()<(.22 if z==0 else .4): m[wy:wy+3,wx:wx+2]=START[['lamp','teal','lamp','neon'][r.randint(4)]]+r.randint(1,3 if z==0 else 4)
-            i+=bw+r.randint(-4,8)
-    for bx,by,bw,bh,mat in((52,46,9,34,'neon'),(148,38,26,10,'teal'),(214,52,8,30,'lamp'),(276,42,22,9,'neon')):
-        m[by-1:by+bh+1,bx-1:bx+bw+1]=START['black']; m[by:by+bh,bx:bx+bw]=START[mat]+1; q=max(bw,bh); 
-        for t in range(3,q-3,6):
-            if bh>bw: m[by+t:by+t+4,bx+2:bx+bw-2]=START[mat]+3
-            else: m[by+2:by+bh-2,bx+t:bx+t+4]=START[mat]+3
-    m[92:]=START['night']+1
-    for yy in range(92,h):                               # 濡れた路面の映り込み
-        k=92-int((yy-92)*2.6)-2; off=int(2*np.sin(yy*1.3)); src=np.roll(m[max(0,k)],off); lit=(src>=START['lamp'])&(src<START['skinA']); m[yy]=np.where(lit&(r.rand(w)<.75),src-((src-1)%5>1),m[yy]-(yy%3==0))
-    return m
+def city(meta=False):
+    """窓の外。雨の夜8時の街。640×110、左右がつながる。奥から 空 → 霞んだ高層 → 窓あかりのビル群 → 高架 → 手前の屋上。
+    meta=True で (絵, 動かす場所の情報) を返す"""
+    w,h=640,110; m=np.zeros((h,w),int); yy,xx=np.mgrid[0:h,0:w]; r=np.random.RandomState(8); D=BAY[yy%4,xx%4]; S=START; RAIL=58
+    wd=lambda x,c: np.abs((x-c+w/2)%w-w/2)
+    busy=lambda x: np.clip(np.exp(-(wd(x,250)/85.)**2)+.65*np.exp(-(wd(x,535)/48.)**2),0,1)     # にぎやかな一角(250 と 535 のあたり)
+    def R(x,y,bw,bh,mat,l=0):
+        if bw>0 and bh>0: m[max(0,y):max(0,y+bh),np.arange(x,x+bw)%w]=S[mat]+l
+    def row(off,lo,hi):                                 # 一周ぶんの区切り
+        out=[]; i=off
+        while i<off+w:
+            bw=r.randint(lo,hi)
+            if off+w-(i+bw)<lo: bw=off+w-i
+            out.append((i,bw)); i+=bw
+        return out
+    # 空。雲の下が街あかりで明るい
+    T=2*np.pi/w; cl=.5*np.sin(T*2*xx+yy*.21+1)+.35*np.sin(T*5*xx-yy*.33)+.2*np.sin(T*9*xx+yy*.5); B=busy(xx)
+    v=1.0+np.clip(yy/7.,0,1)*.75+np.clip((yy-10)/34.,0,1)*(.7+B*.6)+cl*.42; m[:]=S['night']+np.clip(np.floor(v+D*.5+.5),0,3).astype(int)
+    m[(B>.3)&(cl>.2)&(yy>12)&(D+.47<(B-.25)*.8)]=S['stock']+2
+    # いちばん奥: 霞んだ高層
+    for i,bw in row(7,12,26):
+        b=busy(i+bw/2); top=int(r.randint(12,36)-b*8)
+        if r.rand()<.4: continue
+        k=(yy>=top)&(wd(xx,i+bw/2-.5)<bw/2); m[k]=S['night']+np.where(D[k]+.47<(yy[k]-top-8)/30.,2,1)
+        if r.rand()<.4: R(i+2,top-3,bw-5,3,'night',1)
+        if r.rand()<.25: R(i+bw//2,top-9,1,9,'night',1)
+        for wy in range(top+3,60,4):
+            if r.rand()<.12+.4*b:
+                a=r.randint(0,bw-4); n=r.randint(2,bw-a)
+                for wx in range(i+1+a,i+a+n,2): R(wx,wy,1,1,'lamp',0)
+    # 電波塔(暗い一角の見せ場)と、その手前の高層
+    tx=418
+    for y in range(3,56):
+        hw=(y-3)*7//53; R(tx-hw,y,1,1,'black',2); R(tx+hw,y,1,1,'black',2)
+        if hw>1 and (y%6==0): R(tx-hw,y,2*hw+1,1,'black',2)
+        if hw>1: q=(y%6)*(2*hw)//6; R(tx-hw+q,y,1,1,'black',2)
+    R(tx,0,1,4,'black',2); R(tx-3,17,7,1,'black',2); R(tx-5,32,11,1,'black',2)
+    blink=[[tx,1],[tx-3,16],[tx+3,16],[tx-5,31],[tx+5,31]]
+    for i,bw in row(-3,18,36):
+        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',1); R(i,top,bw,1,'navy',2)
+        if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',1)
+        for wy in range(top+3,60,4):
+            if r.rand()<.1+.5*b:
+                a=r.randint(0,max(1,bw-8)); n=r.randint(4,max(5,bw-a))
+                for wx in range(i+2+a,min(i+bw-2,i+a+n),3): R(wx,wy,2,1,'lamp',0 if r.rand()<.6 else 1)
+    # 中ほど: 窓あかりのビル群。階ごと・部屋ごとに灯す
+    mtop=np.full(w,h)
+    for i,bw in row(-9,24,50):
+        b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]
+        R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
+        k=r.randint(4)
+        if k==0: R(i+3,top-4,5,4,mat,l); R(i+3,top-4,5,1,mat,l+1)
+        if k==1: R(i+fw//2,top-8,1,8,mat,l); R(i+fw//2-2,top-6,5,1,mat,l)
+        if k==2: R(i+fw-11,top-3,8,3,mat,l)
+        if st==0:                                       # 事務所: 階ごとの帯
+            for fy in range(top+4,100,5):
+                R(i+2,fy,fw-4,2,mat,l+1)
+                if r.rand()<p*1.2:
+                    a=r.randint(0,max(1,fw-12)); n=min(r.randint(6,fw),fw-4-a); c=('cream',2) if r.rand()<.3 else ('lamp',1 if r.rand()<.6 else 2); R(i+2+a,fy,n,2,*c)
+                for x in range(i+2,i+fw-2,4): R(x,fy,1,2,mat,l)
+        elif st==1:                                     # 集合住宅: 部屋ごと。ベランダの手すり
+            for fy in range(top+4,100,7):
+                for rx in range(i+2,i+fw-6,8):
+                    R(rx-1,fy+4,7,1,mat,l+1); q=r.rand()
+                    if q<p*.7: R(rx,fy,5,3,'lamp',1 if r.rand()<.6 else 2); R(rx+2,fy,1,3,'lamp',0)
+                    elif q<p: R(rx,fy,5,3,'lamp',0); R(rx,fy,1,3,'cream',1)                        # カーテン越し
+                    elif q<p*1.2: R(rx,fy,5,3,'denim',2); R(rx+1,fy+1,2,1,'denim',4)             # テレビ
+                    elif q<.7: R(rx,fy,5,3,'black',1)
+        else:                                           # 細い窓が2つずつ
+            for fy in range(top+4,100,6):
+                for rx in range(i+3,i+fw-6,9):
+                    q=r.rand(); c=('lamp',1 if r.rand()<.5 else 2) if q<p*.8 else ('cream',1) if q<p else ('denim',3) if q<p*1.15 else (mat,l+1)
+                    R(rx,fy,2,3,*c)
+                    if q>p*1.15 or r.rand()<.7: R(rx+3,fy,2,3,*c)
+                    else: R(rx+3,fy,2,3,mat,l+1)
+    # 煙突(左の暗い一角)
+    cx=92; R(cx,20,5,h,'dark',1); R(cx,20,1,h,'dark',2); R(cx-1,20,7,1,'dark',2); R(cx,26,5,3,'rust',1); R(cx,38,5,3,'rust',1); blink.append([cx+2,19])
+    for q,(ex,ey,er) in enumerate(((cx+5,16,3),(cx+10,12,4),(cx+17,8,5),(cx+26,5,5))):          # 煙
+        k=(np.hypot(wd(xx,ex),(yy-ey)*1.5)<er)&(D<.2-q*.15)&(m<S['night']+3)&(m>=S['night']); m[k]+=1
+    # 屋上の大きなネオン看板、縦のネオン
+    flick=[]
+    def glow(x,y,bw,bh,mat,rad=5):
+        d=np.maximum(np.maximum(x-xx,xx-(x+bw-1)),np.maximum(y-yy,yy-(y+bh-1))); d=np.minimum(d,np.maximum(np.maximum(x-xx-w,xx+w-(x+bw-1)),0)+99*(x+bw<=w))
+        k=(d>0)&(d<=rad)&(D+.47<.75-d/rad*.8)&(m<S['lamp']); m[k]=S[mat]+0
+    x0,y0,ws,hs=234,17,46,13
+    for lx in (x0+4,x0+ws//2,x0+ws-5): R(lx,y0+hs,1,int(mtop[lx%w])-y0-hs,'black',1)
+    R(x0+4,y0+hs+3,ws-8,1,'black',1); glow(x0,y0,ws,hs,'neon',6); R(x0-1,y0-1,ws+2,hs+2,'black',0); R(x0,y0,ws,hs,'neon',0)
+    for k in range(5):
+        bx=x0+4+k*8; g=[(0,0,5,2),(0,0,2,8),(3,3,2,5),(0,6,5,2),(0,3,5,2),(3,0,2,8)]
+        for j in r.choice(6,3,replace=False): a,b_,c,d=g[j]; R(bx+a,y0+2+b_,c,d,'neon',2)
+    R(x0+3,y0+hs-2,ws-6,1,'teal',2); flick.append([x0,y0,ws,hs])
+    x0,y0,ws,hs=316,34,7,22; glow(x0,y0,ws,hs,'teal',4); R(x0-1,y0-1,ws+2,hs+2,'black',0); R(x0,y0,ws,hs,'teal',1)
+    for k in range(4): R(x0+1,y0+2+k*5,5,3,'teal',3 if k!=2 else 2); R(x0+3,y0+3+k*5,1,1,'teal',1)
+    flick.append([x0,y0,ws,hs])
+    x0,y0,ws,hs=550,36,5,17; glow(x0,y0,ws,hs,'neon',3); R(x0-1,y0-1,ws+2,hs+2,'black',0); R(x0,y0,ws,hs,'neon',1)
+    for k in range(3): R(x0+1,y0+2+k*5,3,3,'neon',2)
+    flick.append([x0,y0,ws,hs])
+    for x0,y0,ws,mat in((196,50,9,'teal'),(292,47,7,'lamp'),(516,49,8,'teal')): R(x0-1,y0-1,ws+2,5,'black',0); R(x0,y0,ws,3,mat,1); R(x0+1,y0+1,ws-2,1,mat,2)   # 小さな袖看板
+    # 高架の線路と小さな駅
+    for px in range(20,w,64): R(px,RAIL+4,3,h,'black',1); R(px-2,RAIL+4,7,2,'black',1)
+    R(0,RAIL,w,1,'metal',1); R(0,RAIL+1,w,3,'black',0); R(0,RAIL+4,w,1,'dark',1)
+    for px in range(0,w,8): R(px,RAIL+2,1,2,'dark',1)
+    for px in range(52,w,64): R(px,RAIL-8,1,8,'dark',2); R(px-2,RAIL-8,3,1,'dark',2)
+    R(0,RAIL-7,w,1,'dark',2)
+    sx=452; R(sx-2,RAIL-8,54,2,'black',1); R(sx-2,RAIL-8,54,1,'dark',2)
+    for px in (sx,sx+17,sx+33,sx+49): R(px,RAIL-6,1,6,'black',1)
+    for px in range(sx+2,sx+48,6): R(px,RAIL-6,3,1,'cream',2)
+    R(sx,RAIL,50,1,'cream',0); R(sx+22,RAIL-5,6,2,'teal',2)
+    # 手前: 低い屋上。給水塔、アンテナ、物干し、室外機、看板の裏、階段室
+    kinds=['tank','ant','ac','stair','wash','sign','ant','ac','tank','stair','ant','wash','ac','sign']; ki=0
+    for i,bw in row(23,44,88):
+        b=busy(i+bw/2); top=r.randint(70,90); gap=8 if r.rand()<.4 else 0; nw=bw-gap
+        if gap: R(i+nw,92,gap,h,'black',1); R(i+nw,92,gap,1,'dark',2); R(i+nw+2,96,4,4,'lamp',0)
+        R(i,top,nw,h,'black',0); R(i,top+1,nw,2,'black',1); R(i,top,nw,1,'dark',3)
+        for fy in range(top+8,h,10):
+            for rx in range(i+4,i+nw-7,10):
+                q=r.rand(); p=.1+.3*b
+                if q<p: c=r.rand()<.45; R(rx,fy,6,6,'lamp',0 if c else 1); R(rx,fy,6,1,'lamp',1 if c else 2); R(rx+3,fy,1,6,'black',0); (R(rx,fy,2,6,'cream',1) if c else None)
+                else: R(rx,fy,6,6,'black',2 if q<.6 else 1); R(rx+3,fy,1,6,'black',0)
+        px=i+r.randint(3,8)
+        while px<i+nw-12:
+            kd=kinds[ki%len(kinds)]; ki+=1
+            if kd in('tank','sign') and top<(74 if kd=='tank' else 79): kd='ac'
+            if kd=='tank':
+                R(px+1,top-4,1,4,'black',1); R(px+7,top-4,1,4,'black',1); R(px+1,top-2,7,1,'black',1); R(px,top-12,9,8,'dark',1); R(px,top-12,2,8,'dark',3); R(px,top-9,9,1,'black',0); R(px+1,top-13,7,1,'dark',2); R(px+3,top-14,3,1,'dark',2); px+=14
+            elif kd=='ant':
+                R(px+3,top-16,1,16,'black',1); R(px,top-15,7,1,'black',1); R(px+1,top-12,5,1,'black',1); R(px,top-9,7,1,'black',1); px+=11
+            elif kd=='ac':
+                for q in (0,8): R(px+q,top-4,6,4,'dark',1); R(px+q,top-4,6,1,'dark',3); R(px+q+2,top-2,2,2,'black',0)
+                px+=18
+            elif kd=='stair':
+                R(px,top-10,14,10,'dark',1); R(px,top-10,1,10,'dark',2); R(px-1,top-11,16,1,'dark',3); R(px+4,top-7,4,7,'wood2',1); R(px+4,top-7,4,2,'wood2',2); R(px+7,top-4,1,1,'black',0); R(px+5,top-9,2,1,'lamp',2); R(px+3,top,6,1,'wood2',2); px+=19
+            elif kd=='wash':
+                R(px,top-8,1,8,'black',1); R(px+18,top-8,1,8,'black',1); R(px,top-7,19,1,'dark',3); R(px+3,top-6,3,4,'paper',1); R(px+8,top-6,2,3,'denim',2); R(px+12,top-6,4,5,'cream',1); px+=24
+            else:
+                R(px+3,top-6,1,6,'black',1); R(px+22,top-6,1,6,'black',1); R(px,top-16,26,10,'black',1)
+                for q in range(0,26,5): R(px+q,top-16,1,10,'dark',2)
+                R(px,top-11,26,1,'dark',2); R(px,top-17,26,1,'neon',0)
+                for q in range(2,26,6): R(px+q,top-18,1,1,'lamp',2)
+                px+=31
+            px+=r.randint(2,9)
+    for p_ in blink: R(p_[0],p_[1],1,1,'rust',2)
+    info=dict(w=w,blink=blink,rail=dict(y=RAIL,x0=0,x1=w),flicker=flick)
+    return (m,info) if meta else m
 def jackets():
     """60×60 のジャケット8枚。並びは曲の番号順"""
     out=[]
@@ -171,8 +294,8 @@ def logo():
 if __name__=='__main__':
     import sys,json,os
     if sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); s,L,m=draw(); save(m,O+'/shop.png'); save(city(),O+'/city.png'); save(np.hstack(jackets()),O+'/jackets.png'); save(logo(),O+'/logo.png')
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); s,L,m=draw(); save(m,O+'/shop.png'); c,ci=city(True); save(c,O+'/city.png'); json.dump(ci,open(O+'/city.json','w'),separators=(',',':')); save(np.hstack(jackets()),O+'/jackets.png'); save(logo(),O+'/logo.png')
         json.dump({'names':NAMES,'base':[''.join('%02x'%int(v) for v in c) for c in BASE[:1+5*len(NAMES)]]},open(O+'/palette.json','w')); sys.exit()
-    s,L,m=draw(); c=city(); full=m.copy(); z=full[34:144,10:330]; z[z==0]=c[z==0]; import sys; J=jackets()
+    s,L,m=draw(); c=np.roll(city(),-(int(sys.argv[2]) if len(sys.argv)>2 else 0),1)[:,:320]; full=m.copy(); z=full[34:144,10:330]; z[z==0]=c[z==0]; J=jackets()   # 2つ目の引数は夜景の横ずれ
     for (sx,sy),j in zip(SLOTS,J): full[sy:sy+30,sx:sx+30]=j[::2,::2]
     full=np.vstack([full,np.hstack([np.pad(j,((4,0),(4,56)),constant_values=0) for j in J])]); view(full,2).save(sys.argv[1])

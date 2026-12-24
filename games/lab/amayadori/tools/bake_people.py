@@ -14,10 +14,23 @@ SMK=[(0,5,2,0),(.55,3,2,0),(1,-1,2,0),(1,-5,3,0),(.5,-3,2,0),(0,-9,2,1),(0,-6,2,
 def smoke(i,n):
     m,nod,fire,puff=SMK[i]; e=m*m*(3-2*m); dn=(14,-10,26,4); up=(59,3,137,28); br=[0,.1,.5,.9,.6,-.2,-.4,-.1][i]
     return dict(lean=6,bob=-.8+br*.5,nod=nod,sway=.6,tilt=-1.2,feet=((-1,.8,0,0),(1.6,-1.8,0,0)),arms=((0,-5,9),tuple(a+(c-a)*e for a,c in zip(dn,up))),cig=(e,fire),mouth=puff)
+# ---- 店員のしぐさ(部屋と街) ----
+def csit(i,n): br=.5*(1-C(T*i/n)); return dict(bob=-22.8,lean=2+1.6*br,nod=3-3*br,feet=((-.4,-19,0,0),(.8,-20.5,0,0)),arms=((26-2*br,-5,52,6),(26-2*br,-5,52,6)),toe=4)
+def crouch(i,n): w=[0,1,0,-1][i]; return dict(bob=-24.5,lean=24,nod=10,look=-8,feet=((-2.4,2,1.8,20),(2.6,-4,0,0)),arms=((34,-4,58,16),(46+6*w,-20+6*w,14-8*w,-4)),toe=16)
+def gaze(i,n): br=.5*(1-C(T*i/n)); s=S(T*i/n); return dict(bob=-.5*br,sway=.9*s,tilt=1.2*s,nod=-5,look=6,feet=((-1.4,0,0,0),(1.4,0,0,0)),arms=((-26,-5,6,48),(-26,-5,6,48)))
+DRK=[(0,2,0),(.55,0,10),(1,-4,34),(1,-13,62),(.5,-2,12),(-.15,3,0)]
+def drink(i,n):
+    m,nod,tip=DRK[i]; e=m*m*(3-2*m) if m>0 else m; dn=(8,-4,98,10); up=(59,3,137,28)
+    return dict(lean=2,bob=-.3*(i==5),nod=nod,arms=((3,-7,13),tuple(a+(c-a)*e for a,c in zip(dn,up))),cup=(max(e,0),tip),blink=(i==3))
+STR=[((12,-12,34),0,0,0),((96,-36,74),.4,-3,-4),((166,-20,16),1.5,-6,-12),((171,-25,6),1.9,-7,-15),((98,-52,42),.5,-2,-4),((3,-8,14),-.6,2,4)]
+def stretch(i,n): a,up,lean,nod=STR[i]; h=max(up,0); return dict(bob=up,lean=lean,nod=nod,feet=((-1,0,h,9*h),(1,0,h,9*h)),arms=(a,a),blink=i in(2,3))
+RCH=[((44,-6,58),0,0),((112,-8,48),.3,-7),((158,-7,24),.8,-13),((168,-5,12),1.1,-16)]
+def reach(i,n): a,up,nod=RCH[i]; return dict(bob=up,nod=nod,lean=-2*up,tilt=-1.5*up,feet=((-1,0,up,9*up),(1,0,up,9*up)),arms=((3-4*up,-8,13),a))
 UMB=(24,-4,122,12)
 def umb(i,n): w=walk_pose(i/n); return {**w,'arms':(w['arms'][0],UMB),'umb':1}
 CL={
- 'clerk':{'idle':(4,38,idle),'talk':(4,48,talk),'walk':(8,90,lambda i,n:walk_pose(i/n)),'carry':(8,90,lambda i,n:{**walk_pose(i/n),'arms':((30,-3,68),(30,-3,68)),'hold':1}),'browse':(4,180,lambda i,n:dict(nod=-16,arms=((36+7*(i%2),-4,34),(36+7*((i+1)%2),-4,34)))),'drop':(4,180,lambda i,n:dict(nod=-18,lean=-3,arms=((26,-4,30),(40+[0,8,14,8][i],-8,36)))),'groove':(8,38,groove),'smoke':(8,38,smoke),'umb':(8,90,umb),'umbidle':(4,38,lambda i,n:{**idle(i,n),'arms':((3,-7,13),UMB),'umb':1})},
+ 'clerk':{'idle':(4,38,idle),'talk':(4,48,talk),'walk':(8,90,lambda i,n:walk_pose(i/n)),'carry':(8,90,lambda i,n:{**walk_pose(i/n),'arms':((30,-3,68),(30,-3,68)),'hold':1}),'browse':(4,180,lambda i,n:dict(nod=-16,arms=((36+7*(i%2),-4,34),(36+7*((i+1)%2),-4,34)))),'drop':(4,180,lambda i,n:dict(nod=-18,lean=-3,arms=((26,-4,30),(40+[0,8,14,8][i],-8,36)))),'groove':(8,38,groove),'smoke':(8,38,smoke),'umb':(8,90,umb),'umbidle':(4,38,lambda i,n:{**idle(i,n),'arms':((3,-7,13),UMB),'umb':1}),
+          'sit':(4,24,csit),'crouch':(4,38,crouch),'gaze':(4,200,gaze),'drink':(6,38,drink),'stretch':(6,38,stretch),'reach':(4,38,reach)},
  'mio':{'walk':(8,90,lambda i,n:walk_pose(i/n,40)),'sit':(4,24,lambda i,n:sit(i,n)),'sittalk':(4,40,lambda i,n:sit(i,n,arms=((22,-2,38,18),(24+8*S(T*i/n),-12,70)),nod=[0,5,-2,3][i])),'sitgroove':(8,24,lambda i,n:sit(i,n,nod=9*C(2*T*i/n)-3,tilt=3*S(T*i/n))),'groove':(8,34,groove)},
  'saeko':{'walk':(8,90,lambda i,n:walk_pose(i/n,40,16,2)),'idle':(4,-34,idle),'talk':(4,-44,talk),'groove':(8,-34,lambda i,n:groove(i,n,.7)),'dance':(8,-20,dance)},
  'kuga':{'walk':(8,90,lambda i,n:walk_pose(i/n,48,12,3)),'idle':(4,-30,lambda i,n:{**idle(i,n),'nod':-9,'arms':((-4,-3,30,16),(-4,-3,30,16))}),'groove':(8,-30,lambda i,n:{**groove(i,n,.35),'arms':((-4,-3,30,16),(-4,-3,30,16))}),
@@ -33,6 +46,7 @@ def cig(img,pose,yaw):
 def frame(a):
     w,c,i=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n)
     if pose.get('mouth'): k['mouth']=pose['mouth']
+    if pose.get('blink'): k['blink']=True
     parts,st=WHO[w](pose,**k); img=bake_index(parts,(CW,CH),CO,yaw=yaw,stamps=st)
     if 'cig' in pose: cig(img,pose,yaw)
     if pose.get('umb'): import people; top=bake_index(people.KEEP['canopy'],(CW,CH),CO,yaw=yaw); img=np.where(top>0,top,img)

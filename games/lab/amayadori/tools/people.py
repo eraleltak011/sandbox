@@ -43,7 +43,12 @@ def clerk(pose,**k):
     p+=[H(cut(blend(.7,*[sphere(c[:3],c[3]) for c in C]),box((0,-7.4,-4.2),(4.8,6,7.0))))]
     if pose.get('hold'): c=(b.arms[0][2]+b.arms[1][2])/2; p+=[(put(box((0,-1.6,1.5),(8,.6,8)),c,b.Rc@rot(0,-18)),'cream'),(put(box((0,-2.4,1.5),(6,.4,6)),c,b.Rc@rot(0,-18)),'rust')]
     if pose.get('umb'): held,KEEP['canopy']=umbrella(b); p+=held
+    if 'cup' in pose: p+=cup(b,*pose['cup'])
     return p,face(b,'skinA',**k)
+def cup(b,m,tip,arm=1):
+    """手のカップ。m=口にどれだけ近いか(0〜1)、tip=口へ傾ける角度"""
+    S,el,h,f=b.arms[arm]; a=h+f*2.6+b.Rc@V(0,-.8,1.6); M=b.head+b.Rn@V(.4,-7.6,-5.6); c=a+(M-a)*m**3; R=b.Rn@rot(0,-tip)
+    return [(put(cut(cylinder((0,0,0),2.7,2.9,rd=.5),cylinder((0,0,3.0),1.8,1.2)),c,R),'cream',1)]
 def umbrella(b,arm=1,r=21,h=7.5,top=52.4,fwd=-8.5,tip=6,m='navy'):
     """傘。(手に持つ柄, 布) を返す。布は人に影を落とさないよう別に焼いて上に重ねる。arm の手が柄を握り、布は頭のすぐ上で前へ tip 度傾ける"""
     S,el,hd,f=b.arms[arm]; g=hd+f*1.6; ap=b.root+V(1.6,fwd,top); a=(ap-g)/np.linalg.norm(ap-g); R=rot(0,tip); c=ap-R@V(0,0,h); U=lambda q:put(q,c,R)

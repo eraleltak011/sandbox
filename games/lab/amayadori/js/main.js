@@ -2,7 +2,7 @@ import * as T from './script.js'; import * as St from './story.js'; import { Scr
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const json = (f) => retry(() => fetch(A + f).then((r) => r.json())), art = {}, clips = {}, geo = {};
-const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'street', 'city', 'jackets', 'logo', 'cat', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png'); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png'); }), ...['cat', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
+const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'street', 'city', 'jackets', 'logo', 'cat', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png'); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png'); }), ...['cat', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
 art.whale = 1 + pal.names.indexOf('denim') * 5;
 const luts = makeLuts(pal), idx = (n, l) => 1 + pal.names.indexOf(n) * 5 + l, live = Float32Array.from(luts.none), rgba = toRgba(live), scr = new Screen($('view')), CW = 72, CH = 104;
 const DECK = { x: 640, plate: [640, 119] }, HOME = { mio: [232, 184], kuga: [536, 191], saeko: [846, 192] };
@@ -58,18 +58,18 @@ const MORE = { home: [['h_cactus', 84, 90, 18, 28], ['h_jacket', 114, 136, 22, 3
   street: [['s_pole', 136, 0, 14, 172], ['s_can', 219, 144, 16, 28], ['s_bus', 248, 54, 30, 118], ['s_bench', 285, 130, 66, 42], ['s_crate', 497, 147, 18, 26], ['s_post', 614, 102, 30, 70], ['s_house', 646, 48, 40, 124], ['s_plant', 687, 150, 22, 22], ['s_window', 757, 82, 116, 62], ['s_board', 843, 147, 17, 22], ['s_stand', 925, 125, 22, 48]] };
 function spots() {
   const P = S.place; if (P !== 'shop') { const g = geo[P], had = new Set(MORE[P].map((t) => t[0])); return [...g.things.filter((t) => !had.has(t[0])), ...MORE[P]].map(([id, x, y, w, h]) => { const b = { id, box: [x, y, w, h], top: Math.max(30, y - 2), label: T.LABEL[id] };
-    return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: x + w / 2 }; }); }
+    return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: SEAT[id]?.[0] ?? x + w / 2 }; }); }
   const o = S.here.filter((p) => guests[p]?.home).map((p) => ({ id: p, who: p, x: guests[p].x, box: [guests[p].x - 16, guests[p].y - 92, 32, 94], top: guests[p].y - (p === 'mio' && sits() ? 70 : 94), label: T.NAMES[p] + 'と話す' }));
   for (const [id, x, y, w, h, label] of REACH) o.push({ id, x: id === 'crate' ? null : DECK.x, x0: x + 12, x1: x + w - 12, box: [x, y, w, h], top: id === 'crate' ? 122 : 106, label });
   o.push({ id: 'door', x: 62, to: 'street', at: geo.street.shop, box: [24, 34, 62, 140], top: 60, label: '外に出る' });
-  for (const [id, x, y, w, h, label] of THING) o.push({ id, thing: true, x: x + w / 2, box: [x, y, w, h], top: Math.max(30, y - 2), label }); return o;
+  for (const [id, x, y, w, h, label] of THING) o.push({ id, thing: true, x: SEAT[id]?.[0] ?? x + w / 2, box: [x, y, w, h], top: Math.max(30, y - 2), label }); return o;
 }
 const near = (s) => s.x == null ? Math.max(0, s.x0 - me.x, me.x - s.x1) : Math.abs(s.x - me.x);
 function nearest() { let b = null, bd = 1e9; for (const s of spots()) { if (s.thing) continue; const d = near(s) + (!s.who ? 8 : (s.x > me.x) !== me.flip ? -50 : 0); if (near(s) < (s.who ? 54 : 30) && d < bd) { b = s; bd = d; } } if (b) return b; for (const s of spots()) if (s.thing && near(s) < 18 && near(s) < bd) { b = s; bd = near(s); } return b; }
-function go(x, then) { const [lo, hi] = LIM(); me.goal = Math.max(lo, Math.min(hi, x)); me.then = then; }
+function go(x, then) { const [lo, hi] = LIM(); if (ACTS[me.face]) me.face = null; me.goal = Math.max(lo, Math.min(hi, x)); me.then = then; }
 function use(s) {
   if (me.face === 'smoke') return;
-  const side = s.who ? (me.x < s.x ? -1 : 1) * (s.who === 'mio' ? 40 : 36) : 0, x = s.x == null ? Math.max(s.x0, Math.min(s.x1, me.x)) : s.x + side;
+  const side = s.who ? (me.x < s.x ? -1 : 1) * (s.who === 'mio' ? 40 : 36) : 0, x = SEAT[s.id] ? SEAT[s.id][0] : s.x == null ? Math.max(s.x0, Math.min(s.x1, me.x)) : s.x + side;
   go(x, async () => {
     if (s.who) { me.flip = me.x > s.x; guests[s.who].turn = me.x < s.x; const it = St.talk(S, s.who), was = S.ok[s.who]; focus = (me.x + s.x) / 2; await run(watch(it, s.who)); focus = null; guests[s.who].turn = null; guests[s.who].bark = null; if (!was && S.ok[s.who]) await found(); }
     else if (s.id === 'crate') openCrate(); else if (s.id === 'deck') { if (S.rec) { audio.stop(); St.play(S, null); hint(); drop(false); } else { me.face = 'up'; say1('回っていない。棚から一枚。'); } }
@@ -77,10 +77,15 @@ function use(s) {
   });
 }
 function* watch(it, who) { let r = it.next(); while (!r.done) { const a = yield r.value; r = it.next(a); } }
-let thought = null;
+const ACTS = { sit: [4, 2, 1], crouch: [4, 3, 1], gaze: [4, 1.5, 1], drink: [6, 3, 0], stretch: [6, 3.2, 0], reach: [4, 6, 0] };
+const DO = { h_bed: 'sit', bench: 'sit', sofa: 'sit', h_radio: 'crouch', h_shelf: 'crouch', plant: 'crouch', stand: 'crouch', h_jacket: 'crouch', h_window: 'gaze', window: 'gaze', s_window: 'gaze', h_cactus: 'gaze', h_desk: 'drink', h_fridge: 'drink', neon: 'reach', lamp: 'reach', clock: 'reach', poster: 'reach', h_poster: 'reach', h_calendar: 'reach', cat: 'reach', s_board: 'crouch' };
+const SEAT = { h_bed: [70, 184], bench: [150, 184], sofa: [880, 182] };
+function act(name, sec) { if (!clips.clerk[name]) return; Object.assign(me, { face: name, t: 0, until: time + sec }); idleT = 0; }
+let thought = null, idleT = 0;
 function say1(t) { thought = { t, until: time + 1.6 + t.length * 0.09 }; $('sr').textContent = t; }
 function touch(id) {
   const l = T.THINGS[id === 's_sign' && neon ? 's_sign_on' : id], n = S.seen[id] ?? 0; S.seen[id] = n + 1; say1(l[n % l.length]);
+  const d = DO[id], seat = SEAT[id], taken = seat && Object.values(guests).some((g) => Math.abs(g.x - seat[0]) < 44); if (d && !(d === 'sit' && taken)) { act(d, d === 'sit' ? 1e9 : ACTS[d][2] ? 4 : 2.6); if (d === 'sit') { me.x = seat[0]; me.flip = false; } }
   if (id === 'cat') { audio.shot(n % 4 === 3 ? 'cat' : 'purr'); } if (id === 'register') audio.shot('register'); if (id === 'door') audio.shot('bell', { gain: 0.6 }); if (id === 'neon') { neon = !neon; audio.shot('click'); } if (id === 'lamp') { lampOn = !lampOn; audio.shot('click'); } if (id === 'h_radio' || id === 's_vend') audio.shot('click', { gain: 0.6 });
 }
 
@@ -148,20 +153,25 @@ function walk(a, dt, speed) {
 }
 function pose(p, a, beat) {
   const g = beat === null || S.rec === 'reizoko' ? -1 : Math.floor(beat / 2 * 8) % 8, C = clips[p], f8 = (n, sp = 3) => calm.matches ? 0 : Math.floor(time * sp + (p.length)) % n;
-  if (p === 'clerk') { const wet = PL() === 'street' && (a.x < geo.street.roof[0] || a.x > geo.street.roof[1]); if (a.moving) return [wet ? 'umb' : a.hold ? 'carry' : 'walk', Math.floor(a.dist / 46 * 8) % 8]; if (a.face === 'smoke') return ['smoke', Math.floor(a.t / SMOKE_F) % 8]; if (wet) return ['umbidle', f8(4)]; if (a.face === 'drop') return ['drop', Math.min(3, Math.floor(a.t * 4))]; if (a.face === 'up') return ['browse', f8(4, 4)]; if (a.speak) return ['talk', f8(4, 6)]; return g >= 0 && !busy ? ['groove', g] : ['idle', f8(4)]; }
+  if (p === 'clerk') { const wet = PL() === 'street' && (a.x < geo.street.roof[0] || a.x > geo.street.roof[1]); if (a.moving) return [wet ? 'umb' : a.hold ? 'carry' : 'walk', Math.floor(a.dist / 46 * 8) % 8]; if (a.face === 'smoke') return ['smoke', Math.floor(a.t / SMOKE_F) % 8]; if (wet) return ['umbidle', f8(4)];
+    const A = ACTS[a.face]; if (A && C[a.face]) { const i = Math.floor(a.t * A[1]); return [a.face, calm.matches ? (A[2] ? 0 : A[0] - 1) : A[2] ? i % A[0] : a.face === 'reach' ? Math.min(A[0] - 1, i) : Math.max(0, Math.min(A[0] - 1, i, Math.floor((a.until - time) * A[1])))]; } if (a.face === 'drop') return ['drop', Math.min(3, Math.floor(a.t * 4))]; if (a.face === 'up') return ['browse', f8(4, 4)]; if (a.speak) return ['talk', f8(4, 6)]; return g >= 0 && !busy ? ['groove', g] : ['idle', f8(4)]; }
   if (a.moving || !a.home) return ['walk', Math.floor(a.dist / 40 * 8) % 8];
   if (p === 'mio') { if (a.speak) return ['sittalk', f8(4, 6)]; if (!sits()) return ['groove', g]; return g >= 0 ? ['sitgroove', g] : ['sit', f8(4, 2)]; }
   if (p === 'saeko') { if (a.speak) return ['talk', f8(4, 6)]; if (S.rec === 'mirror' && g >= 0) return ['dance', Math.floor(beat / 4 * 8) % 8]; return g >= 0 ? ['groove', g] : ['idle', f8(4)]; }
   const n = S.ok.kuga ? '2' : ''; if (a.speak && n) return ['talk2', f8(4, 6)]; return g >= 0 ? ['groove' + n, g] : ['idle' + n, f8(4)];
 }
-let focus = null;
+let focus = null; const CWD = art.city.w;
 const fall = Array.from({ length: 150 }, () => ({ x: Math.random() * 990, y: Math.random() * 200, v: 190 + Math.random() * 90, l: 4 + (Math.random() * 5 | 0), end: 150 + Math.random() * 64 })), rings = [];
 const drops = Array.from({ length: 130 }, () => ({ x: Math.random() * 320, y: Math.random() * 110, v: 150 + Math.random() * 90, l: 3 + (Math.random() * 4 | 0) })), beads = Array.from({ length: 26 }, () => ({ x: 104 + Math.random() * 214, y: 40 + Math.random() * 80, w: Math.random() * 6 }));
 function draw(dt) {
   const P = PL(), c = Math.round(cam), beat = P === 'shop' ? audio.beat() : null, f = scr.f; f.fill(idx('black', 0));
   // 窓の外
   const G = P === 'shop' ? [10, 34, 320, 110] : P === 'home' ? geo.home.glass : null;
-  if (G) { const par = Math.round(c * 0.12), gh = Math.min(110, G[3]); for (let y = 0; y < gh; y++) for (let x = Math.max(0, G[0] - c); x < Math.min(viewW, G[0] + G[2] - c); x++) f[(y + G[1]) * viewW + x] = art.city.d[y * 320 + (((x + c - G[0] + par) % 320 + 320) % 320)];
+  if (G) { const par = Math.round(c * 0.12) + (P === "home" ? 205 : 0), gh = Math.min(110, G[3]); for (let y = 0; y < gh; y++) for (let x = Math.max(0, G[0] - c); x < Math.min(viewW, G[0] + G[2] - c); x++) f[(y + G[1]) * viewW + x] = art.city.d[y * CWD + (((x + c - G[0] + par) % CWD + CWD) % CWD)];
+    const N = geo.city, cpx = (X, Y, fn) => { if (Y < 0 || Y >= gh) return; for (let k = -1; k <= 1; k++) { const x = Math.floor(X) - par - c + k * CWD; if (x >= 0 && x < G[2]) fn(x + G[0] - c, Y + G[1]); } }, tt = calm.matches ? 0 : time;
+    N.blink.forEach(([X, Y], i) => { const on = Math.sin(tt * 1.7 + i * 2.1) > 0.2; if (on) { cpx(X, Y, (x, y) => scr.up(x, y, 3)); for (const [i2, j2] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cpx(X + i2, Y + j2, (x, y) => scr.up(x, y, 1)); } });
+    N.flicker.forEach(([X, Y, w, h], i) => { const q = (tt * 0.9 + i * 3.3) % 9; if (q < 0.5 && Math.floor(q * 14) % 2 === 0) for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) cpx(X + k, Y + j, (x, y) => scr.up(x, y, -2)); });
+    if (N.rail && !calm.matches) { const span = N.rail.x1 - N.rail.x0, L = 84, T0 = 26, p = (time % T0) / 7, dir = Math.floor(time / T0) % 2; if (p < 1) { const head = N.rail.x0 - L + (span + L * 2) * (dir ? 1 - p : p); for (let k = 0; k < L; k++) { const X = head + (dir ? k : -k); if (X < N.rail.x0 || X >= N.rail.x1) continue; const car = k % 28, win = car > 2 && car < 26 && car % 4 < 3; for (let j = 1; j <= 5; j++) cpx(X, N.rail.y - j, (x, y) => scr.px(x, y, car === 27 ? idx('black', 0) : j === 3 || j === 4 ? (win ? idx('lamp', 3) : idx('metal', 1)) : idx('metal', j === 5 ? 2 : 1))); } } }
     for (let i = 0; i < drops.length * raining; i++) { const d = drops[i]; if (!calm.matches) { d.y += d.v * dt; if (d.y > 112) { d.y = -6; d.x = Math.random() * 320; } } if (d.x < G[2]) for (let k = 0; k < d.l; k++) { const y = d.y + k; if (y >= 0 && y < gh) scr.up(d.x + G[0] - c, y + G[1], 1); } } }
   if (P === 'shop') {
     for (const b of beads) { if (!calm.matches && raining && (b.w -= dt) < 0) { b.y += 14 * dt; if (Math.random() < 0.02) b.w = 1 + Math.random() * 5; if (b.y > 122) { b.y = 38; b.x = 104 + Math.random() * 214; } } if (raining) { scr.up(b.x - c, b.y, 2); scr.up(b.x - c, b.y - 1, 1); } } }
@@ -190,7 +200,7 @@ function draw(dt) {
   const cast = (P === 'shop' ? [['clerk', me], ...Object.entries(guests)] : [['clerk', me]]).sort((a, b) => a[1].y - b[1].y);
   for (const [p, a] of cast) { const [k, i] = pose(p, a, beat), n = clips[p][k][0] + i, sx = (n % 8) * CW, sy = (n >> 3) * CH, flip = p === 'clerk' || a.moving || !a.home ? a.flip : a.turn == null ? false : p === 'mio' ? a.turn : !a.turn, x = a.x - (flip ? CW - 1 - 36 : 36) - c;
     if (x < -CW || x > viewW) continue; for (let w = -13; w <= 13; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 13 - Math.abs(j) * 4) scr.up(a.x + w - c, a.y + j, -1);
-    if (!(p === 'mio' && a.home && sits())) scr.blit(art[p], sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2, dither: true }); scr.blit(art[p], sx, sy, CW, CH, x, a.y - 99, { flip }); }
+    if (!(p === 'mio' && a.home && sits()) && !(p === 'clerk' && a.face === 'sit')) scr.blit(art[p], sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2, dither: true }); scr.blit(art[p], sx, sy, CW, CH, x, a.y - 99, { flip }); }
   fume(dt, c); scr.show(rgba);
 }
 const bubbles = $('over');
@@ -205,6 +215,8 @@ function overlay() {
 let prev = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000), t0 = performance.now(); prev = now; time += dt; me.t += dt; flash = Math.max(0, flash - dt * 1.5); const scrn = body.dataset.screen;
+  if (ACTS[me.face] && (time > me.until || busy)) me.face = null; me.y = me.face === 'sit' ? SEAT[Object.keys(SEAT).find((k) => SEAT[k][0] === me.x)]?.[1] ?? 184 : 200;
+  if (scrn === 'play' && !busy && !me.moving && !me.face && me.goal == null && !thought && !(PL() === 'street' && (me.x < geo.street.roof[0] || me.x > geo.street.roof[1]))) { if ((idleT += dt) > 16) act('stretch', 2.4); } else if (me.face !== 'stretch') idleT = 0;
   if (scrn !== 'title') { walk(me, dt, 92); for (const g of Object.values(guests)) walk(g, dt, 82); director(dt); } else cam = 250 + Math.sin(time * 0.06) * 240;
   const pw = PW(); if (scrn !== 'title') { const want = Math.max(0, Math.min(pw - viewW, (focus ?? me.x) - viewW / 2 + (focus ? 0 : me.moving ? (me.flip ? -24 : 24) : 0))); cam += (want - cam) * Math.min(1, dt * 4); } cam = pw <= viewW ? (pw - viewW) / 2 : Math.max(0, Math.min(pw - viewW, cam));
   const target = luts[S.rec && dropping && PL() === 'shop' ? S.rec : 'none']; let moved = false; for (let i = 3; i < live.length; i++) { const d = target[i] - live[i]; if (Math.abs(d) > 0.002) { live[i] += d * Math.min(1, dt * 2.2); moved = true; } } if (moved) toRgba(live, rgba);
