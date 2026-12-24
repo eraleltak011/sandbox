@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>もういいかい 紹介</title>
+<meta name="description" content="飛び出す絵本の町で、かくれんぼ。夕ごはんまでに、六人を見つける切り絵の小さな遊び。">
+<meta property="og:title" content="もういいかい"><meta property="og:description" content="飛び出す絵本の町で、かくれんぼ。"><meta property="og:type" content="website"><meta property="og:image" content="https://eraleltak011.github.io/sandbox/games/lab/tobidasu/assets/thumb.webp"><meta name="theme-color" content="#4a2743">
+<link rel="preload" href="kiwi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="hero">
+  <div class="film"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/still-tall.webp"><img src="img/still-wide.webp" alt="開いた絵本から、切り絵の町が立ち上がっている。だがし屋、お風呂屋さん、とこや、アパート、鳥居が夕焼けの前にならぶ。"></picture><video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true" hidden></video></div>
+  <div class="head">
+    <h1><span class="sr">もういいかい</span><span class="cards" aria-hidden="true"><img src="img/t0.webp" alt=""><img src="img/t1.webp" alt=""><img src="img/t2.webp" alt=""><img src="img/t3.webp" alt=""><img src="img/t4.webp" alt=""><img src="img/t5.webp" alt=""></span></h1>
+    <p class="lede"><span>飛び出す絵本の町で、かくれんぼ。</span><span>夕ごはんまでに、六人を見つけて。</span></p>
+    <div class="go"><a class="play" href="../">あそぶ</a><p>スマホでもPCでも、すぐ遊べます。<br>音は、はじめは鳴りません。</p></div>
+  </div>
+  <button id="stop" type="button" hidden>動画をとめる</button>
+</header>
+<main>
+  <section class="paper"><div class="in">
+    <h2>町は、ぜんぶ紙。<br>押すと、動きます。</h2>
+    <ul class="wins">
+      <li><button type="button" class="win" data-s="mekuru" aria-pressed="false" aria-label="だがし屋の日よけをめくる"></button><h3>めくる</h3><p>のれんも、屋根も、障子も。</p></li>
+      <li><button type="button" class="win" data-s="suberu" aria-pressed="false" aria-label="パン屋の車をすべらせる"></button><h3>すべらせる</h3><p>パン屋さん、ちょっとごめんね。</p></li>
+      <li><button type="button" class="win" data-s="shizumu" aria-pressed="false" aria-label="お日さまを沈める"></button><h3>沈める</h3><p>お日さまを下ろすと、夜が来ます。</p></li>
+    </ul>
+  </div></section>
+  <section class="kids"><h2>この六人が、かくれています。</h2>
+    <ul><li><img src="img/miyo.webp" alt="" width="302" height="380">ミヨ</li><li><img src="img/ken.webp" alt="" width="302" height="380">ケン</li><li><img src="img/shiro.webp" alt="" width="302" height="380">シロウ</li><li><img src="img/fuku.webp" alt="" width="302" height="380">フク</li><li><img src="img/nao.webp" alt="" width="302" height="380">ナオ</li><li><img src="img/mame.webp" alt="" width="302" height="380">まめ</li></ul>
+    <p>二回目からは、かくれる場所が入れかわります。</p>
+  </section>
+  <section class="night"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/night-tall.webp"><img src="img/night-wide.webp" loading="lazy" alt="夜の町。見つかった子どもたちが、灯りのついた店の前にならんでいる。"></picture>
+    <div><h2>みんな見つけたら、<br>いっしょに帰ろう。</h2><a class="play" href="../">あそぶ</a></div></section>
+</main>
+<footer><p>題は、まだ仮のものです。絵はすべて、プログラムで描いた切り絵です。</p><a href="../../">試作室へ</a></footer>
+<script src="page.js"></script>
+</body></html>
