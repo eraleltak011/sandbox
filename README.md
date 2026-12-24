@@ -46,4 +46,4 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。通りと一覧の食い違いは `node --test games/lab/street.test.mjs` で調べます。`assets/street/` を変えたら `index.html` の `?v=` も新しくします。値はこのテストが教えてくれます。
 
-通りの銭湯、そばの屋台、モフ村ゆきのバス停は `games/lab/yonaki/tools/street_three.py` で描き足しました（numpy、Pillow、GNU Unifont が必要）。描き足す前の3枚は、コミット 295c4ee の `assets/street/` にあります。
+通りの銭湯、そばの屋台、モフ村ゆきのバス停、郵便局は、Gemini に描かせた絵を加工して置きました。頼んだ文と切り抜く範囲は `games/lab/street/prompts.json`、背景を抜いて縮めるのは `cut.mjs`、通りに置いて夜と灯りを作るのは `place.py` です（numpy、Pillow、GNU Unifont が必要）。看板の「モフ村ゆき」「郵便」と、のれんの「そば」の字は、あとから描いています。置く前の3枚は、コミット 295c4ee の `assets/street/` にあります。それまでの、コードで描いた3つは `games/lab/yonaki/tools/street_three.py` で作り直せます。
