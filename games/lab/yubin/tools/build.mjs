@@ -1,6 +1,6 @@
 // node games/lab/yubin/tools/build.mjs
 // 画風の倉庫（soko）の町（Gemini の絵を加工）と住人（画風だけお手本）から、このゲームの素材を作る。
-// 町の地図・住人の絵とせりふは写すだけ。配達員の絵は、Gemini の絵をお手本に tools/hero.mjs と tools/hero_face.mjs で描く。
+// 町の地図・住人の絵とせりふは写すだけ。配達員の絵は、描画手順（art/）を tools/hero_bake.mjs で焼く。
 import fs from 'node:fs';
 const here = new URL('..', import.meta.url).pathname, soko = new URL('../../soko/', import.meta.url).pathname, out = here + 'assets/';
 const cat = JSON.parse(fs.readFileSync(soko + 'catalog.json', 'utf8'));
@@ -23,5 +23,5 @@ const town = {
 };
 fs.writeFileSync(out + 'town.json', JSON.stringify(town));
 
-// 配達員の歩く絵は tools/hero.mjs、会話の顔は tools/hero_face.mjs が描く
+// 配達員の歩く絵と会話の顔は tools/hero_bake.mjs が焼く
 console.log(`町 ${town.w}×${town.h}、物 ${town.props.length}、住人 ${town.people.length}`);

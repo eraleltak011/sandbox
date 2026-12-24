@@ -12,8 +12,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VW = 320, VH = 180, NEAR = 38, REACH = 20, SPEED = 88, RATE = 1 / 1.4, SAVE = 'lab.yubin.v1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
-const HERO_FACES = { normal: [0, 1, 2], smile: [3, 4, 3], surprise: [5, 6, 5], trouble: [7, 8, 7] };   // 閉じる、開く、まばたき（tools/hero_face.mjs のコマの順）
-const HERO = { w: 64, h: 64, foot: [32, 60], stride: 30, idle: 2, walk: 6 };   // 立ち2コマ、歩き6コマ（tools/hero.mjs）
+const HERO_FACES = { normal: [0, 1, 2], smile: [3, 4, 3], surprise: [5, 6, 5], trouble: [7, 8, 7] };   // 閉じる、開く、まばたき（tools/hero_bake.mjs のコマの順）
+const HERO = { w: 64, h: 64, foot: [32, 60], stride: 24, idle: 4, walk: 8 };   // 立ち4コマ、歩き8コマ（tools/hero_bake.mjs が表示する数）
 
 const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 let town, pic, land, people, looks;

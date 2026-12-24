@@ -13,6 +13,6 @@ const L = [...town.props.map((p) => ({ y: p.base, p })), ...town.people.map((q) 
 for (const e of L) {
   if (e.p) put(atlas, e.p.sx, e.p.sy, e.p.w, e.p.h, e.p.x, e.p.y);
   else if (e.q) { shadow(e.q.at[0], e.q.at[1], Math.round(e.q.w * .2)); const fx = e.q.dir < 0 ? e.q.w - e.q.foot[0] : e.q.foot[0]; put(read(A + `p_${e.q.id}.png`), 0, 0, e.q.w, e.q.h, e.q.at[0] - fx, e.q.at[1] - e.q.foot[1], e.q.dir < 0); }
-  else { shadow(ME[0], ME[1], 10); put(hero, 64 * 5, 0, 64, 64, ME[0] - 32, ME[1] - 60); }
+  else { shadow(ME[0], ME[1], 10); put(hero, 64 * 4, 0, 64, 64, ME[0] - 32, ME[1] - 60); }
 }
 write(A + 'thumb.png', o, 3);
