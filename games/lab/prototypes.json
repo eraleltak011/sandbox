@@ -6,6 +6,46 @@
   ],
   "prototypes": [
     {
+      "id": "yonaki",
+      "title": "夜鳴きそばの笛",
+      "url": "yonaki/",
+      "thumb": "yonaki/assets/thumb.webp",
+      "pitch": "屋台を引いて、笛を吹く。寝ている人を起こさずに、腹ぺこの窓まで響かせよう。",
+      "stage": "遊べる形",
+      "updated": "2026-12-24",
+      "questions": [
+        "笛をどこまで響かせるか考えるうちに、窓の中の人が気になってくるか"
+      ],
+      "skills": [
+        {
+          "name": "designing-minimal-game-rules",
+          "note": "役に立った。「食べた人が、次に起こせない人になる」という決まりは、得と危険を同じ物にする問いから出た"
+        },
+        {
+          "name": "stress-testing-game-concepts",
+          "note": "役に立った。機械に9通りの遊び方をさせ、大きく吹くだけでは勝てず、順番を読むと全員に届くことを確かめた"
+        },
+        {
+          "name": "maximizing-game-feel",
+          "note": "少し使った。鳴らす、起こす、届くを別の動きと音に分けた。例は動きの速い遊び向けが多い"
+        },
+        {
+          "name": "auditing-game-screen-readability",
+          "note": "役に立った。画面の外で待つ人が見えないと分かり、はしの矢印を足した"
+        },
+        {
+          "name": "original-pixel-art",
+          "note": "本体は読めず、画風の倉庫の FORMAT.md と色、動くキャラ10人を使った。人は描き直さずに済んだが、窓と部屋の描き方はなかった"
+        }
+      ],
+      "changelog": [
+        {
+          "date": "2026-12-24",
+          "text": "最初の公開"
+        }
+      ]
+    },
+    {
       "id": "soko",
       "title": "画風の倉庫",
       "url": "soko/",
