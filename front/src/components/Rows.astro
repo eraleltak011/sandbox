@@ -1,0 +1,6 @@
+---
+// 作品の段。スマホでは最初の段だけ大きく出し、あとは2列（3本の段は、1本目が横、残りが2列）
+import Work from './Work.astro'; import Full from './Full.astro';
+const { rows } = Astro.props;
+---
+{rows.map(({ kind, list }, k) => kind === 'full' ? <Full w={list[0]} /> : <div class={`row ${kind}`}>{list.map((w, i) => kind === 'three' ? <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} /> : (() => { const wide = kind[i] === 'w'; return <Work w={w} wide={wide} big={k === 0} sp={k === 0 && wide ? 'w' : 't'} vw={wide ? 64 : 29} />; })())}</div>)}

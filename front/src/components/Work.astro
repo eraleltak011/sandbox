@@ -1,14 +1,10 @@
 ---
-// 作品1つ。size は横12ますのうちの幅（'7' '5' '4' など。r は右左が逆の段）
+// 作品1つ。wide なら横の表紙、なければ縦の表紙。big はスマホでも横いっぱいに出す物、sp はスマホでの向き
 import Act from './Act.astro'; import { covers, picture } from '../lib/art.js';
-const { w, size, tall = false } = Astro.props, n = parseInt(size), c = w.show === 'picture' ? null : await covers(w), p = c ? null : await picture(w);
-const sizes = `(max-width:760px) 92vw, ${Math.round(n / 12 * 96)}vw`, to = w.intro ?? w.href, up = tall || (c && n < 6);
+const { w, wide = false, big = false, sp = wide ? 'w' : 't', vw = 33 } = Astro.props, c = await covers(w), p = c ? (wide ? c.wide : c.tall) : await picture(w), other = c && (sp === 'w') !== wide ? (wide ? c.tall : c.wide) : null, phone = big ? '92vw' : '46vw', to = w.intro ?? w.href;
 ---
-<article class:list={['w', `p${n}`, c ? 'cov' : 'pc', up && 'up', size.endsWith('r') && 'r']} id={w.id}>
-  <a class="pic" href={to} tabindex="-1" aria-hidden="true">
-    {c ? <picture>{!up && <source media="(max-width:760px)" srcset={c.tall.set} sizes={sizes} width={c.tall.w} height={c.tall.h} />}<img src={(up ? c.tall : c.wide).src} srcset={(up ? c.tall : c.wide).set} sizes={sizes} width={(up ? c.tall : c.wide).w} height={(up ? c.tall : c.wide).h} alt="" loading="lazy" decoding="async"></picture>
-       : <img src={p.src} srcset={p.set} sizes={sizes} width={p.w} height={p.h} alt="" loading="lazy" decoding="async">}
-  </a>
+<article class:list={['w', wide && 'wide', big && 'big', `sp-${sp}`]} id={w.id}>
+  <a class="pic" href={to} tabindex="-1" aria-hidden="true"><picture>{other && <source media="(max-width:760px)" srcset={other.set} sizes={phone} width={other.w} height={other.h} />}<img src={p.src} srcset={p.set} sizes={`(max-width:760px) ${phone}, ${vw}vw`} width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></picture></a>
   <div><h3><a href={to}>{w.title}</a></h3><p>{w.line}</p></div>
   <Act w={w} />
 </article>

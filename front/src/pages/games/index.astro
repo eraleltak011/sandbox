@@ -1,9 +1,9 @@
 ---
-import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Work from '../../components/Work.astro'; import Full from '../../components/Full.astro'; import hs from '../../art/h_sites.svg?url';
+import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Work from '../../components/Work.astro'; import Rows from '../../components/Rows.astro'; import Sign from '../../components/Sign.astro';
 import { games, sites, rows } from '../../lib/site.js';
 ---
 <Site title="ゲーム" here="games" desc={`自作のゲーム${games.length}本。${games.map((g) => g.title).join('、')}。`}>
   <Lead list={games} here="games" />
-  {rows(games.slice(1)).map((r) => r[0].size === 'full' ? <Full w={r[0].w} /> : <div class={`row r${r[0].size}`}>{r.map((x) => <Work w={x.w} size={x.size} />)}</div>)}
-  <section class="more" id="sites"><h2><img src={hs} alt="サイト" width="413" height="104" loading="lazy"></h2><div class="row">{sites.slice(0, 3).map((w) => <Work w={w} size="4" tall />)}</div></section>
+  <Rows rows={rows(games.slice(1))} />
+  <section class="more" id="sites"><h2><Sign to="sites" lazy /></h2><div class="row three">{sites.slice(0, 3).map((w, i) => <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} />)}</div></section>
 </Site>

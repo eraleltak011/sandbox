@@ -2,7 +2,7 @@
 import '../style.css'; import logo from '../art/logo.svg?url'; import { BASE, LINE, NOTE, NAME, PUBLIC } from '../lib/site.js';
 const { title, here = '', desc = LINE + NOTE, image = 'front/og.jpg', type = 'website' } = Astro.props, full = title ? `${title}｜${NAME}` : `${NAME}｜${LINE.replace('。', '')}`;
 const top = !here;
-const nav = [['games', `${BASE}games/`, 'ゲーム'], ['sites', `${BASE}sites/`, 'サイト'], ['new', `${BASE}games/#new`, '新着']];
+const nav = [['games', `${BASE}games/`, 'ゲーム'], ['sites', `${BASE}sites/`, 'サイト'], ['new', `${BASE}${here || 'games'}/#new`, '新着']];
 ---
 <!doctype html>
 <html lang="ja">

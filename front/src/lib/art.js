@@ -8,3 +8,6 @@ export const covers = async (w) => { const k = w.art ?? w.id; return cover[`${k}
 /** 題字のない絵。なければ作品フォルダの小さい絵 */
 export const picture = async (w) => { const k = w.art ?? w.id; return pic[k] ? w.pixel ? { src: pic[k].src, w: pic[k].width, h: pic[k].height } : make(pic[k], [480, 800, 1200]) : { src: w.thumb, w: 960, h: 540 }; };
 export const lettering = (w) => title[`title-${w.art ?? w.id}`];
+const small = Object.fromEntries(Object.entries(import.meta.glob(['../../../games/lab/*/**/thumb.webp', '../../../sites/*/**/thumb.webp', '!**/node_modules/**', '!**/dist/**'], { eager: true })).map(([k, v]) => [k.split('/').slice(k.includes('/lab/') ? 5 : 4)[0], v.default]));
+/** 新着に出す小さい絵 */
+export const mini = async (w) => { const s = small[w.id]; return s ? make(s, [240]) : { src: w.thumb, w: 960, h: 540 }; };

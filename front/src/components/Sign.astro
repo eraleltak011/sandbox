@@ -1,0 +1,6 @@
+---
+// トップと同じ看板の文字（GAMES と SITES）
+import games from '../art/logo-games.png'; import sites from '../art/logo-sites.png';
+const { to, lazy = false } = Astro.props, m = to === 'games' ? games : sites;
+---
+<span class="lg"><img src={m.src} alt="" width={m.width} height={m.height} loading={lazy ? 'lazy' : undefined}><b>{to === 'games' ? 'ゲーム' : 'サイト'}</b></span>

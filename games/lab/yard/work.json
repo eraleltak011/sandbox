@@ -3,7 +3,6 @@
   "line": "歩き回って、木箱を押したりハンマーで壊したりする",
   "kind": "試し場",
   "place": 9,
-  "show": "picture",
   "thumb": "assets/thumb.webp",
   "pitch": "8方向に歩いて、資材を押したり壊したりする試験場。",
   "stage": "さわり心地",

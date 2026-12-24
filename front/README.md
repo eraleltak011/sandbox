@@ -13,11 +13,11 @@ Astro で組み立てる、トップ、ゲームのページ、サイトのペ�
 | `thumb` | フォルダの中の小さい絵（16:9） |
 | `pitch` `stage` `updated` | 紹介、段階、更新日（2026-12-25 の形） |
 | `place` | 並ぶ順（なければ新しい順で後ろ） |
-| `show` | `"picture"` なら表紙でなく題字のない絵を出す |
 | `verb` | ボタンの字（なければ「遊ぶ」「見る」） |
-| `changelog` | 更新の記録。新着に出る |
+| `changelog` | 更新の記録（新しい物が上）。いちばん上の1つが新着に出る。`say` に、遊ぶ人向けの一言（25字くらいまで）を書く。なければ `line` が出る |
+| `news` | 更新の記録がまだない作品の、新着の一言 |
 
-- 表紙は `src/art/cover/<ID>-w.webp`（1600×900）と `<ID>-t.webp`（1080×1350）、題字のない絵は `src/art/pic/<ID>.webp`。なければ `thumb` が出る。
+- 表紙は `src/art/cover/<ID>-w.webp`（1600×900）と `<ID>-t.webp`（1080×1350）、どちらもなければ `thumb` が出る。横いっぱいに見せる作品は、題字 `src/art/title-<ID>.svg` と絵 `src/art/pic/<ID>.webp` も置く。
 - 作品のフォルダに `shokai/index.html` ができると、「紹介を読む」が自動で付く。
 - 作者名は `src/lib/site.js` の `AUTHOR`。
 

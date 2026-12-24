@@ -1,0 +1,6 @@
+---
+// 新着。ゲームとサイトの両方が、小さい絵と一言つきで出る
+import { news } from '../lib/site.js'; import { mini } from '../lib/art.js'; import fresh from '../art/h_new.svg?url';
+const items = await Promise.all(news().map(async (n) => ({ ...n, pic: await mini(n.w) })));
+---
+<section class="new" id="new"><h2><img src={fresh} alt="新着" width="327" height="102"></h2><ol>{items.map((n) => <li><a href={n.href}><img src={n.pic.src} srcset={n.pic.set} sizes="112px" width={n.pic.w} height={n.pic.h} alt=""><span><small><time datetime={n.iso}>{n.text}<i>{n.yobi}</i></time> {n.w.type === 'site' ? 'サイト' : 'ゲーム'}{n.born ? 'を公開' : 'を更新'}</small><b>{n.w.title}</b><span>{n.say}</span></span></a></li>)}</ol></section>

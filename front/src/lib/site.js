@@ -12,19 +12,19 @@ const grow = (list, n) => Array.from({ length: Math.max(n || 0, list.length) }, 
 const [ng, ns] = (process.env.GROW ?? '').split(',').map(Number);
 export const games = grow(shown(load('game')).map(link), ng), sites = grow(shown(load('site')).map(link), ns);
 
-// 新着。更新の記録から自動で出る。同じ日の同じ作品は1つにまとめる
+// 新着。更新の記録から自動で出る。作品ごとに、いちばん新しい1つだけ。
+// 遊ぶ人向けの一言は記録の say（更新の記録がまだない作品は news）。なければ、何をする作品かの1行（line）が出る
 const YOBI = '日月火水木金土';
 export const when = (d) => { const [y, m, a] = d.split('-').map(Number); return { iso: d, text: `${m}.${a}`, yobi: YOBI[new Date(Date.UTC(y, m - 1, a)).getUTCDay()] }; };
-const short = (t) => t.replace(/[（(][^）)]*[）)]/g, '').split('。')[0];
-export function news(list, n) {
-  const seen = new Set(), out = [];
-  for (const w of list) for (const c of w.changelog ?? [{ date: w.updated, text: '最初の公開' }]) { const k = c.date + w.id; if (seen.has(k)) continue; seen.add(k); const born = c.text.startsWith('最初の公開'); out.push({ id: w.id, title: w.title, what: born ? '公開した' : short(c.text), ...when(c.date) }); }
-  return out.sort((a, b) => b.iso.localeCompare(a.iso)).slice(0, n);
-}
+const latest = (list, page) => list.filter((w) => !w.art).map((w) => { const c = w.changelog?.[0] ?? { date: w.updated, text: '最初の公開', say: w.news }; return { w, href: `${BASE}${page}/#${w.id}`, born: c.text.startsWith('最初の公開'), say: c.say ?? w.line, ...when(c.date) }; }).sort((a, b) => b.iso.localeCompare(a.iso));
+/** ゲームとサイトから、新しい順に n 本ずつ。どちらのページにも同じ物が出る */
+export const news = (n = 2) => [...latest(games, 'games').slice(0, n), ...latest(sites, 'sites').slice(0, n)].sort((a, b) => b.iso.localeCompare(a.iso));
 
-// ゲームのページの並べ方。先頭の1本のあとは [大きい, 小さい] の段と、横いっぱいの1本をくり返す
-const RHYTHM = [['7', '5'], ['full'], ['5r', '7r'], ['8', '4']];
+// 並べ方。先頭の1本のあとは、縦と横の表紙を高さをそろえて2つずつ並べる（tw と wt を交互に）。残りが3本なら縦の表紙を3つ（three）。
+// 題字の絵（title-<ID>.svg）がある作品が段の頭に来たら、横いっぱいに1本で見せる（full）。どの本数でも、段の下に空きができない
+const lettered = Object.keys(import.meta.glob('../art/title-*.svg')).map((f) => f.replace(/.*title-|\.svg$/g, ''));
 export function rows(list) {
-  const out = []; for (let i = 0, k = 0; i < list.length; k++) { let r = RHYTHM[k % RHYTHM.length]; const left = list.length - i; if (left === 3) r = ['4', '4', '4']; else if (left < r.length) r = ['full']; out.push(r.map((size) => ({ size, w: list[i++] }))); }
+  const out = []; let pair = 0;
+  for (let i = 0; i < list.length;) { const left = list.length - i, kind = left === 3 ? 'three' : left === 1 || (left > 2 && lettered.includes(list[i].art ?? list[i].id)) ? 'full' : ['tw', 'wt'][pair++ % 2], n = { full: 1, three: 3 }[kind] ?? 2; out.push({ kind, list: list.slice(i, i + n) }); i += n; }
   return out;
 }

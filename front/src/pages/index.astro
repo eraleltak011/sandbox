@@ -1,14 +1,14 @@
 ---
-import Site from '../layouts/Site.astro'; import gate from '../art/gate.webp'; import lg from '../art/logo-games.png'; import ls from '../art/logo-sites.png'; import { getImage } from 'astro:assets'; import { BASE, games, sites } from '../lib/site.js';
-const town = await getImage({ src: gate, format: 'webp', quality: 90 });
+import Site from '../layouts/Site.astro'; import gate from '../art/gate.webp'; import gn from '../art/gate-n.webp'; import gs from '../art/gate-s.webp'; import Sign from '../components/Sign.astro'; import { getImage } from 'astro:assets'; import { BASE, games, sites } from '../lib/site.js';
+const town = await getImage({ src: gate, format: 'webp', quality: 90 }), half = async (src) => { const i = await getImage({ src, format: 'webp', quality: 86 }); return { srcset: i.src, media: '(max-width:760px)', width: src.width, height: src.height }; }, [night, day] = [await half(gn), await half(gs)]; // スマホは半分ずつの絵（道しるべは端で切れて見えるので、描いてない物を使う）
 ---
 <Site>
   <!-- 前のトップの #games-street と #sites-street は、それぞれのページへ案内する -->
   <script is:inline slot="head">({'#games-street':1,'#sites-street':1})[location.hash]&&location.replace(location.hash.slice(1,6)+'/')</script>
   <div class="gate">
-    <a class="d n" id="games-street" href={`${BASE}games/`}><span class="v"><img src={town.src} alt="" width={gate.width} height={gate.height} fetchpriority="high"></span>
-      <span class="b"><span class="lg"><img src={lg.src} alt="GAMES" width={lg.width} height={lg.height}><b>ゲーム</b></span><span class="go"><i class="btn">遊びに行く</i><small><span>{games[0].title}、</span><span>{games[1].title}など{games.length}本</span></small></span></span></a>
-    <a class="d s" id="sites-street" href={`${BASE}sites/`}><span class="v"><img src={town.src} alt="" width={gate.width} height={gate.height}></span>
-      <span class="b"><span class="lg"><img src={ls.src} alt="SITES" width={ls.width} height={ls.height}><b>サイト</b></span><span class="go"><i class="btn">見に行く</i><small>{sites.slice(0, 3).map((s, i) => <span>{i ? '、' : ''}{s.title}</span>)}</small></span></span></a>
+    <a class="d n" id="games-street" href={`${BASE}games/`}><span class="v"><picture><source {...night} /><img src={town.src} alt="" width={gate.width} height={gate.height} fetchpriority="high"></picture></span>
+      <span class="b"><Sign to="games" /><span class="go"><i class="btn">遊びに行く</i><small><span>{games[0].title}、</span><span>{games[1].title}など{games.length}本</span></small></span></span></a>
+    <a class="d s" id="sites-street" href={`${BASE}sites/`}><span class="v"><picture><source {...day} /><img src={town.src} alt="" width={gate.width} height={gate.height}></picture></span>
+      <span class="b"><Sign to="sites" /><span class="go"><i class="btn">見に行く</i><small>{sites.slice(0, 3).map((s, i) => <span>{i ? '、' : ''}{s.title}</span>)}</small></span></span></a>
   </div>
 </Site>
