@@ -13,7 +13,8 @@ canvas{image-rendering:pixelated;display:block}
 .b:hover,#picks button:hover{background:#3a2a30}
 .b:focus-visible,#act:focus-visible,#picks button:focus-visible,#rack button:focus-visible,#next:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .b.main{background:var(--lamp);color:#1b131a;box-shadow:none}.b.main:hover{background:#ffdc85}
-#act{position:absolute;transform:translate(-50%,-100%);background:var(--lamp);color:#1b131a;box-shadow:none;padding:4px 14px;white-space:nowrap}
+#act{position:absolute;transform:translate(-50%,-100%);background:#17131ce6;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);padding:0 10px;min-height:28px;font-size:13px;white-space:nowrap}
+#act::before{content:"";position:absolute;inset:-10px -8px}#act::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-3px;width:6px;height:6px;background:var(--lamp)}#act:hover{color:#fff6d2;box-shadow:inset 0 0 0 1px var(--lamp)}
 #bar{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;font-size:13px;z-index:3}
 .grow{flex:1}.row{display:flex;gap:10px;flex-wrap:wrap}
 #load{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px}

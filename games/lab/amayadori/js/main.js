@@ -46,16 +46,19 @@ const lines = (l) => run((function* () { yield { lines: l }; })());
 function hint() {
   const left = St.PEOPLE.filter((p) => S.here.includes(p) && !S.met[p]).map((p) => p), last = S.phase === 'last', P = S.place;
   $('open').hidden = !(P === 'shop' && !S.open && S.phase === 'shop');
-  $('hint').textContent = P === 'home' ? '支度をして、玄関から出る。' : P === 'street' ? (S.open ? '軒先。中の音が、少しだけ届く。' : '通りを右へ。店は、いちばん奥。') : !S.open ? '看板とランプをつけて、一枚かける。支度ができたら、開店する。' : last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
+  $('hint').textContent = P === 'home' ? '一服するなら、換気扇の下で。支度ができたら、玄関から出る。' : P === 'street' ? (S.open ? '軒先。中の音が、少しだけ届く。' : '通りを右へ。店は、いちばん奥。') : !S.open ? '看板とランプをつけて、一枚かける。支度ができたら、開店する。' : last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
   const r = P === 'shop' && S.rec && lineOf(S.rec); $('now').textContent = P === 'home' ? '自宅' : P === 'street' ? '店までの通り' : r ? `いまの曲　${r.title}（${r.kind}）` : 'いまの曲　なし'; $('cover').hidden = !r; if (r) { paint($('cover'), art.jackets, T.RECORDS.indexOf(r) * 60, 60, 60, 1, BASE); $('cover').style.width = $('cover').style.height = ''; }
 }
 
 // ---- 歩いて、触る
 const THING = [['window', 98, 30, 228, 102, '窓'], ['stand', 88, 118, 20, 56, '傘立て'], ['bench', 112, 150, 200, 28, 'ベンチ'], ['neon', 340, 16, 28, 28, '看板'], ['clock', 532, 24, 22, 22, '時計'], ['cat', 698, 86, 36, 28, 'モノラル'], ['register', 564, 100, 34, 32, 'レジ'], ['amp', 688, 110, 52, 22, 'アンプ'], ['plant', 730, 124, 44, 54, '植木'], ['poster', 828, 30, 48, 70, 'ポスター'], ['sofa', 806, 118, 92, 56, 'ソファ'], ['lamp', 928, 50, 32, 128, 'ランプ'], ['speaker', 764, 84, 36, 90, 'スピーカー'], ['speaker', 900, 84, 28, 90, 'スピーカー']];
 const REACH = [['crate', 344, 40, 186, 136, 'レコードを選ぶ'], ['deck', 606, 108, 74, 26, 'プレーヤー']];
+// 絵の中の、あとから触れるようにした物。[id, x, y, 幅, 高さ]
+const MORE = { home: [['h_cactus', 84, 90, 18, 28], ['h_jacket', 114, 136, 22, 38], ['h_poster', 148, 44, 48, 32], ['h_desk', 214, 110, 70, 68]],
+  street: [['s_pole', 136, 0, 14, 172], ['s_can', 219, 144, 16, 28], ['s_bus', 248, 54, 30, 118], ['s_bench', 285, 130, 66, 42], ['s_crate', 497, 147, 18, 26], ['s_post', 614, 102, 30, 70], ['s_house', 646, 48, 40, 124], ['s_plant', 687, 150, 22, 22], ['s_window', 757, 82, 116, 62], ['s_board', 843, 147, 17, 22], ['s_stand', 925, 125, 22, 48]] };
 function spots() {
-  const P = S.place; if (P !== 'shop') { const g = geo[P]; return g.things.map(([id, x, y, w, h]) => { const b = { id, box: [x, y, w, h], top: Math.max(30, y - 2), label: T.LABEL[id] };
-    return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' || id === 's_ash' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: x + w / 2 }; }); }
+  const P = S.place; if (P !== 'shop') { const g = geo[P], had = new Set(MORE[P].map((t) => t[0])); return [...g.things.filter((t) => !had.has(t[0])), ...MORE[P]].map(([id, x, y, w, h]) => { const b = { id, box: [x, y, w, h], top: Math.max(30, y - 2), label: T.LABEL[id] };
+    return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: x + w / 2 }; }); }
   const o = S.here.filter((p) => guests[p]?.home).map((p) => ({ id: p, who: p, x: guests[p].x, box: [guests[p].x - 16, guests[p].y - 92, 32, 94], top: guests[p].y - (p === 'mio' && sits() ? 70 : 94), label: T.NAMES[p] + 'と話す' }));
   for (const [id, x, y, w, h, label] of REACH) o.push({ id, x: id === 'crate' ? null : DECK.x, x0: x + 12, x1: x + w - 12, box: [x, y, w, h], top: id === 'crate' ? 122 : 106, label });
   o.push({ id: 'door', x: 62, to: 'street', at: geo.street.shop, box: [24, 34, 62, 140], top: 60, label: '外に出る' });
@@ -95,7 +98,7 @@ $('open').addEventListener('click', () => { if (busy || S.open || S.place !== 's
 const PACK = 5, puffs = []; let puffI = -1, wisp = 0;
 function smoke() {
   if (S.smokes >= PACK) return say1(T.SMOKE.empty);
-  const l = T.SMOKE[S.place], n = S.smokes++; Object.assign(me, { face: 'smoke', t: 0, flip: S.place === 'street' }); puffI = -1; audio.shot('click', { gain: 0.5 }); setTimeout(() => { if (me.face === 'smoke') say1(S.smokes >= PACK ? T.SMOKE.last : l[n % l.length]); }, 1900); save();
+  const l = T.SMOKE[S.place], n = S.smokes++; Object.assign(me, { face: 'smoke', t: 0 }); puffI = -1; audio.shot('click', { gain: 0.5 }); setTimeout(() => { if (me.face === 'smoke') say1(S.smokes >= PACK ? T.SMOKE.last : l[n % l.length]); }, 1900); save();
 }
 const SMOKE_F = 0.45, tipAt = (i) => { const [tx, ty] = clips.clerk.tip[i]; return [me.x + (me.flip ? 36 - tx : tx - 36), me.y - 99 + ty]; };
 function fume(dt, c) {
@@ -197,7 +200,7 @@ function overlay() {
   if (thought) { if (time > thought.until || busy) thought = null; else out.push([thought.t, me.x, me.y - 97, 'quiet']); }
   while (bubbles.children.length > out.length) bubbles.lastChild.remove(); while (bubbles.children.length < out.length) bubbles.append(document.createElement('span'));
   const put = []; out.forEach(([t, x, y, k], i) => { const e = bubbles.children[i], [X, Y] = at(x, y); if (e.textContent !== t) e.textContent = t; e.className = k; const w = e.offsetWidth / 2 + 6; e.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; let l = +e.style.left.slice(0, -2), T0 = Y - 4; for (const q of put) if (Math.abs(q.l - l) < q.w + w && Math.abs(q.t - T0) < 28) T0 = q.t - 28; put.push({ l, w, t: T0 }); e.style.top = T0 + 'px'; });
-  const b = $('act'), s = !busy && body.dataset.screen === 'play' && me.goal == null && !thought && me.face !== 'smoke' ? nearest() : null; b.hidden = !s; if (s) { const t = s.id === 'deck' && S.rec ? '針を上げる' : s.label; if (b.textContent !== t) b.textContent = t; const [X, Y] = at(s.x ?? me.x, s.top), w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; b.style.top = Math.max(96, Y - 6) + 'px'; }
+  const b = $('act'), s = !busy && body.dataset.screen === 'play' && me.goal == null && !thought && me.face !== 'smoke' ? nearest() : null; b.hidden = !s; if (s) { const t = s.id === 'deck' && S.rec ? '針を上げる' : s.label; if (b.textContent !== t) b.textContent = t; const [X, Y] = at(s.x ?? me.x, Math.min(104, Math.max(s.top, 84))), w = b.offsetWidth / 2 + 6; b.style.left = Math.max(w, Math.min(innerWidth - w, X)) + 'px'; b.style.top = Math.max(96, Y - 8) + 'px'; }
 }
 let prev = performance.now();
 function frame(now) {
@@ -228,6 +231,6 @@ function reset() { S = St.fresh(); for (const p of St.PEOPLE) delete guests[p]; 
 async function begin() { $('fin').hidden = true; audio.stop(false); reset(); body.dataset.screen = 'play'; await audio.start(); air(); hint(); cam = me.x - viewW / 2; await wait(500); await lines(T.SCENES.home); }
 $('start').addEventListener('click', begin); $('again').addEventListener('click', begin);
 let saved = null; try { saved = JSON.parse(localStorage.getItem('amayadori')); if (!(saved && Array.isArray(saved.here) && (saved.played.length || saved.place))) saved = null; } catch { saved = null; } $('resume').hidden = !saved;
-$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; if (!saved.place) { S.place = 'shop'; S.open = true; } if (!geo[S.place] && S.place !== 'shop') S.place = 'home'; neon = lampOn = S.open; me.x = S.place === 'shop' ? 690 : S.place === 'home' ? geo.home.start : geo.street.smoke; me.flip = S.place !== 'home'; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); air(); cam = me.x - viewW / 2; if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop' && S.place === 'shop') await found(); hint(); });
+$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; if (!saved.place) { S.place = 'shop'; S.open = true; } if (!geo[S.place] && S.place !== 'shop') S.place = 'home'; neon = lampOn = S.open; me.x = S.place === 'shop' ? 690 : S.place === 'home' ? geo.home.start : geo.street.shop - 60; me.flip = S.place !== 'home'; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); air(); cam = me.x - viewW / 2; if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop' && S.place === 'shop') await found(); hint(); });
 addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { audio.pause(document.hidden); prev = performance.now(); });
 fit(); hint(); openTalk(false); $('load').remove(); body.dataset.screen = 'title'; requestAnimationFrame(frame);
