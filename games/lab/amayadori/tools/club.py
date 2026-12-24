@@ -406,7 +406,7 @@ if __name__=='__main__':
     import sys,json,os
     s,L,m,F=draw(); used=check(m)
     if len(sys.argv)>1 and sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/club.png'); json.dump(INFO,open(O+'/club.json','w'),separators=(',',':'))
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/club.png'); save(front(m,F['bar']|F['booth']),O+'/club_front.png'); json.dump(INFO,open(O+'/club.json','w'),separators=(',',':'))
         print(m.shape,int(m.min()),int(m.max()),used,json.dumps(INFO)); sys.exit()
     D='/private/tmp/claude-503/s/627999617983/scratchpad/ama/club'; os.makedirs(D,exist_ok=True); out=sys.argv[1] if len(sys.argv)>1 else D+'/club.png'; full=m.copy(); b=os.path.splitext(out)[0]
     if len(sys.argv)>2:

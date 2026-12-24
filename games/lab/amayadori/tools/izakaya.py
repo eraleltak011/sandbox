@@ -398,7 +398,7 @@ if __name__=='__main__':
     import sys,json,os
     s,L,m=draw()
     if len(sys.argv)>1 and sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/izakaya.png'); json.dump(INFO,open(O+'/izakaya.json','w'),separators=(',',':'))
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/izakaya.png'); save(front(m,s),O+'/izakaya_front.png'); json.dump(INFO,open(O+'/izakaya.json','w'),separators=(',',':'))
         print(m.shape,int(m.min()),int(m.max()),json.dumps(INFO)); sys.exit()
     D_='/private/tmp/claude-503/s/627999617983/scratchpad/ama/izakaya'; os.makedirs(D_,exist_ok=True); out=sys.argv[1] if len(sys.argv)>1 else D_+'/izakaya.png'; full=m.copy()
     if len(sys.argv)>2:

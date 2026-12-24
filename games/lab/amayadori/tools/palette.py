@@ -19,7 +19,9 @@ RAMPS=dict(
  # 古着の色
  olive='14180e 2a3018 475028 6f7a3e 9ea663', brick='2a0f12 541c1a 87302a b8503c e08a66', ash='22242c 3e414a 666a72 9498a0 c8ccd0', sand='2e2420 554438 86705a b49a7c dcc6a4',
  # 着替えの枠のつづき(帽子と靴)。番号がずれないよう、新しい材質はいつも末尾に足す
- c_hat='2a0f12 541c1a 87302a b8503c e08a66', c_shoe='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2')
+ c_hat='2a0f12 541c1a 87302a b8503c e08a66', c_shoe='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2',
+ # 雑踏(モブ)の肌と髪の枠。ゲームが skin 系・hair 系の材質へ置き換える
+ c_skin='4a2630 7e4440 b87058 e2a07c f8cda6', c_hair='0a0a14 12131f 1e2233 303a50 52647a')
 NAMES=list(RAMPS); BASE=np.zeros((256,3)); START={n:1+5*i for i,n in enumerate(NAMES)}
 for n in NAMES:
     for k,h in enumerate(RAMPS[n].split()): BASE[START[n]+k]=[int(h[j:j+2],16) for j in(0,2,4)]
