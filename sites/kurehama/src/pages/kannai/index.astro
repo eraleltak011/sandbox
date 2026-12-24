@@ -1,0 +1,18 @@
+---
+import Waku from '../../layouts/Waku.astro';
+import Shashin from '../../components/Shashin.astro';
+import { BAN, NAISEN } from '../../lib/naka';
+---
+<Waku title="館内｜暮浜グランドホテル" desc="階ごとのご案内、大広間、岬の湯、内線電話。" ima="kannai/">
+  <section class="ban haba"><div><h1>館内</h1><p>本館と新館は、一階の長い廊下でつながっています。雨の日は、ここで傘をささずに散歩ができます。</p></div>
+    <ul>{BAN.map((b) => <li><b>{b.kai}</b><i>{b.wing}</i><span><strong>{b.name}</strong><small>{b.note}</small></span></li>)}</ul></section>
+  <section id="hiroma"><Shashin n="hiroma" alt="大広間。鏡の球の光が寄木の床に散り、舞台に楽器がならぶ" />
+    <div class="haba"><h2>大広間</h2><div><p>毎晩九時、楽団の一曲目がはじまります。床は寄木、天井に鏡の球。靴は、すべりすぎない革底をおすすめします。</p><p>結婚披露宴なら二百名さままで。ゴンドラは、ただいま修理中です。昭和六十三年から直しています。</p></div></div></section>
+  <section class="yu"><Shashin n="r802" alt="桃色の大理石の湯船と、暮れた海が見える大きな窓" sizes="(max-width:700px) 100vw, 55vw" /><div><h2>岬の湯</h2><p>新館五階の、海の見える温泉です。湯船のふちに顎をのせると、ちょうど水平線と同じ高さになります。</p><p>朝六時から深夜一時まで。湯あがりの瓶の牛乳は、飲みほすまでが入浴です。写真は、同じ湯を引いた802号室の浴室です。</p></div></section>
+  <section class="denwa haba"><div><h2>内線を、<br />かけてみる</h2><p>お部屋の電話は、この番号につながります。押すと、出た人の声が下に出ます。</p></div>
+    <div><ul>{NAISEN.map(([n, w, k]) => <li><button type="button" aria-pressed="false" data-koe={k}><b>{n}</b>{w}</button></li>)}</ul><p class="koe" aria-live="polite">（受話器をお取りください）</p></div></section>
+</Waku>
+<script>
+  const koe = document.querySelector('.koe')!, bs = [...document.querySelectorAll<HTMLButtonElement>('[data-koe]')];
+  for (const b of bs) b.onclick = () => { for (const o of bs) o.setAttribute('aria-pressed', String(o === b)); koe.textContent = b.dataset.koe!; };
+</script>

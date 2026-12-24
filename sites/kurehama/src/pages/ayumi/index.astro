@@ -1,0 +1,11 @@
+---
+import Waku from '../../layouts/Waku.astro';
+import Shashin from '../../components/Shashin.astro';
+import { AYUMI } from '../../lib/naka';
+import { kan } from '../../lib/hi';
+const E: Record<number, [string, string]> = { 12: ['lobby', '赤い絨毯の大階段があるロビー'], 45: ['kissa', '喫茶室のナポリタンとクリームソーダ'], 62: ['r704', 'サーモンピンクの新館の客室と夕焼け'] };
+---
+<Waku title="歩み｜暮浜グランドホテル" desc="昭和六年の開業から、昭和百一年の今日まで。" ima="ayumi/">
+  <section class="ayumi-k"><div><h1>歩み</h1><p>昭和六年から、昭和百一年まで。年号がこんなに長くつづくとは、だれも思っていませんでした。</p></div><Shashin n="hero" alt="夕暮れの岬に立つ本館と新館" sizes="(max-width:700px) 100vw, 50vw" pos="86% 60%" hayaku /></section>
+  <ol class="toshi haba">{AYUMI.map(([y, t, b]) => <li><b>昭和{kan(y)}年</b><div><h2>{t}</h2><p>{b}</p></div>{E[y] && <Shashin n={E[y][0]} alt={E[y][1]} sizes="(max-width:700px) 90vw, 90vw" />}</li>)}</ol>
+</Waku>

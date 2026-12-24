@@ -1,0 +1,6 @@
+---
+import L from '../lib/logo.json';
+interface Props { k: keyof typeof L; class?: string }
+const { k, class: c } = Astro.props;
+---
+<svg viewBox={L[k].v} class={c} aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={L[k].d} /></svg>

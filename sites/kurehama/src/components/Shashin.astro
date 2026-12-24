@@ -1,0 +1,6 @@
+---
+import { R } from '../lib/base';
+interface Props { n: string; alt: string; sizes?: string; hayaku?: boolean; class?: string; pos?: string }
+const { n, alt, sizes = '100vw', hayaku, class: c, pos } = Astro.props;
+---
+<img class={c} src={`${R}img/${n}.webp`} srcset={`${R}img/${n}-s.webp 720w, ${R}img/${n}.webp 1344w`} sizes={sizes} width="1344" height="896" alt={alt} loading={hayaku ? 'eager' : 'lazy'} decoding="async" style={pos && `object-position:${pos}`} />

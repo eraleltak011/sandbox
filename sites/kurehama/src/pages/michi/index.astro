@@ -1,0 +1,25 @@
+---
+import Waku from '../../layouts/Waku.astro';
+import { hinoiri, ji, kan } from '../../lib/hi';
+const T = [...Array(12)].map((_, i) => ({ m: i + 1, t: hinoiri(2026, i + 1, 15) }));
+const lo = Math.min(...T.map((x) => x.t)), hi = Math.max(...T.map((x) => x.t));
+---
+<Waku title="道順｜暮浜グランドホテル" desc="暮浜岬までの道と、月ごとの日の入り（チェックイン）の時刻。" ima="michi/">
+  <section class="michi-k"><div class="haba"><div><h1>道順</h1><p>海を右に見て走り、松林がおわったら着いています。暗くなってからの方が、見つけやすい建物です。</p></div>
+    <svg class="chizu" viewBox="0 0 760 480" role="img" aria-label="暮浜駅から海沿いの道を通り、松林をぬけて岬のホテルに着く案内図">
+      <path d="M250 0C268 60 226 96 250 150S330 214 300 270 176 330 148 392 196 470 214 480H760V0Z" fill="#f3b49b" />
+      <path d="M660 0V120C660 190 560 190 540 250" fill="none" stroke="#1b1f6b" stroke-width="9" stroke-dasharray="16 7" />
+      <path d="M540 250C500 330 380 262 352 306S250 352 212 398" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" />
+      <g fill="#123f36">{[[330, 356], [306, 382], [342, 392], [280, 412], [316, 424], [372, 366], [360, 422]].map(([x, y]) => <path d={`M${x} ${y - 26}l17 26h-34z`} />)}</g>
+      <rect x="520" y="230" width="40" height="40" fill="#1b1f6b" /><circle cx="196" cy="404" r="17" fill="#f0662b" />
+      <path d="M40 210a46 46 0 0 1 92 0z" fill="#f0662b" /><path d="M22 224h128M40 240h92M58 256h56" stroke="#fff" stroke-width="4" />
+      <text x="578" y="258" style="fill:#17162b">暮浜駅</text><text x="222" y="452" style="fill:#17162b">当ホテル</text><text x="30" y="300">西の海</text><text x="396" y="406" style="fill:#17162b" class="ko">松林</text><text x="400" y="252" style="fill:#17162b" class="ko">海沿いの道</text>
+    </svg></div></section>
+  <section class="iki haba"><div><h2>電車で</h2><p>暮浜駅でお降りください。改札は一つです。日の入りの三十分前から、白い車が駅前でお待ちしています。乗ればそのまま玄関に着きます。</p></div><div><h2>車で</h2><p>海沿いの道を、海を右に見て四十分。トンネルを三つ抜けると、カセットのB面がおわるころです。駐車場は百二十台ぶんあります。</p></div><div><h2>船で</h2><p>桟橋は夏だけ開きます。着く前に汽笛を二回鳴らしてください。一回だと、漁から帰った人だと思ってしまいます。</p></div></section>
+  <section class="ire haba"><h2>月ごとの、日の入り</h2><p>チェックインは、日の入りの時刻からです。夏にお越しの方は、ゆっくり海で遊んでからどうぞ。時刻は毎月十五日のものです。</p>
+    <ol>{T.map((x) => <li data-m={x.m} style={`--u:${Math.round(64 - (x.t - lo) / (hi - lo) * 52)}`}><span></span><b>{ji(x.t)}</b>{kan(x.m)}月</li>)}</ol></section>
+</Waku>
+<script>
+  import { kyo } from '../../lib/hi';
+  document.querySelector(`.ire li[data-m="${kyo().m}"]`)?.classList.add('ima');
+</script>

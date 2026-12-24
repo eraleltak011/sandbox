@@ -1,0 +1,37 @@
+---
+import '../styles.css';
+import Logo from '../components/Logo.astro';
+import Shashin from '../components/Shashin.astro';
+import { R, TOORI, NAV } from '../lib/base';
+interface Props { title: string; desc: string; ima?: string; sora?: boolean }
+const { title, desc, ima, sora } = Astro.props;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={R + 'assets/icon.svg'} />
+    <style set:html={[['Mincho', 800, 'mincho'], ['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700'], ['Suji', 500, 'suji']].map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
+  </head>
+  <body class={sora ? 'sora' : ''}>
+    <a class="tobu" href="#main">本文へ</a>
+    <header class="atama">
+      <a class="shirushi" href={R} aria-label="暮浜グランドホテル 表紙へ"><Logo k="mon" class="mon" />{!sora && <Logo k="daiji" class="na" />}</a>
+      <nav aria-label="ご案内">{NAV.map(([u, t]) => <a href={R + u} aria-current={ima === u ? 'page' : undefined}>{t}</a>)}</nav>
+      <a class="kagi-e" href={R + 'kagi/'} aria-current={ima === 'kagi/' ? 'page' : undefined}>鍵をえらぶ</a>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class={sora ? 'ashi' : 'ashi hikui'}>
+      <div class="ashi-e"><Shashin n="kurumayose" alt="" /><Logo k="neon" class="neon" /></div>
+      <div class="ashi-b haba">
+        <p class="ashi-ji">暮浜（くれはま）岬 松林のおわる所<br />フロントは、日の入りから次の日の入りまで</p>
+        <nav aria-label="ご案内（下）"><a href={R}>表紙</a>{NAV.map(([u, t]) => <a href={R + u}>{t}</a>)}<a href={R + 'kagi/'}>鍵をえらぶ</a></nav>
+        <p class="kotowari">このホテルは架空の見本です。建物、人、住所、歴史、催しはすべてつくり話で、予約も送信もされません。写真は画像生成で作った絵、ロゴはそれをなぞって作った物です。書体は Shippori Mincho B1、Zen Kaku Gothic New、Bodoni Moda（SIL OFL 1.1）。<a href={TOORI}>サイトの通りへもどる</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+import Waku from '../layouts/Waku.astro';
+import Logo from '../components/Logo.astro';
+import Shashin from '../components/Shashin.astro';
+import { R } from '../lib/base';
+import { HEYA, yen } from '../lib/heya';
+import { SHOKU, YORU, SHIRASE } from '../lib/naka';
+import { kan, showa } from '../lib/hi';
+const W = [['本館', 'honkan', '昭和六年の建物。赤い絨毯の大階段をのぼると、真鍮の鍵の部屋がならびます。', 'r212'], ['新館', 'shinkan', '昭和六十二年、海へ段々におりていく十二階建て。丸いバルコニーが目じるしです。', 'r704']];
+---
+<Waku title="暮浜グランドホテル｜日が沈むと、チェックイン。" desc="岬に立つ、架空のグランドホテル。暦はいまも昭和のまま。日の入りの時刻にチェックインがはじまり、部屋はフロントの鍵棚からえらびます。" sora>
+  <section class="omote">
+    <picture><source media="(max-width:700px)" srcset={R + 'img/herosp.webp'} /><img src={R + 'img/hero.webp'} width="1536" height="1024" alt="日没直後の岬。灯りのともった本館と新館の窓、光るプール、桃色から群青に変わる空" fetchpriority="high" /></picture>
+    <h1><span class="yomi">暮浜グランドホテル</span><Logo k="daiji" class="yoko" /><span class="tate2"><Logo k="kure" /><Logo k="gra" /></span></h1>
+    <p class="kotoba">日が沈むと、チェックイン。</p>
+  </section>
+  <section class="uketsuke haba" aria-label="ご宿泊">
+    <p class="hinoiri"><span data-label>チェックインは</span><b data-iri>日の入り</b><span data-ato>から。時刻は毎日変わります</span></p>
+    <label>お泊まりの日<select id="hi" data-hi><option value="0">今夜</option></select></label>
+    <label>お人数<select id="nin"><option>おひとり</option><option selected>おふたり</option><option>三人から四人</option><option>それより大ぜい</option></select></label>
+    <a class="botan" data-yuki href={R + 'kagi/'}>鍵棚を見る</a>
+  </section>
+
+  <section class="aisatsu haba">
+    <h2>この岬では、<br />昭和がまだ<br />つづいています。</h2>
+    <div>
+      <p class="koyomi"><span data-kyo>昭和</span></p>
+      <p>昭和六十三年の暮れ、当ホテルに百年ぶんの日めくりが届きました。一冊のつもりが、注文書の丸をひとつ多く書いたようです。</p>
+      <p>もったいないので、毎朝一枚ずつめくっております。大広間の楽団も、銀のワゴンも、深夜のナポリタンも、そのままに。</p>
+      <a class="yajirushi" href={R + 'ayumi/'}>ホテルの歩み</a>
+    </div>
+  </section>
+  <figure class="robi"><Shashin n="lobby" alt="吹き抜けのロビー。赤い絨毯、大きなシャンデリア、桜を生けた花瓶と大階段" /><figcaption>本館ロビー。待ち合わせは、花瓶のところで。</figcaption></figure>
+
+  <section class="futatsu" aria-label="客室">
+    {W.map(([w, id, t, img]) => (
+      <div class={id}>
+        <a class="ooe" href={`${R}kyakushitsu/#${id}`}><Shashin n={img} alt={HEYA.find((h) => h.img === img)!.alt} sizes="(max-width:700px) 100vw, 50vw" /></a>
+        <h2>{w}</h2><p>{t}</p>
+        <ul>{HEYA.filter((h) => h.wing === w).map((h) => <li><a href={`${R}kyakushitsu/#h${h.no}`}><b>{h.no}</b><span>{h.name}</span><i>{yen(h.yen)}</i></a></li>)}</ul>
+      </div>))}
+  </section>
+
+  <section class="tana-e">
+    <Shashin n="desk" alt="フロントの鍵棚。細かく仕切った木の棚に真鍮の鍵が下がり、手前に緑の笠の灯りと黒電話" sizes="(max-width:700px) 100vw, 62vw" />
+    <div><h2>お部屋は、<br />鍵棚から。</h2><p>かかっている鍵が、今夜あいているお部屋です。鍵のない所には、その理由が置いてあります。</p><a class="botan" href={R + 'kagi/'}>鍵棚を見る</a></div>
+  </section>
+
+  <section class="taberu haba">
+    <h2>お腹がすく時間は、<br />四回あります。</h2>
+    <ul>{SHOKU.map((s) => <li><a href={`${R}shokuji/#${s.id}`}><Shashin n={s.img} alt={s.alt} sizes="(max-width:700px) 90vw, 45vw" /><b>{s.name}</b><span>{s.line}</span></a></li>)}</ul>
+  </section>
+
+  <section class="yoru">
+    <Shashin n="hiroma" alt="大広間。鏡の球の光が天井と寄木の床に散り、奥の舞台に楽器がならぶ" />
+    <div class="haba">
+      <h2>今夜の予定</h2>
+      <ol>{YORU.map(([t, n, b, u]) => <li><a href={R + u.slice(1)}><b data-t={t}>{t === '0' ? '夕方' : t}</b><span><strong>{n}</strong>{b}</span></a></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="shirase haba">
+    <h2>お知らせ</h2>
+    <ul>{SHIRASE.map((s) => <li><span class="hi">昭和{kan(showa(s.d[0]))}年{kan(s.d[1])}月{kan(s.d[2])}日</span><span class="rui">{s.rui}</span><p>{s.t}</p></li>)}</ul>
+  </section>
+</Waku>
+<script>
+  import { kyo, tasu, hinoiri, ji, hizuke, YOBI, kan } from '../lib/hi';
+  const $ = (q: string) => document.querySelector<HTMLElement>(q)!, k = kyo(), iri = hinoiri(k.y, k.m, k.d);
+  $('[data-iri]').textContent = ji(iri); $('[data-label]').textContent = '本日のチェックイン';
+  const nokori = iri - k.hm;
+  $('[data-ato]').textContent = nokori > 60 ? `日の入りまで、あと${Math.floor(nokori / 60)}時間${nokori % 60 ? `${nokori % 60}分` : ''}` : nokori > 0 ? `日の入りまで、あと${nokori}分` : '日が沈みました。チェックイン中です';
+  $('[data-kyo]').textContent = `${hizuke(k)}（${YOBI[k.w]}）`;
+  $('[data-t="0"]').textContent = ji(iri);
+  const s = $('[data-hi]') as HTMLSelectElement, y = $('[data-yuki]') as HTMLAnchorElement, moto = y.href;
+  s.innerHTML = ''; for (let i = 0; i < 10; i++) { const t = tasu(k, i); s.append(new Option(`${kan(t.m)}月${kan(t.d)}日（${YOBI[t.w]}）${['今夜', '明日'][i] ?? ''}`, String(i))); }
+  s.onchange = () => { y.href = moto + (s.value === '0' ? '' : `#hi-${s.value}`); };
+</script>
