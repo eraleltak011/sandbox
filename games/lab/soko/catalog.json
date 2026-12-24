@@ -31,6 +31,10 @@
    "name": "人物"
   },
   {
+   "id": "building",
+   "name": "建物"
+  },
+  {
    "id": "object",
    "name": "物"
   }
@@ -115,6 +119,11 @@
    "id": "chamura",
    "name": "朝霧の茶の村",
    "text": "山の段々畑に霧がかかる早朝。茶を摘み、蒸し、運ぶ人たちの村。"
+  },
+  {
+   "id": "monouri",
+   "name": "物売り通り",
+   "text": "鍋直し、風鈴売り、駄菓子売りが行き交う通り。古い貸本屋と時計の修理屋が並ぶ。"
   }
  ],
  "stages": [
@@ -254,6 +263,14 @@
  ],
  "styles": [
   {
+   "id": "gendai-yoiichi",
+   "no": 17,
+   "name": "宵市",
+   "family": "gendai",
+   "world": "monouri",
+   "rule": "墨の1ドットの輪郭で、人も店もくっきり囲む。体ほどある荷物と小さな道具を、1つずつ手で描く。色は69色の表から選び、歩きと表情のコマは共通の骨組みから作る。"
+  },
+  {
    "id": "gendai-asagiri",
    "no": 16,
    "name": "朝霧",
@@ -303,6 +320,586 @@
   }
  ],
  "items": [
+  {
+   "style": "gendai-yoiichi",
+   "kind": "talk",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "駄菓子売りののっぽ",
+   "img": "img/gendai-yoiichi_dagashi-talk.png",
+   "json": "styles/gendai-yoiichi/works/dagashi-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 49,
+   "steps": 2604,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "dagashi",
+   "sheet": "img/gendai-yoiichi_dagashi-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "アメに、ふがし。あるよ。"
+    },
+    {
+     "face": "smile",
+     "text": "おまけ、しとくよ。"
+    },
+    {
+     "face": "surprise",
+     "text": "おっと、鴨居。"
+    },
+    {
+     "face": "trouble",
+     "text": "かぶとが、ちいさくて。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "talk",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "鍋直しのゲン",
+   "img": "img/gendai-yoiichi_gen-talk.png",
+   "json": "styles/gendai-yoiichi/works/gen-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 47,
+   "steps": 1834,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "gen",
+   "sheet": "img/gendai-yoiichi_gen-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "穴のあいた鍋、出しな。"
+    },
+    {
+     "face": "smile",
+     "text": "まだまだ使えるよ。"
+    },
+    {
+     "face": "surprise",
+     "text": "こりゃまた、大穴だ。"
+    },
+    {
+     "face": "trouble",
+     "text": "底が抜けてちゃあなあ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "talk",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "子守のハナ",
+   "img": "img/gendai-yoiichi_komori-talk.png",
+   "json": "styles/gendai-yoiichi/works/komori-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 41,
+   "steps": 2038,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "komori",
+   "sheet": "img/gendai-yoiichi_komori-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "しーっ。弟が起きちゃう。"
+    },
+    {
+     "face": "smile",
+     "text": "へへ、でっかいのとれた！"
+    },
+    {
+     "face": "surprise",
+     "text": "あっ、にげた！"
+    },
+    {
+     "face": "trouble",
+     "text": "なくなってば、もう……。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "talk",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "風鈴売りのスズ",
+   "img": "img/gendai-yoiichi_suzu-talk.png",
+   "json": "styles/gendai-yoiichi/works/suzu-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 43,
+   "steps": 1680,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "suzu",
+   "sheet": "img/gendai-yoiichi_suzu-talk_sheet.png",
+   "frames": [
+    "normal_c",
+    "normal_o",
+    "smile_c",
+    "smile_o",
+    "surprise_c",
+    "surprise_o",
+    "trouble_c",
+    "trouble_o",
+    "normal_b"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_c",
+     "open": "normal_o",
+     "blink": "normal_b"
+    },
+    "smile": {
+     "name": "笑う",
+     "closed": "smile_c",
+     "open": "smile_o"
+    },
+    "surprise": {
+     "name": "おどろく",
+     "closed": "surprise_c",
+     "open": "surprise_o"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_c",
+     "open": "trouble_o"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "風鈴、いらんかね。"
+    },
+    {
+     "face": "smile",
+     "text": "ほら、いい音。"
+    },
+    {
+     "face": "surprise",
+     "text": "わ、風が来た。"
+    },
+    {
+     "face": "trouble",
+     "text": "ひとつ割れちゃった。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "駄菓子売りののっぽ",
+   "img": "img/gendai-yoiichi_dagashi-sprite.png",
+   "json": "styles/gendai-yoiichi/works/dagashi-sprite.json",
+   "w": 100,
+   "h": 92,
+   "colors": 42,
+   "steps": 2280,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "dagashi",
+   "sheet": "img/gendai-yoiichi_dagashi-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 28,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    52,
+    90
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "鍋直しのゲン",
+   "img": "img/gendai-yoiichi_gen-sprite.png",
+   "json": "styles/gendai-yoiichi/works/gen-sprite.json",
+   "w": 88,
+   "h": 70,
+   "colors": 40,
+   "steps": 1488,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "gen",
+   "sheet": "img/gendai-yoiichi_gen-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 20,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    44,
+    66
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "子守のハナ",
+   "img": "img/gendai-yoiichi_komori-sprite.png",
+   "json": "styles/gendai-yoiichi/works/komori-sprite.json",
+   "w": 90,
+   "h": 82,
+   "colors": 35,
+   "steps": 1608,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "komori",
+   "sheet": "img/gendai-yoiichi_komori-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 28,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    78
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "sprite",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "風鈴売りのスズ",
+   "img": "img/gendai-yoiichi_suzu-sprite.png",
+   "json": "styles/gendai-yoiichi/works/suzu-sprite.json",
+   "w": 88,
+   "h": 72,
+   "colors": 39,
+   "steps": 2292,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null,
+   "char": "suzu",
+   "sheet": "img/gendai-yoiichi_suzu-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "歩き",
+     "fps": 9,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    }
+   },
+   "foot": [
+    42,
+    68
+   ]
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "building",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "貸本屋",
+   "img": "img/gendai-yoiichi_kashihon-building.png",
+   "json": "styles/gendai-yoiichi/works/kashihon-building.json",
+   "w": 136,
+   "h": 134,
+   "colors": 45,
+   "steps": 841,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "building",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "時計の修理屋",
+   "img": "img/gendai-yoiichi_tokeiya-building.png",
+   "json": "styles/gendai-yoiichi/works/tokeiya-building.json",
+   "w": 146,
+   "h": 150,
+   "colors": 55,
+   "steps": 1406,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null
+  },
+  {
+   "style": "gendai-yoiichi",
+   "kind": "object",
+   "method": "style",
+   "world": "monouri",
+   "set": false,
+   "name": "公衆電話",
+   "img": "img/gendai-yoiichi_denwa-object.png",
+   "json": "styles/gendai-yoiichi/works/denwa-object.json",
+   "w": 56,
+   "h": 71,
+   "colors": 43,
+   "steps": 158,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": null
+  },
   {
    "style": "gendai-asagiri",
    "kind": "scene",
