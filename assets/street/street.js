@@ -1,6 +1,7 @@
 'use strict';
 // 試作通り。世界は 1344×378 マス。昼と夜の絵を時刻で混ぜ、灯りは1つずつ足す。
 const W = 1344, H = 378, SEA = 252, DIR = 'assets/street/';
+const VERSION = new URL(document.currentScript.src).search;   // 絵も同じ版を読む。古い絵と新しい動きが混ざらない
 const $ = id => document.getElementById(id);
 const cv = $('street'), g = cv.getContext('2d'), stage = $('stage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -47,7 +48,7 @@ const glowLevel = (l, t) => {
 
 // ---- 絵 ----
 let day, night, glow, group, land, sea, cloud;
-const load = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error(src)); i.src = DIR + src; });
+const load = src => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error(src)); i.src = DIR + src + VERSION; });
 async function pixels(src) {
   const i = await load(src), c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
