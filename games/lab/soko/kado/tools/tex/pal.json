@@ -1,0 +1,22 @@
+{ "name": "夜の灯り", "note": "色は「種類＋番号」。0がいちばん暗く、3がいちばん明るい。別の世界は、同じ名前のまま値だけを替えた表を作る。",
+  "palette": {
+    "ink": "#1a1822",
+    "sa0": "#a9664f", "sa1": "#d9a07c", "sa2": "#f0c79b", "sa3": "#f9dcae",
+    "sb0": "#74443a", "sb1": "#a86b4c", "sb2": "#cf9566", "sb3": "#e6b686",
+    "blush": "#e08d72", "skinline": "#7a4746",
+    "brown0": "#4b2a30", "brown1": "#7c4038", "brown2": "#a55c42", "brown3": "#cf8a55",
+    "black0": "#28232f", "black1": "#3d3748", "black2": "#5a5168", "black3": "#867d90",
+    "white0": "#6f6a78", "white1": "#a8a29f", "white2": "#d6cfc0", "white3": "#f3ebd7",
+    "green0": "#26352f", "green1": "#3f5740", "green2": "#667d4e", "green3": "#98a266",
+    "teal0": "#22393c", "teal1": "#345a5a", "teal2": "#548076", "teal3": "#8cb09c",
+    "navy0": "#232c42", "navy1": "#354763", "navy2": "#4f6a88", "navy3": "#86a2b4",
+    "must0": "#5c4230", "must1": "#8d6733", "must2": "#b98f45", "must3": "#dfbd6c",
+    "red0": "#5a2630", "red1": "#8f3d38", "red2": "#bc5c43", "red3": "#e08f66",
+    "plum0": "#38293f", "plum1": "#58405c", "plum2": "#80607c", "plum3": "#b0909e",
+    "cream0": "#6b6660", "cream1": "#9f9886", "cream2": "#cdc2a4", "cream3": "#ebe1c2",
+    "wood0": "#3a2a2c", "wood1": "#5c4338", "wood2": "#7f5f46", "wood3": "#ab8760",
+    "stone0": "#2b323f", "stone1": "#454f5d", "stone2": "#69737b", "stone3": "#97a09f",
+    "metal0": "#4a525a", "metal1": "#7c8487", "metal2": "#b9bbb2",
+    "glow0": "#c8692f", "glow1": "#f0a043", "glow2": "#ffd98a", "glow3": "#fff1c4",
+    "eyew": "#f3ead3", "mouth": "#6e2a30", "tongue": "#c9695c"
+  } }

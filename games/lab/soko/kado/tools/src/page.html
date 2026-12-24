@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>さわれる街角 | 画風の倉庫</title>
+<meta name="description" content="同じ夕方の街角と同じ3人を、立体や切り絵など5つの画風で作った見本。切り替えて、見まわして、店の中をのぞける。">
+<style>
+@font-face{font-family:KanbanF;font-weight:400 700;font-display:swap;src:url(fonts/kanban.woff2) format("woff2")}
+@font-face{font-family:Page;font-weight:400;font-display:swap;src:url(fonts/page-400.woff2) format("woff2")}
+@font-face{font-family:Page;font-weight:700;font-display:swap;src:url(fonts/page-700.woff2) format("woff2")}
+:root{color-scheme:dark;--g:#38264d;--g2:#4a3463;--g3:#2a1b3c;--t:#fbf1ea;--s:#d9c5d6;--co:#ef7d5c;--ye:#ffd58a;--no:#7a4a86}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--g2);color:var(--t);font:16px/1.75 "Page","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"KanbanF","Page","Hiragino Sans",sans-serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,6.4vw,40px)}h2{font-size:clamp(24px,5vw,34px)}h3{font-size:19px}p{margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--g3)}header .w{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 28px;padding-block:18px 14px}header p{color:var(--s);font-size:15px}
+nav{background:var(--g3);position:relative;z-index:2;height:112px;border-bottom:0}
+nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:760px;border-top:5px solid #a9825c}
+nav button{all:unset;box-sizing:border-box;cursor:pointer;height:104px;background:var(--no);color:var(--t);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:400 15px/1 "KanbanF","Page",sans-serif;letter-spacing:.04em;box-shadow:inset -7px 0 0 #0002,0 3px 6px #0004;transition:height .25s;transform-origin:top}
+nav button:hover{background:#8a5897}nav button[aria-selected=true]{background:var(--co);color:#2a1420;height:126px}nav button:focus-visible,.b:focus-visible,#c:focus-visible,.th:focus-visible{outline:3px solid var(--ye);outline-offset:-3px}nav b{font-weight:400;text-combine-upright:all}
+#stage{position:relative;height:clamp(400px,62svh,680px);background:#5a4068;overflow:hidden}#stage img,#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#stage img{object-fit:cover}#c{cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .3s}#c.on{opacity:1}#c:active{cursor:grabbing}
+#msg{position:absolute;left:16px;right:16px;bottom:16px;margin:auto;width:fit-content;background:#2a1b3cdd;padding:6px 14px;border-radius:8px}#msg:empty{display:none}
+.ctl{display:flex;justify-content:center;gap:10px;padding:14px 12px 0;background:var(--g2)}.ctl[hidden]{display:none}
+.b{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;border-radius:10px;background:#fbf1ea;color:#38264d;font-weight:700;box-shadow:0 3px 0 #0005}.b:hover{background:#fff}.b[aria-pressed=true]{background:var(--ye)}
+#info{background:var(--g2)}#info .w{padding-block:26px 32px;display:grid;gap:18px 44px}#info h2{margin-bottom:8px}#info .lead{font-size:17px}#info .hint{color:var(--s);font-size:14px;margin-top:8px}
+.pc{display:grid;gap:14px}.pc h3{font-size:16px;color:var(--ye)}.pc div+div h3{color:#ffb09a}.pc ul{margin:2px 0 0;padding:0;list-style:none}.pc li{padding:3px 0}
+@media(min-width:760px){nav{height:66px}nav .w{max-width:1000px}nav button{writing-mode:horizontal-tb;height:58px;font-size:16px}nav button[aria-selected=true]{height:76px}nav b{text-combine-upright:none}#info .w{grid-template-columns:1fr 1.25fr}.pc{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#info .how{color:var(--ye);font-weight:700}.back{display:inline-flex;min-height:44px;align-items:center;color:var(--t);text-underline-offset:.3em}footer{background:var(--g3);color:var(--s);font-size:14px}footer .w{padding-block:20px 40px}footer a{color:var(--t)}</style></head><body>
+<header><div class="w"><div><a class="back" href="../#view=kado">画風の倉庫へ戻る</a><h1>さわれる街角</h1></div><p>同じ街角、同じ3人。ちがうのは作り方だけ。</p></div></header>
+<nav aria-label="画風"><div class="w" role="tablist" id="tabs"></div></nav>
+<main>
+<div id="stage"><img id="poster" alt=""><canvas id="c" tabindex="0" role="img" aria-label="夕方の貸本屋の街角。左右の矢印キーで見まわせます"></canvas><p id="msg" role="status"></p></div><div class="ctl"><button class="b" id="peek" aria-pressed="false">店の中をのぞく</button><button class="b" id="night" aria-pressed="false">夜にする</button></div>
+<section id="info" aria-live="polite"><div class="w"><div><h2 id="nm"></h2><p class="how" id="hw"></p><p class="lead" id="ld"></p><p class="hint">絵を左右になぞると、見る向きが変わります。</p></div><div class="pc"><div><h3>いいところ</h3><ul id="pro"></ul></div><div><h3>つらいところ</h3><ul id="con"></ul></div></div></div></section>
+</main><footer><div class="w">人と色は画風「宵市」から。立体の表示は three.js（MIT）、文字は Dela Gothic One と Zen Kaku Gothic New（どちらも OFL）。画像生成は使っていません。<a href="licenses.txt">使った物の一覧</a></div></footer>
+<script>/*DATA*/</script><script src="kado.js"></script></body></html>
