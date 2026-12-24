@@ -35,15 +35,15 @@ export async function show(M, cat, calm, onMap = false) {
     people = [me, ...stage.spots.filter((q) => q.char !== i.char && who(q.char)).map((q) => { const p = actor(who(q.char), ...q.at); p.dir = q.dir ?? 1; return p; })]; for (const b of pick.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === keyOf(i)); look(true); idle();
   }
   const look = (now) => { const to = [me.x - VW / 2, me.y - 24 - VH / 2].map((v, n) => clamp(v, 0, [stage.w - VW, stage.h - VH][n])); cam = now || calm ? to : cam.map((v, n) => v + (to[n] - v) * .16); };
-  const near = () => people.filter((p) => p !== me && Math.hypot(p.x - me.x, (p.y - me.y) * 1.2) < NEAR + (p.i.w - 64) / 2 + (me.i.w - 64) / 2).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
+  const far = (p) => Math.hypot(p.x - me.x, (p.y - me.y) * 1.2), close = (p) => p !== me && far(p) < NEAR + (p.i.w - 64) / 2 + (me.i.w - 64) / 2, near = () => people.filter(close).sort((a, b) => far(a) - far(b))[0];
   function idle() { who.textContent = me.i.name; text.textContent = `${method(me.i)}で描いたキャラです。${people.length > 1 ? 'だれかに近づいて話しかけてください。' : ''}`; hint.textContent = '矢印キー: 歩く　スペース: 話す　X: しぐさ'; }
   /** その人の横まで歩いて、着いたら話しかける */
   function walkTo(p) { const d = 26 * p.i.w / 64, L = [me.x < p.x ? -d : d, me.x < p.x ? d : -d].map((k) => [p.x + k, p.y]); go(...(L.find(([x, y]) => stage.free(x, y)) ?? L[0]), p); }
   function go(x, y, p = null) { const path = stage.route(me.x, me.y, x, y); target = path.length ? { path, p } : null; }
   function end() { talk = null; bTalk.textContent = '話す'; }
-  function next() {
+  function next(want) {   // want: 歩いて会いに行った相手。近くに別の人がいても、その人と話す
     if (talk && talk.shown < talk.full.length) { talk.shown = talk.full.length; text.textContent = talk.full; return; }
-    plan = false; bMap.setAttribute('aria-pressed', false); const p = talk?.p ?? near(); if (!p) { const q = people.filter((o) => o !== me).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; if (q) walkTo(q); return; }
+    plan = false; bMap.setAttribute('aria-pressed', false); const p = talk?.p ?? (want?.i ? want : near()); if (!p) { const q = people.filter((o) => o !== me).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; if (q) walkTo(q); return; }
     const t = talkOf(p.i); if (!t) { text.textContent = 'この人の会話絵は、まだありません。'; return; }
     if (talk && ++talk.count >= 3) { end(); idle(); return; }
     const L = t.lines[p.line++ % t.lines.length]; p.dir = me.x < p.x ? -1 : 1; me.dir = -p.dir; target = null; talk = { p, t, face: t.faces[L.face], full: L.text, shown: calm ? L.text.length : 0, at: performance.now(), count: talk?.count ?? 0 }; who.textContent = p.i.name; text.textContent = calm ? L.text : ''; bTalk.textContent = '次へ';
@@ -62,7 +62,7 @@ export async function show(M, cat, calm, onMap = false) {
   function step(now) {
     raf = requestAnimationFrame(step); if (now - last < 30) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
     let [vx, vy] = [...held].reduce((a, k) => [a[0] + KEYS[k][0], a[1] + KEYS[k][1]], [0, 0]); if (vx || vy) target = null;
-    if (!vx && !vy && target) { const [tx, ty] = target.path[0], dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy); if (d < 2.5) { target.path.shift(); if (!target.path.length) { const q = target.p; target = null; if (q && near()) next(); } } else [vx, vy] = [dx / d, dy / d]; }
+    if (!vx && !vy && target) { const [tx, ty] = target.path[0], dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy); if (d < 2.5) { target.path.shift(); if (!target.path.length) { const q = target.p; target = null; if (q && near()) next(close(q) ? q : null); } } else [vx, vy] = [dx / d, dy / d]; }
     if (talk && (held.size || target)) { end(); idle(); } me.moving = false;
     if ((vx || vy) && me.act < 0) { const k = Math.min(stage.speed * dt, target ? Math.hypot(target.path[0][0] - me.x, target.path[0][1] - me.y) : 1e9) / Math.hypot(vx, vy), sy = target ? 1 : .8, [x0, y0] = [me.x, me.y]; if (stage.free(x0 + vx * k, y0 + vy * k * sy)) { me.x += vx * k; me.y += vy * k * sy; } else if (vx && stage.free(x0 + vx * k, y0)) me.x += vx * k; else if (vy && stage.free(x0, y0 + vy * k * sy)) me.y += vy * k * sy; const d = Math.hypot(me.x - x0, me.y - y0); if (Math.abs(vx) > .1) me.dir = Math.sign(vx); me.moving = d > .01; me.walked += d; if (!me.moving) target = null; }
     for (const p of people) { p.t += dt; if (p.act >= 0) { p.act += dt; if (p.act > p.i.anims.act.frames.length / p.i.anims.act.fps + .5) p.act = -1; } }
