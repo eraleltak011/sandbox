@@ -54,7 +54,7 @@ def legs(b,skin,shoe,kind='wide',m='c_bot',shoe_='sneaker'):
         if kind=='shorts':
             e=hp+(kn-hp)*.66; sh=capsule(hp,e,5.1,5.5); p+=[(blend(1.2,capsule(hp,kn,4.3,3.3),capsule(kn,an,3.2,2.3)),skin),(sh,m),on(sh,sphere(e,6.1),m,1,.2),on(sh,sphere(hp+(kn-hp)*.34+b.Rh@V(sd*5.2,0,0),2.9),m,-1),(capsule(an+V(0,0,4.2),an,2.5),'tee',-1)]
         else:
-            hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5))[kind]; tr=blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)); p+=[(tr,m),on(tr,sphere(kn+fw*(tw+.4),2.7),m,1),on(tr,put(box((sd*1.2,4.6,-4.2),(2.3,2.2,2.1),.5),hp,b.Rh),m,-1)]
+            hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5),straight=(5.1,4.0,3.6,1.4))[kind]; tr=blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)); p+=[(tr,m),on(tr,sphere(kn+fw*(tw+.4),2.7),m,1),on(tr,put(box((sd*1.2,4.6,-4.2),(2.3,2.2,2.1),.5),hp,b.Rh),m,-1)]
             p+=[on(tr,zband(an,np.eye(3),-3,hem+2.4),m,1,.35)] if kind=='wide' else [on(tr,zband(an,np.eye(3),hem-.4,hem+1.0),m,-1)]
         sho=blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5)))
         if shoe_=='boots': bt=blend(1.2,grow(sho,.75),capsule((0,.4,7.2),(0,.3,-.5),3.25,2.9)); p+=[(put(bt,an,R),shoe),(put(both(grow(bt,.3),lambda Q:Q[:,2]+2.9),an,R),shoe,-2),(put(both(grow(bt,.3),lambda Q:np.abs(Q[:,2]-6.6)-.9),an,R),shoe,1)]
@@ -186,3 +186,56 @@ def cat(pose):
     p=[(blend(2.5,ellipsoid((2,0,5.4),(6.2,4.8,5.4)),ellipsoid((-2.4,0,8.6),(4,3.8,5.2)),capsule((-5,-1.4,7),(-5.2,-1.6,1),1.5),capsule((-5,1.4,7),(-5.2,1.6,1),1.5)),K),(ellipsoid(hd,(4.3,4,3.7)),K),(put(cone((0,0,0),1.9,.2,3.8),hd+V(-2.5,0,2.4),rot(1,-10)),K),(put(cone((0,0,0),1.9,.2,3.8),hd+V(2.3,0,2.4),rot(1,10)),K),
        (blend(.6,capsule((7,0,2.4),(11.5,0,3.4+t*2),1.4),capsule((11.5,0,3.4+t*2),(13.5+t,0,9+t*3),1.4,1.0)),K)]
     e=START['lamp']+3; w=g('shut',0); return p,[(hd+V(s*1.8,-3.8,.3),V(0,-1,0),2 if w else 1,1 if w else 2,START['cat']+4 if w else e) for s in(-1,1)]
+
+# ---- 雑踏(モブ)の部品。crowd.py が使う。肌は c_skin、髪は c_hair で焼き、ゲームが色を置き換える ----
+def skirtf(b,frac=.92,r=(6.4,8.6)):
+    """太ももに沿って広がるスカートの筒。frac=1 でひざ丈、1 より大きいとすねまで。座ると太ももに沿って前へ出る"""
+    S=[]
+    for hp,kn,an,R in b.legs:
+        c=(hp+b.root)/2; kc=kn+(c-hp)
+        if frac<=1: ax=(kc-c)/np.linalg.norm(kc-c); e=c+(kc-c)*frac; f=capsule(c+V(0,.3,2),e+ax*4,r[0],r[1])
+        else: ax=(an-kn)/np.linalg.norm(an-kn); e=kc+(an-kn)*(frac-1); rk=r[0]+(r[1]-r[0])/frac; f=blend(3,capsule(c+V(0,.3,2),kc,r[0],rk),capsule(kc,e+ax*4,rk,r[1]))
+        S.append(both(f,lambda P,e=e,ax=ax:(P-e)@ax))
+    return blend(4,*S)
+def bare_legs(b,skin,shoe):
+    """素足と靴(スカートの下)"""
+    p=[]; KEEP['b']=b; sho=blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5)))
+    for hp,kn,an,R in b.legs: p+=[(blend(1.2,capsule(hp,kn,4.3,3.3),capsule(kn,an,3.2,2.3)),skin),(put(sho,an,R),shoe),(put(both(grow(sho,.3),lambda Q:Q[:,2]+2.5),an,R),shoe,1)]
+    return p
+def dress(b,skin,m='c_top',frac=.92):
+    """ひざ丈のワンピース。短いそで、腰のベルト"""
+    d=blend(3.5,torso(b,m,(6.3,4.7),2,7.9,3.2)[0],skirtf(b,frac,(6.4,8.6)))
+    p=[(d,m),on(d,zband(b.root,b.Rc,8.4,10.2),m,-1),(put(cut(cylinder((0,-.5,0),3.5,.9,rd=.3),cylinder((0,-.5,0),2.5,3)),b.neck-b.Rc@V(0,0,2.9),b.Rc),m,1)]
+    for S,el,h,f in b.arms: p+=[(capsule(S*.86+el*.14,S+(el-S)*.42,3.3,3.5),m)]
+    return arms(b,skin,skin,(2.8,2.4),2)+p
+def blouse_skirt(b,skin,m='c_bot',inner='c_in',frac=1.5):
+    """長そでのニットを入れた、すねまでのスカート"""
+    sk=both(skirtf(b,frac,(6.7,8.3)),put(lambda Q:Q[:,2]-9.6,b.root,b.Rh))
+    return tee(b,skin,inner,(6.7,4.9),(6.6,4.8),6.5,False)+arms(b,inner,skin,(3.4,3.0),2)+cuffs(b,inner,3.0,2,-1,1.8)+[(sk,m),on(sk,zband(b.root,b.Rh,7.6,9.9),m,-1)]
+def jacket(b,skin,m='c_top',inner='c_in',tie='burg'):
+    """背広の上着。V字のえりからシャツとネクタイが見える"""
+    C=lambda f:put(f,b.root,b.Rc); sh=cut(shell(b,(7.9,5.6),-5.4,9.6,3.9,(10.2,6.5)),C(prism([(-.35,9.5),(.35,9.5),(3.3,25),(-3.3,25)],-14,-2))); ts=shell(b,(6.4,4.6),-3.0,8.6,3.6,(7.4,5.0))
+    p=tee(b,skin,inner,(6.4,4.6),(7.4,5.0),-3.0,False)+[on(ts,C(box((0,-8,15),(.8,5,6))),tie,0,.4),(sh,m)]
+    p+=[on(sh,C(put(box((0,0,0),(1.0,5,5.4)),(s*2.7,-8,17.3),rot(1,-s*12))),m,1) for s in(-1,1)]+[on(sh,C(box((.9,-9,z),(.6,5,.6))),'black',1,.45) for z in(6.6,2.8)]+[on(sh,C(box((s*5.4,-8,1.0),(2,5,.45))),m,-1) for s in(-1,1)]
+    return p+arms(b,m,skin,(3.7,3.3),2)+cuffs(b,m,3.3,2,-1,1.6)
+def hair(b,kind,m='c_hair',hat_='c_hat'):
+    """雑踏の頭。short 短髪 / part 七三 / bob ボブ / long 長い髪 / bun おだんご / thin 薄い頭 / beanie, cap 帽子(下から髪がのぞく)"""
+    H=lambda f,*l:(put(f,b.head,b.Rn),m,*l); W=lambda z1,w=5.0:box((0,-7.6,z1-6),(w,5.4,6)); below=lambda z:box((0,0,z-6),(12,12,6))   # W=顔の窓(z1 より下の前を切る)
+    if kind in('beanie','cap'): return hat(b,kind,hat_)+[curls(b,m,below=dict(beanie=1.2,cap=2.1)[kind])]
+    if kind=='short': return [H(cut(ellipsoid((0,.8,1.6),(5.5,6.1,6.0)),W(2.2),below(-2.8)))]
+    if kind=='part':
+        f=cut(blend(1.6,ellipsoid((0,.8,1.7),(5.55,6.15,6.1)),ellipsoid((-2.4,-2.4,4.6),(3.9,3.6,2.7))),put(W(2.0,6),(0,0,1.2),rot(1,-17)),below(-3.2)); return [H(f),H(both(grow(f,.3),put(box((2.2,-2,6),(.45,5,3)),(0,0,0),rot(1,-8))),-2)]
+    if kind=='bob': f=cut(ellipsoid((0,1.0,.4),(6.4,6.9,7.3)),W(1.3,4.3),below(-5.8)); return [H(f),H(both(grow(f,.3),lambda Q:np.abs(Q[:,2]+4.9)-.9),-1)]
+    if kind=='long':
+        f=cut(blend(2,ellipsoid((0,1.0,1.0),(6.1,6.7,6.7)),ellipsoid((0,4.2,-8.5),(6.0,3.2,9.5)),*[capsule((s*5.3,-.6,-1),(s*5.9,-2.2,-13.5),2.0,1.4) for s in(-1,1)]),W(1.5,4.2)); return [H(f)]
+    if kind=='bun': f=cut(ellipsoid((0,.9,1.4),(5.45,6.05,5.9)),W(3.3),below(-3.4)); return [H(f),H(sphere((0,3.6,7.6),3.1),1),H(both(grow(f,.3),lambda Q:np.abs(Q[:,1]-1)-.5),-1)]
+    if kind=='thin': return [H(cut(ellipsoid((0,1.0,.8),(5.5,6.1,5.6)),box((0,0,9.6),(12,12,7.0)),W(3,6),below(-3.0)))]
+    return []
+def glass(b,m,tip,arm=1):
+    """手のグラス。m=口にどれだけ近いか(0〜1)、tip=口へ傾ける角度"""
+    S,el,h,f=b.arms[arm]; a=h+f*2.4+b.Rc@V(0,-.8,2.2); M=b.head+b.Rn@V(.4,-7.6,-6.0); c=a+(M-a)*m**3; R=b.Rn@rot(0,-tip)
+    return [(put(cylinder((0,0,0),2.2,3.3,rd=.4),c,R),'brass',2),(put(cylinder((0,0,2.6),2.35,.9,rd=.3),c,R),'paper',2)]
+def phone(b,arm=1):
+    """手のスマホ。画面は顔へ向く"""
+    S,el,h,f=b.arms[arm]; c=h+f*2.6+b.Rc@V(0,-.6,1.4); y=c-(b.head+b.Rn@V(0,-4,0)); y/=np.linalg.norm(y); z=b.Rc@V(0,0,1); z=z-(z@y)*y; z/=np.linalg.norm(z); R=np.stack([np.cross(y,z),y,z],1)
+    return [(put(box((0,0,0),(2.1,.7,3.5),.3),c,R),'metal',0),(put(box((0,-.55,0),(1.6,.3,3.0)),c,R),'paper',4)]
