@@ -1,0 +1,5239 @@
+{
+ "style": "gendai-asagiri",
+ "kind": "sprite",
+ "method": "style",
+ "styleReference": [
+  "../ref_scene.png",
+  "../ref_style.png"
+ ],
+ "char": "tsumi",
+ "name": "早摘みのおはる",
+ "size": [
+  80,
+  64
+ ],
+ "foot": [
+  40,
+  60
+ ],
+ "brief": "朝霧の茶の村の画風で「早摘みのおはる」の操作キャラ。80x64、足もと(40,60)、右向き。朝いちばんに畑へ出る摘み手の娘。特徴は3つ。頭の上まで伸びる、上の広い竹の背負いかご(からし色、編み目は面の半分だけ)と、もう山盛りの茶の葉。生成りの手ぬぐいの姉さんかぶり。藍の着物に茜の前掛け、生成りの脚絆。光は左上で、輪郭は光の側だけ素材の段1、影の側は ink。立ち: 息づかいで胴が沈み、かごが1コマ遅れる。歩き8コマ: 歩幅の小さい前のめりの小走り(stride 16)。かごは1コマ遅れて揺れ、腕は大きく振る。しぐさ6コマ: 手前の手を前へ伸ばして芽をつまみ、もう一度つまみ、肩ごしにかごへ放る。芽が弧を描いて落ち、かごが1ドット沈む。",
+ "palette": {
+  "ink": "#17232b",
+  "leaf3": "#4b7647",
+  "leaf4": "#77994e",
+  "leaf5": "#abbd66",
+  "skin1": "#8c4f47",
+  "skin2": "#cb8768",
+  "skin3": "#edba8d",
+  "skin4": "#f9ddb1",
+  "hairk2": "#353c50",
+  "ai1": "#1b2b4b",
+  "ai2": "#2a4b7b",
+  "ai3": "#4376a9",
+  "aka2": "#9d2e34",
+  "aka3": "#d05238",
+  "aka4": "#ef8c62",
+  "kara1": "#80561f",
+  "kara2": "#c98c24",
+  "kara3": "#efc34b",
+  "kina2": "#b6ad95",
+  "kina3": "#ded4b5",
+  "kina4": "#f7efd8",
+  "cha1": "#2f2129",
+  "cha2": "#553427"
+ },
+ "defs": {
+  "basket": [
+   {
+    "group": [
+     {
+      "note": "かごの胴。上が広い",
+      "fill": "kara2",
+      "poly": [
+       [
+        23,
+        18
+       ],
+       [
+        36,
+        18
+       ],
+       [
+        35,
+        43
+       ],
+       [
+        27,
+        43
+       ]
+      ]
+     },
+     {
+      "note": "光の面",
+      "fill": "kara3",
+      "on": "kara2",
+      "poly": [
+       [
+        23,
+        18
+       ],
+       [
+        28,
+        18
+       ],
+       [
+        29,
+        43
+       ],
+       [
+        27,
+        43
+       ]
+      ]
+     },
+     {
+      "note": "影の面",
+      "fill": "kara1",
+      "on": "kara2",
+      "rect": [
+       33,
+       18,
+       3,
+       25
+      ]
+     },
+     {
+      "note": "編み目。面の半分だけ",
+      "fill": "kara1",
+      "on": "kara2",
+      "rect": [
+       29,
+       24,
+       4,
+       1
+      ],
+      "also": [
+       {
+        "rect": [
+         29,
+         29,
+         4,
+         1
+        ]
+       },
+       {
+        "rect": [
+         29,
+         34,
+         4,
+         1
+        ]
+       },
+       {
+        "rect": [
+         30,
+         38,
+         3,
+         1
+        ]
+       }
+      ]
+     },
+     {
+      "note": "口の縁",
+      "fill": "kara3",
+      "rect": [
+       22,
+       17,
+       15,
+       2
+      ]
+     },
+     {
+      "fill": "kara2",
+      "rect": [
+       31,
+       18,
+       6,
+       1
+      ]
+     },
+     {
+      "note": "山盛りの葉",
+      "fill": "leaf4",
+      "path": "M23 17 C24 12 28 11 31 12 C34 12 36 14 36 17 Z"
+     },
+     {
+      "fill": "leaf5",
+      "on": "leaf4",
+      "path": "M24 16 C25 13 27 12 30 12.5 L29 15 L25 16.5 Z"
+     },
+     {
+      "fill": "leaf3",
+      "on": "leaf4",
+      "rect": [
+       33,
+       14,
+       3,
+       3
+      ]
+     },
+     {
+      "note": "影の側の輪郭",
+      "edge": "ink",
+      "dir": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ]
+     },
+     {
+      "note": "光の側の輪郭",
+      "edgeMap": {
+       "kara2": "kara1",
+       "kara3": "kara1",
+       "leaf4": "leaf3",
+       "leaf5": "leaf3"
+      },
+      "dir": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        -1
+       ]
+      ]
+     },
+     {
+      "note": "階段の直し",
+      "edge": "kara1",
+      "side": "in",
+      "on": [
+       "ink"
+      ],
+      "dir": [
+       [
+        1,
+        0
+       ]
+      ],
+      "against": [
+       "kara2",
+       "kara3"
+      ]
+     },
+     {
+      "note": "階段の直し",
+      "edge": "leaf3",
+      "side": "in",
+      "on": [
+       "ink"
+      ],
+      "dir": [
+       [
+        1,
+        0
+       ]
+      ],
+      "against": [
+       "leaf4",
+       "leaf5"
+      ]
+     }
+    ],
+    "at": [
+     0,
+     1
+    ]
+   }
+  ],
+  "torso": [
+   {
+    "note": "藍の着物",
+    "fill": "ai2",
+    "poly": [
+     [
+      35,
+      35
+     ],
+     [
+      46,
+      35
+     ],
+     [
+      47,
+      48
+     ],
+     [
+      35,
+      48
+     ]
+    ]
+   },
+   {
+    "fill": "ai3",
+    "on": "ai2",
+    "poly": [
+     [
+      36,
+      35
+     ],
+     [
+      40,
+      35
+     ],
+     [
+      38,
+      44
+     ],
+     [
+      36,
+      44
+     ]
+    ]
+   },
+   {
+    "fill": "ai1",
+    "on": "ai2",
+    "poly": [
+     [
+      44,
+      36
+     ],
+     [
+      47,
+      36
+     ],
+     [
+      47,
+      48
+     ],
+     [
+      45,
+      48
+     ]
+    ]
+   },
+   {
+    "note": "茜の前掛け",
+    "fill": "aka3",
+    "poly": [
+     [
+      39,
+      42
+     ],
+     [
+      47,
+      42
+     ],
+     [
+      48,
+      50
+     ],
+     [
+      39,
+      50
+     ]
+    ]
+   },
+   {
+    "fill": "aka2",
+    "on": "aka3",
+    "poly": [
+     [
+      45,
+      42
+     ],
+     [
+      48,
+      42
+     ],
+     [
+      48,
+      50
+     ],
+     [
+      46,
+      50
+     ]
+    ]
+   },
+   {
+    "note": "背負いひも",
+    "line": "kara3",
+    "pts": [
+     [
+      35.5,
+      36.5
+     ],
+     [
+      41.5,
+      41.5
+     ]
+    ],
+    "w": 2
+   },
+   {
+    "note": "影の側の輪郭",
+    "edge": "ink",
+    "dir": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   {
+    "note": "光の側の輪郭",
+    "edgeMap": {
+     "ai2": "ai1",
+     "ai3": "ai1",
+     "aka3": "aka2"
+    },
+    "dir": [
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "note": "階段の直し",
+    "edge": "ai1",
+    "side": "in",
+    "on": [
+     "ink"
+    ],
+    "dir": [
+     [
+      1,
+      0
+     ]
+    ],
+    "against": [
+     "ai2",
+     "ai3"
+    ]
+   },
+   {
+    "note": "階段の直し",
+    "edge": "aka2",
+    "side": "in",
+    "on": [
+     "ink"
+    ],
+    "dir": [
+     [
+      1,
+      0
+     ]
+    ],
+    "against": [
+     "aka3"
+    ]
+   }
+  ],
+  "head": [
+   {
+    "note": "手ぬぐい(姉さんかぶり)",
+    "fill": "kina3",
+    "ellipse": [
+     42,
+     26.5,
+     8.6,
+     7.6
+    ]
+   },
+   {
+    "fill": "kina3",
+    "poly": [
+     [
+      34,
+      26
+     ],
+     [
+      31,
+      29
+     ],
+     [
+      33,
+      32
+     ],
+     [
+      36,
+      30
+     ]
+    ]
+   },
+   {
+    "fill": "kina4",
+    "on": "kina3",
+    "path": "M35 25 C36 21 40 19.5 44 20 L43 22 C40 22 38 23.5 37 26 Z"
+   },
+   {
+    "fill": "kina2",
+    "on": "kina3",
+    "poly": [
+     [
+      33,
+      29
+     ],
+     [
+      36,
+      28
+     ],
+     [
+      37,
+      33
+     ],
+     [
+      34,
+      32
+     ]
+    ]
+   },
+   {
+    "note": "髪",
+    "fill": "hairk2",
+    "ellipse": [
+     44.5,
+     28.5,
+     6.6,
+     6.2
+    ]
+   },
+   {
+    "note": "顔",
+    "fill": "skin3",
+    "ellipse": [
+     45.5,
+     30,
+     5.6,
+     5.2
+    ]
+   },
+   {
+    "fill": "skin4",
+    "on": "skin3",
+    "rect": [
+     41,
+     27,
+     4,
+     3
+    ]
+   },
+   {
+    "fill": "skin2",
+    "on": "skin3",
+    "path": "M50 27 L52 27 L52 34 L46 36 L46 34.5 L49.5 33 Z"
+   },
+   {
+    "note": "手ぬぐいの前のへり",
+    "fill": "kina2",
+    "on": [
+     "hairk2",
+     "skin3",
+     "skin4"
+    ],
+    "path": "M39 25 L51 24 L51 25.5 L39 26.5 Z"
+   },
+   {
+    "note": "目",
+    "fill": "ink",
+    "rect": [
+     45,
+     29,
+     2,
+     3
+    ],
+    "also": [
+     {
+      "rect": [
+       49,
+       29,
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "note": "ほお",
+    "fill": "aka4",
+    "rect": [
+     42,
+     32,
+     2,
+     1
+    ]
+   },
+   {
+    "note": "影の側の輪郭",
+    "edge": "ink",
+    "dir": [
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   {
+    "note": "光の側の輪郭",
+    "edgeMap": {
+     "kina3": "kina2",
+     "kina4": "kina2",
+     "skin3": "skin1",
+     "skin4": "skin1"
+    },
+    "dir": [
+     [
+      -1,
+      0
+     ],
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "note": "階段の直し",
+    "edge": "kina2",
+    "side": "in",
+    "on": [
+     "ink"
+    ],
+    "dir": [
+     [
+      1,
+      0
+     ]
+    ],
+    "against": [
+     "kina3",
+     "kina4"
+    ]
+   },
+   {
+    "note": "階段の直し",
+    "edge": "skin1",
+    "side": "in",
+    "on": [
+     "ink"
+    ],
+    "dir": [
+     [
+      1,
+      0
+     ]
+    ],
+    "against": [
+     "skin3",
+     "skin4"
+    ]
+   }
+  ],
+  "arm": [
+   {
+    "note": "そで",
+    "fill": "ai3",
+    "poly": [
+     [
+      39,
+      36
+     ],
+     [
+      43,
+      36
+     ],
+     [
+      44,
+      42
+     ],
+     [
+      40,
+      43
+     ]
+    ]
+   },
+   {
+    "fill": "ai2",
+    "on": "ai3",
+    "poly": [
+     [
+      42,
+      37
+     ],
+     [
+      44,
+      37
+     ],
+     [
+      44,
+      42
+     ],
+     [
+      42,
+      43
+     ]
+    ]
+   },
+   {
+    "note": "前腕と手",
+    "line": "skin3",
+    "pts": [
+     [
+      42,
+      43
+     ],
+     [
+      42.5,
+      46
+     ]
+    ],
+    "w": 2.4
+   },
+   {
+    "fill": "skin3",
+    "ellipse": [
+     43,
+     47.5,
+     1.9,
+     1.9
+    ]
+   },
+   {
+    "edge": "ink"
+   }
+  ],
+  "armFar": [
+   {
+    "group": [
+     {
+      "note": "そで",
+      "fill": "ai3",
+      "poly": [
+       [
+        39,
+        36
+       ],
+       [
+        43,
+        36
+       ],
+       [
+        44,
+        42
+       ],
+       [
+        40,
+        43
+       ]
+      ]
+     },
+     {
+      "fill": "ai2",
+      "on": "ai3",
+      "poly": [
+       [
+        42,
+        37
+       ],
+       [
+        44,
+        37
+       ],
+       [
+        44,
+        42
+       ],
+       [
+        42,
+        43
+       ]
+      ]
+     },
+     {
+      "note": "前腕と手",
+      "line": "skin3",
+      "pts": [
+       [
+        42,
+        43
+       ],
+       [
+        42.5,
+        46
+       ]
+      ],
+      "w": 2.4
+     },
+     {
+      "fill": "skin3",
+      "ellipse": [
+       43,
+       47.5,
+       1.9,
+       1.9
+      ]
+     },
+     {
+      "edge": "ink"
+     }
+    ],
+    "at": [
+     5,
+     0
+    ]
+   }
+  ]
+ },
+ "frames": {
+  "idle1": {
+   "name": "立ち1",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket"
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head"
+    },
+    {
+     "note": "arm",
+     "use": "arm"
+    }
+   ]
+  },
+  "idle2": {
+   "name": "立ち2",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      0,
+      1
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         48
+        ],
+        [
+         44.5,
+         53
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         48
+        ],
+        [
+         38.5,
+         53
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket"
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head"
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "idle3": {
+   "name": "立ち3",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      0,
+      1
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         48
+        ],
+        [
+         44.5,
+         53
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         48
+        ],
+        [
+         38.5,
+         53
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "idle4": {
+   "name": "立ち4",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm"
+    }
+   ]
+  },
+  "walk1": {
+   "name": "歩き1",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -26,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         41,
+         52.5
+        ],
+        [
+         38.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         39.75,
+         55.25
+        ],
+        [
+         38.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        36,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         43,
+         52.5
+        ],
+        [
+         43.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         43.25,
+         55.25
+        ],
+        [
+         43.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        41,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      1,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      -1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      26,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "walk2": {
+   "name": "歩き2",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      -18,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         48
+        ],
+        [
+         44,
+         52
+        ],
+        [
+         39.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         41.75,
+         54
+        ],
+        [
+         39.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        37,
+        56,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         48
+        ],
+        [
+         42,
+         53
+        ],
+        [
+         41.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         41.75,
+         55.5
+        ],
+        [
+         41.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        39,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      2,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      18,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "walk3": {
+   "name": "歩き3",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         46,
+         51
+        ],
+        [
+         42.5,
+         53.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         44.25,
+         53
+        ],
+        [
+         42.5,
+         53.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        40,
+        55,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         40,
+         52.5
+        ],
+        [
+         39.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         39.75,
+         55.25
+        ],
+        [
+         39.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        37,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      1,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "walk4": {
+   "name": "歩き4",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      18,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         46
+        ],
+        [
+         47,
+         51
+        ],
+        [
+         45.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         46.25,
+         53.5
+        ],
+        [
+         45.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        56,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         46
+        ],
+        [
+         39,
+         52
+        ],
+        [
+         37.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         38.25,
+         55
+        ],
+        [
+         37.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        35,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      -1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      -18,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "walk5": {
+   "name": "歩き5",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      26,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         46,
+         52.5
+        ],
+        [
+         46.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         46.25,
+         55.25
+        ],
+        [
+         46.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        44,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38,
+         52.5
+        ],
+        [
+         35.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         36.75,
+         55.25
+        ],
+        [
+         35.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        33,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      -1,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      -1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -26,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "walk6": {
+   "name": "歩き6",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      18,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         48
+        ],
+        [
+         45,
+         53
+        ],
+        [
+         44.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         44.75,
+         55.5
+        ],
+        [
+         44.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        42,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         48
+        ],
+        [
+         41,
+         52
+        ],
+        [
+         36.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         38.75,
+         54
+        ],
+        [
+         36.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        56,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -2,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      -18,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "walk7": {
+   "name": "歩き7",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         43,
+         52.5
+        ],
+        [
+         42.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         42.75,
+         55.25
+        ],
+        [
+         42.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        40,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         43,
+         51
+        ],
+        [
+         39.5,
+         53.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         41.25,
+         53
+        ],
+        [
+         39.5,
+         53.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        37,
+        55,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      1
+     ],
+     "rot": [
+      -1,
+      36,
+      38
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "walk8": {
+   "name": "歩き8",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      -18,
+      46,
+      37
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         46
+        ],
+        [
+         42,
+         52
+        ],
+        [
+         40.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         41.25,
+         55
+        ],
+        [
+         40.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        38,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         46
+        ],
+        [
+         44,
+         51
+        ],
+        [
+         42.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         43.25,
+         53.5
+        ],
+        [
+         42.5,
+         54.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        40,
+        56,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      -1
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      2,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      -1
+     ],
+     "rot": [
+      18,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "act1": {
+   "name": "しぐさ1",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -70,
+      41,
+      37
+     ]
+    }
+   ]
+  },
+  "act2": {
+   "name": "しぐさ2",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      3,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -85,
+      41,
+      37
+     ]
+    },
+    {
+     "note": "摘んだ芽",
+     "group": [
+      {
+       "fill": "leaf5",
+       "rect": [
+        52,
+        34,
+        2,
+        2
+       ]
+      },
+      {
+       "fill": "leaf4",
+       "rect": [
+        53,
+        35,
+        2,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  "act3": {
+   "name": "しぐさ3",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "at": [
+      1,
+      0
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      3,
+      1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "at": [
+      1,
+      0
+     ],
+     "rot": [
+      -60,
+      41,
+      37
+     ]
+    },
+    {
+     "note": "摘んだ芽",
+     "group": [
+      {
+       "fill": "leaf5",
+       "rect": [
+        51,
+        39,
+        2,
+        2
+       ]
+      },
+      {
+       "fill": "leaf4",
+       "rect": [
+        52,
+        40,
+        2,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  "act4": {
+   "name": "しぐさ4",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket"
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      1,
+      0
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "rot": [
+      -150,
+      41,
+      37
+     ]
+    },
+    {
+     "note": "摘んだ芽",
+     "group": [
+      {
+       "fill": "leaf5",
+       "rect": [
+        45,
+        25,
+        2,
+        2
+       ]
+      },
+      {
+       "fill": "leaf4",
+       "rect": [
+        46,
+        26,
+        2,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  "act5": {
+   "name": "しぐさ5",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket"
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "rot": [
+      -175,
+      41,
+      37
+     ]
+    },
+    {
+     "note": "飛ぶ芽",
+     "group": [
+      {
+       "fill": "leaf5",
+       "rect": [
+        37,
+        11,
+        2,
+        2
+       ]
+      },
+      {
+       "fill": "leaf4",
+       "rect": [
+        38,
+        12,
+        2,
+        1
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    }
+   ]
+  },
+  "act6": {
+   "name": "しぐさ6",
+   "draw": [
+    {
+     "note": "armFar",
+     "use": "armFar",
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "奥の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         43.5,
+         47
+        ],
+        [
+         44.5,
+         52.5
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         45,
+         55.25
+        ],
+        [
+         45.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        43,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ],
+     "recolor": {
+      "leaf2": "leaf1",
+      "leaf3": "leaf2",
+      "leaf4": "leaf3",
+      "leaf5": "leaf4",
+      "soil2": "soil1",
+      "soil3": "soil2",
+      "soil4": "soil3",
+      "stone2": "stone1",
+      "stone3": "stone2",
+      "stone4": "stone3",
+      "wood2": "wood1",
+      "wood3": "wood2",
+      "wood4": "wood3",
+      "tin2": "tin1",
+      "tin3": "tin2",
+      "rust2": "rust1",
+      "water2": "water1",
+      "water3": "water2",
+      "water4": "water3",
+      "mist2": "mist1",
+      "mist3": "mist2",
+      "sky2": "sky1",
+      "sky3": "sky2",
+      "sun2": "sun1",
+      "skin2": "skin1",
+      "skin3": "skin2",
+      "skin4": "skin3",
+      "hairk2": "hairk1",
+      "hairk3": "hairk2",
+      "hairb2": "hairb1",
+      "hairb3": "hairb2",
+      "ai2": "ai1",
+      "ai3": "ai2",
+      "ai4": "ai3",
+      "aka2": "aka1",
+      "aka3": "aka2",
+      "aka4": "aka3",
+      "kara2": "kara1",
+      "kara3": "kara2",
+      "kina2": "kina1",
+      "kina3": "kina2",
+      "kina4": "kina3",
+      "cha2": "cha1",
+      "cha3": "cha2"
+     }
+    },
+    {
+     "note": "手前の足",
+     "group": [
+      {
+       "line": "ai2",
+       "curve": [
+        [
+         40.5,
+         47
+        ],
+        [
+         38.5,
+         52.5
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "line": "kina3",
+       "pts": [
+        [
+         37.5,
+         55.25
+        ],
+        [
+         36.5,
+         56.5
+        ]
+       ],
+       "w": 5
+      },
+      {
+       "fill": "cha2",
+       "rect": [
+        34,
+        58,
+        7,
+        2
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    },
+    {
+     "note": "basket",
+     "use": "basket",
+     "at": [
+      0,
+      1
+     ]
+    },
+    {
+     "note": "torso",
+     "use": "torso"
+    },
+    {
+     "note": "head",
+     "use": "head"
+    },
+    {
+     "note": "arm",
+     "use": "arm",
+     "rot": [
+      -40,
+      41,
+      37
+     ]
+    },
+    {
+     "note": "飛ぶ芽",
+     "group": [
+      {
+       "fill": "leaf5",
+       "rect": [
+        29,
+        11,
+        2,
+        2
+       ]
+      },
+      {
+       "fill": "leaf4",
+       "rect": [
+        30,
+        12,
+        2,
+        1
+       ]
+      },
+      {
+       "edge": "ink"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "anims": {
+  "idle": {
+   "name": "立ち",
+   "fps": 3,
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4"
+   ]
+  },
+  "walk": {
+   "name": "小走り",
+   "fps": 11,
+   "stride": 16,
+   "frames": [
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8"
+   ]
+  },
+  "act": {
+   "name": "摘んで、かごへ放る",
+   "fps": 7,
+   "frames": [
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ]
+  }
+ }
+}

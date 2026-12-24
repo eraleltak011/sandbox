@@ -110,6 +110,11 @@
    "id": "shokudo",
    "name": "星間トラックの食堂",
    "text": "長距離の貨物船が立ち寄る、宇宙の古い食堂。"
+  },
+  {
+   "id": "chamura",
+   "name": "朝霧の茶の村",
+   "text": "山の段々畑に霧がかかる早朝。茶を摘み、蒸し、運ぶ人たちの村。"
   }
  ],
  "stages": [
@@ -217,6 +222,17 @@
    "bottom": 170,
    "left": 84,
    "right": 152
+  },
+  {
+   "scene": "styles/gendai-asagiri/works/scene.json",
+   "name": "朝霧の蒸し小屋",
+   "front": [
+    "手前の"
+   ],
+   "top": 144,
+   "bottom": 170,
+   "left": 8,
+   "right": 312
   }
  ]
 }

@@ -110,6 +110,11 @@
    "id": "shokudo",
    "name": "星間トラックの食堂",
    "text": "長距離の貨物船が立ち寄る、宇宙の古い食堂。"
+  },
+  {
+   "id": "chamura",
+   "name": "朝霧の茶の村",
+   "text": "山の段々畑に霧がかかる早朝。茶を摘み、蒸し、運ぶ人たちの村。"
   }
  ],
  "stages": [
@@ -231,9 +236,31 @@
    "style": "gendai-kohaku",
    "back": "img/stage5.png",
    "fore": "img/stage5_front.png"
+  },
+  {
+   "scene": "styles/gendai-asagiri/works/scene.json",
+   "name": "朝霧の蒸し小屋",
+   "front": [
+    "手前の"
+   ],
+   "top": 144,
+   "bottom": 170,
+   "left": 8,
+   "right": 312,
+   "style": "gendai-asagiri",
+   "back": "img/stage6.png",
+   "fore": "img/stage6_front.png"
   }
  ],
  "styles": [
+  {
+   "id": "gendai-asagiri",
+   "no": 16,
+   "name": "朝霧",
+   "family": "gendai",
+   "world": "chamura",
+   "rule": "早朝の霧。左上からの淡い金色の朝日と、青緑の影。全部の絵を、64色の共有の色と共通の型（kit）から作る。お手本は風景が Gemini、人物が ChatGPT。"
+  },
   {
    "id": "gendai-kohaku",
    "no": 15,
@@ -276,6 +303,674 @@
   }
  ],
  "items": [
+  {
+   "style": "gendai-asagiri",
+   "kind": "scene",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "朝霧の蒸し小屋",
+   "img": "img/gendai-asagiri_scene.png",
+   "json": "styles/gendai-asagiri/works/scene.json",
+   "w": 320,
+   "h": 180,
+   "colors": 48,
+   "steps": 1334,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "talk",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "霧読みの早太",
+   "img": "img/gendai-asagiri_katsugi-style-talk.png",
+   "json": "styles/gendai-asagiri/works/katsugi-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 34,
+   "steps": 6724,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "katsugi",
+   "sheet": "img/gendai-asagiri_katsugi-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "normal_blink",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑い",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "驚き",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "霧が谷の底までなら、近道の沢ぞい。尾根まで白けりゃ、遠回りだ。"
+    },
+    {
+     "face": "smile",
+     "text": "口笛が聞こえたら道をあけてくれよ。箱より先に、音が町へ着くんだ。"
+    },
+    {
+     "face": "surprise",
+     "text": "うわっ、縄がゆるんだ! 箱が、箱が先に下りてっちまう!"
+    },
+    {
+     "face": "trouble",
+     "text": "……今朝の霧は読めないな。足もとが見えない道は、足が速くても同じだ。"
+    },
+    {
+     "face": "normal",
+     "text": "茶箱は前と後ろで同じ重さ。片方でも軽いと、まっすぐ走れない。"
+    },
+    {
+     "face": "smile",
+     "text": "帰りは空箱だからな。上りのほうが、じつは速いんだぜ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "talk",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "利き茶のおきく",
+   "img": "img/gendai-asagiri_kiki-style-talk.png",
+   "json": "styles/gendai-asagiri/works/kiki-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 33,
+   "steps": 5113,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "kiki",
+   "sheet": "img/gendai-asagiri_kiki-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "normal_blink",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑い",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "驚き",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "まあ、おすわり。急ぐ茶は、舌の上を素通りするでな。"
+    },
+    {
+     "face": "smile",
+     "text": "ふむ。上の段の、東から三番めのうね。朝日がいちばんに当たる所じゃ。"
+    },
+    {
+     "face": "surprise",
+     "text": "おや! これは去年、霜にやられたうねの芽じゃないか。よう持ち直した。"
+    },
+    {
+     "face": "trouble",
+     "text": "……しぶい。蒸しが十(とお)数えるぶん、長かったね。"
+    },
+    {
+     "face": "normal",
+     "text": "急須と湯のみは、いつも持っとる。歩くのは遅いが、茶はさめん。"
+    },
+    {
+     "face": "smile",
+     "text": "ひと口でわかるよ。葉は、育った畑のことを全部しゃべるからね。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "talk",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "蒸し小屋の源さん",
+   "img": "img/gendai-asagiri_mushi-style-talk.png",
+   "json": "styles/gendai-asagiri/works/mushi-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 32,
+   "steps": 5922,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "mushi",
+   "sheet": "img/gendai-asagiri_mushi-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "normal_blink",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑い",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "驚き",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "おう、来たか! 湯はもう沸いとる。葉を持ってこい!"
+    },
+    {
+     "face": "smile",
+     "text": "どうだ、この青い湯気。三十数えたら上げる。それより長くても短くてもいかん。"
+    },
+    {
+     "face": "surprise",
+     "text": "なにっ、二かご目がもう? ふたが足りんぞ、ふたが!"
+    },
+    {
+     "face": "trouble",
+     "text": "……すまんな。熱いだろうが、もうちょっとの辛抱だ。いい茶になれよ。"
+    },
+    {
+     "face": "normal",
+     "text": "せいろは腕で上げるんじゃない。腰だ、腰!"
+    },
+    {
+     "face": "smile",
+     "text": "わしの声がでかい? 葉っぱは、そうは言わんぞ。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "talk",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "早摘みのおはる",
+   "img": "img/gendai-asagiri_tsumi-style-talk.png",
+   "json": "styles/gendai-asagiri/works/tsumi-style-talk.json",
+   "w": 160,
+   "h": 160,
+   "colors": 29,
+   "steps": 4939,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "tsumi",
+   "sheet": "img/gendai-asagiri_tsumi-style-talk_sheet.png",
+   "frames": [
+    "normal_closed",
+    "normal_open",
+    "normal_blink",
+    "smile_closed",
+    "smile_open",
+    "surprise_closed",
+    "surprise_open",
+    "trouble_closed",
+    "trouble_open"
+   ],
+   "faces": {
+    "normal": {
+     "name": "ふつう",
+     "closed": "normal_closed",
+     "open": "normal_open",
+     "blink": "normal_blink"
+    },
+    "smile": {
+     "name": "笑い",
+     "closed": "smile_closed",
+     "open": "smile_open"
+    },
+    "surprise": {
+     "name": "驚き",
+     "closed": "surprise_closed",
+     "open": "surprise_open"
+    },
+    "trouble": {
+     "name": "困る",
+     "closed": "trouble_closed",
+     "open": "trouble_open"
+    }
+   },
+   "lines": [
+    {
+     "face": "normal",
+     "text": "おはよう。霧が上がる前の芽が、いちばんやわらかいんだよ。"
+    },
+    {
+     "face": "smile",
+     "text": "ほら、一芯二葉。指が先に動くから、目はあとから付いてくるの。"
+    },
+    {
+     "face": "surprise",
+     "text": "えっ、もう蒸し場の煙が? まだ二かご目なのに!"
+    },
+    {
+     "face": "trouble",
+     "text": "……この畝、虫に先を越された。朝いちばんは、わたしのはずなのに。"
+    },
+    {
+     "face": "normal",
+     "text": "かごが頭より高くなったら、ひと休み。それが、うちの決まり。"
+    },
+    {
+     "face": "smile",
+     "text": "帰りは軽いよ。かごは重いけど、足が勝手に走るから。"
+    }
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "sprite",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "霧読みの早太",
+   "img": "img/gendai-asagiri_katsugi-style-sprite.png",
+   "json": "styles/gendai-asagiri/works/katsugi-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 22,
+   "steps": 3383,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "katsugi",
+   "sheet": "img/gendai-asagiri_katsugi-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "早足",
+     "fps": 10,
+     "stride": 32,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "口笛を吹く",
+     "fps": 6,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    60
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "sprite",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "利き茶のおきく",
+   "img": "img/gendai-asagiri_kiki-style-sprite.png",
+   "json": "styles/gendai-asagiri/works/kiki-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 20,
+   "steps": 1751,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "kiki",
+   "sheet": "img/gendai-asagiri_kiki-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "すり足",
+     "fps": 7,
+     "stride": 16,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "ひと口ふくんで、うなずく",
+     "fps": 5,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    60
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "sprite",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "蒸し小屋の源さん",
+   "img": "img/gendai-asagiri_mushi-style-sprite.png",
+   "json": "styles/gendai-asagiri/works/mushi-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 19,
+   "steps": 3485,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "mushi",
+   "sheet": "img/gendai-asagiri_mushi-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "どっしり歩き",
+     "fps": 8,
+     "stride": 24,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "ふたを上げて、葉に小声",
+     "fps": 6,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    60
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "sprite",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "早摘みのおはる",
+   "img": "img/gendai-asagiri_tsumi-style-sprite.png",
+   "json": "styles/gendai-asagiri/works/tsumi-style-sprite.json",
+   "w": 80,
+   "h": 64,
+   "colors": 23,
+   "steps": 2265,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null,
+   "char": "tsumi",
+   "sheet": "img/gendai-asagiri_tsumi-style-sprite_sheet.png",
+   "frames": [
+    "idle1",
+    "idle2",
+    "idle3",
+    "idle4",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4",
+    "walk5",
+    "walk6",
+    "walk7",
+    "walk8",
+    "act1",
+    "act2",
+    "act3",
+    "act4",
+    "act5",
+    "act6"
+   ],
+   "anims": {
+    "idle": {
+     "name": "立ち",
+     "fps": 3,
+     "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4"
+     ]
+    },
+    "walk": {
+     "name": "小走り",
+     "fps": 11,
+     "stride": 16,
+     "frames": [
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "walk7",
+      "walk8"
+     ]
+    },
+    "act": {
+     "name": "摘んで、かごへ放る",
+     "fps": 7,
+     "frames": [
+      "act1",
+      "act2",
+      "act3",
+      "act4",
+      "act5",
+      "act6"
+     ]
+    }
+   },
+   "foot": [
+    40,
+    60
+   ]
+  },
+  {
+   "style": "gendai-asagiri",
+   "kind": "object",
+   "method": "style",
+   "world": "chamura",
+   "set": false,
+   "name": "村の小物",
+   "img": "img/gendai-asagiri_props.png",
+   "json": "styles/gendai-asagiri/works/props.json",
+   "w": 320,
+   "h": 180,
+   "colors": 45,
+   "steps": 932,
+   "ref": "styles/gendai-asagiri/ref_scene.png",
+   "crop": null
+  },
   {
    "style": "gendai-kohaku",
    "kind": "scene",
