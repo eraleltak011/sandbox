@@ -23,6 +23,5 @@ const town = {
 };
 fs.writeFileSync(out + 'town.json', JSON.stringify(town));
 
-// ---- 配達員 ----  歩く絵は tools/hero.mjs が描く。ここでは会話の顔だけ写す
-copy('img/gendai_portrait_edit.png', 'hero_face.png');
+// 配達員の歩く絵は tools/hero.mjs、会話の顔は tools/hero_face.mjs が描く
 console.log(`町 ${town.w}×${town.h}、物 ${town.props.length}、住人 ${town.people.length}`);

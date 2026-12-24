@@ -76,17 +76,17 @@ export const LOOK = {
 };
 
 export const INTRO = [
-  { who: 'hero', text: 'こまった。夕立で、かばんの中までぬれている。' },
-  { who: 'hero', text: '今夜の手紙は7通。どれも宛名がにじんで、読めない。' },
+  { who: 'hero', face: 'trouble', text: 'こまった。夕立で、かばんの中までぬれている。' },
+  { who: 'hero', face: 'trouble', text: '今夜の手紙は7通。どれも宛名がにじんで、読めない。' },
   { who: 'hero', text: '文面を読んで、町の人と話せば、だれの手紙かわかるはず。' },
-  { who: 'hero', text: '始発が出る5時までに、ぜんぶ届けよう。' },
+  { who: 'hero', face: 'smile', text: '始発が出る5時までに、ぜんぶ届けよう。' },
 ];
 export const LAST = { cover: 'かわいた封筒', to: '夜間郵便の配達員さま', body: '毎晩、ありがとう。宛名が読めない晩も、あなたはちゃんと来る。', from: '町のみんなより' };
 export const FOUND = [
-  { who: 'hero', text: '7通、ぜんぶ届けた。' },
-  { who: 'hero', text: '……かばんの底に、もう1通ある。これだけ、ぬれていない。' },
+  { who: 'hero', face: 'smile', text: '7通、ぜんぶ届けた。' },
+  { who: 'hero', face: 'surprise', text: '……かばんの底に、もう1通ある。これだけ、ぬれていない。' },
 ];
 export const DAWN = [
   { who: '', text: '始発のベルが鳴った。空が明るくなってきた。' },
-  { who: 'hero', text: '時間切れだ。残りは、朝の便に回そう。' },
+  { who: 'hero', face: 'trouble', text: '時間切れだ。残りは、朝の便に回そう。' },
 ];

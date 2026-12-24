@@ -12,6 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VW = 320, VH = 180, NEAR = 38, REACH = 20, SPEED = 88, RATE = 1 / 1.4, SAVE = 'lab.yubin.v1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
+const HERO_FACES = { normal: [0, 1, 2], smile: [3, 4, 3], surprise: [5, 6, 5], trouble: [7, 8, 7] };   // 閉じる、開く、まばたき（tools/hero_face.mjs のコマの順）
 const HERO = { w: 64, h: 64, foot: [32, 60], stride: 30, idle: 2, walk: 6 };
 
 const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -143,9 +144,9 @@ function drawPlan(now) {
 function sign(now) { const q = town.places.find(({ at: [x, y, w, h] }) => me.x >= x && me.x < x + w && me.y >= y && me.y < y + h)?.name ?? ''; if (q !== place) { place = q; placeAt = now; if (q) $('place').textContent = q; } $('place').classList.toggle('on', !!q && mode === 'walk' && !plan && now - placeAt < 2600); }
 function drawFace() {
   if (!cur?.who) return; g.fillStyle = 'rgba(10,13,22,.5)'; g.fillRect(0, 0, VW, VH);
-  if (cur.who === 'hero') { g.drawImage(pic.hero_face, 0, 0, 136, 176, VW - 142, 4, 136, 176); return; }
-  const now = performance.now(), on = cur.shown < cur.text.length, P = people.find((p) => p.id === cur.who), F = P.faces[cur.face] ?? P.faces.normal, n = on && Math.floor(now / 110) % 2 ? F[1] : !on && !calm && now % 3400 < 130 ? F[2] : F[0];
-  g.drawImage(pic[`f_${cur.who}`], n * 160, 0, 160, 160, 6, 20, 160, 160);
+  const hero = cur.who === 'hero', now = performance.now(), on = cur.shown < cur.text.length, P = hero ? { faces: HERO_FACES } : people.find((p) => p.id === cur.who), F = P.faces[cur.face] ?? P.faces.normal, n = on && Math.floor(now / 110) % 2 ? F[1] : !on && !calm && now % 3400 < 130 ? F[2] : F[0];
+  if (hero) { g.save(); g.translate(VW, 0); g.scale(-1, 1); g.drawImage(pic.hero_face, n * 160, 0, 160, 160, 6, 20, 160, 160); g.restore(); }   // 配達員は画面の右に、左向きで出す
+  else g.drawImage(pic[`f_${cur.who}`], n * 160, 0, 160, 160, 6, 20, 160, 160);
 }
 function draw(now) {
   if (mode === 'title') { const k = calm ? .3 : (Math.sin(now / 9000) + 1) / 2; cam = [k * (town.w - VW), 150]; } else lookAt();
