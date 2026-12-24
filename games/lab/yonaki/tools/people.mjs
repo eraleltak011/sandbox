@@ -1,7 +1,7 @@
 // node tools/people.mjs   画風の倉庫の操作キャラ（Claude が描いたもの）を、1枚の表と people.json にまとめる
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; import * as png from '../../soko/tools/png.mjs';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url)), cat = JSON.parse(fs.readFileSync(here('../../soko/catalog.json'), 'utf8'));
-const WHO = { tanuki: 'gendai_tanuki-sprite', hiroi: 'gendai_scavenger-style-sprite', nagi: 'gendai-minato_nagi-style-sprite', toki: 'gendai-kohaku_driver-style-sprite', kama: 'gendai_stoker-sprite', kasa: 'gendai_kasa-sprite', towa: 'gendai-awayuki_towa-style-sprite', kage: 'gendai_kagee-sprite', sensui: 'gendai_diver-sprite', iwa: 'gendai_iwa-sprite' };
+const WHO = { tanuki: 'gendai_tanuki-sprite', hiroi: 'gendai_scavenger-style-sprite', nagi: 'gendai-minato_nagi-style-sprite', toki: 'gendai-kohaku_driver-style-sprite', kama: 'gendai_stoker-sprite', kasa: 'gendai_kasa-sprite', towa: 'gendai-awayuki_towa-style-sprite', kage: 'gendai_kagee-sprite', sensui: 'gendai_diver-sprite', iwa: 'gendai_iwa-sprite', inkyo: 'gendai-minato_tako-style-sprite' };
 const CW = 80, CH = 64, cols = 18, ids = Object.keys(WHO), rgba = new Uint8ClampedArray(CW * cols * CH * ids.length * 4), info = { w: CW, h: CH, people: {} };
 ids.forEach((id, row) => {
   const it = cat.items.find((q) => q.sheet === `img/${WHO[id]}_sheet.png`); if (!it) throw Error(id); if (it.method === 'edit') throw Error('加工した絵は使わない: ' + id);
