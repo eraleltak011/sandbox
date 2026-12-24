@@ -1,8 +1,9 @@
-import * as T from './script.js'; import * as St from './story.js'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js'; import { createAudio } from './audio.js'; import { effect } from './mood.js';
+// 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
+import * as T from './script.js?v=1224c'; import * as St from './story.js?v=1224c'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1224c'; import { createAudio } from './audio.js?v=1224c'; import { effect } from './mood.js?v=1224c';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
-const json = (f) => retry(() => fetch(A + f).then((r) => r.json())), art = {}, clips = {}, geo = {};
-const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'keeper', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png'); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png'); }), ...['cat', 'keeper', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
+const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
+const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'keeper', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png' + VER); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png' + VER); }), ...['cat', 'keeper', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
 art.whale = 1 + pal.names.indexOf('denim') * 5;
 const luts = makeLuts(pal), idx = (n, l) => 1 + pal.names.indexOf(n) * 5 + l, live = Float32Array.from(luts.none), rgba = toRgba(live), scr = new Screen($('view')), CW = 72, CH = 104;
 const DECK = { x: 640, plate: [640, 119] }, HOME = { mio: [232, 184], kuga: [536, 191], saeko: [846, 192] };
@@ -17,7 +18,7 @@ let homeRec = null, hLamp = true, fridgeT = 0, asleep = false, sleptAt = 0, lamp
 // ---- 服: 絵は着替えの枠(c_top, c_in, c_bot)の番号で焼いてあり、着ている色の番号へ置き換えて描く。形ごとのシートは、着たときに読む
 const ITEM = Object.fromEntries(T.CLOTHES.map((c) => [c.id, c])), mapOf = (w) => { const m = Uint8Array.from({ length: 256 }, (_, i) => i); for (const [slot, col] of Object.entries(w)) for (let k = 0; k < 5; k++) m[idx(slot, k)] = idx(col, k); return m; };
 const fitOf = (w) => { const t = ITEM[w.top], b = ITEM[w.bot] ?? ITEM[T.WEAR0.bot], i = ITEM[w.in] ?? ITEM[T.WEAR0.in], f = { top: t?.shape ?? 'tee', bot: b.shape, map: mapOf({ c_top: t?.color ?? 'must', c_in: i.color, c_bot: b.color }) }; f.key = f.top === 'shirt' && f.bot === 'wide' ? 'clerk' : `clerk_${f.top}_${f.bot}`; f.fkey = f.top === 'shirt' ? 'face_clerk' : 'face_clerk_' + f.top; return f; };
-const need = async (k) => (art[k] ??= await sheet(A + k + '.png')), keeperMap = mapOf({ c_top: 'olive', c_in: 'tee', c_bot: 'black' });
+const need = async (k) => (art[k] ??= await sheet(A + k + '.png' + VER)), keeperMap = mapOf({ c_top: 'olive', c_in: 'tee', c_bot: 'black' });
 let look = { ...fitOf(T.WEAR0), art: art.clerk, face: art.face_clerk }, trial = null, shopFit = false;
 async function dress(w = S.wear) { const f = fitOf(w), [a, fc] = await Promise.all([need(f.key), need(f.fkey)]); look = { ...f, art: a, face: fc }; }
 const lineOf = (id) => T.RECORDS.find((r) => r.id === id), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
