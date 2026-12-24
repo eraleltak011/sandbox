@@ -36,26 +36,55 @@ def head(b,skin):
     p=[(capsule(b.neck-b.Rc@V(0,0,3),b.head,2.35),skin),(put(blend(4.2,ellipsoid((0,0,.6),(5.0,5.7,5.9)),ellipsoid((0,-1.6,-3.6),(3.3,3.5,3.5))),b.head,b.Rn),skin,1),(put(ellipsoid((0,-5.6,-1.6),(.8,1.2,1.2)),b.head,b.Rn),skin,1)]
     for s in(-1,1): p.append((put(ellipsoid((s*4.9,.6,-.9),(.9,1.3,1.7)),b.head,b.Rn),skin))
     return p
+# 細部の道具。on(形, 範囲, 材質, 段) は「形の表面のうち範囲に入る所」だけを別の段や材質で塗る(縫い目、ポケット、袖口)
+grow=lambda f,d:(lambda P:f(P)-d)
+def on(f,region,m,lev=0,d=.3): return (both(grow(f,d),region),m,lev)
+def zband(at,R,z0,z1): return put(lambda Q:np.abs(Q[:,2]-(z0+z1)/2)-(z1-z0)/2,at,R)
+def tube(a,c): return lambda Q:(np.sqrt((Q[:,0]/a)**2+(Q[:,1]/c)**2)-1)*min(a,c)
+def shell(b,r,hem,wide=8.6,shr=3.6,skirt=(9.9,5.9)):
+    """腰でまっすぐ切れる胴。裾はズボンの外に出て、hem(腰からの高さ)で水平に終わる"""
+    t=max(0,np.mean([(hp-kn)[2]/np.linalg.norm(hp-kn) for hp,kn,*_ in b.legs])); hem=hem*t+.8*(1-t)   # 座ると裾は腰まで上がる
+    hip=both(put(tube(*skirt),b.root,b.Rh),zband(b.root,b.Rh,hem-2,9)); return both(blend(3,torso(b,0,r,3,wide,shr)[0],hip),put(lambda Q:hem-Q[:,2],b.root,b.Rh))
+def cuffs(b,m,r,cuff,lev=-1,w=2.0): return [(capsule(h-f*(cuff+w),h-f*(cuff-.3),r+.45),m,lev) for S,el,h,f in b.arms]
 def legs(b,skin,shoe,kind='wide',m='c_bot'):
-    """ズボン。wide 太い / slim 細い / shorts 半ズボン"""
+    """ズボン。wide 太い(裾を折り返す) / slim 細い(くるぶし丈) / shorts 半ズボン(横にポケット)"""
     p=[]; KEEP['b']=b
-    for hp,kn,an,R in b.legs:
-        if kind=='shorts': p+=[(blend(1.2,capsule(hp,kn,4.3,3.3),capsule(kn,an,3.2,2.3)),skin),(capsule(hp,hp+(kn-hp)*.66,5.6,5.5),m),(capsule(an+V(0,0,4.2),an,2.5),'tee',-1)]
-        else: hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5))[kind]; p+=[(blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)),m)]
-        p+=[(put(blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5))),an,R),shoe)]
+    for i,(hp,kn,an,R) in enumerate(b.legs):
+        sd=(-1,1)[i]; fw=(kn-(hp+an)/2)+V(0,-1.5,0); fw/=np.linalg.norm(fw)
+        if kind=='shorts':
+            e=hp+(kn-hp)*.66; sh=capsule(hp,e,5.1,5.5); p+=[(blend(1.2,capsule(hp,kn,4.3,3.3),capsule(kn,an,3.2,2.3)),skin),(sh,m),on(sh,sphere(e,6.1),m,1,.2),on(sh,sphere(hp+(kn-hp)*.34+b.Rh@V(sd*5.2,0,0),2.9),m,-1),(capsule(an+V(0,0,4.2),an,2.5),'tee',-1)]
+        else:
+            hr,tw,fl,hem=dict(wide=(5.3,4.6,5.2,4),slim=(5.0,3.5,2.9,2.5))[kind]; tr=blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem),tw+.4,fl)); p+=[(tr,m),on(tr,sphere(kn+fw*(tw+.4),2.7),m,1),on(tr,put(box((sd*1.2,4.6,-4.2),(2.3,2.2,2.1),.5),hp,b.Rh),m,-1)]
+            p+=[on(tr,zband(an,np.eye(3),-3,hem+2.4),m,1,.35)] if kind=='wide' else [on(tr,zband(an,np.eye(3),hem-.4,hem+1.0),m,-1)]
+        sho=blend(.8,ellipsoid((0,-3.2,-1.6),(2.6,5.4,1.9)),ellipsoid((0,.6,-.8),(2.3,2.8,2.5))); p+=[(put(sho,an,R),shoe),(put(both(grow(sho,.3),lambda Q:Q[:,2]+2.5),an,R),shoe,1),(put(both(grow(sho,.3),box((0,2.6,-.2),(1.2,1.2,1.3))),an,R),'rust')]
         if kind!='shorts': p+=[(capsule(an+V(0,0,hem+1),an,2.0),skin)]
+    return p
+def tee(b,skin,inner,r=(6.9,4.9),skirt=(10.1,6.2),hem=-3.4,bare=True):
+    """Tシャツ。裾の折り返し、首のリブ、胸ポケット。bare なら半そでの腕も作る"""
+    sh=shell(b,r,hem,8.4 if bare else 8.6,3.6,skirt); C=lambda f:put(f,b.root,b.Rc)
+    p=[(sh,inner),on(sh,zband(b.root,b.Rh,hem-1,hem+1.2),inner,-1),on(sh,C(box((3.4,-6,17.2),(1.7,4,1.6))),inner,-1),(put(cut(cylinder((0,-.5,0),3.5,.9,rd=.3),cylinder((0,-.5,0),2.5,3)),b.neck-b.Rc@V(0,0,2.9),b.Rc),inner,-1)]
+    if bare:
+        for S,el,h,f in b.arms: e=S+(el-S)*.6; p+=[(capsule(S*.86+el*.14,e,3.6,3.9),inner),(capsule(S+(el-S)*.5,e,4.15,4.2),inner,-1)]
+        p=arms(b,skin,skin,(3.0,2.5),2)+p
     return p
 def top(b,skin,kind='shirt',m='c_top',inner='c_in'):
     """上着。shirt 前をあけたシャツ / tee インナーだけ / parka かぶりのパーカー / coat 長いコート"""
-    if kind=='tee':
-        sl=[(capsule(S*.86+el*.14,S+(el-S)*.6,3.6,3.9),inner) for S,el,h,f in b.arms]; return [torso(b,inner,(6.9,4.9),1,8.4)]+arms(b,skin,skin,(3.0,2.5),2)+sl
+    C=lambda f:put(f,b.root,b.Rc)
+    if kind=='tee': return tee(b,skin,inner)
     if kind=='parka':
-        hood=(put(blend(1.5,ellipsoid((0,4.0,-6.4),(6.4,3.8,3.4)),ellipsoid((0,1,-8.2),(5.6,4.8,2))),b.head,b.Rc),m,1); rib=(put(cut(cylinder((0,0,0),8.3,1.6,rd=.6),cylinder((0,0,0),4,4)),b.root+b.Rh@V(0,0,1.2),b.Rh),m,-1)
-        return [torso(b,m,(8.1,5.9),0,9.4),hood,rib]+arms(b,m,skin,(3.9,3.5),2)
+        sh=shell(b,(8.1,5.9),-4.2,9.4,3.6,(10.5,6.7)); hood=(put(blend(1.5,ellipsoid((0,4.0,-6.4),(6.4,3.8,3.4)),ellipsoid((0,1,-8.2),(5.6,4.8,2))),b.head,b.Rc),m,1)
+        p=[(sh,m),hood,on(sh,zband(b.root,b.Rh,-6,-1.8),m,-1),on(sh,C(box((0,-8,6.6),(5.0,5,3.0),.8)),m,1)]+[on(sh,C(put(box((0,0,0),(.55,5,3.0)),(s*4.4,-8,6.6),rot(1,s*24))),m,-2) for s in(-1,1)]+[on(sh,C(box((s*1.5,-8,16.6),(.42,5,3.6))),'tee',0,.45) for s in(-1,1)]
+        return p+arms(b,m,skin,(3.9,3.5),2)+cuffs(b,m,3.5,2,-1,2.4)
     if kind=='coat':
-        sk=[capsule(b.root+V(0,.5,2),b.legs[i][1]*.82+b.legs[i][2]*.18+V(0,.4,0),7.7,8.9) for i in(0,1)]; c=both(blend(4,torso(b,m,(7.9,5.6),0,9.4)[0],*sk),lambda P:17-P[:,2])
-        return [torso(b,inner,(6.4,4.6)),(cut(c,put(prism([(-.4,-32),(.4,-32),(3.4,27),(-3.4,27)],-14,-2),b.root,b.Rc)),m)]+arms(b,m,skin,(3.8,3.4),2)
-    return [torso(b,inner,(6.4,4.6)),(cut(torso(b,m,(7.9,5.6),0,9.2)[0],put(box((0,-9,12),(2.3,6,26)),b.root,b.Rc)),m)]+arms(b,m,skin,(3.7,3.3),3)
+        sk=[capsule(b.root+V(0,.5,2),b.legs[i][1]*.82+b.legs[i][2]*.18+V(0,.4,0),7.7,8.9) for i in(0,1)]; c=cut(both(blend(4,torso(b,m,(7.9,5.6),0,9.4)[0],*sk),lambda P:17-P[:,2]),put(prism([(-.4,-32),(.4,-32),(3.4,27),(-3.4,27)],-14,-2),b.root,b.Rc))
+        p=tee(b,skin,inner,(6.4,4.6),(7.4,5.0),-3.0,False)+[(c,m),on(c,lambda P:np.abs(P[:,2]-18.1)-1.1,m,-1),on(c,zband(b.root,b.Rc,9.2,11.4),m,-1),on(c,C(box((3.0,-9,10.3),(1.1,5,1.3))),'brass',1,.5)]
+        p+=[on(c,C(put(box((0,0,0),(1.5,5,4.6)),(s*3.9,-8,18.2),rot(1,-s*16))),m,1) for s in(-1,1)]+[on(c,C(box((4.6,-9,z),(.7,5,.7))),'black',1,.45) for z in(14.6,5.4)]
+        return p+arms(b,m,skin,(3.8,3.4),2)+cuffs(b,m,3.4,2,-1,1.6)
+    sh=cut(shell(b,(7.9,5.6),-6.2,9.2,3.6,(10.6,6.6)),C(box((0,-9,12),(2.3,6,26)))); N=b.neck
+    p=tee(b,skin,inner,(6.4,4.6),(9.6,5.7),-3.0,False)+[(sh,m),on(sh,zband(b.root,b.Rh,-8,-5.2),m,-1)]+[on(sh,C(box((s*2.95,-9,12),(.6,6,26))),m,-1) for s in(-1,1)]
+    p+=[on(sh,C(box((s*5.6,-7,16.4),(1.9,4,2.1),.4)),m,-1) for s in(-1,1)]+[on(sh,C(box((s*5.6,-7,18.3),(2.0,4,.5))),m,1,.45) for s in(-1,1)]
+    p+=[(put(box((0,0,0),(2.7,.7,1.6),.4),N+b.Rc@V(s*3.2,-3.3,-2.5),b.Rc@rot(2,s*30)@rot(0,-40)@rot(1,s*30)),m,1) for s in(-1,1)]
+    return p+arms(b,m,skin,(3.7,3.3),3)+cuffs(b,m,3.3,3,-1,2.2)
 def curls(b,m,seed=3):
     """短いくせ毛のボブ"""
     r=np.random.RandomState(seed); C=[(0,1.2,3.4,6.6)]
