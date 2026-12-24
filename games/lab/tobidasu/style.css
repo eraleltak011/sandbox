@@ -23,3 +23,4 @@ button,nav a{font:inherit;color:var(--ink);border:0;min-height:44px;padding:9px 
 @media(max-width:400px){#obi{gap:6px;padding-inline:12px}#kids{gap:0}#kids li{width:42px}}
 /* 横に持ったスマホ。帯は右へ、縦に */
 @media(max-height:520px) and (min-width:560px){#obi{left:auto;right:0;bottom:auto;top:0;height:100%;width:112px;flex-direction:column;justify-content:center;gap:6px;translate:110% 0;border-top:0;border-left:4px dotted #d9c49c;padding:8px}#obi.on{translate:0 0}#kids{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 4px}nav{right:124px}#open{bottom:12px}#fin{grid-auto-flow:column;justify-content:center;align-items:center}}
+#load{position:fixed;inset:45% 0 auto;text-align:center;margin:0;color:#e6d5d8}.ready #load,.nogl #load{display:none}body:not(.ready) #open{visibility:hidden}
