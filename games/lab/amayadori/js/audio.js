@@ -1,4 +1,4 @@
-import { retry } from './gfx.js?v=1224d';
+import { retry } from './gfx.js?v=1225b';
 // 曲と効果音。最初の操作のあとで始める。読めない音は飛ばして遊べるようにする。
 const base = new URL('../assets/audio/', import.meta.url).href;
 export async function createAudio() {

@@ -17,7 +17,9 @@ RAMPS=dict(
  # 着替えの枠。絵にはこの3つの番号で焼き、ゲームが好きな材質の番号へ置き換える(色は初めの服と同じ)
  c_top='38220f 6c4416 a56f1c d9a02e f8cf62', c_in='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2', c_bot='0c1428 16243f 243b5e 3c5d82 6a8fae',
  # 古着の色
- olive='14180e 2a3018 475028 6f7a3e 9ea663', brick='2a0f12 541c1a 87302a b8503c e08a66', ash='22242c 3e414a 666a72 9498a0 c8ccd0', sand='2e2420 554438 86705a b49a7c dcc6a4')
+ olive='14180e 2a3018 475028 6f7a3e 9ea663', brick='2a0f12 541c1a 87302a b8503c e08a66', ash='22242c 3e414a 666a72 9498a0 c8ccd0', sand='2e2420 554438 86705a b49a7c dcc6a4',
+ # 着替えの枠のつづき(帽子と靴)。番号がずれないよう、新しい材質はいつも末尾に足す
+ c_hat='2a0f12 541c1a 87302a b8503c e08a66', c_shoe='3b3f4a 6b6f74 a3a39c d9d5c4 f9f4e2')
 NAMES=list(RAMPS); BASE=np.zeros((256,3)); START={n:1+5*i for i,n in enumerate(NAMES)}
 for n in NAMES:
     for k,h in enumerate(RAMPS[n].split()): BASE[START[n]+k]=[int(h[j:j+2],16) for j in(0,2,4)]
