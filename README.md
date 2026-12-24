@@ -5,6 +5,7 @@
 - 夜鳴きそばの笛：`games/lab/yonaki/`
 - 湯あがりの忘れもの：`games/lab/wasuremono/`
 - 夜間郵便：`games/lab/yubin/`
+- モフ村：`games/lab/mofu-home/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
 - 真夜中の水族館：`games/lab/aquarium/`
