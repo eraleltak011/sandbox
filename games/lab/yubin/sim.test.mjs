@@ -14,6 +14,7 @@ test('手紙は住人1人に1通ずつ', () => { assert.deepEqual(LETTERS.map((l
 test('住人ごとに、断る文・受け取る文・ひとことがある', () => { for (const id of ids) { const p = PEOPLE[id]; assert.ok(p?.no && p.reply && p.got.length >= 2, id); } });
 test('手がかりは2つずつあり、受取人の名前をそのまま書かない', () => { for (const l of LETTERS) { assert.equal(l.hints.length, 2, l.id); for (const t of [l.cover, l.body, ...l.hints]) assert.ok(!t.includes(who(l.to).name), `${l.id}: ${t}`); } });
 test('文は画面に収まる長さ', () => { const all = [...INTRO, ...FOUND, ...DAWN].map((q) => q.text).concat(Object.values(LOOK), ids.flatMap((id) => [PEOPLE[id].no, ...PEOPLE[id].got]), LETTERS.flatMap((l) => l.hints), town.people.flatMap((p) => p.lines.map((q) => q.text))); for (const t of all) assert.ok(t.length <= 46, `${t.length}字: ${t}`); });
+test('せりふの表情は、その人の顔の絵にある', () => { for (const p of town.people) { for (const f of ['normal', 'smile', 'surprise', 'trouble']) assert.ok(p.faces[f]?.every((n) => n >= 0), `${p.id}: ${f}`); for (const l of p.lines) assert.ok(p.faces[l.face], `${p.id}: ${l.face}`); assert.ok(p.idle.frames.every((n) => n >= 0) && p.act.frames.every((n) => n >= 0), p.id); } });
 test('調べられる物は、町に実在する', () => { for (const k of Object.keys(LOOK)) assert.ok(town.props.some((p) => p.name === k && p.block.length), k); });
 
 test('ぜんぶ正しく渡すと、金の消印', () => { const s = sim.newGame(); let r; for (const l of LETTERS) r = sim.give(s, l.to, l.id); assert.ok(r.ok && r.done); assert.equal(s.over, 'all'); const e = sim.result(s); assert.equal(e.stamp, '金の消印'); assert.equal(e.replies.length, 7); });
@@ -32,7 +33,7 @@ test('どの手紙も、世間話か町の物に手がかりがある', () => {
 
 const land = walkable({ w: town.w, h: town.h, solid: town.solid, open: town.open, props: town.props }), reach = land.reach(...sim.HOME);
 test('出発地点に立てる', () => assert.ok(land.free(...sim.HOME)));
-test('住人のとなりまで歩ける', () => { for (const p of town.people) assert.ok([-26, 26].some((k) => land.free(p.at[0] + k, p.at[1]) && reach(p.at[0] + k, p.at[1])), p.id); });
+test('住人のとなりまで歩ける', () => { for (const p of town.people) assert.ok([-30, 30].some((k) => land.free(p.at[0] + k, p.at[1]) && reach(p.at[0] + k, p.at[1])), p.id); });
 test('調べられる物のそばまで歩ける', () => { for (const p of town.props.filter((q) => LOOK[q.name])) { let ok = false; for (let y = 0; y < town.h && !ok; y += 2) for (let x = 0; x < town.w && !ok; x += 2) if (land.free(x, y) && reach(x, y) && Math.min(...p.block.map(([a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - a - c), Math.max(b - y, 0, y - b - d)))) < 20) ok = true; assert.ok(ok, p.name); } });
-test('ひと回りの道のりは、夜のうちに歩ける', () => { let at = sim.HOME, d = 0; for (const l of LETTERS) { const p = who(l.to), to = [-26, 26].map((k) => [p.at[0] + k, p.at[1]]).find((q) => land.free(...q)); let a = at; for (const b of land.route(...at, ...to)) { d += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } at = to; } const min = d / 88 / 1.4; assert.ok(min < 60, `歩くだけで${min.toFixed(0)}分`); console.log(`   ひと回り ${Math.round(d)}ドット、時計で${min.toFixed(0)}分`); });
+test('ひと回りの道のりは、夜のうちに歩ける', () => { let at = sim.HOME, d = 0; for (const l of LETTERS) { const p = who(l.to), to = [-30, 30].map((k) => [p.at[0] + k, p.at[1]]).find((q) => land.free(...q)); let a = at; for (const b of land.route(...at, ...to)) { d += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } at = to; } const min = d / 88 / 1.4; assert.ok(min < 60, `歩くだけで${min.toFixed(0)}分`); console.log(`   ひと回り ${Math.round(d)}ドット、時計で${min.toFixed(0)}分`); });
 console.log(`${n}件すべて通った`);

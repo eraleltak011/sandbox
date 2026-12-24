@@ -12,7 +12,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const VW = 320, VH = 180, NEAR = 38, REACH = 20, SPEED = 88, RATE = 1 / 1.4, SAVE = 'lab.yubin.v1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
-const HERO = { w: 64, h: 64, foot: [32, 60], stride: 30, idle: 2, walk: 6 }, FACES = { normal: [0, 1, 2], smile: [3, 4, 3] };   // 顔: 閉じる、開く、まばたき
+const HERO = { w: 64, h: 64, foot: [32, 60], stride: 30, idle: 2, walk: 6 };
 
 const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 let town, pic, land, people, looks;
@@ -22,7 +22,7 @@ try {
   pic = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await image(`assets/${n}.png`)])));
 } catch (e) { console.error(e); $('text').textContent = '絵を読み込めませんでした。通信を確かめて、ページを読み込み直してください。'; throw e; }
 land = walkable({ w: town.w, h: town.h, solid: town.solid, open: town.open, props: town.props });
-people = town.people.map((p) => ({ ...p, x: p.at[0], y: p.at[1], t: Math.random() * 3 }));
+people = town.people.map((p) => ({ ...p, x: p.at[0], y: p.at[1], t: Math.random() * 3, acting: -1 }));
 looks = town.props.filter((p) => LOOK[p.name] && p.block.length);
 const nameOf = (id) => id === 'hero' ? '配達員' : people.find((p) => p.id === id)?.name ?? '';
 
@@ -49,7 +49,7 @@ function showText() { $('say').classList.remove('idle'); const done = cur.shown 
 
 // ---- 近くにあるもの ----
 const far = (p) => Math.hypot(p.x - me.x, (p.y - me.y) * 1.2);
-const nearPerson = () => people.filter((p) => far(p) < NEAR).sort((a, b) => far(a) - far(b))[0];
+const nearPerson = () => people.filter((p) => far(p) < NEAR + (p.w - 64) / 2).sort((a, b) => far(a) - far(b))[0];
 const gap = (p) => Math.min(...p.block.map(([a, b, c, d]) => Math.hypot(Math.max(a - me.x, 0, me.x - a - c), Math.max(b - me.y, 0, me.y - b - d))));
 const nearLook = () => looks.filter((p) => gap(p) < REACH).sort((a, b) => gap(a) - gap(b))[0];
 
@@ -68,11 +68,11 @@ function face(p) { p.dir = me.x < p.x ? -1 : 1; me.dir = -p.dir; }
 function act() { if (mode === 'talk') { next(); return; } if (mode !== 'walk') return; if (plan) { showPlan(false); return; } const p = nearPerson(), q = !p && nearLook(); if (p) talkTo(p); else if (q) look(q); }
 function giveTo(p, l) {
   face(p); sound.paper(); const r = sim.give(s, p.id, l.id); if (!r) return; save();
-  if (r.ok) { setTimeout(sound.good, 250); say([...r.lines.map((text, i) => ({ who: p.id, text, face: i === r.lines.length - 1 ? 'smile' : 'normal' })), { who: '', text: `「${l.cover}」を、${p.name}に届けた。` }], () => { if (r.done) say(FOUND, finish); }); }
-  else { setTimeout(sound.bad, 250); say([{ who: p.id, text: r.no }, { who: '', text: `ちがった。時計が${sim.MISS}分進んだ。` }, { who: 'hero', text: r.hint }], () => { if (r.dawn) say(DAWN, finish); }); }
+  if (r.ok) { setTimeout(sound.good, 250); p.acting = 0; say([...r.lines.map((text, i) => ({ who: p.id, text, face: i === r.lines.length - 1 ? 'smile' : 'surprise' })), { who: '', text: `「${l.cover}」を、${p.name}に届けた。` }], () => { if (r.done) say(FOUND, finish); }); }
+  else { setTimeout(sound.bad, 250); say([{ who: p.id, text: r.no, face: 'trouble' }, { who: '', text: `ちがった。時計が${sim.MISS}分進んだ。` }, { who: 'hero', text: r.hint }], () => { if (r.dawn) say(DAWN, finish); }); }
 }
 function walkTo(x, y, then = null) { const path = land.route(me.x, me.y, x, y); target = path.length ? { path, then } : null; if (!path.length) then?.(); }
-function walkToPerson(p) { const L = [me.x < p.x ? -26 : 26, me.x < p.x ? 26 : -26].map((k) => [p.x + k, p.y]), to = L.find(([x, y]) => land.free(x, y)) ?? L[0]; walkTo(...to, () => { if (far(p) < NEAR) talkTo(p); }); }
+function walkToPerson(p) { const L = [me.x < p.x ? -30 : 30, me.x < p.x ? 30 : -30].map((k) => [p.x + k, p.y]), to = L.find(([x, y]) => land.free(x, y)) ?? L[0]; walkTo(...to, () => { if (nearPerson() === p) talkTo(p); }); }
 function showPlan(v) { plan = v; if (v) target = null; refresh(); }
 
 // ---- かばん ----
@@ -125,9 +125,9 @@ $('bContinue').addEventListener('click', () => begin(stored() ?? sim.newGame(), 
 // ---- 描く ----
 const lookAt = (now) => { const to = [me.x - VW / 2, me.y - 24 - VH / 2].map((v, n) => clamp(v, 0, [town.w - VW, town.h - VH][n])); cam = now || calm ? to : cam.map((v, n) => v + (to[n] - v) * .16); };
 function shadow(x, y, r) { g.fillStyle = 'rgba(8,10,18,.42)'; for (let j = -2; j <= 2; j++) { const w = Math.round(r * Math.sqrt(1 - (j / 2.6) ** 2)); g.fillRect(x - w, y + j, w * 2, 1); } }
-function drawPerson(p, now) {
-  const x = Math.round(p.x), y = Math.round(p.y), [fx, fy] = p.foot; shadow(x, y, 13);
-  g.save(); g.translate(x, y - fy); g.scale(p.dir, 1); g.drawImage(pic[`p_${p.id}`], 0, 0, 64, 64, -fx, 0, 64, 64); g.restore();
+function drawPerson(p, now) {   // ふだんは立ちのアニメ。手紙を受け取ったときだけ、しぐさを1回
+  const x = Math.round(p.x), y = Math.round(p.y), [fx, fy] = p.foot, A = p.acting >= 0 ? p.act : p.idle, n = A.frames[p.acting >= 0 ? Math.min(A.frames.length - 1, Math.floor(p.acting * A.fps)) : calm ? 0 : Math.floor(p.t * A.fps) % A.frames.length]; shadow(x, y, Math.round(p.w * .2));
+  g.save(); g.translate(x, y - fy); g.scale(p.dir, 1); g.drawImage(pic[`p_${p.id}`], n * p.w, 0, p.w, p.h, -fx, 0, p.w, p.h); g.restore();
   if (Object.values(s.delivered).includes(p.id)) { const a = x - 5, b = y - fy - 4 + (calm ? 0 : Math.round(Math.sin(now / 500 + p.t) * 1)); g.fillStyle = '#231f2b'; g.fillRect(a - 1, b - 1, 12, 9); g.fillStyle = '#efe3c4'; g.fillRect(a, b, 10, 7); g.fillStyle = '#c8473d'; g.fillRect(a + 4, b + 2, 2, 2); }
 }
 function drawHero(now) {   // 絵は立ち2コマ、歩き6コマの順に並ぶ
@@ -144,7 +144,7 @@ function sign(now) { const q = town.places.find(({ at: [x, y, w, h] }) => me.x >
 function drawFace() {
   if (!cur?.who) return; g.fillStyle = 'rgba(10,13,22,.5)'; g.fillRect(0, 0, VW, VH);
   if (cur.who === 'hero') { g.drawImage(pic.hero_face, 0, 0, 136, 176, VW - 142, 4, 136, 176); return; }
-  const now = performance.now(), on = cur.shown < cur.text.length, F = FACES[cur.face] ?? FACES.normal, n = on && Math.floor(now / 110) % 2 ? F[1] : !on && !calm && now % 3400 < 130 ? F[2] : F[0];
+  const now = performance.now(), on = cur.shown < cur.text.length, P = people.find((p) => p.id === cur.who), F = P.faces[cur.face] ?? P.faces.normal, n = on && Math.floor(now / 110) % 2 ? F[1] : !on && !calm && now % 3400 < 130 ? F[2] : F[0];
   g.drawImage(pic[`f_${cur.who}`], n * 160, 0, 160, 160, 6, 20, 160, 160);
 }
 function draw(now) {
@@ -163,6 +163,7 @@ function draw(now) {
 function step(now) {
   requestAnimationFrame(step); if (now - last < 30) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (mode === 'talk' && cur && cur.shown < cur.text.length) { const n = Math.min(cur.text.length, Math.floor((now - cur.at) / 42)); if (n !== cur.shown) { if (n % 3 === 0) sound.blip(cur.who === 'hero'); cur.shown = n; showText(); } }
+  for (const p of people) { p.t += dt; if (p.acting >= 0) { p.acting += dt; if (p.acting > p.act.frames.length / p.act.fps + .6) p.acting = -1; } }
   me.moving = false;
   if (mode === 'walk' && !bag.open) {
     let [vx, vy] = [...held].reduce((a, k) => [a[0] + KEYS[k][0], a[1] + KEYS[k][1]], [0, 0]); if (vx || vy) target = null;
