@@ -28,13 +28,15 @@ function skyAt(t) {
 const LAMPS = [
   { id: 'win', on: 17.15, off: 6.5, box: [250, 178, 297, 224] }, { id: 'win', on: 17.5, off: 6.35, box: [375, 178, 422, 224] },
   { id: 'win', on: 17.7, off: 6.6, box: [250, 258, 297, 303] }, { id: 'win', on: 17.3, off: 6.45, box: [375, 258, 422, 303] },
+  { id: 'cart', on: 17.6, off: 5.7, box: [112, 274, 183, 314] }, { id: 'yu', on: 16.4, off: 6.9, box: [452, 150, 600, 378] },
   { id: 'soko', on: 16.8, off: 6.75, box: [0, 214, 100, 356] },
   { id: 'door', on: 16.9, off: 6.7, box: [286, 230, 380, 378] }, { id: 'lamp', on: 17.6, off: 5.7, box: [0, 170, 286, 378] },
   { id: 'record', on: 16.6, off: 6.8, box: [735, 130, 972, 378] },
-  { id: 'bus', on: 17.4, off: 5.9, box: [1040, 226, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
+  { id: 'bus', on: 17.4, off: 5.9, box: [1040, 204, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
   { id: 'lamp2', on: 17.8, off: 5.6, box: [1212, 170, 1344, 378] }];
 const flip = {};                       // 触って切り替えた街灯
-const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] }, soko: { x: 47, y: 304, lit: ['soko'] } };
+const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] }, soko: { x: 47, y: 304, lit: ['soko'] },
+  yonaki: { x: 147, y: 306, lit: ['cart', 'lamp'] }, wasuremono: { x: 516, y: 296, lit: ['yu'] }, 'mofu-home': { x: 1132, y: 290, lit: ['bus'] } };
 let inviting = 0, host = 'aquarium';   // 入口に近づいた間は、その建物が明るくなる
 const glowLevel = (l, t) => {
   let v = t > 12 ? ease(t, l.on, l.on + .12) : 1 - ease(t, l.off - .12, l.off);
@@ -63,7 +65,7 @@ function prepare() {
   for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
     const p = i * 4;
     land[i] = day[p + 3] > 127 ? 1 : 0;
-    if (y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 452)) sea[i] = 1;
+    if (y > SEA && y < 268 && day[p + 2] > day[p] + 14 && day[p + 1] > day[p] + 4 && !(x > 226 && x < 600)) sea[i] = 1;
     if (glow[p] + glow[p + 1] + glow[p + 2]) group[i] = LAMPS.findIndex(({ box: b }) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) & 255;
   }
   // 横に長い雲
@@ -86,8 +88,8 @@ function resize() {
   cv.width = vw; cv.height = vh; cv.style.width = vw * scale + 'px'; cv.style.height = vh * scale + 'px';
   img = g.createImageData(vw, vh); buf = new Uint32Array(img.data.buffer); street = new Uint32Array(vw * vh);
   camY = Math.min(H, Math.max(362, 92 + vh)) - vh;       // 上は空を足し、下は道路を少し切る
-  // 広い画面では水族館からレコード屋までを一目に、狭い画面ではいちばん新しい店を中央に置く
-  camX = clamp(Math.round(mid === null ? (vw < 700 ? 838 : 600) - vw / 2 : mid - vw / 2), 0, W - vw);
+  // 広い画面ではそばの屋台からレコード屋までを一目に、狭い画面ではいちばん新しい店を中央に置く
+  camX = clamp(Math.round(mid === null ? (vw < 700 ? 524 : 600) - vw / 2 : mid - vw / 2), 0, W - vw);
   dirty = true; hideSay();
 }
 
@@ -171,10 +173,26 @@ function drawSea({ b, face }) {
     }
   }
 }
+// 煙突のけむり、鍋の湯気、くまのまばたき。湯気は通りの前、けむりは空にだけ描く
+function drawSteam() {
+  const T = calm.matches ? 40 : tick, n = nightAt(time), w = warmAt(time), ash = mix(mix([236, 240, 244], [255, 214, 186], w), [96, 108, 146], n);
+  const puff = (wx, wy, r, thin, c, k, front) => {
+    for (let y = -r | 0; y <= r; y++) for (let x = -r | 0; x <= r; x++) {
+      const px = wx + x - camX | 0, py = wy + y - camY | 0; if (x * x + y * y > r * r || px < 0 || px >= vw || py < 0 || py >= vh) continue;
+      const o = py * vw + px; if (!front && street[o]) continue;
+      if (BAYER[(py & 3) * 4 + (px & 3)] < thin * (1 - (x * x + y * y) / (r * r) * .5)) { const v = buf[o]; buf[o] = rgb(...mix([v & 255, v >> 8 & 255, v >> 16 & 255], c, k)); }
+    }
+  };
+  for (let i = 0; i < 7; i++) { const a = (T * .009 + i / 7) % 1; puff(567 + a * a * 46 + Math.sin(a * 7 + i) * 3, 100 - a * 62, 3 + a * 9, (1 - a) * .85, ash, .6, false); }
+  for (let i = 0; i < 5; i++) { const a = (T * .035 + i / 5) % 1; puff(163 + Math.sin(a * 6 + i) * 3, 298 - a * 30, 1.5 + a * 2.5, (1 - a) * .8, mix([255, 255, 255], [255, 226, 180], n), .45, true); }
+  if (!calm.matches && tick % 46 < 2) for (const x of [1125, 1126, 1138, 1139]) for (let y = 282; y < 285; y++) {
+    const px = x - camX, py = y - camY; if (px >= 0 && px < vw && py >= 1 && py < vh) buf[py * vw + px] = y === 284 ? rgb(36, 24, 20) : street[(281 - camY) * vw + px];
+  }
+}
 function draw() {
   if (dirty) { composeStreet(); dirty = false; showClock(); }
   for (let i = 0; i < buf.length; i++) if (street[i]) buf[i] = street[i];
-  const s = drawSky(); drawSea(s); drawFish(); g.putImageData(img, 0, 0);
+  const s = drawSky(); drawSea(s); drawFish(); drawSteam(); g.putImageData(img, 0, 0);
 }
 
 // ---- 時計 ----
@@ -190,15 +208,19 @@ $('reset').addEventListener('click', () => { live = true; time = now(); for (con
 
 // ---- 触る ----
 const SPOTS = [
+  { box: [112, 274, 252, 350], enter: 'yonaki' },
+  { box: [532, 296, 598, 340], say: 'だれかの自転車。のれんの向こうから、鼻歌が聞こえる。' },
+  { box: [466, 290, 494, 328], say: '長いすに、桶と帽子と傘。だれかが忘れていったらしい。' },
+  { box: [452, 150, 598, 328], enter: 'wasuremono' }, { box: [558, 100, 577, 220], enter: 'wasuremono' },
+  { box: [1074, 262, 1096, 332], say: 'モフ村ゆき。時刻表は白紙だけれど、くまが待っているから、きっと来る。' },
   { box: [228, 100, 452, 156], say: '屋根の上のクジラの骨。館内にも、同じ骨がぶら下がっている。' },
   { box: [226, 156, 452, 332], enter: 'aquarium' },
   { box: [0, 176, 138, 332], enter: 'soko' },
   { box: [180, 176, 214, 344], lamp: 'lamp' },
-  { box: [496, 292, 562, 338], say: 'だれかの自転車。水族館の人のものかもしれない。' },
   { box: [905, 286, 990, 332], say: '家を建てたときの残り。隣の資材置き場へ運ぶ予定らしい。' },
   { box: [745, 134, 972, 330], enter: 'amayadori' },
   { box: [596, 224, 768, 336], enter: 'yard' },
-  { box: [1052, 234, 1180, 334], say: 'バス停。時刻表は白紙のまま。' },
+  { box: [1052, 204, 1180, 334], enter: 'mofu-home' },
   { box: [1180, 258, 1232, 334], say: '自動販売機。夜になると、この通りでいちばん明るい。' },
   { box: [1244, 176, 1284, 344], lamp: 'lamp2' }];
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale | 0, y: (e.clientY - r.top) / scale | 0 }; };
