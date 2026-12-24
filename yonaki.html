@@ -432,7 +432,7 @@ function finish(how) {
   const all = s.bowls === s.want, clean = all && !s.angry, old = save.best[n]; if (!old || s.bowls - s.angry > old[0] - old[1]) save.best[n] = [s.bowls, s.angry]; if (how === 'dawn') save.open = Math.max(save.open, Math.min(n + 1, NIGHTS.length - 1)); store();
   s.off = how === 'shut'; sound.breath(null); if (how === 'dawn') sound.play('end'); $('tip').textContent = '';
   $('how').textContent = how === 'shut' ? '今夜は店じまい' : clean ? '町じゅう、ぐっすり' : `${NIGHTS[n].name}の夜が明けた`;
-  $('result').textContent = `${s.want}人のうち、${s.bowls}人にそばが届いた。${s.angry ? `起こしたのは${s.angry}回。` : 'だれも起こさなかった。'}`;
+  $('result').textContent = `${s.bowls ? `${s.want}人のうち、${s.bowls}人にそばが届いた。` : 'そばは、だれにも届かなかった。'}${s.angry ? `起こしたのは${s.angry}回。` : 'だれも起こさなかった。'}`;
   $('note').textContent = how === 'shut' ? '寝ている人から離れると、輪を大きくしても届かない。' : n === 2 ? (clean ? '三晩の商いは、これでおしまい。' : '呼ぶ順番を変えると、全員に届く。') : s.best > 1 ? `一声で${s.best}人を呼んだ。` : '';
   $('next').textContent = how === 'shut' ? 'もう一度' : n < 2 ? '次の夜へ' : 'はじめの夜から'; $('again').hidden = how === 'shut'; setTimeout(() => { if (s.over) { screen('end'); $('end').hidden = false; $('next').focus({ preventScroll: true }); } }, how === 'shut' ? 900 : 2200);
 }
