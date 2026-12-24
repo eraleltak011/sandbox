@@ -63,13 +63,13 @@ def frame(a):
     if pose.get('umb'): import people; top=bake_index(people.KEEP['canopy'],(CW,CH),CO,yaw=yaw); img=np.where(top>0,0 if lay else top,img)
     return img
 def fcat(a): c,i=a; n,f=CATS[c]; p,st=cat(f(i,n)); return bake_index(p,(40,34),(20,31),yaw=18,pitch=8,stamps=st)
-def fport(a): return portrait(*a[:2],top_=a[2])
+def fport(a): return portrait(*a[:2],top_=a[2],hat_=a[3])
 MOODS=('calm','smile','shut','wow','sad','talk')
 def go(w):
     from shop import save
     with Pool(7) as p:
         if w=='cat': F=p.map(fcat,[(c,i) for c in CATS for i in range(CATS[c][0])],1); meta={c:CATS[c][0] for c in CATS}; save(np.hstack(F),OUT+'/cat.png')
-        elif w.startswith('face_'): who,_,tp=w[5:].partition('_'); F=p.map(fport,[(who,m,tp or 'shirt') for m in MOODS],1); save(np.hstack(F),OUT+'/'+w+'.png'); return
+        elif w.startswith('face_'): who,tp,ht=(w[5:].split('_')+['',''])[:3]; F=p.map(fport,[(who,m,tp or 'shirt',ht or None) for m in MOODS],1); save(np.hstack(F),OUT+'/'+w+'.png'); return
         else: w0,*fit=w.split('_'); fit=fit or (['shirt','wide'] if w0=='clerk' else []); F=p.map(frame,[(w0,c,i,*fit) for c in CL[w0] for i in range(CL[w0][c][0])],1); w0,w=w,w0; meta={c:CL[w][c][0] for c in CL[w]}; save(np.vstack([np.hstack((F[r:r+8]+[np.zeros((CH,CW),int)]*8)[:8]) for r in range(0,len(F),8)]),OUT+'/'+w0+'.png')
     if w0!=w: return
     o=0; q={}
