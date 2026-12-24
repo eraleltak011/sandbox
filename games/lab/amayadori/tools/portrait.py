@@ -23,7 +23,7 @@ def features(b,skin,brow,lip,mood='calm',lid=0,lash=True,iris='eye',glasses=Fals
         k,w=(.95,1.95) if mood=='smile' else (-.18,1.35) if mood=='sad' else (.16,1.4)
         P(capsule((-w,-5.0,m+k),(-w*.45,-5.65,m+k*.12),.22),'burg'); P(capsule((-w*.45,-5.65,m+k*.12),(w*.45,-5.65,m+k*.12),.22),'burg'); P(capsule((w*.45,-5.65,m+k*.12),(w,-5.0,m+k),.22),'burg'); P(ellipsoid((0,-5.65,m-.42),(.8,.42,.27)),lip,1)
     return p
-def clerk_head(parts,b,mood,top_='shirt'):
+def clerk_head(parts,b,mood,top_='shirt',hat_=None):
     """店員だけ: 歩く絵と同じ短いくせ毛のボブを顔の大きさに合わせて細かく作り直し、シャツの襟とTシャツの首を足す"""
     r=np.random.RandomState(7); C=[ellipsoid((0,1.2,2.2),(5.4,5.9,5.3))]; n=44
     for i in range(n):
@@ -37,15 +37,16 @@ def clerk_head(parts,b,mood,top_='shirt'):
     N=lambda f,m,*l:(put(f,b.neck,b.Rc),m,*l); col=[]
     for s in(-1,1): col.append(put(box((0,0,0),(2.9,.55,1.5),.4),b.neck+b.Rc@V(s*3.3,-3.7,-2.6),b.Rc@rot(2,s*30)@rot(0,-40)@rot(1,s*30)))
     band=cut(cylinder((0,.5,-1.7),4.3,1.6,rd=.5),cylinder((0,.5,-1.7),3.2,4),box((0,-6,-1.7),(1.7,4,4)))
-    parts=[(q[0],'c_in',1) if q[1]=='c_in' else q for q in parts if q[1]!='hairK']+[(put(hair,b.head,b.Rn),'hairK')]; ring=N(cut(cylinder((0,-.4,-3.6),3.4,.7,rd=.3),cylinder((0,-.4,-3.6),2.5,3)),'c_in',2)
+    parts=[(q[0],'c_in',1) if q[1]=='c_in' else q for q in parts if hat_ or q[1]!='hairK']+([] if hat_ else [(put(hair,b.head,b.Rn),'hairK')]);   # 帽子のときは、体の絵と同じ帽子とえり足をそのまま使う
+    ring=N(cut(cylinder((0,-.4,-3.6),3.4,.7,rd=.3),cylinder((0,-.4,-3.6),2.5,3)),'c_in',2)
     if top_ in('shirt','coat'): parts+=[N(band,'c_top'),(union(*col),'c_top'),ring]
     if top_=='tee': parts+=[ring]
     if top_=='parka': parts+=[N(cut(cylinder((0,-.2,-3.2),4.0,1.3,rd=.5),cylinder((0,-.2,-3.2),2.7,3)),'c_top',1)]+[N(capsule((s*1.3,-4.4,-3.6),(s*1.6,-5.2,-9),.3),'tee') for s in(-1,1)]
     return parts
 CLERK=dict(lids=dict(calm=.2,sad=.2,talk=.12,wow=-.05),ups=dict(calm=-.05,smile=.3,shut=-.15,wow=.5,sad=.15,talk=.2))
 LOOK=dict(clerk=dict(yaw=24,skin='skinA',brow='hairK',lip='rust',lid=.2,droop=.45,by=.08,**CLERK),mio=dict(yaw=26,skin='skinA',brow='hairB',lip='neon'),saeko=dict(yaw=30,skin='skinB',brow='hairS',lip='burg',lid=.3,by=.2),kuga=dict(yaw=22,skin='skinC',brow='hairK',lip='skinC',lid=.35,lash=False,by=-.25))
-def portrait(who,mood='calm',size=(96,104),scale=4.3,top_='shirt'):
-    hp='neck' if who=='kuga2' else 'on'; who=who[:4] if who=='kuga2' else who; L=dict(LOOK[who]); yaw=L.pop('yaw'); pose=dict(hp=hp,front=3.5,nod=dict(shut=-6,sad=-8,wow=3).get(mood,0),cock=dict(clerk=2,mio=-6,saeko=4,kuga=0)[who]); fn=WHO[who]; parts,_=fn(pose,**(dict(top_=top_) if who=='clerk' else {})); b=KEEP['b']
-    if who=='clerk': parts=clerk_head(parts,b,mood,top_)
+def portrait(who,mood='calm',size=(96,104),scale=4.3,top_='shirt',hat_=None):
+    hp='neck' if who=='kuga2' else 'on'; who=who[:4] if who=='kuga2' else who; L=dict(LOOK[who]); yaw=L.pop('yaw'); pose=dict(hp=hp,front=3.5,nod=dict(shut=-6,sad=-8,wow=3).get(mood,0),cock=dict(clerk=2,mio=-6,saeko=4,kuga=0)[who]); fn=WHO[who]; parts,_=fn(pose,**(dict(top_=top_,head_=hat_ or 'curls') if who=='clerk' else {})); b=KEEP['b']
+    if who=='clerk': parts=clerk_head(parts,b,mood,top_,hat_)
     z=b.head[2]; parts=parts+features(b,mood=mood,**L); parts=[q for q in parts]
     return bake_index(parts,size,(size[0]*.5,size[1]*.47+z*scale*np.cos(np.radians(3))),yaw=yaw,pitch=3,scale=scale,ss=3,key=(-.55,-.7,.55),rim=(.95,.35,.2),toon=(.12,.42,.78))
