@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11172a">
+<meta name="description" content="雨で宛名がにじんだ7通を、文面と町の人の話をたよりに届けるゲーム。">
+<title>夜間郵便</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <a class="back" href="../../../">試作通りへ戻る</a>
+  <div id="view">
+    <canvas id="cv" width="320" height="180" tabindex="0" role="application" aria-label="夜の町。矢印キーで歩き、スペースで話す"></canvas>
+    <div id="hud" hidden><span id="clock">22:00</span><span id="count"></span></div>
+    <span id="place"></span>
+    <section id="title">
+      <h1>夜間郵便</h1>
+      <p>雨で宛名がにじんだ7通。<br>文面を読んで、持ち主をさがす。</p>
+      <div class="pick"><button id="bStart" type="button" class="main">はじめる</button><button id="bContinue" type="button" hidden>つづきから</button></div>
+    </section>
+  </div>
+  <div id="say" class="idle" role="status"><b id="who"></b><p id="text">読み込んでいます。</p><span id="more" aria-hidden="true" hidden></span></div>
+  <div id="bar">
+    <button id="bMain" type="button" class="main" disabled>話す</button>
+    <button id="bGive" type="button" disabled>手紙を渡す</button>
+    <button id="bBag" type="button" disabled>かばん</button>
+    <button id="bMap" type="button" aria-pressed="false" disabled>地図</button>
+    <button id="bSound" type="button" aria-pressed="true">音</button>
+  </div>
+  <p id="keys">矢印キー: 歩く　スペース: 話す・調べる　G: 渡す　B: かばん　M: 地図</p>
+</main>
+
+<dialog id="bag" aria-labelledby="bagTitle">
+  <header><h2 id="bagTitle">かばん</h2><button id="bClose" type="button">閉じる</button></header>
+  <div class="tabs" role="tablist"><button id="tLetters" type="button" role="tab" aria-selected="true">手紙</button><button id="tNotes" type="button" role="tab" aria-selected="false">帳面</button></div>
+  <div id="bagBody"></div>
+</dialog>
+
+<dialog id="end" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2>
+  <div id="endBody"></div>
+  <div class="pick"><button id="bAgain" type="button" class="main">もう一度配る</button><a href="../../../">試作通りへ戻る</a></div>
+</dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

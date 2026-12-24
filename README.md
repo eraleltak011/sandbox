@@ -2,6 +2,7 @@
 
 作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
 
+- 夜間郵便：`games/lab/yubin/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
 - 真夜中の水族館：`games/lab/aquarium/`
@@ -35,5 +36,7 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 資材置き場の人・建物・道具は、画像を描かずに `games/lab/yard/tools/` の数式の立体から焼いています。`python games/lab/yard/tools/build.py`（numpy と Pillow が必要）で全部作り直せます。火花と煙だけは PixelForge（MIT）で作りました。
 
 雨やどりレコードの絵と音は、画像も録音も使わずに `games/lab/amayadori/tools/` で作っています。人物は `bake_people.py`、店内は `shop.py save`、曲と効果音は `music/build.py`、通りに建つ店は `street_front.py` です。絵は色の番号だけを持ち、曲ごとに色の表を差し替えます。会話の抜けは `node games/lab/amayadori/story.test.mjs` で調べます。
+
+夜間郵便は、画風の倉庫の町と住人（Gemini の絵を加工したもの）を使っています。`node games/lab/yubin/tools/build.mjs` で倉庫から素材を写し、配達員の歩く絵を作ります。決まりと物語の抜けは `node games/lab/yubin/sim.test.mjs` で調べます。
 
 建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。
