@@ -31,6 +31,7 @@ const VIEWS = {
   blind: { has: (i) => i.set },
   play: { has: (i) => i.kind === 'sprite' },
   map: { has: (i) => i.map },
+  kado: { has: () => false },   // 立体や切り絵の街角。絵ではなく soko.json の scenes を並べる
 };
 Object.setPrototypeOf(VIEWS, null);
 const GROUPS = { style: '画風ごと', world: '世界観ごと', none: 'まとめない', __proto__: null }, FIELD = { style: (i, v) => (v.startsWith('*') ? STYLE[i.style].family === v.slice(1) : i.style === v), world: (i, v) => i.world === v, kind: (i, v) => i.kind === v };
@@ -51,7 +52,7 @@ function select(key, title, options) {
   s.addEventListener('change', () => go({ [key]: s.value })); return w;
 }
 function bar() {
-  const B = $('bar'), keep = document.activeElement?.dataset?.key, n = items.filter((i) => pass(i)).length, gallery = ['solo', 'style', 'ref'].includes(at.view); B.hidden = ['blind', 'play', 'map'].includes(at.view); if (B.hidden) return;
+  const B = $('bar'), keep = document.activeElement?.dataset?.key, n = items.filter((i) => pass(i)).length, gallery = ['solo', 'style', 'ref'].includes(at.view); B.hidden = ['blind', 'play', 'map', 'kado'].includes(at.view); if (B.hidden) return;
   const fam = cat.families.map((f) => ({ label: f.name, options: [['*' + f.id, f.name + 'の全部'], ...cat.styles.filter((s) => s.family === f.id).map((s) => [s.id, s.name])] })), rest = { label: 'ほかの画風', options: cat.styles.filter((s) => !s.family).map((s) => [s.id, s.name]) }, usable = cat.kinds.filter((k) => at.view !== 'compare' || items.some((i) => VIEWS.compare.has(i) && i.kind === k.id));
   B.replaceChildren(select('world', '世界観', [['', 'すべて'], ...cat.worlds.map((w) => [w.id, w.name])]), select('style', '画風', [['', 'すべて'], ...fam, ...(rest.options.length ? [rest] : [])]), select('kind', '題材', [['', 'すべて'], ...usable.map((k) => [k.id, k.name])]));
   if (gallery) { const c = el('div', 'pick'), g = el('div', 'cols'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '列の数'); for (const k of colList()) { const b = el('button', '', k); b.type = 'button'; b.dataset.n = k; b.dataset.key = 'n' + k; b.setAttribute('aria-label', k + '列'); b.addEventListener('click', () => { save(colKey(), k); route(); }); g.append(b); } press(g, 'n', cols()); c.append(el('span', '', '列'), g); B.append(select('group', 'まとめ方', Object.entries(GROUPS)), c); }
@@ -124,9 +125,15 @@ $('draw').addEventListener('click', () => { try { cur.spec = JSON.parse($('json'
 $('undo').addEventListener('click', () => { cur.spec = JSON.parse(cur.text); $('json').value = pretty(cur.spec); $('draw').click(); });
 $('copy-json').addEventListener('click', (e) => copy($('json').value, e.target)); $('copy-brief').addEventListener('click', (e) => copy($('i-brief').textContent, e.target)); $('close').addEventListener('click', () => $('item').close()); $('item').addEventListener('close', () => { clearInterval(moveTimer); clearInterval(timer); timer = 0; $('play').textContent = '再生'; cur = null; }); $('item').addEventListener('click', (e) => { if (e.target === $('item')) $('item').close(); });
 
+// ---- さわれる街角。ここでは止まった絵だけを出し、立体は開いたページ（kado/）で読みこむ
+function showKado() {
+  const M = $('main'), g = el('div', 'wall kado'), r = el('section', 'room'); g.style.setProperty('--n', phone() ? 1 : 2); M.replaceChildren(el('p', 'rule lead', '同じ夕方の街角と同じ3人を、ドット絵だけでなく、立体や切り絵でも作りました。開くと、見まわしたり、店の中をのぞいたり、夜にしたりできます。画風の名前は仮です。'));
+  for (const s of cat.scenes) { const a = el('a', 'cell'), m = el('img'), t = el('span', 'slip no'); a.href = `kado/#${s.id}`; m.src = `kado/img/${s.id}.webp${V}`; m.alt = ''; m.width = 1100; m.height = 640; m.loading = 'lazy'; t.append(el('b', '', `${s.name}　${s.how}`), s.text); a.append(m, t); g.append(a); } r.append(g); M.append(r);
+}
+
 // ---- 行き先
-for (const b of $('views').children) b.hidden = !items.some(VIEWS[b.dataset.view].has);
+for (const b of $('views').children) b.hidden = b.dataset.view === 'kado' ? !cat.scenes?.length : !items.some(VIEWS[b.dataset.view].has);
 for (const b of $('views').children) b.addEventListener('click', () => go({ view: b.dataset.view, kind: '' }));
-function route() { at = where(); if (!['play', 'map'].includes(at.view)) globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play' || at.view === 'map') { const v = at.view, M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js' + V).then((p) => { if (at.view === v) p.show(M, cat, calm, v === 'map'); }); } else showGallery(); }
+function route() { at = where(); if (!['play', 'map'].includes(at.view)) globalThis.sokoPlay?.leave(); press($('views'), 'view', at.view); const b = $('views').querySelector('[aria-pressed="true"]'); $('views').scrollLeft = b.offsetLeft - $('views').offsetLeft - ($('views').clientWidth - b.offsetWidth) / 2; bar(); if (at.view === 'kado') showKado(); else if (at.view === 'blind') showBlind(); else if (at.view === 'compare') showCompare(); else if (at.view === 'play' || at.view === 'map') { const v = at.view, M = $('main'); M.replaceChildren(el('p', 'rule', '読みこんでいます。')); import('./play.js' + V).then((p) => { if (at.view === v) p.show(M, cat, calm, v === 'map'); }); } else showGallery(); }
 let lastView = where().view; addEventListener('hashchange', () => { route(); if (at.view !== lastView) { scrollTo(0, 0); $('main').focus({ preventScroll: true }); } else if (scrollY > $('bar').offsetTop) scrollTo(0, $('views').offsetTop); lastView = at.view; });
-let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (!['blind', 'play', 'map'].includes(at.view)) route(); if (cur?.spec) paint(); }); route();
+let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; if (!['blind', 'play', 'map', 'kado'].includes(at.view)) route(); else if (at.view === 'kado') showKado(); if (cur?.spec) paint(); }); route();

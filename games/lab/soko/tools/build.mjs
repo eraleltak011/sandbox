@@ -62,6 +62,7 @@ conf.stages.forEach((g, n) => {
   g.style = g.scene.split('/')[1];
   g.back = `img/stage${n + 1}.png`; png.write(at(g.back), render({ ...s, draw: s.draw.filter((o) => !hit(g.skip)(o) && !hit(g.front)(o)) })); if (g.front) { g.fore = `img/stage${n + 1}_front.png`; png.write(at(g.fore), render({ ...s, draw: s.draw.filter(hit(g.front)) })); }
 });
+for (const s of conf.scenes ?? []) need(s.id && s.name && s.how && fs.existsSync(at(`kado/img/${s.id}.webp`)), 'soko.json', `さわれる街角「${s.id}」の名前か絵がない`);   // 立体の本体は kado/tools/build.mjs が作る
 fs.writeFileSync(at('catalog.json'), JSON.stringify({ ...conf, styles, items }, null, 1) + '\n');
 // 版の印: 中身から決まる短い記号を index.html に書く。更新した直後に、古い js や絵が混ざらない
 const h = createHash('sha1'); for (const f of ['catalog.json', 'style.css', ...list('js').map((x) => 'js/' + x), ...list('img').sort().map((x) => 'img/' + x)]) h.update(f).update(fs.readFileSync(at(f)));
