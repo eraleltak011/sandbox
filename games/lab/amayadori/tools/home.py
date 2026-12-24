@@ -1,12 +1,67 @@
 """店員の自宅(古い1K)の背景。shop.py と同じ「塗り→灯りで段を決める→ディザ」。幅 480×216。
-python home.py save で assets/home.png と home.json、python home.py 出力.png で色つき2倍の確認画像。"""
+python home.py save で assets の home.png / home_off.png(スタンドを消した部屋) / home_fx.png(冷蔵庫をあけた絵と寝ている絵のシート) / home.json、
+python home.py 出力.png で色つき2倍の確認画像、python home.py check フォルダ で部分の絵を部屋に貼った確認画像。"""
 from shop import *
 HW=480; GLASS=(28,40,96,76)                          # 窓のガラス(透明)。向こうはゲームが描く
 THINGS=[['h_bed',2,128,138,52],['h_window',12,30,126,96],['h_shelf',140,96,68,82],['h_radio',284,128,40,50],['h_calendar',288,56,28,40],
         ['h_fan',322,42,74,136],['h_fridge',398,82,32,96],['h_door',432,44,48,134]]
 INFO=dict(w=HW,glass=list(GLASS),things=THINGS,smoke=372,exit=456,start=178)
-def draw():
-    s=Scene(); r=np.random.RandomState(5)
+LAMP=[234,112,40,42]                                 # 電気スタンドの当たり判定
+BED=(2,128,138,52)
+DM=BAY[np.arange(H)[:,None]%4,np.arange(W)[None]%4]+.47   # 0〜1 の網
+def tint(s,m,T,ramp,shift,thr,spread=.9,only=None):
+    """光 T が強い所を、網で別の材質(光の色)に置きかえる。only=置きかえてよい材質"""
+    k=(m>0)&~s.fix&(T>thr+DM*spread)
+    if only: k&=np.isin(s.m,[START[n] for n in only])
+    m[k]=START[ramp]+np.clip((m[k]-1)%5+shift,0,4)
+def night_light():
+    """スタンドを消した部屋。窓からの街の光と、玄関の下のすき間だけ。(灯り, 青くする強さ) を返す"""
+    L=np.zeros((H,W)); B=np.zeros((H,W))
+    g=np.clip(1-np.hypot(X-78,(Y-96)*1.15)/230,0,1)**1.7; bed=(X>=2)&(X<142)&(Y>=128)&(Y<181); L+=g*.6*~bed                                            # 窓のまわりのぼんやりした明るさ
+    sk=(Y-FL)*1.2; f=(Y>=FL+8)*((X>44+sk)&(X<92+sk)|(X>96+sk)&(X<120+sk))*np.clip(1-(Y-FL)/70,0,1); L+=f*1.5  # 床に落ちる窓の形
+    e=np.hypot((X-459)/26,(Y-177)/11); L+=(Y>=FL)*np.clip(1-e,0,1)*1.5                                         # 玄関の下
+    L-=np.clip((26-Y)/26,0,1)*.4
+    return L+.85,f*1.2
+_SP={}
+def sleeper(s,br):
+    """寝ている店員。立体の店員を正面から焼いて横に倒し、頭と肩だけ使う。体は布団の形で見せる。br=呼吸(0/1)"""
+    if 'c' not in _SP:
+        from people import clerk; from figure import bake_index
+        parts,st=clerk(dict(nod=6,arms=((10,-4,30,10),(10,-4,30,10))),blink=True)
+        with np.errstate(all='ignore'): _SP['c']=np.rot90(bake_index(parts,(72,104),(36,99),yaw=6,key=(.45,-.75,-.5),stamps=st))
+    sp=_SP['c'][:,:36]; oy,ox=108,6; k=(sp>0)&~((np.arange(36)[None]>=29)&(np.arange(72)[:,None]<134-oy)); v=s.m[oy:oy+72,ox:ox+36]; v[k]=(sp[k]-1)//5*5+1; v=s.b[oy:oy+72,ox:ox+36]; v[k]=(sp[k]-1)%5-.45+1.0*((sp[k]-1)//5*5+1==START['must'])
+    u=lambda P:[(x,y-br if 40<=x<=84 else y) for x,y in P]
+    TOP=[(42,137),(47,133),(55,134),(64,137),(76,134),(90,137),(104,141),(118,144),(130,148),(135,154)]
+    LOW=[(136,168),(124,172),(108,166),(92,171),(70,165),(52,168),(38,160)]
+    s.poly(u([(42,152)]+TOP)+LOW,'denim',.65); s.poly(u(TOP)+[(132,157),(118,150),(104,147),(90,143),(76,140),(64,143),(54,140),(47,139),(44,143)],'denim',1.65)
+    s.line(sum(map(list,u(TOP[:-1])),[]),'denim',2.65)
+    s.poly([(38,160),(52,168),(70,165),(92,171),(108,166),(124,172),(136,168),(134,160),(120,164),(106,159),(92,164),(70,158),(52,161)],'denim',-.35)
+    for a in ([64,143,68,158],[90,143,86,160],[104,147,112,162],[76,140,78,150]): s.line(a,'denim',-.35)
+    for a in ([70,146,74,156],[96,146,100,157],[120,150,124,160]): s.line(a,'denim',1.65)
+    F=u([(42,137),(47,133),(50,136)])+[(46,146),(46,158),(40,160),(42,150)]; s.poly(F,'paper',1.65); s.line(sum(map(list,F[:3]),[]),'paper',2.65); s.line([40,152,44,156],'paper',.65)   # 肩口の折り返し
+def fridge_open(s):
+    """冷蔵庫の下の扉を手前にあける。中は自分で光る"""
+    T=lambda x,y,w,h,m,b: s.rect(x,y,w,h,m,b,True)
+    s.rect(398,137,30,39,'paper',.2); T(400,139,25,35,'tee',3); T(400,139,1,35,'tee',2); T(424,139,1,35,'tee',2); T(402,139,21,2,'tee',4)
+    for y in (150,162): T(400,y,25,1,'metal',3); T(401,y+1,23,1,'tee',2)
+    T(403,142,6,8,'denim',3); T(403,145,6,2,'paper',4); s.poly([(403,142),(405,140),(407,140),(408,142)],'paper',4,True); T(408,143,1,7,'denim',2)       # 牛乳
+    T(412,143,3,6,'must',3); T(412,148,3,2,'rust',2); T(412,143,1,5,'must',4)                                                                          # からしのチューブ
+    T(418,146,5,4,'rust',2); T(418,145,5,1,'metal',4)                                                                                                    # びん
+    for x in (403,408): T(x,155,4,7,'teal',2); T(x,155,4,1,'metal',4); T(x,158,4,1,'teal',4)                                                           # 缶2本
+    T(414,158,9,4,'cream',2); T(414,157,9,1,'cream',4)                                                                                                    # 残りもの
+    T(401,165,23,9,'tee',2); T(401,165,23,1,'metal',2); T(404,168,8,5,'plant',3); T(413,169,5,4,'rust',3)                                              # 野菜の引き出し
+    s.poly([(428,137),(441,141),(441,184),(428,176)],'tee',3,True); s.poly([(441,141),(444,142),(444,185),(441,184)],'paper',.2); s.line([428,137,441,141],'tee',4,1,True)
+    for y in (152,168): s.line([429,y,440,y+3],'metal',2,1,True)
+    T(431,145,3,8,'teal',2); T(432,143,1,2,'teal',4); T(436,148,3,7,'brass',3); T(431,163,4,7,'cream',4); T(436,166,3,6,'rust',3)
+    s.b[178:186,428:447]-=.5
+def fridge_light():
+    F=np.zeros((H,W)); cut=np.clip((436+(Y-178)*.9-X)/5,0,1)                                                  # あいた扉の影
+    F+=(Y>=FL)*2.7*np.clip(1-(Y-176)/44,0,1)**.8*np.clip((17+(Y-174)*1.25-np.abs(X-411))/9,0,1)*cut             # 床に扇の形で広がる
+    k=(X>=320)&(X<398)&(Y>=126)&(Y<178); F+=k*2.0*np.clip(1-(398-X)/26,0,1)*np.clip(1.15-np.abs(Y-158)/40,0,1)  # 台所の側
+    return F
+def draw(lamp=True,fridge=False,sleep=None):
+    """lamp=電気スタンドがついている、fridge=冷蔵庫があいている、sleep=寝ている(0/1 は呼吸のコマ)。何も渡さなければ home.png"""
+    rng.seed(21); s=Scene(); r=np.random.RandomState(5)
     def sh(x,y,w,h,d): s.b[y:y+h,x:x+w]-=d                                    # 影(地の明るさを下げるだけ)
     def box(x,y,w,h,m,b,top=1.1): s.rect(x,y,w,h,m,b); s.rect(x,y,w,1,m,b+top)
     # 壁・天井・長押・巾木・床
@@ -39,13 +94,15 @@ def draw():
     s.rect(2,128,6,50,'wood2',.65); s.rect(2,128,6,1,'wood2',1.65); s.rect(8,160,128,18,'wood2',.65); s.rect(8,160,128,1,'wood2',1.65); s.rect(8,166,128,12,'wood2',-.35); s.rect(8,152,126,8,'paper',.65); s.rect(8,152,126,1,'paper',1.65)
     s.rect(10,178,4,3,'wood2',-.2); s.rect(128,178,4,3,'wood2',-.2); sh(8,178,128,3,.7)
     s.poly((10,138,46,155),'paper',1.65,ell=True); s.poly((14,139,40,147),'paper',2.65,ell=True); s.line([18,151,40,153],'paper',.65); s.line([26,145,32,146],'paper',1.65)                       # 枕
-    D=[(38,160),(40,148),(52,140),(66,144),(80,135),(98,140),(112,136),(126,142),(134,152),(136,168),(124,172),(108,166),(92,171),(70,165),(52,168)]
-    s.poly(D,'denim',.65); s.poly([(40,148),(52,140),(66,144),(80,135),(98,140),(112,136),(126,142),(122,147),(110,142),(98,146),(80,141),(66,150),(52,146),(42,153)],'denim',1.65)
-    s.line([52,140,66,144,80,135,98,140,112,136,126,142],'denim',2.65)
-    s.poly([(38,160),(52,168),(70,165),(92,171),(108,166),(124,172),(136,168),(134,160),(120,164),(106,159),(92,164),(70,158),(52,161)],'denim',-.35)
-    for a in ([66,150,72,159],[98,146,94,160],[110,142,118,160],[80,141,84,152]): s.line(a,'denim',-.35)
-    for a in ([70,152,78,158],[100,148,104,157],[86,143,90,150]): s.line(a,'denim',1.65)
-    s.poly([(38,160),(40,148),(52,140),(58,146),(50,152),(48,162)],'paper',1.65); s.line([52,140,58,146,50,152],'paper',2.65); s.line([42,156,47,160],'paper',.65)                                 # めくれた裏
+    if sleep is None:                                                         # 起きたあとの布団
+        D=[(38,160),(40,148),(52,140),(66,144),(80,135),(98,140),(112,136),(126,142),(134,152),(136,168),(124,172),(108,166),(92,171),(70,165),(52,168)]
+        s.poly(D,'denim',.65); s.poly([(40,148),(52,140),(66,144),(80,135),(98,140),(112,136),(126,142),(122,147),(110,142),(98,146),(80,141),(66,150),(52,146),(42,153)],'denim',1.65)
+        s.line([52,140,66,144,80,135,98,140,112,136,126,142],'denim',2.65)
+        s.poly([(38,160),(52,168),(70,165),(92,171),(108,166),(124,172),(136,168),(134,160),(120,164),(106,159),(92,164),(70,158),(52,161)],'denim',-.35)
+        for a in ([66,150,72,159],[98,146,94,160],[110,142,118,160],[80,141,84,152]): s.line(a,'denim',-.35)
+        for a in ([70,152,78,158],[100,148,104,157],[86,143,90,150]): s.line(a,'denim',1.65)
+        s.poly([(38,160),(40,148),(52,140),(58,146),(50,152),(48,162)],'paper',1.65); s.line([52,140,58,146,50,152],'paper',2.65); s.line([42,156,47,160],'paper',.65)                                 # めくれた裏
+    else: sleeper(s,sleep)
     s.poly([(114,138),(132,140),(140,150),(140,172),(132,176),(126,160),(118,158)],'plant',.65); s.line([116,139,132,141,139,151],'plant',1.65); s.line([130,146,133,172],'plant',-.35); s.line([120,144,122,156],'plant',-.35); s.rect(125,147,2,2,'brass',1.6)   # 脱いだ上着
     # ── レコードの箱と棚
     sh(136,150,6,22,.3)
@@ -65,7 +122,8 @@ def draw():
     sh(222,180,56,3,.8)
     s.rect(224,158,3,23,'wood',.2); s.rect(271,158,3,23,'wood',.2); s.rect(218,153,62,5,'wood',1.4); s.rect(218,153,62,1,'wood',2.6); s.rect(218,157,62,1,'wood',.2)
     s.rect(258,150,14,3,'metal',.8); s.rect(258,150,14,1,'metal',2.2); s.line([266,150,268,124,256,116],'metal',1.2,2); s.poly([(238,118),(256,112),(262,128),(234,128)],'rust',1.0); s.line([238,118,256,112],'rust',2.2)
-    s.rect(236,128,25,2,'lamp',4,True); s.rect(242,130,13,2,'lamp',3,True)
+    if lamp: s.rect(236,128,25,2,'lamp',4,True); s.rect(242,130,13,2,'lamp',3,True)
+    else: s.rect(236,128,25,2,'cream',.2); s.rect(242,130,13,2,'cream',.8)
     s.rect(222,146,8,7,'cream',1.2); s.rect(222,146,8,1,'cream',2.4); s.rect(230,148,2,3,'cream',1.0); s.rect(234,151,20,2,'paper',1.8); s.rect(243,151,1,2,'dark',1); s.line([236,150,240,150],'rust',1.6)   # マグと開いた雑誌
     # ── ラジカセとコードの束
     sh(286,176,36,3,.7)
@@ -115,21 +173,56 @@ def draw():
     for x in (453,457,461): s.rect(x,18,2,5,'dark',1)
     s.line([436,178,432,110],'denim',1.6,3); s.line([437,172,434,122],'denim',2.6,1); s.line([435,150,438,146],'denim',.4); s.line([432,110,431,103,428,103,428,107],'wood',2,1); s.rect(435,176,2,3,'metal',1.6)
     s.poly([(444,186),(456,186),(456,182),(450,181),(446,178),(444,179)],'tee',.9); s.rect(444,186,12,1,'rust',1.0); s.poly([(458,190),(471,190),(471,186),(464,185),(460,182),(458,183)],'tee',.6); s.rect(458,190,13,1,'rust',.8)
+    if fridge: fridge_open(s)
     # ── 灯り
-    L=np.zeros((H,W))
-    lx,ly=248,130; d=np.hypot(X-lx,(Y-ly)*.9); up=np.clip((Y-104)/26,.3,1)
-    L+=2.6*np.clip(1-d/136,0,1)**1.5*up
-    e=np.hypot((X-lx)/100,(Y-194)/20); L+=(Y>=FL)*np.clip(1-e,0,1)*1.7
-    sk=(Y-FL)*1.2; L+=(Y>=FL+8)*((X>44+sk)&(X<92+sk)|(X>96+sk)&(X<120+sk))*np.clip(1-(Y-FL)/60,0,1)*.7       # 窓の光
-    e=np.hypot((X-459)/22,(Y-176)/9); L+=(Y>=FL)*np.clip(1-e,0,1)*1.0
-    L-=np.clip((26-Y)/26,0,1)*.6; 
-    L=L*1.3+.85; return s,L,s.bake(L)[:,:HW]
+    L=np.zeros((H,W)); T=[]
+    if lamp:
+        lx,ly=248,130; d=np.hypot(X-lx,(Y-ly)*.9); up=np.clip((Y-104)/26,.3,1)
+        L+=2.6*np.clip(1-d/136,0,1)**1.5*up
+        e=np.hypot((X-lx)/100,(Y-194)/20); L+=(Y>=FL)*np.clip(1-e,0,1)*1.7
+        sk=(Y-FL)*1.2; L+=(Y>=FL+8)*((X>44+sk)&(X<92+sk)|(X>96+sk)&(X<120+sk))*np.clip(1-(Y-FL)/60,0,1)*.7       # 窓の光
+        e=np.hypot((X-459)/22,(Y-176)/9); L+=(Y>=FL)*np.clip(1-e,0,1)*1.0
+        L-=np.clip((26-Y)/26,0,1)*.6; 
+        L=L*1.3+.85
+    else:
+        L,B=night_light(); T.append((B,'navy',1,.45,.5,('floor',))); L[(s.m==START['knit'])&(X<140)]-=.75                     # カーテンは逆光で沈む
+    if fridge: F=fridge_light(); L=L+F; T.append((F,'paper',0,1.5,.55,('floor',)))
+    m=s.bake(L)
+    if not lamp: k=(s.m==START['wall2'])&(m>0); m[k]=START['navy']+np.clip((m[k]-1)%5+1,0,4)                 # 壁は夜の青に寄せる
+    for a in T: tint(s,m,*a)
+    return s,L,m[:,:HW]
+def city_in(m):
+    full=m.copy(); c=city(); x,y,w,h=GLASS; z=full[y:y+h,x:x+w]; cc=c[y-34:y-34+h,x:x+w]; z[z==0]=cc[z==0]; return full
+def build():
+    """(home, home_off, シート, 情報) を作る。部分の絵は「変わった所ぜんぶ」を囲む矩形"""
+    on=draw()[2]; off=draw(lamp=False)[2]; base={1:on,0:off}
+    V_={k:{l:[draw(lamp=bool(l),**a)[2] for a in A] for l in (1,0)} for k,A in (('fridge',[dict(fridge=True)]),('sleep',[dict(sleep=0),dict(sleep=1)]))}
+    R={}
+    for k in V_:
+        d=np.any([v!=base[l] for l in (1,0) for v in V_[k][l]],0); ys,xs=np.where(d); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
+        if k=='sleep': x0,y0,x1,y1=min(x0,BED[0]),min(y0,BED[1]),max(x1,BED[0]+BED[2]),max(y1,BED[1]+BED[3])
+        R[k]=[int(x0),int(y0),int(x1-x0),int(y1-y0)]
+    fx,fy,fw,fh=R['fridge']; sx,sy,sw,sh_=R['sleep']; S=np.zeros((fh+sh_,max(2*fw,4*sw)),int); fx_={}
+    cut=lambda v,r: v[r[1]:r[1]+r[3],r[0]:r[0]+r[2]]
+    S[:fh,:fw]=cut(V_['fridge'][1][0],R['fridge']); S[:fh,fw:2*fw]=cut(V_['fridge'][0][0],R['fridge'])
+    for i,(l,j) in enumerate(((1,0),(1,1),(0,0),(0,1))): S[fh:,i*sw:(i+1)*sw]=cut(V_['sleep'][l][j],R['sleep'])
+    info=dict(INFO,fx=dict(fridge=dict(x=fx,y=fy,w=fw,h=fh,on=[0,0],off=[fw,0]),sleep=dict(x=sx,y=sy,w=sw,h=sh_,on=[[0,fh],[sw,fh]],off=[[2*sw,fh],[3*sw,fh]])),lamp=LAMP)
+    return on,off,S,info
+def paste(m,S,f,at):
+    """ゲームと同じ貼り方: 0 は下の絵のまま"""
+    o=m.copy(); t=S[at[1]:at[1]+f['h'],at[0]:at[0]+f['w']]; v=o[f['y']:f['y']+f['h'],f['x']:f['x']+f['w']]; v[t>0]=t[t>0]; return o
 if __name__=='__main__':
     import sys,json,os
-    s,L,m=draw()
     if sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/home.png'); json.dump(INFO,open(O+'/home.json','w'),separators=(',',':')); sys.exit()
-    full=m.copy(); c=city(); x,y,w,h=GLASS; z=full[y:y+h,x:x+w]; cc=c[y-34:y-34+h,x:x+w]; z[z==0]=cc[z==0]
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); on,off,S,info=build()
+        save(on,O+'/home.png'); save(off,O+'/home_off.png'); save(S,O+'/home_fx.png'); json.dump(info,open(O+'/home.json','w'),separators=(',',':')); sys.exit()
+    if sys.argv[1]=='check':                                                   # python home.py check フォルダ: 部分の絵を部屋に貼った確認画像
+        on,off,S,info=build(); D=sys.argv[2]; f=info['fx']; view(S,2).save(D+'/sheet.png'); view(city_in(off),2).save(D+'/off.png')
+        for n,b in (('on',on),('off',off)):
+            view(city_in(paste(b,S,f['fridge'],f['fridge'][n])),2).save(f'{D}/{n}_fridge.png')
+            for j in (0,1): view(city_in(paste(b,S,f['sleep'],f['sleep'][n][j])),2).save(f'{D}/{n}_sleep{j}.png')
+        print(json.dumps({k:info[k] for k in ('fx','lamp')})); sys.exit()
+    s,L,m=draw(); full=city_in(m)
     if len(sys.argv)>2:                                                        # 当たり判定の枠も見る
         for n,x,y,w,h in THINGS: full[y,x:x+w]=full[y+h-1,x:x+w]=START['neon']+3; full[y:y+h,x]=full[y:y+h,x+w-1]=START['neon']+3
     view(full,2).save(sys.argv[1])
