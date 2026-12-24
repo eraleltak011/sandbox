@@ -1,5 +1,6 @@
 :root{--road:#1b2233;--line:#e9e2cd;--text:#f6efdf;--quiet:#b9c0cf;--ink:#121b34;--lamp:#ffd98a;--water:#7ce7e2}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--road)}
 body{margin:0;color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;line-height:1.7}
 main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
@@ -7,6 +8,8 @@ main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 
 /* 通り */
 #stage{position:relative;flex:1 0 max(320px,46vh);flex-basis:max(320px,46svh);min-height:320px;overflow:hidden;background:#16224f}
+/* 分かれ道は、道しるべが題字の下に入るだけ高くする */
+[data-scene=kado] #stage{flex-basis:max(360px,62vh);flex-basis:max(360px,62svh)}
 #street{position:absolute;top:0;left:50%;transform:translateX(-50%);image-rendering:pixelated;touch-action:pan-y;user-select:none;-webkit-user-select:none;opacity:0}
 .ready #street{opacity:1}
 .failed{background:#16224f url(night.webp) 0 100%/auto 100%;image-rendering:pixelated}
@@ -29,15 +32,40 @@ input::-moz-range-thumb{width:12px;height:24px;background:var(--text);border:0;b
 
 #say{position:absolute;margin:0;max-width:min(22em,calc(100% - 24px));padding:10px 16px;background:var(--ink);color:var(--text);box-shadow:0 -4px 0 var(--text),0 4px 0 var(--text),-4px 0 0 var(--text),4px 0 0 var(--text);pointer-events:none}
 
-/* 道路。白線の下がゲームの一覧。1軒ごとに、店先の写真を1枚貼る */
-#games{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));margin:0;padding:0;list-style:none;background:var(--road);border-top:4px solid var(--line);overflow:hidden}
+/* 町を横に動かす矢印。角の絵が画面に入りきらないときだけ出る */
+.pan{position:absolute;left:0;top:58%;width:44px;height:64px;margin-top:-32px;padding:0;border:0;display:grid;place-items:center;background:rgb(18 27 52/.86);color:var(--lamp);cursor:pointer;touch-action:manipulation}
+.pan.r{left:auto;right:0}
+.pan i{width:14px;height:22px;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 50%);animation:nudge 1.6s steps(4) infinite}
+.pan i.r{--to:4px;scale:-1 1}
+.pan:hover{background:var(--ink)}
+@keyframes nudge{50%{translate:var(--to,-4px) 0}}
+#hint{position:absolute;left:50%;bottom:14px;translate:-50% 0;margin:0;padding:6px 14px;white-space:nowrap;background:rgb(18 27 52/.86);font-size:.875rem;font-weight:700;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.pan i{animation:none}}
+
+/* 行き先の板。通りの木の看板と同じ色。いまいる通りは、灯りの色の枠で囲む */
+#way{display:flex;justify-content:center;gap:12px;padding:12px 16px 17px;background:var(--road);border-top:4px solid var(--line)}
+#way button{min-height:56px;padding:0 10px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.go-to{flex:1 1 0;max-width:340px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff0cc;background:#7b5230;box-shadow:0 5px 0 #452d1c;font-size:1.1rem!important}
+.go-to:hover{background:#94643b}
+.go-to:active{transform:translateY(3px);box-shadow:0 2px 0 #452d1c}
+.go-to small{font-size:.8125rem;font-weight:400;color:#f0d9b0}
+.go-to[aria-current]{background:#2a3350;color:var(--text);box-shadow:inset 0 0 0 2px var(--lamp);cursor:default;transform:none}
+.go-to i{width:12px;height:18px;flex:none;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 50%)}
+.go-to i.r{transform:scaleX(-1)}
+.corner{background:none;color:var(--lamp);font-size:.9375rem!important;font-weight:400!important;text-decoration:underline;text-underline-offset:.3em}
+.head{margin:0;padding:16px 24px 12px;background:var(--road);border-top:4px solid var(--line);font-size:1.25rem}
+
+/* 道路。白線の下が一覧。1軒ごとに、店先の写真を1枚貼る */
+.list{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));margin:0;padding:0;list-style:none;background:var(--road);border-top:4px solid var(--line);overflow:hidden}
 /* 何列になっても、上と左の破線だけを引く。外にはみ出た分は ul が切る */
-#games li{display:flex;flex-direction:column;gap:14px;min-width:0;margin:-4px 0 0 -4px;padding:24px 24px 26px;border-top:4px dashed #59627a;border-left:4px dashed #59627a}
+.list li{display:flex;flex-direction:column;gap:14px;min-width:0;margin:-4px 0 0 -4px;padding:24px 24px 26px;border-top:4px dashed #59627a;border-left:4px dashed #59627a}
 .shot{--edge:var(--line);display:block;margin:4px;background:var(--ink);box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge)}
 .shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;filter:brightness(.86) saturate(.92);transition:filter .18s}
-#games li:has(.shot:hover,.play:hover,.play:focus-visible) .shot{--edge:var(--lamp)}
-#games li:has(.shot:hover,.play:hover,.play:focus-visible) .shot img{filter:none}
-h2{margin:0;font-size:1.5rem;line-height:1.4}
+.list li:has(.shot:hover,.play:hover,.play:focus-visible) .shot{--edge:var(--lamp)}
+.list li:has(.shot:hover,.play:hover,.play:focus-visible) .shot img{filter:none}
+h2{line-height:1.4}
+h3{margin:0;font-size:1.5rem;line-height:1.4}
+#sites li{max-width:480px}
 .about p{margin:2px 0 0;color:var(--quiet);max-width:38em}
 /* 段階は3つの灯り。済んだ分は暗い水色、いまの段階は明るい水色 */
 .state{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-size:.875rem;color:var(--quiet)}
@@ -63,15 +91,19 @@ footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--lamp
   .row{flex-direction:column-reverse;align-items:flex-end;gap:0}
   #reset{margin:0;font-size:.75rem}
   output{font-size:1.1rem}
-  #games li{padding:20px 20px 24px}
-  h2{font-size:1.35rem}
+  .list li{padding:20px 20px 24px}
+  h3{font-size:1.35rem}
+  #way{gap:8px;padding:10px 12px 15px}
+  .corner{padding:0 2px!important;font-size:.8125rem!important}
+  .head{padding-left:20px}
   footer{padding-left:20px;padding-right:20px}
 }
 @media(max-height:480px){
   #stage{flex-basis:230px;min-height:230px}
+  [data-scene=kado] #stage{flex-basis:250px}
   h1 img{width:171px}
   header p{display:none}
   .about p{font-size:.875rem;line-height:1.5}
 }
-@media(min-width:1100px){#games li{padding:22px 20px 24px}.play{min-height:48px}}
-@media(prefers-reduced-motion:reduce){.shot img{transition:none}.play:active{transform:none}}
+@media(min-width:1100px){.list li{padding:22px 20px 24px}.play{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.shot img{transition:none}.play:active,.go-to:active{transform:none}}

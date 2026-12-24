@@ -1,6 +1,8 @@
 # 試作通り
 
-作りかけのゲームを置いて遊べるサイトです。トップは1枚の動くドット絵で、建物1軒がゲーム1本です。スマートフォンの縦画面にも対応しています。
+作りかけのゲームとサイトを置く場所です。トップは動くドット絵の町です。角の道しるべから、左はゲームの通り、右はサイトの通りに入ります。建物1軒が、ゲーム1本かサイト1つです。スマートフォンの縦画面にも対応しています。
+
+## ゲームの通り
 
 - もういいかい（題は仮）：`games/lab/tobidasu/`
 - 夜鳴きそばの笛：`games/lab/yonaki/`
@@ -18,6 +20,13 @@
 - 札付き探偵「消えた一等賞」：`games/satsutsuki/prize/`
 - 3D散策「夕暮れ小路」：`games/yugure/`
 - ゲームの開発資料：[札付き探偵のREADME](games/satsutsuki/README.md)／[夕暮れ小路のREADME](games/yugure/README.md)
+
+## サイトの通り
+
+- もどりや（靴と傘の修理店。架空のお店の見本）：`sites/modoriya/`
+- 四階半（セレクトショップ。架空のお店の見本）：`sites/yonkaihan/`
+
+サイトは `sites/<ID>/` に置き、`sites/sites.json` に1件追加します。トップに建物を出すには、`assets/street/street.js` の `SCENES.sites` の `doors` と `spots` と `lamps` に足し、`index.html` の控えの一覧にも同じ1件を足します。食い違いと、見本だと分かる表示、何も送らないことは `node --test sites/sites.test.mjs` で調べます。
 
 ## ローカル起動
 
@@ -49,6 +58,17 @@ GitHub Pages の Source を **GitHub Actions** に設定します。`main` へ�
 
 夜鳴きそばの笛は、町と屋台を `games/lab/yonaki/tools/town.mjs` で描き、住人は画風の倉庫の絵（Claude が描いたもの）を `tools/people.mjs` で写しています。曲と効果音は録音を使わず、その場で合成します。決まりの抜け道は `node --test games/lab/yonaki/sim.test.mjs`、題から大みそかまでの画面のつながりは `node games/lab/yonaki/tools/flow.mjs` で調べます。音の大きさは `tools/mix.mjs` が作る頁で測れます。
 
-建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。通りと一覧の食い違いは `node --test games/lab/street.test.mjs` で調べます。`assets/street/` を変えたら `index.html` の `?v=` も新しくします。値はこのテストが教えてくれます。
+トップには場面が3つあります（`street.js` の `SCENES`）。最初は町の角（`assets/street/kado/`）で、次に来たときは前にいた通りから始めます。覚えるのは `localStorage` の `shisaku.side` だけです。ゲームから戻るとゲームの通り、`#games-street` と `#sites-street` を付けて開くとその通りから始まります。角の絵を差し替えるときは、`assets/street/kado/` に絵を置き、同じ場所の `scene.json`（絵の名前、押せる所、灯り、最初に中央に置く所）を直します。絵は下から順に何枚でも重ねられます。いまは町（`machi_`）、道しるべ（`michishirube_`）、手前の屋台や人（`temae_`）の3枚です。元の町並みは ChatGPT に描かせた1枚で、看板、傘、海、手前の物はあとから足しています。サイトの通りは `assets/street/sites/` です。
+
+サイトの通りの絵は `games/lab/street/tools/` で描いています（numpy、Pillow、GNU Unifont、IPAゴシックが必要）。元の絵は、コミット 42babf0 の `assets/street/` です。
+
+```
+python3 games/lab/street/tools/sites.py 元の絵 assets/street/sites
+python3 games/lab/street/tools/kado.py 角の絵の場所 assets/street/kado
+```
+
+`kado.py` は、描きあがった角の絵を軽くして入れ、`scene.json` の `ver` も新しくします。サイトの通りの絵を変えたら、`SCENES` の `ver` を直します。値は `sites/sites.test.mjs` が教えてくれます。
+
+ゲームの通りの建物に入れるようにするには、`street.js` の `SPOTS` に `enter`、`DOORS` に扉の位置を足します。通りと一覧の食い違いは `node --test games/lab/street.test.mjs` で調べます。`assets/street/` を変えたら `index.html` の `?v=` も新しくします。値はこのテストが教えてくれます。
 
 通りの銭湯、そばの屋台、モフ村ゆきのバス停、郵便局は、Gemini に描かせた絵を加工して置きました。頼んだ文と切り抜く範囲は `games/lab/street/prompts.json`、背景を抜いて縮めるのは `cut.mjs`、通りに置いて夜と灯りを作るのは `place.py` です（numpy、Pillow、GNU Unifont が必要）。看板の「モフ村ゆき」「郵便」と、のれんの「そば」の字は、あとから描いています。置く前の3枚は、コミット 295c4ee の `assets/street/` にあります。それまでの、コードで描いた3つは `games/lab/yonaki/tools/street_three.py` で作り直せます。

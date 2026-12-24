@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>四階半 架空の店</title>
+<meta name="description" content="サイト作りの見本です。百貨店の四階と五階のあいだにある、架空の服と道具の店。実在のお店ではありません。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2b3a0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d22f1c' d='M2 2h28v28H2z'/%3E%3Cpath stroke='%23f7ead0' stroke-width='3' fill='none' d='M7 14h18M5 20h22M16 6v22M10 7l3 4M22 7l-3 4'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="font" type="font/woff2" href="fonts/antique.woff2" crossorigin>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<a class="skip" href="#news">本文へ</a>
+<p class="sample"><span>見本のページです。店も品物も架空で、注文は送られません。</span><a href="../../#sites-street">通りへもどる</a></p>
+<header class="band" id="top">
+  <h1 class="mast"><span>四</span><span>階</span><span class="half" id="half"><span>半</span></span><span class="vh">（よんかいはん）</span></h1>
+  <nav class="dir" aria-label="売り場の案内">
+    <a href="#news"><b>入荷</b><span>今週の八つ</span></a>
+    <a href="#f1"><b>読みもの</b><span>三本</span></a>
+    <a href="#shelf"><b>棚</b><span>ぜんぶで十二点</span></a>
+    <a href="#way"><b>店の場所</b><span>ボタンは二つ</span></a>
+  </nav>
+  <p class="open">第九号<br>昼の四時半から<br>夜の九時半まで</p>
+  <button class="bagbtn" type="button" data-bag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9V7a4 4 0 0 1 8 0v2M4 9h16l1.5 12h-19z"/></svg><span>かばん</span><b class="cn">0</b></button>
+</header>
+<main>
+<section class="cover" aria-label="今号の表紙">
+  <div class="scene" id="scene">
+    <picture><source media="(max-width:760px)" srcset="img/m-dark.webp"><img class="full" src="img/d-dark.webp" alt="夕暮れの百貨店の断面。屋上に観覧車があり、四階と五階のあいだに低い売り場がある" width="2000" height="1180" fetchpriority="high"></picture>
+    <picture><source media="(max-width:760px)" srcset="img/m-lit.webp"><img class="full on" src="img/d-lit.webp" alt="" width="2000" height="1180"></picture>
+    <picture><source media="(max-width:760px)" srcset="img/m-car.webp"><img class="full car" src="img/d-car.webp" alt="" width="2000" height="1180"></picture>
+  </div>
+  <a class="ad" href="#f1"><img src="img/d-balloon.webp" alt="" width="600" height="600"><span><i>階段のある上着</i><i>三着だけ入荷</i></span></a>
+  <div class="ctitle">
+    <p class="ct">エレベーターの、<br>半分でおりる。</p>
+    <p class="cl">四階を押して、扉が閉まる前に五階を押す。<br class="d">すると途中で、もう一度だけ扉があきます。</p>
+  </div>
+  <div class="call" role="group" aria-label="エレベーターのボタン"><button type="button" data-floor="5">5</button><button type="button" data-floor="4">4</button><span id="say" role="status">押すと動きます</span></div>
+</section>
+
+<section class="news" id="news" data-ch="入荷">
+  <h2>今週とどいたもの、<br>出ていったもの</h2>
+  <ol>
+    <li><button type="button" data-open="coat" aria-expanded="false"><time>12.24</time><em class="k1">入荷</em><img src="img/coat_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">階段のある上着、紺が三着だけ届きました。次は春です。</span><span class="pr">¥38,500</span></button></li>
+    <li><button type="button" data-open="socks" aria-expanded="false"><time>12.23</time><em class="k1">再入荷</em><img src="img/socks_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">片方だけ売ってほしい、という人が今週だけで四人。左右でちがう靴下が戻りました。</span><span class="pr">¥2,200</span></button></li>
+    <li><button type="button" data-open="flask" aria-expanded="false"><time>12.22</time><em class="k3">直し</em><img src="img/flask_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">魔法瓶のふた、割れても付けかえられるようになりました。</span><span class="pr">¥12,000</span></button></li>
+    <li><button type="button" data-open="bus" aria-expanded="false"><time>12.21</time><em class="k1">入荷</em><img src="img/bus_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">屋上ゆきのバスに、運転手が乗りました。去年のは無人でした。</span><span class="pr">¥6,600</span></button></li>
+    <li><button type="button" data-open="radio" aria-expanded="false"><time>12.20</time><em class="k2">売切れ</em><img src="img/radio_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">木枠のラジオは全部出ました。直しながら、もう十台つくっています。</span><span class="pr">¥14,300</span></button></li>
+    <li><button type="button" data-open="umbrella" aria-expanded="false"><time>12.18</time><em class="k1">入荷</em><img src="img/umbrella_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">雨の予報が出たので、傘を入口にいちばん近い棚へ移しました。</span><span class="pr">¥11,000</span></button></li>
+    <li><button type="button" data-open="clock" aria-expanded="false"><time>12.17</time><em class="k3">話</em><img src="img/clock_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">「五時に鳴らしたいんですが」と言われたので、合わせ方の紙を付けました。</span><span class="pr">¥9,900</span></button></li>
+    <li><button type="button" data-open="vest" aria-expanded="false"><time>12.15</time><em class="k1">入荷</em><img src="img/vest_2.webp" alt="" loading="lazy" width="720" height="900"><span class="tx">四階から五階までのベスト。編むのに十一日、着るのは一秒です。</span><span class="pr">¥22,000</span></button></li>
+  </ol>
+</section>
+
+<article class="f1" id="f1" data-ch="読みもの 一">
+  <header><p class="kind">読みもの 一</p><h2>袖に、<br>踊り場が<br>ある。</h2><p class="who">話す人　灰田さん（階段縫製所）<br>聞く人　みなと（店番）</p></header>
+  <div class="walk">
+    <div class="stick"><div class="frame"><img id="wimg" src="img/coat_2.webp" width="720" height="900" alt="紺色のコーデュロイの上着。衿の裏からだいだい色のチェックが見える"></div>
+      <div class="pins" role="group" aria-label="上着の見どころ"><button type="button" data-step="0">全体</button><button type="button" data-step="1">うね</button><button type="button" data-step="2">衿の裏</button><button type="button" data-step="3">胸のポケット</button><button type="button" data-step="4">腰のポケット</button></div></div>
+    <div class="steps"><section data-o="50% 50%" data-z="1"><h3>店番のみなとが聞きました</h3><p>灰田さんの仕事場は、古い百貨店の非常階段にある。ミシンは踊り場、布は手すり。昼になると、上の階から食堂のカレーのにおいが降りてくる。</p></section><section data-o="80% 56%" data-z="2.1"><h3>うね</h3><p>「コーデュロイのうねを数えると、十二本でちょうど階段一段ぶんの高さになるんです。だから、この布を選んだ」。袖にそって指をすべらせると、たしかに降りていく感じがする。</p></section><section data-o="50% 22%" data-z="2.2"><h3>衿の裏</h3><p>衿を立てると、だいだい色のチェックが出てくる。「寒い日に、向こうから歩いてくる人に見つけてもらうための色です」。裏地まで同じ布が続いている。</p></section><section data-o="64% 44%" data-z="2.7"><h3>胸のポケット</h3><p>切符と鉛筆がちょうど入る幅。鉛筆は短くなってからのほうが似合う、と灰田さんは言う。店では、使いかけの鉛筆を一本付けて渡している。</p></section><section data-o="38% 66%" data-z="2.2"><h3>腰のポケット</h3><p>ふたの付いた大きいほうには、文庫本が一冊と、みかんがひとつ。「両方入れて形がくずれないところまで、七回つくり直しました」。</p></section></div>
+  </div>
+  <div class="plate"><div><h3>階段のある上着</h3><p>綿のコーデュロイ、裏地は綿のチェック</p></div><p class="price">¥38,500<small><span class="few">のこり3</span></small></p><form class="buy" data-buy="coat"><fieldset><legend class="vh">大きさ</legend><label><input type="radio" name="s" value="S"><span>S</span></label><label><input type="radio" name="s" value="M" checked><span>M</span></label><label><input type="radio" name="s" value="L"><span>L</span></label></fieldset><button class="btn">かばんに入れる</button></form></div>
+</article>
+
+<article class="f2" id="f2" data-ch="読みもの 二">
+  <header><p class="kind">読みもの 二</p><h2>四時半をすぎたら<br>出す道具</h2></header>
+  <section class="n0 " style="--bg:#e3d6b8">
+    <div class="pic"><span class="lit " data-lit="clock"><img src="img/clock_2.webp" width="720" height="900" alt="" loading="lazy"></span></div>
+    <div class="say"><p class="num">一</p><blockquote>「朝の四時半に鳴らしている人には、まだ会ったことがありません。夕方の四時半に鳴らして、仕事をやめる人が買っていきます」</blockquote><p class="by">店番 みなと</p>
+    <h3>四時半の目ざまし</h3><p class="price">¥9,900<small>のこり6</small></p><form class="buy" data-buy="clock"><input type="hidden" name="s" value="ひとつの大きさ"><button class="btn">かばんに入れる</button></form></div>
+  </section><section class="n1 dk" style="--bg:#7b3c54">
+    <div class="pic"><span class="lit " data-lit="flask"><img src="img/flask_2.webp" width="720" height="900" alt="" loading="lazy"></span></div>
+    <div class="say"><p class="num">二</p><blockquote>「魔法と書いてあるのは胴の札だけで、中身はただの真空。でも、書いてあるほうが冷めない気がするんですよ」</blockquote><p class="by">仕入れ たまき</p>
+    <h3>魔法と書いた魔法瓶</h3><p class="price">¥12,000<small><span class="few">のこり3</span></small></p><form class="buy" data-buy="flask"><input type="hidden" name="s" value="ひとつの大きさ"><button class="btn">かばんに入れる</button></form></div>
+  </section><section class="n2 " style="--bg:#e0a1a6">
+    <div class="pic"><span class="lit " data-lit="kettle"><img src="img/kettle_2.webp" width="720" height="900" alt="" loading="lazy"></span></div>
+    <div class="say"><p class="num">三</p><blockquote>「沸くと、少し低い声で鳴きます。隣の部屋にいても、怒られた感じがしない」</blockquote><p class="by">店番 みなと</p>
+    <h3>黄色いやかん</h3><p class="price">¥7,700<small>のこり8</small></p><form class="buy" data-buy="kettle"><input type="hidden" name="s" value="ひとつの大きさ"><button class="btn">かばんに入れる</button></form></div>
+  </section><section class="n3 dk" style="--bg:#223e52">
+    <div class="pic"><span class="lit " data-lit="radio"><img src="img/radio_2.webp" width="720" height="900" alt="" loading="lazy"></span></div>
+    <div class="say"><p class="num">四</p><blockquote>「古い木枠に、新しい中身。つまみの重さだけは昔のまま残しました。回しすぎて行きすぎるのが、ラジオなので」</blockquote><p class="by">直し うらべ</p>
+    <h3>木枠のラジオ</h3><p class="price">¥14,300<small><span class="few">売切れ</span></small></p><form class="buy" data-buy="radio"><input type="hidden" name="s" value="ひとつの大きさ"><button class="btn" disabled>いまは売切れ</button></form></div>
+  </section>
+</article>
+
+<article class="f3" id="f3" data-ch="読みもの 三">
+  <header><p class="kind">読みもの 三　短い話</p><h2>屋上まで、<br>四分三十秒</h2></header>
+  <div class="tale">
+  <p>雨の日の百貨店は、<button class="w" type="button" data-open="umbrella" aria-expanded="false"><img src="img/umbrella_2.webp" width="720" height="900" alt="" loading="lazy" style="background:#487a99">傘の売り場</button>からこんでいく。ぼくは人のいない階へ行きたくて、<button class="w" type="button" data-open="cap" aria-expanded="false"><img src="img/cap_2.webp" width="720" height="900" alt="" loading="lazy" style="background:#9fc1b6">切符切りの帽子</button>をかぶった人に、屋上へ、と言った。</p>
+  <p>エレベーターは四階でとまり、五階まで行かずに、もう一度とまった。扉の向こうで、<button class="w" type="button" data-open="socks" aria-expanded="false"><img src="img/socks_2.webp" width="720" height="900" alt="" loading="lazy" style="background:#e4cfc4">左右のちがう靴下</button>をはいた子が、<button class="w" type="button" data-open="bus" aria-expanded="false"><img src="img/bus_2.webp" width="720" height="900" alt="" loading="lazy" style="background:#c2cdbe">ブリキのバス</button>のぜんまいを巻いていた。四回と、半分。</p>
+  <p>「屋上ゆき、あと四分三十秒で出ます」。<button class="w" type="button" data-open="bag" aria-expanded="false"><img src="img/bag_2.webp" width="720" height="900" alt="" loading="lazy" style="background:#d3c5d3">がま口</button>をあけると、十円玉がひとつ。運転手はブリキのまま、少しだけこちらを向いた。</p>
+  </div>
+  <p class="tail">文　たまき（仕入れ）　絵のところを押すと、話のすぐ下に品物が出てきます。</p>
+</article>
+
+<section class="shelf" id="shelf" data-ch="棚">
+  <div class="sh"><h2>棚</h2><div class="tabs" role="group" aria-label="棚をしぼる"><button type="button" aria-pressed="true" data-f="0">全部</button><button type="button" aria-pressed="false" data-f="1">服</button><button type="button" aria-pressed="false" data-f="2">道具</button><button type="button" aria-pressed="false" data-f="3">一万円まで</button><button type="button" aria-pressed="false" data-f="4">話に出てくるもの</button></div><p id="cnt" role="status">十二点</p></div>
+  <ul id="grid"><li data-id="coat" data-k="服" data-p="38500" data-s="f1"><button type="button" data-open="coat" aria-expanded="false"><span class="lit " data-lit="coat"><img src="img/coat_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">階段のある上着</span><span class="pr">¥38,500</span><span class="lf"><span class="few">のこり3</span></span></button><a href="#f1">話「袖に、踊り場がある。」</a></li><li data-id="vest" data-k="服" data-p="22000" data-s=""><button type="button" data-open="vest" aria-expanded="false"><span class="lit " data-lit="vest"><img src="img/vest_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">四階から五階までのベスト</span><span class="pr">¥22,000</span><span class="lf">のこり5</span></button></li><li data-id="shirt" data-k="服" data-p="19800" data-s=""><button type="button" data-open="shirt" aria-expanded="false"><span class="lit " data-lit="shirt"><img src="img/shirt_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">半分ずれた縞のシャツ</span><span class="pr">¥19,800</span><span class="lf">のこり4</span></button></li><li data-id="cap" data-k="服" data-p="8800" data-s="f3"><button type="button" data-open="cap" aria-expanded="false"><span class="lit " data-lit="cap"><img src="img/cap_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">切符切りの帽子</span><span class="pr">¥8,800</span><span class="lf">のこり7</span></button><a href="#f3">話「屋上まで、四分三十秒」</a></li><li data-id="socks" data-k="服" data-p="2200" data-s="f3"><button type="button" data-open="socks" aria-expanded="false"><span class="lit " data-lit="socks"><img src="img/socks_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">左右でちがう靴下</span><span class="pr">¥2,200</span><span class="lf">のこり12</span></button><a href="#f3">話「屋上まで、四分三十秒」</a></li><li data-id="bag" data-k="道具" data-p="16500" data-s="f3"><button type="button" data-open="bag" aria-expanded="false"><span class="lit " data-lit="bag"><img src="img/bag_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">矢羽根のがま口</span><span class="pr">¥16,500</span><span class="lf"><span class="few">のこり2</span></span></button><a href="#f3">話「屋上まで、四分三十秒」</a></li><li data-id="clock" data-k="道具" data-p="9900" data-s="f2"><button type="button" data-open="clock" aria-expanded="false"><span class="lit " data-lit="clock"><img src="img/clock_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">四時半の目ざまし</span><span class="pr">¥9,900</span><span class="lf">のこり6</span></button><a href="#f2">話「四時半をすぎたら出す道具」</a></li><li data-id="flask" data-k="道具" data-p="12000" data-s="f2"><button type="button" data-open="flask" aria-expanded="false"><span class="lit " data-lit="flask"><img src="img/flask_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">魔法と書いた魔法瓶</span><span class="pr">¥12,000</span><span class="lf"><span class="few">のこり3</span></span></button><a href="#f2">話「四時半をすぎたら出す道具」</a></li><li data-id="kettle" data-k="道具" data-p="7700" data-s="f2"><button type="button" data-open="kettle" aria-expanded="false"><span class="lit " data-lit="kettle"><img src="img/kettle_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">黄色いやかん</span><span class="pr">¥7,700</span><span class="lf">のこり8</span></button><a href="#f2">話「四時半をすぎたら出す道具」</a></li><li data-id="radio" data-k="道具" data-p="14300" data-s="f2"><button type="button" data-open="radio" aria-expanded="false"><span class="lit " data-lit="radio"><img src="img/radio_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">木枠のラジオ</span><span class="pr">¥14,300</span><span class="lf"><span class="few">売切れ</span></span></button><a href="#f2">話「四時半をすぎたら出す道具」</a></li><li data-id="umbrella" data-k="道具" data-p="11000" data-s="f3"><button type="button" data-open="umbrella" aria-expanded="false"><span class="lit " data-lit="umbrella"><img src="img/umbrella_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">売り場の傘</span><span class="pr">¥11,000</span><span class="lf">のこり5</span></button><a href="#f3">話「屋上まで、四分三十秒」</a></li><li data-id="bus" data-k="道具" data-p="6600" data-s="f3"><button type="button" data-open="bus" aria-expanded="false"><span class="lit " data-lit="bus"><img src="img/bus_2.webp" width="720" height="900" alt="" loading="lazy"></span><span class="nm">屋上ゆきのバス</span><span class="pr">¥6,600</span><span class="lf">のこり9</span></button><a href="#f3">話「屋上まで、四分三十秒」</a></li></ul>
+</section>
+
+<section class="way" id="way" data-ch="店の場所">
+  <div class="how"><h2>四階半への<br>行きかた</h2><ol><li>ツキノワ百貨店の、奥のエレベーターに乗る。</li><li><b>4</b>を押す。</li><li>扉が閉まりきる前に、<b>5</b>を押す。</li><li>あいだで扉があいたら、そこが店です。</li></ol><p>階段からは入れません。踊り場までは来られます。</p></div>
+  <table><caption>館内のご案内</caption><tbody>
+  <tr><th scope="row">R</th><td>屋上</td><td>観覧車、望遠鏡、金魚</td></tr><tr><th scope="row">5</th><td>大食堂</td><td>旗の立ったごはん</td></tr><tr class="here"><th scope="row">4½</th><td>四階半</td><td>服と道具、読みもの</td></tr><tr><th scope="row">4</th><td>紳士服とおもちゃ</td><td>ブリキ、帽子、かばん</td></tr><tr><th scope="row">3</th><td>服地</td><td>切り売り、ボタン</td></tr><tr><th scope="row">2</th><td>婦人服</td><td>手袋、日傘</td></tr><tr><th scope="row">1</th><td>化粧品</td><td>案内所、待ち合わせ</td></tr><tr><th scope="row">B</th><td>食品</td><td>量り売りのあめ</td></tr></tbody></table>
+</section>
+</main>
+<footer><p>四階半は、サイトの作りかたを試すための架空の店です。値段、在庫、人の名前もつくりごとで、どこにも送られません。</p><p>品物と表紙の絵は、このページのために紙の立体として組んで撮ったものです。書体は Zen Antique と Zen Kaku Gothic New（SIL Open Font License）。</p></footer>
+
+<button class="mini" type="button" data-bag hidden>かばん <b class="cn">0</b></button>
+<button class="dial" type="button" id="dial" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 120 74" aria-hidden="true"><path class="pl" d="M4 66a56 56 0 0 1 112 0v6H4z"/><path class="rm" d="M14 66a46 46 0 0 1 92 0"/><g class="tk"><circle cx="15.1" cy="56.0" r="2.6"/><circle cx="26.7" cy="34.3" r="2.6"/><circle cx="47.7" cy="21.7" r="2.6"/><circle cx="72.3" cy="21.7" r="2.6"/><circle cx="93.3" cy="34.3" r="2.6"/><circle cx="104.9" cy="56.0" r="2.6"/></g><path class="nd" id="needle" d="M57.5 66 60 24l2.500 42z"/><circle class="hb" cx="60" cy="66" r="6"/></svg><span id="ch">表紙</span></button>
+<nav class="menu" id="menu" hidden aria-label="このページの階"><a href="#top">表紙</a><a href="#news">入荷</a><a href="#f1">一　袖に、踊り場がある。</a><a href="#f2">二　四時半をすぎたら出す道具</a><a href="#f3">三　屋上まで、四分三十秒</a><a href="#shelf">棚</a><a href="#way">店の場所</a></nav>
+<dialog id="big" aria-label="大きく見る"><button class="x" type="button" data-close aria-label="とじる">×</button><span class="lit" id="it-l"></span><label class="lamp">あかりの向き<input type="range" id="lamp" min="0" max="4" step="0.05" value="2"></label></dialog>
+<dialog id="bag" aria-labelledby="bg-h"><button class="x" type="button" data-close aria-label="とじる">×</button><h2 id="bg-h">かばんの中</h2><ul id="bl"></ul><p class="sum" id="bs"></p><button class="btn big" type="button" id="pay">レジへ（見本）</button><p class="ok" id="pk" role="status"></p></dialog>
+<script>const ITEMS=[{"id":"coat","k":"服","n":"階段のある上着","p":38500,"s":["S","M","L"],"left":3,"bg":"#e4c46d","st":"f1","t":"うねが十二本で一段。袖を通すと、ひじが踊り場に来ます。","m":"綿のコーデュロイ、裏地は綿のチェック","sn":"袖に、踊り場がある。"},{"id":"vest","k":"服","n":"四階から五階までのベスト","p":22000,"s":["M","L"],"left":5,"bg":"#2e6768","dk":1,"t":"裾が四階、衿が五階。編み目の模様で、だんだん階が上がります。","m":"羊毛、手動の編み機で編んだもの"},{"id":"shirt","k":"服","n":"半分ずれた縞のシャツ","p":19800,"s":["S","M","L"],"left":4,"bg":"#e86949","dk":1,"t":"右と左で縞が半分ずれています。ボタンの掛けちがいではありません。","m":"綿のブロード"},{"id":"cap","k":"服","n":"切符切りの帽子","p":8800,"s":["ひとつの大きさ"],"left":7,"bg":"#9fc1b6","st":"f3","t":"正面の札は二分の一。四階半ゆきの切符を切る人の帽子です。","m":"綿、つばは紙の芯入り","sn":"屋上まで、四分三十秒"},{"id":"socks","k":"服","n":"左右でちがう靴下","p":2200,"s":["22から24","25から27"],"left":12,"bg":"#e4cfc4","st":"f3","t":"はじめから組になっていないので、片方なくしても困りません。","m":"綿とナイロン","sn":"屋上まで、四分三十秒"},{"id":"bag","k":"道具","n":"矢羽根のがま口","p":16500,"s":["ひとつの大きさ"],"left":2,"bg":"#d3c5d3","st":"f3","t":"閉じる音で、店のどこにいるか分かるくらい、よく鳴ります。","m":"綿の織り地、口金は真ちゅう","sn":"屋上まで、四分三十秒"},{"id":"clock","k":"道具","n":"四時半の目ざまし","p":9900,"s":["ひとつの大きさ"],"left":6,"bg":"#e3d6b8","st":"f2","t":"針が合わせてあるのは四時半だけ。ほかの時刻には合わせられます。","m":"鉄、木の脚、電池ひとつ","sn":"四時半をすぎたら出す道具"},{"id":"flask","k":"道具","n":"魔法と書いた魔法瓶","p":12000,"s":["ひとつの大きさ"],"left":3,"bg":"#7b3c54","dk":1,"st":"f2","t":"夜の十一時に入れたほうじ茶が、朝の五時にまだ熱い。","m":"鉄とガラス、七百ミリリットル","sn":"四時半をすぎたら出す道具"},{"id":"kettle","k":"道具","n":"黄色いやかん","p":7700,"s":["ひとつの大きさ"],"left":8,"bg":"#e0a1a6","st":"f2","t":"つまみだけ赤いのは、台所が暗くても手が届くように。","m":"ほうろう、二リットル","sn":"四時半をすぎたら出す道具"},{"id":"radio","k":"道具","n":"木枠のラジオ","p":14300,"s":["ひとつの大きさ"],"left":0,"bg":"#223e52","dk":1,"st":"f2","t":"入るのは三局。四局目は、屋上の観覧車のそばでだけ入ります。","m":"木、布、電池三つ","sn":"四時半をすぎたら出す道具"},{"id":"umbrella","k":"道具","n":"売り場の傘","p":11000,"s":["ひとつの大きさ"],"left":5,"bg":"#487a99","dk":1,"st":"f3","t":"雨の日の売り場で、いちばん遠くから見える色を選びました。","m":"綿の傘布、かばの木の持ち手","sn":"屋上まで、四分三十秒"},{"id":"bus","k":"道具","n":"屋上ゆきのバス","p":6600,"s":["ひとつの大きさ"],"left":9,"bg":"#c2cdbe","st":"f3","t":"ぜんまいを四回と半分巻くと、机の端で止まります。","m":"ブリキ、ぜんまい","sn":"屋上まで、四分三十秒"}]</script>
+<script src="app.js"></script>
+</body></html>
