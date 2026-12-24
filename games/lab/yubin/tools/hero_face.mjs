@@ -1,5 +1,5 @@
 // node games/lab/yubin/tools/hero_face.mjs
-// 配達員の会話絵（160×160、4つの表情）を、住人の会話絵と同じ画風で描く。
+// 配達員の会話絵（160×160、4つの表情）を、Gemini に作らせた絵（art/gemini/）をお手本に、住人の会話絵と同じ描き方で描く。
 // 画風の決まり: 肌は平らに塗り、密度は上まぶたの太い線と大きいひとみに集める。鼻と口は最小限。髪は大きな塊に鈍い照りを数か所。
 // 布は広い中間色に、合わせ目だけ角ばった影。表情は顔だけでなく、帽子、手紙、マフラーのしっぽでも変える。
 // 出力: art/hero_face.json（手順）と assets/hero_face.png（normal_c, normal_o, normal_b, smile_c, smile_o, surprise_c, surprise_o, trouble_c, trouble_o の順）
@@ -10,8 +10,8 @@ const here = new URL('..', import.meta.url).pathname;
 
 const palette = {
   ink: '#1a1822', skin0: '#f9dcae', skin1: '#f0c79b', skin2: '#d9a07c', skin3: '#a9664f', blush: '#e39c7f',
-  hD: '#1f1a24', hM: '#322c3a', hL: '#4b4554', hH: '#6e6878',
-  nD: '#1f2740', nM: '#2f3a5c', nL: '#44537a', nH: '#6477a0',
+  hD: '#16151f', hM: '#252634', hL: '#3c4258', hH: '#5d6788',
+  nD: '#1e2244', nM: '#2e3566', nL: '#434d86', nH: '#6470ad', sh: '#8d98ae', shS: '#667089',
   rD: '#6b2530', rM: '#a03a3c', rL: '#c9544a', rH: '#e27c64',
   bD: '#4a3328', bM: '#7a5238', bL: '#a37449',
   g1: '#d5b15c', g2: '#f3dc8a', pp: '#f1ebd2', ppS: '#cab8a9', smudge: '#8fa0bd',
@@ -20,8 +20,9 @@ const palette = {
 const E = { edge: 'ink' };
 const defs = {
   hairBack: [
-    { fill: 'hM', smooth: [[52, 62], [56, 48], [70, 40], [96, 38], [114, 44], [122, 58], [124, 78], [122, 98], [127, 111], [115, 109], [108, 102], [66, 104], [58, 113], [47, 109], [52, 94], [50, 78]] },
-    { fill: 'hD', on: 'hM', path: 'M44 96 L60 92 L64 106 L56 116 L44 112 Z' }, { fill: 'hD', on: 'hM', path: 'M112 94 L126 92 L130 114 L112 110 Z' }, E],
+    { note: 'あごの高さで外へはねる、広いボブ', fill: 'hM', smooth: [[46, 60], [54, 46], [72, 40], [98, 38], [118, 44], [128, 58], [132, 78], [133, 94], [143, 106], [130, 113], [116, 108], [108, 100], [70, 101], [62, 109], [48, 114], [34, 108], [43, 95], [44, 78]] },
+    { fill: 'hD', on: 'hM', path: 'M34 100 L58 92 L66 104 L52 116 L34 112 Z' }, { fill: 'hD', on: 'hM', path: 'M110 96 L130 92 L144 108 L128 116 L112 108 Z' },
+    { note: '房の分かれ目と照り', line: 'hL', pts: [[46.5, 74.5], [45.5, 92.5]], w: 2 }, { line: 'hL', pts: [[40.5, 106.5], [47.5, 99.5]], w: 2 }, { line: 'hL', pts: [[129.5, 72.5], [130.5, 90.5]], w: 2 }, { line: 'hH', pts: [[136.5, 105.5], [132.5, 99.5]], w: 2 }, E],
   neck: [{ fill: 'skin2', rect: [78, 100, 24, 18] }, { fill: 'skin3', on: 'skin2', rect: [78, 100, 24, 8] }],
   face: [
     { fill: 'skin1', smooth: [[60, 70], [64, 56], [80, 49], [102, 49], [114, 56], [118, 70], [118, 86], [113, 98], [102, 106], [90, 108.6], [78, 106], [66, 98], [60, 86]] },
@@ -29,21 +30,23 @@ const defs = {
     { note: '画面左のほおの影', fill: 'skin2', on: 'skin1', path: 'M58 70 L65 72 L66 90 L74 102 L88 108 L78 109 L62 100 L58 86 Z' },
     { note: '灯りの当たる側', fill: 'skin0', on: 'skin1', path: 'M114 72 L120 72 L119 88 L112 99 L104 104 L112 92 Z' }, E],
   hairFront: [
-    { fill: 'hM', path: 'M55 64 L57 48 L72 42 L96 40 L114 46 L120 60 L122 84 L117 97 L115 78 L111 62 L105 67 L100 57 L94 68 L88 57 L81 68 L76 57 L70 68 L65 61 L62 78 L61 97 L55 88 Z' },
-    { fill: 'hD', on: 'hM', path: 'M55 64 L60 60 L61 97 L55 88 Z' }, { fill: 'hD', on: 'hM', path: 'M116 60 L122 62 L122 84 L117 97 Z' },
-    { note: '鈍い照り', line: 'hL', pts: [[73.5, 52.5], [70.5, 62.5]], w: 2 }, { line: 'hL', pts: [[86.5, 52.5], [88.5, 53.5]], w: 2 }, { line: 'hH', pts: [[99.5, 51.5], [100.5, 54.5]], w: 2 }, { line: 'hL', pts: [[108.5, 53.5], [110.5, 59.5]], w: 2 }, E],
+    { note: '前髪。真ん中にひと房、両わきは あごまで', fill: 'hM', path: 'M53 66 L55 48 L72 41 L98 39 L116 46 L122 60 L124 86 L119 101 L116 80 L112 62 L107 70 L102 58 L96 66 L93 74 L89 64 L84 58 L78 70 L73 58 L67 70 L63 62 L61 80 L60 101 L53 90 Z' },
+    { fill: 'hD', on: 'hM', path: 'M53 66 L59 60 L60 101 L53 90 Z' }, { fill: 'hD', on: 'hM', path: 'M117 60 L122 62 L124 86 L119 101 Z' },
+    { note: '鈍い照り', line: 'hL', pts: [[71.5, 52.5], [68.5, 63.5]], w: 2 }, { line: 'hL', pts: [[82.5, 52.5], [85.5, 55.5]], w: 2 }, { line: 'hH', pts: [[99.5, 50.5], [101.5, 55.5]], w: 2 }, { line: 'hL', pts: [[109.5, 53.5], [112.5, 60.5]], w: 2 }, { line: 'hH', pts: [[56.5, 76.5], [56.5, 84.5]], w: 1 }, E],
   cap: [
-    { note: '平たい制帽。上は広く、前が少し高い', fill: 'nM', path: 'M50 46 C44 34 46 24 58 21 L104 17 C120 17 128 28 121 46 Z' },
-    { fill: 'nL', on: 'nM', path: 'M70 20 L106 17 C116 18 122 24 122 32 L112 27 C106 23 96 22 72 24 Z' }, { fill: 'nH', on: 'nL', path: 'M100 18 L110 19 L118 25 L108 22 Z' },
-    { fill: 'nD', on: 'nM', path: 'M44 46 C44 34 48 24 58 20 C55 28 55 38 58 46 Z' },
-    { note: '帯', fill: 'nD', path: 'M49 41 L120 41 L121 53 L50 53 Z' }, { line: 'nL', pts: [[52.5, 42.5], [118.5, 42.5]], w: 1 },
-    { note: 'つば', fill: 'nD', path: 'M62 51 C86 50 112 52 134 61 C132 67 126 69 119 67 C100 61 80 59 60 59 Z' }, { line: 'nM', curve: [[66.5, 52.5], [90.5, 52.5], [114.5, 55.5], [130.5, 61.5]], w: 1.4 },
-    { note: '記章', fill: 'g1', ellipse: [89, 32, 6.4, 6.4] }, { fill: 'g2', on: 'g1', ellipse: [91, 30, 3, 2.6] }, { px: ['ttttt', '.....', 'ttttt', '..t..', '..t..'], at: [87, 29], map: { t: 'rD' } }, E],
+    { note: 'ふくらんだ制帽。頭より広い', fill: 'nM', path: 'M45 48 C34 37 38 20 57 14 C76 8 104 8 119 13 C136 19 138 36 127 48 Z' },
+    { fill: 'nL', on: 'nM', path: 'M64 15 C84 10 104 10 117 15 C127 19 131 28 129 37 C123 27 110 21 92 20 C81 20 71 21 62 24 Z' }, { fill: 'nH', on: 'nL', path: 'M102 13 L115 15 L125 23 L112 19 Z' },
+    { fill: 'nD', on: 'nM', path: 'M45 48 C36 38 39 24 54 16 C50 28 51 40 57 48 Z' }, { note: '布のたるみ', line: 'nD', curve: [[60.5, 36.5], [80.5, 33.5], [104.5, 34.5], [122.5, 38.5]], w: 1.2 },
+    { note: '帯', fill: 'nD', path: 'M47 42 L125 42 L126 54 L48 54 Z' }, { line: 'nL', pts: [[50.5, 43.5], [123.5, 43.5]], w: 1 },
+    { note: '帯の両はしの金ボタン', fill: 'g1', ellipse: [53.5, 48.5, 2.2, 2.2] }, { fill: 'g2', rect: [53, 47, 1, 1] }, { fill: 'g1', ellipse: [121.5, 48.5, 2.2, 2.2] }, { fill: 'g2', rect: [121, 47, 1, 1] },
+    { note: 'つば', fill: 'nD', path: 'M62 52 C86 51 112 53 134 62 C132 68 126 70 119 68 C100 62 80 60 60 60 Z' }, { line: 'nM', curve: [[66.5, 53.5], [90.5, 53.5], [114.5, 56.5], [130.5, 62.5]], w: 1.4 },
+    { note: '金の十字の記章', fill: 'g1', rect: [90, 21, 6, 14] }, { fill: 'g1', rect: [86, 25, 14, 6] }, { fill: 'g2', rect: [91, 22, 2, 5] }, { fill: 'g2', rect: [87, 26, 4, 2] }, { fill: 'bM', rect: [92, 27, 2, 2] }, E],
   body: [
     { fill: 'nM', path: 'M24 160 L29 134 C33 121 50 114 70 112 L108 112 C127 114 139 122 143 137 L147 160 Z' },
     { fill: 'nD', on: 'nM', path: 'M24 160 L29 134 C32 124 42 118 54 115 C48 126 46 142 48 160 Z' }, { fill: 'nD', on: 'nM', path: 'M60 118 L118 118 L112 134 L88 138 L66 134 Z' },
     { fill: 'nL', on: 'nM', path: 'M118 118 C130 122 137 128 140 138 L142 152 L134 150 C132 138 127 128 116 124 Z' }, { fill: 'nH', on: 'nL', path: 'M128 124 L136 132 L138 140 L133 134 Z' },
-    { note: '合わせ目とボタン', line: 'nD', pts: [[90.5, 134.5], [92.5, 160.5]], w: 1.6 }, { fill: 'g1', ellipse: [99, 148, 2.6, 2.6] }, { fill: 'g2', rect: [99, 146, 2, 2] }, E,
+    { note: 'シャツと えり', fill: 'sh', path: 'M80 120 L104 120 L97 144 L89 144 Z' }, { fill: 'shS', on: 'sh', path: 'M80 120 L104 120 L101 134 L84 134 Z' }, { fill: 'nL', on: ['nM', 'nD', 'sh', 'shS'], path: 'M62 122 L82 124 L91 146 L74 138 Z' }, { fill: 'nL', on: ['nM', 'nD', 'sh', 'shS'], path: 'M116 122 L102 124 L95 146 L110 138 Z' }, { line: 'nD', pts: [[74.5, 138.5], [91.5, 146.5]], w: 1.2 }, { line: 'nD', pts: [[110.5, 138.5], [95.5, 146.5]], w: 1.2 },
+    { note: '合わせ目とボタン', line: 'nD', pts: [[92.5, 146.5], [93.5, 160.5]], w: 1.6 }, { fill: 'g1', ellipse: [99, 148, 2.6, 2.6] }, { fill: 'g2', rect: [99, 146, 2, 2] }, E,
     { note: 'かばんのひも', line: 'bD', pts: [[114, 116], [62, 162]], w: 8 }, { line: 'bM', pts: [[114, 116], [62, 162]], w: 5.4 }, { line: 'bL', pts: [[113.5, 118.5], [78.5, 149.5]], w: 1.4 }],
   tail: [
     { fill: 'rM', path: 'M108 118 L126 118 L134 148 L129 158 L113 155 L116 138 Z' }, { fill: 'rD', on: 'rM', path: 'M108 118 L118 120 L121 140 L118 156 L113 155 L116 138 Z' }, { fill: 'rL', on: 'rM', path: 'M122 120 L126 120 L132 146 L128 146 Z' },
@@ -67,7 +70,7 @@ const defs = {
 function eye(cx, cy, rx, kind) {
   if (kind === 'smile') return [{ line: 'ink', curve: [[cx - rx - .5, cy + 2.5], [cx - rx / 2, cy - 2.5], [cx + rx / 2, cy - 2.5], [cx + rx + .5, cy + 2.5]], w: 2.4 }];
   if (kind === 'shut') return [{ line: 'ink', curve: [[cx - rx - .5, cy - .5], [cx, cy + 2.5], [cx + rx + .5, cy - .5]], w: 2.4 }, { line: 'skin3', pts: [[cx - 2.5, cy + 5.5], [cx + 2.5, cy + 5.5]], w: 1 }];
-  const wide = kind === 'wide', ry = wide ? 8 : 6.6, ir = wide ? [3.6, 4.2] : [rx - 1.2, 6], top = cy - ry;
+  const wide = kind === 'wide', ry = wide ? 9 : 7.6, ir = wide ? [rx - 2.6, 6] : [rx - 1.4, 7], top = cy - ry;
   const L = [
     { fill: 'eyW', ellipse: [cx, cy, rx, ry] }, { fill: 'eyS', on: 'eyW', rect: [cx - rx, top, rx * 2, wide ? 2 : 3] },
     { fill: 'irD', ellipse: [cx + .5, cy + (wide ? 0 : .4), ir[0], ir[1]] }, { fill: 'irM', on: 'irD', ellipse: [cx + .5, cy + 3, ir[0] - .6, ir[1] - 2.6] }, { fill: 'irL', on: 'irM', ellipse: [cx + .5, cy + 4.6, ir[0] - 2, 1.6] },
@@ -93,11 +96,11 @@ const MOUTH = {
 };
 /** 1コマ。head: 頭の [x, y, 傾き]、cap: 帽子の浮き、eyes / mouth / brow、letter: 手紙の [x, y, 傾き]、tail: しっぽの傾き、extra: 汗やきらめき */
 const frame = (name, { head = [0, 0, 0], cap = 0, eyes = 'open', mouth = 'line', brow = [0, 0], letter = [0, 0, 0], tail = 0, blush = true, extra = [] }) => ({ name, draw: [
-  { use: 'hairBack', at: [head[0], head[1]], rot: [head[2], 88, 108] }, { use: 'body' }, { use: 'tail', rot: [tail, 118, 118] }, { use: 'neck' }, { use: 'wrap' },
+  { use: 'body' }, { use: 'tail', rot: [tail, 118, 118] }, { use: 'hairBack', at: [head[0], head[1]], rot: [head[2], 88, 108] }, { use: 'neck' }, { use: 'wrap' },
   { note: '頭', at: [head[0], head[1]], rot: [head[2], 88, 108], group: [
     { use: 'face' }, ...(blush ? [{ fill: 'blush', on: ['skin1', 'skin2'], ellipse: [70, 90, 5, 2.6] }, { fill: 'blush', on: ['skin1', 'skin0'], ellipse: [109, 89, 4.4, 2.4] }] : []),
     { note: '鼻', px: ['n', 'nn'], at: [92, 88], map: { n: 'skin3' } },
-    { note: '目', group: [...eye(75, 78, 6.6, eyes), ...eye(103, 77, 5.6, eyes)] }, { note: '口', group: MOUTH[mouth] },
+    { note: '目', group: [...eye(75, 80, 7.6, eyes), ...eye(104, 79, 6.6, eyes)] }, { note: '口', group: MOUTH[mouth] },
     { use: 'hairFront' }, { note: 'まゆ', group: brows(...brow) }, { use: 'cap', at: [0, -cap] }] },
   { use: 'letter', at: [letter[0], letter[1]], rot: [letter[2], 46, 146] }, ...extra] });
 const sweat = [{ note: '汗', fill: 'drop', path: 'M128 70 C131 76 133 79 133 82 C133 85 131 87 128 87 C125 87 123 85 123 82 C123 79 125 76 128 70 Z' }, { fill: 'eyW', rect: [125, 80, 2, 3] }, { edge: 'ink' }];
@@ -111,8 +114,8 @@ const frames = {
   trouble_c: frame('困る', { head: [0, 2, -3], eyes: 'half', mouth: 'wavy', brow: [0, -4], letter: [-2, 4, 9], tail: 5, extra: sweat }),
   trouble_o: frame('困る・話す', { head: [0, 2, -3], eyes: 'half', mouth: 'wavyTalk', brow: [0, -4], letter: [-2, 4, 9], tail: 5, extra: sweat }),
 };
-const spec = { style: 'gendai', kind: 'talk', char: 'haitatsu', method: 'style', name: '夜間郵便の配達員', size: [160, 160],
-  brief: '夜間郵便の配達員の会話絵。160x160、胸から上、画面の右へ少し向く。紺の帽子と金の記章、あごの高さの黒い髪、茶色の大きなひとみ、赤いマフラー、手袋の手に宛名のにじんだ手紙。笑うと首をかしげて目が弓になる。おどろくと帽子が浮いて手紙がはね上がる。困るとまぶたが落ち、まゆの内側が上がり、手紙が下がって汗が出る。',
+const spec = { style: 'gendai', kind: 'talk', char: 'haitatsu', method: 'guided', name: '夜間郵便の配達員', size: [160, 160],
+  brief: 'Gemini に文だけで頼んで作った配達員の絵（art/gemini/hero_face_a.png, hero_face_b.png）をお手本に、見ながら描いた。ふくらんだ紺の制帽と金の十字の記章、外へはねた黒いボブ、茶色の大きなひとみ、赤いマフラー、紺の上着とかばんのひも は お手本どおり。手紙を持つ手と、表情ごとの帽子や手紙の動きは足した。夜間郵便の配達員の会話絵。160x160、胸から上、画面の右へ少し向く。紺の帽子と金の記章、あごの高さの黒い髪、茶色の大きなひとみ、赤いマフラー、手袋の手に宛名のにじんだ手紙。笑うと首をかしげて目が弓になる。おどろくと帽子が浮いて手紙がはね上がる。困るとまぶたが落ち、まゆの内側が上がり、手紙が下がって汗が出る。',
   palette, defs, frames,
   faces: { normal: { name: 'ふつう', closed: 'normal_c', open: 'normal_o', blink: 'normal_b' }, smile: { name: '笑う', closed: 'smile_c', open: 'smile_o' }, surprise: { name: 'おどろく', closed: 'surprise_c', open: 'surprise_o' }, trouble: { name: '困る', closed: 'trouble_c', open: 'trouble_o' } } };
 fs.writeFileSync(here + 'art/hero_face.json', JSON.stringify(spec));
