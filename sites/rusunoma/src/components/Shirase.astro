@@ -1,0 +1,7 @@
+---
+import { BUNRUI, tsukihi } from '../lib/data';
+const { items } = Astro.props;
+---
+<ul class="shirase">
+  {items.map((s) => <li><details><summary><time datetime={s.hi}>{tsukihi(s.hi)}</time><span class="t">{s.t}</span><span class="b">{BUNRUI[s.b]}</span></summary><p>{s.n}</p></details></li>)}
+</ul>

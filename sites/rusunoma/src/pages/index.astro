@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Waku from '../layouts/Waku.astro';
+import Butai from '../components/Butai.astro';
+import Midashi from '../components/Midashi.astro';
+import Shirase from '../components/Shirase.astro';
+import Shashin from '../components/Shashin.astro';
+import Nanji from '../components/Nanji.svelte';
+import { srcs, letter } from '../lib/img';
+import { TADAIMA, ITTEKIMASU, BASHO, WASUREMONO, YOTEI, youbi, tsukihi } from '../lib/data';
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const all = await getCollection('kiji');
+const k = Object.fromEntries(all.map((x) => [x.id, x]));
+const to = (id: string) => `${R}kiji/${id}/`;
+const basho = await Promise.all(BASHO.map(async (b) => { const i = await srcs(b.id, 1800); return { ...b, img: { src: i.src, srcset: i.srcset } }; }));
+---
+<Waku title="留守の間" desc="だれもいない時間にだけ取材に行く、架空の雑誌の見本。">
+  <h1 class="yomi">留守の間</h1>
+
+  <a class="hyoshi" href={to('taiikukan')}><Butai id="taiikukan" eager na="b-hyoshi" /><div class="uchi"><Midashi k={k.taiikukan} /></div></a>
+
+  <section class="uchi futatsu" aria-label="知らせ">
+    <div><h2>ただいま</h2><p class="sub">戻ってきたもの</p><Shirase items={TADAIMA} /></div>
+    <div><h2>いってきます</h2><p class="sub">しばらく留守にするもの</p><Shirase items={ITTEKIMASU} /></div>
+  </section>
+
+  <a class="hiroi" href={to('minato')}><Butai id="minato" na="b-hiroi" /><div class="uchi"><Midashi k={k.minato} /></div></a>
+
+  <div class="uchi kumi">
+    <a class="fuku" href={to('hanger')}><Butai id="hanger" na="b-fuku" sizes="(max-width: 900px) 100vw, 56vw" /><div class="hari" aria-hidden="true" set:html={letter('hanger')} /><Midashi k={k.hanger} /></a>
+    <a class="pan" href={to('pan')}><Butai id="pan" na="b-pan" sizes="(max-width: 900px) 190vw, 80vw" /><Midashi k={k.pan} /></a>
+  </div>
+
+  <section class="jikan"><div class="uchi">
+    <h2>いま、どこが留守か</h2>
+    <Nanji basho={basho} base={R} client:visible />
+  </div></section>
+
+  <div class="uchi kumi gyaku">
+    <a class="ring" href={to('ring')}><Butai id="ring" na="b-ring" sizes="(max-width: 900px) 190vw, 66vw" /><Midashi k={k.ring} /></a>
+    <a class="koya" href={to('koya')}><Butai id="koya" na="b-koya" sizes="(max-width: 900px) 190vw, 60vw" /><Midashi k={k.koya} /></a>
+  </div>
+
+  <section class="uchi wasure">
+    <div class="wasure-h"><h2>忘れもの帳</h2><p>留守の場所に残っていたもの。動かさずに、写真だけ撮って帰ります。</p></div>
+    <ul>{WASUREMONO.map((w) => <li class={`w-${w.id}`}><Shashin id={w.id} alt={w.na} sizes="(max-width: 700px) 60vw, 30vw" max={1200} /><h3>{w.na}</h3><p>{w.t}</p></li>)}</ul>
+  </section>
+
+  <section class="uchi yotei">
+    <h2>留守を見に行く日</h2>
+    <ul>{YOTEI.map((y) => <li><time datetime={y.hi}><b>{tsukihi(y.hi)}</b><span>{youbi(y.hi)}曜</span></time><h3>{y.t}</h3><p>{y.n}</p></li>)}</ul>
+  </section>
+</Waku>
