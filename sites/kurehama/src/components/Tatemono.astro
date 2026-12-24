@@ -1,0 +1,23 @@
+---
+// 建物の正面図。細い線だけで描く。灯りのついた窓は、鍵のかかっていないお部屋
+const W: { x: number; y: number; w: number; h: number; on: boolean }[] = [];
+const on = (a: number, b: number) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 < 0.3;
+// 本館。三階、十一の窓
+for (let f = 0; f < 3; f++) for (let i = 0; i < 11; i++) if (!(f === 2 && i > 2 && i < 8)) W.push({ x: 1000 + i * 40, y: 178 + f * 38, w: 14, h: 24, on: on(f + 2, i) });
+// 新館。海へ段々におりる十二階
+const D = [...Array(12)].map((_, i) => ({ y: 40 + i * 20.5, x: 790 - Math.round(i * i * 1.9 + i * 8), r: 940 }));
+---
+<svg viewBox="0 0 1600 330" class="tatemono" role="img" aria-label="岬に立つ本館と新館を、海の側から見た線画">
+  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 292H430C470 292 486 300 520 288" /><path d="M40 302H300M120 312H380M20 322H240" opacity=".6" />
+    <path d="M150 292a58 58 0 0 1 116 0" /><path d="M120 280H60M296 280H350M208 218V206M150 240l-9-9M266 240l9-9" />
+    {D.map((d) => <><path d={`M${d.x} ${d.y}H${d.r}M${d.x} ${d.y}q-7 5 0 11H${d.r}`} /></>)}
+    <path d={`M940 40V286M800 40V30H930V40M820 30a45 14 0 0 1 90 0M865 16V4`} />
+    <path d="M976 286V166H1444V286M966 166H1454L1412 132H1008ZM1150 132L1210 104L1270 132M1210 104V88" /><path d="M976 206H1444M976 246H1444" opacity=".5" />
+    <path d="M1130 286V250H1290V286M1120 250H1300L1284 240H1136ZM1150 286V262a14 14 0 0 1 28 0V286M1196 286V262a14 14 0 0 1 28 0V286M1242 286V262a14 14 0 0 1 28 0V286" />
+    <path d="M520 288C560 270 580 292 640 286H1600" />
+    {[[1492, 1], [1540, .8], [1582, 1.1]].map(([x, s]) => <g transform={`translate(${x} 286) scale(${s})`}><path d="M0 0C4-30-6-50 2-78M-34-46q10-14 24-8q10-14 24 0q14-4 20 8zM-26-70q8-12 20-8q12-12 24 2q10 0 12 8zM-14-92q14-16 32 0z" /></g>)}
+  </g>
+  {D.map((d, f) => [...Array(Math.floor((d.r - d.x - 16) / 26))].map((_, i) => <rect x={d.r - 22 - i * 26} y={d.y + 12.5} width="13" height="6" class={on(f + 1, i) ? 'tomoru' : 'kieru'} />))}
+  {W.map((w) => <path d={`M${w.x} ${w.y + w.h}V${w.y + 6}q7-9 14 0V${w.y + w.h}z`} class={w.on ? 'tomoru' : 'kieru'} />)}
+</svg>

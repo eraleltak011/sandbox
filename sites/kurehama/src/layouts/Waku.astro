@@ -1,9 +1,15 @@
 ---
 import '../styles.css';
 import Logo from '../components/Logo.astro';
-import Shashin from '../components/Shashin.astro';
+import Tatemono from '../components/Tatemono.astro';
 import { R, TOORI, NAV } from '../lib/base';
 interface Props { title: string; desc: string; ima?: string; sora?: boolean }
+const SAKI: [string, string, [string, string][]][] = [
+  ['kyakushitsu/', '客室', [['#honkan', '本館'], ['#shinkan', '新館']]],
+  ['shokuji/', '食事', [['#daishokudo', '大食堂'], ['#kissa', '喫茶室'], ['#junikai', 'スカイラウンジ'], ['#asa', '朝食のテラス']]],
+  ['kannai/', '館内', [['#hiroma', '大広間'], ['#yotei', '今夜の予定'], ['#yu', '岬の湯'], ['#denwa', '内線電話'], ['#oshirase', 'お知らせ']]],
+  ['ayumi/', '歩み', []], ['michi/', '道順', []], ['kagi/', '鍵をえらぶ', []],
+];
 const { title, desc, ima, sora } = Astro.props;
 ---
 <!doctype html>
@@ -25,12 +31,11 @@ const { title, desc, ima, sora } = Astro.props;
       <a class="kagi-e" href={R + 'kagi/'} aria-current={ima === 'kagi/' ? 'page' : undefined}>鍵をえらぶ</a>
     </header>
     <main id="main"><slot /></main>
-    <footer class={sora ? 'ashi' : 'ashi hikui'}>
-      <div class="ashi-e"><Shashin n="kurumayose" alt="" /></div>
-      <Logo k="neon" class="neon" />
+    <footer class="ashi">
+      <Tatemono />
       <div class="ashi-b haba">
-        <p class="ashi-ji">暮浜（くれはま）岬 松林のおわる所<br />フロントは、日の入りから次の日の入りまで</p>
-        <nav aria-label="ご案内（下）"><a href={R}>表紙</a>{NAV.map(([u, t]) => <a href={R + u}>{t}</a>)}<a href={R + 'kagi/'}>鍵をえらぶ</a></nav>
+        <div><Logo k="neon" class="neon" /><p>暮浜（くれはま）岬 松林のおわる所</p><dl><div><dt>チェックイン</dt><dd>日の入り</dd></div><div><dt>チェックアウト</dt><dd>次の日の入り</dd></div></dl></div>
+        <nav aria-label="全ページのご案内">{SAKI.map(([u, t, k]) => <ul><li><a href={R + u}>{t}</a></li>{k.map(([h, n]) => <li><a href={R + u + h}>{n}</a></li>)}</ul>)}</nav>
         <p class="kotowari">このホテルは架空の見本です。建物、人、住所、歴史、催しはすべてつくり話で、予約も送信もされません。写真は画像生成で作った絵、ロゴはそれをなぞって作った物です。書体は Shippori Mincho B1、Zen Kaku Gothic New、Bodoni Moda（SIL OFL 1.1）。<a href={TOORI}>サイトの通りへもどる</a></p>
       </div>
     </footer>

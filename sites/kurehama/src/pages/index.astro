@@ -3,16 +3,17 @@ import Waku from '../layouts/Waku.astro';
 import Logo from '../components/Logo.astro';
 import Shashin from '../components/Shashin.astro';
 import { R } from '../lib/base';
-import { HEYA, KAGI, yen } from '../lib/heya';
-import { SHOKU, YORU, SHIRASE, HITOKOTO } from '../lib/naka';
+import { HEYA, KAGI } from '../lib/heya';
+import { SHOKU, SHIRASE, HITOKOTO } from '../lib/naka';
 import { kan, showa } from '../lib/hi';
-const W = [['本館', 'honkan', '昭和六年の建物。赤い絨毯の大階段をのぼると、真鍮の鍵の部屋がならびます。', 'r212'], ['新館', 'shinkan', '昭和六十二年、海へ段々におりていく十二階建て。丸いバルコニーが目じるしです。', 'r704']];
+const alt = (n: string) => HEYA.find((h) => h.img === n)!.alt;
 ---
 <Waku title="暮浜グランドホテル｜日が沈むと、チェックイン。" desc="岬に立つ、架空のグランドホテル。暦はいまも昭和のまま。日の入りの時刻にチェックインがはじまり、部屋はフロントの鍵棚からえらびます。" sora>
   <section class="omote">
     <picture><source media="(max-width:700px)" srcset={R + 'img/herosp.webp'} /><img src={R + 'img/hero.webp'} width="1536" height="1024" alt="日没直後の岬。灯りのともった本館と新館の窓、光るプール、桃色から群青に変わる空" fetchpriority="high" /></picture>
     <h1><span class="yomi">暮浜グランドホテル</span><Logo k="daiji" class="yoko" /><span class="tate2"><Logo k="kure" /><Logo k="gra" /></span></h1>
     <p class="kotoba">日が沈むと、チェックイン。</p>
+    <a class="hitokoto-shirase" href={R + SHIRASE[0].u}><b>お知らせ</b>{SHIRASE[0].t}</a>
   </section>
   <section class="uketsuke haba" aria-label="ご宿泊">
     <p class="hinoiri"><span data-label>チェックインは</span><b data-iri>日の入り</b><span data-ato>から。時刻は毎日変わります</span></p>
@@ -22,49 +23,47 @@ const W = [['本館', 'honkan', '昭和六年の建物。赤い絨毯の大階�
   </section>
 
   <section class="aisatsu haba">
-    <div>
-      <h2>この岬では、<br />昭和がまだ<br />つづいています。</h2>
-      <p>昭和六十三年の暮れ、当ホテルに百年ぶんの日めくりが届きました。一冊のつもりが、注文書の丸をふたつ多く書いたようです。</p>
-      <p>もったいないので、毎朝、一枚めくっております。大広間の楽団も、銀のワゴンも、深夜のナポリタンも、そのままに。</p>
-      <a class="yajirushi" href={R + 'ayumi/'}>ホテルの歩み</a>
-    </div>
+    <h2>この岬では、<br />昭和がまだ<br />つづいています。</h2>
     <div class="himekuri" data-koto={JSON.stringify(HITOKOTO)}>
       <div class="hi-kami" aria-live="polite"><p class="nen" data-nen>昭和</p><p class="tsuki" data-tsuki></p><p class="hinichi" data-hinichi></p><p class="yobi" data-yobi></p><p class="koto" data-hitokoto></p></div>
       <button type="button" data-mekuru>一枚めくる</button><button type="button" data-kyou hidden>今日にもどす</button>
     </div>
   </section>
-  <figure class="robi"><Shashin n="lobby" alt="吹き抜けのロビー。赤い絨毯、大きなシャンデリア、桜を生けた花瓶と大階段" /><figcaption>本館ロビー。待ち合わせは、花瓶のところで。</figcaption></figure>
 
-  <section class="futatsu" aria-label="客室">
-    {W.map(([w, id, t, img]) => (
-      <div class={id}>
-        <a class="ooe" href={`${R}kyakushitsu/#${id}`}><Shashin n={img} alt={HEYA.find((h) => h.img === img)!.alt} sizes="(max-width:700px) 100vw, 50vw" /></a>
-        <h2>{w}</h2><p>{t}</p>
-        <ul>{HEYA.filter((h) => h.wing === w).map((h) => <li><a href={`${R}kyakushitsu/#h${h.no}`}><b>{h.no}</b><span>{h.name}</span><i>{yen(h.yen)}</i></a></li>)}</ul>
-      </div>))}
+  <figure class="zenmen"><Shashin n="lobby" alt="吹き抜けのロビー。赤い絨毯、大きなシャンデリア、花瓶と大階段" /></figure>
+
+  <section class="ohea">
+    <div class="hidari"><a class="ooki" href={`${R}kyakushitsu/`}><Shashin n="r704" alt={alt('r704')} sizes="(max-width:700px) 100vw, 64vw" /></a>
+      <p class="saki"><a href={`${R}kyakushitsu/#honkan`}>本館</a><a href={`${R}kyakushitsu/#shinkan`}>新館</a></p></div>
+    <div class="migi"><h2 class="tate"><a href={`${R}kyakushitsu/`}>海の見える、<br />八つのお部屋。</a></h2>
+      <a class="yori" href={`${R}kyakushitsu/#honkan`}><Shashin n="r212" alt={alt('r212')} pos="22% 50%" sizes="(max-width:700px) 60vw, 24vw" /></a></div>
   </section>
 
   <section class="tana-e">
-    <div class="haba"><div><h2>お部屋の鍵</h2><p>かかっている鍵が、今夜あいているお部屋です。日の入りから、フロントでお渡しします。</p><a class="botan" href={R + 'kagi/'}>鍵をえらぶ</a></div>
+    <div class="haba"><h2>今夜、あいている鍵</h2><a class="botan" href={R + 'kagi/'}>鍵をえらぶ</a>
       <ul>{HEYA.map((h) => <li><a href={`${R}kagi/#h${h.no}`} aria-label={`${h.no}号室 ${h.name}の鍵へ`}><img src={`${R}img/kagi-${KAGI[h.tag][0]}.webp`} width={KAGI[h.tag][1]} height="640" alt="" loading="lazy" /><b>{h.no}</b></a></li>)}</ul></div>
   </section>
 
-  <section class="taberu haba">
-    <h2>お食事</h2>
-    <ul>{SHOKU.map((s) => <li><a href={`${R}shokuji/#${s.id}`}><Shashin n={s.img} alt={s.alt} sizes="(max-width:700px) 90vw, 45vw" /><b>{s.name}</b><span>{s.ji}</span></a></li>)}</ul>
+  <section class="oshoku haba">
+    <h2 class="tate"><a href={`${R}shokuji/`}>夕食も、<br />真夜中の喫茶も。</a></h2>
+    <a class="yori" href={`${R}shokuji/#kissa`}><Shashin n="kissa" alt={SHOKU[1].alt} pos="62% 50%" sizes="(max-width:700px) 60vw, 30vw" /></a>
+    <a class="ooki" href={`${R}shokuji/#daishokudo`}><Shashin n="dining" alt={SHOKU[0].alt} sizes="(max-width:700px) 100vw, 60vw" /></a>
+    <ul class="saki">{SHOKU.map((s) => <li><a href={`${R}shokuji/#${s.id}`}>{s.name}</a></li>)}</ul>
   </section>
 
   <section class="yoru">
-    <Shashin n="hiroma" alt="大広間。鏡の球の光が天井と寄木の床に散り、奥の舞台に楽器がならぶ" />
-    <div class="haba">
-      <h2>今夜の予定</h2>
-      <ol>{YORU.map(([t, n, b, u]) => <li><a href={R + u.slice(1)}><b data-t={t}>{t === '0' ? '夕方' : t}</b><span><strong>{n}</strong><em>{b}</em></span></a></li>)}</ol>
-    </div>
+    <a href={`${R}kannai/#hiroma`}><Shashin n="hiroma" alt="大広間。鏡の球の光が寄木の床に散り、奥の舞台に楽器がならぶ" /></a>
+    <div class="haba"><h2>今夜の大広間</h2><p><b>21:00</b>楽団の一曲目</p><a class="yajirushi" href={`${R}kannai/#yotei`}>今夜の予定</a></div>
+  </section>
+
+  <section class="mukashi haba">
+    <Shashin n="s6" alt="開業のころの白黒写真。松林のなかの本館と、玄関前の黒い自動車" sizes="(max-width:700px) 80vw, 38vw" />
+    <div><h2>昭和六年、開業。</h2><a class="yajirushi" href={`${R}ayumi/`}>ホテルの歩み</a></div>
   </section>
 
   <section class="shirase haba">
     <h2>お知らせ</h2>
-    <ul>{SHIRASE.map((s) => <li><span class="hi">昭和{kan(showa(s.d[0]))}年{kan(s.d[1])}月{kan(s.d[2])}日</span><span class="rui">{s.rui}</span><p>{s.t}</p></li>)}</ul>
+    <ul>{SHIRASE.slice(0, 3).map((s) => <li><span class="hi">昭和{kan(showa(s.d[0]))}年{kan(s.d[1])}月{kan(s.d[2])}日</span><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul>
   </section>
 </Waku>
 <script>
@@ -76,7 +75,6 @@ const W = [['本館', 'honkan', '昭和六年の建物。赤い絨毯の大階�
   const koto: string[] = JSON.parse($('.himekuri').dataset.koto!), modosu = $('[data-kyou]'); let n = 0;
   const mekuri = () => { const t = tasu(k, n), g = hizuke(t); $('[data-nen]').textContent = g.slice(0, g.indexOf('年') + 1); $('[data-tsuki]').textContent = `${kan(t.m)}月`; $('[data-hinichi]').textContent = String(t.d); $('[data-yobi]').textContent = `${YOBI[t.w]}曜日　日の入り ${ji(hinoiri(t.y, t.m, t.d))}`; $('[data-hitokoto]').textContent = koto[t.w]; $('.himekuri').classList.toggle('nichiyo', t.w === 0); modosu.hidden = n === 0; };
   $('[data-mekuru]').onclick = () => { n++; mekuri(); }; modosu.onclick = () => { n = 0; mekuri(); $('[data-mekuru]').focus(); }; mekuri();
-  $('[data-t="0"]').textContent = ji(iri);
   const s = $('[data-hi]') as HTMLSelectElement, y = $('[data-yuki]') as HTMLAnchorElement, moto = y.href;
   s.innerHTML = ''; for (let i = 0; i < 10; i++) { const t = tasu(k, i); s.append(new Option(`${kan(t.m)}月${kan(t.d)}日（${YOBI[t.w]}）${['今夜', '明日'][i] ?? ''}`, String(i))); }
   const m = $('#nin') as HTMLSelectElement; s.onchange = m.onchange = () => { y.href = `${moto}#hi-${s.value}-${m.selectedIndex}`; };
