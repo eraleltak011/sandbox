@@ -17,7 +17,7 @@ const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '真鍮
               <p class="no">{h.no}</p><h3>{h.name}</h3><p class="line">{h.line}</p>
               <div class="bun">{h.body.map((b) => <p>{b}</p>)}</div>
               <dl><dt>広さ</dt><dd>{h.m2}平米、{h.kai}</dd><dt>寝床</dt><dd>{h.bed}</dd><dt>窓</dt><dd>{h.mado}</dd><dt>ある物</dt><dd>{h.mono.join('、')}</dd></dl>
-              <p class="ne"><span><b>{yen(h.yen)}</b><small>1室1泊</small></span><a class="toru" href={`${R}kagi/#h${h.no}`} aria-label={`${h.no}号室の鍵を見る`}>鍵を見る</a></p>
+              <p class="ne"><span><b>{yen(h.yen)}</b><small>1室1泊</small></span><a class="toru" href={`${R}kagi/#h${h.no}`} aria-label={`${h.no}号室の鍵へ`}>この部屋の鍵へ</a></p>
             </div>
           </article>))}
       </div>

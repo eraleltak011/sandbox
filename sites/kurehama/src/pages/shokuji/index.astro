@@ -2,6 +2,7 @@
 import Waku from '../../layouts/Waku.astro';
 import Shashin from '../../components/Shashin.astro';
 import { SHOKU, } from '../../lib/naka';
+import { kan } from '../../lib/hi';
 import { yen } from '../../lib/heya';
 ---
 <Waku title="食事｜暮浜グランドホテル" desc="大食堂、喫茶室「ひとやすみ」、スカイラウンジ「十二階」、朝食のテラス。時間とお品書き。" ima="shokuji/">
@@ -10,6 +11,6 @@ import { yen } from '../../lib/heya';
     <section class="mise" id={s.id}>
       <div class="e"><Shashin n={s.img} alt={s.alt} sizes="(max-width:700px) 100vw, 50vw" hayaku={i === 0} /></div>
       <div class="n"><h2>{s.name}</h2><p class="doko">{s.kai}<br />{s.ji}</p><p class="line">{s.line}</p><p class="bun">{s.body}</p>
-        <ul>{s.menu.map(([n, y]) => <li><span>{n}</span><b>{y ? yen(y) : ''}</b></li>)}</ul></div>
+        <ul class={s.id === 'kissa' ? 'tanzaku' : ''}>{s.menu.map(([n, y]) => s.id === 'kissa' ? <li><span>{n}</span><b>{kan(Math.floor(y / 100))}百{y % 100 ? kan(y % 100) : ''}円</b></li> : <li><span>{n}</span><b>{y ? yen(y) : ''}</b></li>)}</ul></div>
     </section>))}</div>
 </Waku>
