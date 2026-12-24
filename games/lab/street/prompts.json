@@ -1,0 +1,110 @@
+{
+ "note": "Gemini に頼んだ文（要点）。どれも画像を付けず、文だけで新しいチャットに頼んだ。元の絵は約1000ドット四方で、ここには切り抜いて縮めたものだけを置く。",
+ "style": "STYLE: dense hand-placed modern pixel art with clearly visible square pixels, thin dark outlines, soft daylight from the upper left, matte textures, no glossy highlights, no smooth gradients, muted weathered colors.",
+ "asked": {
+  "銭湯.png": "One small old Japanese public bathhouse on a perfectly flat solid #FF00FF magenta background, no floor, no ground, no shadow on the background, no border, seen exactly straight from the front. Large triangular gable roof of dark blue-grey kawara tiles above a lower wide eave, cream plaster and weathered brown wood, karahafu porch roof, wooden sliding lattice doors, navy noren with a single white hiragana ゆ, a frosted window and a round paper lantern on each side, a low bench with a wooden bucket and folded towel, a camellia bush at the left corner, a tall slim red brick chimney behind the right side of the roof.",
+  "そばの屋台.png": "An old Japanese night soba cart (yatai) being pulled to the right by a tanuki on a perfectly flat solid #FF00FF magenta background, no floor, no ground, no shadow on the background, no border, side view. Two wooden spoked wheels, dark wood body with drawers, faded red cloth roof, navy noren with そば, bowls, pot lid, bottles, yellow paper lantern. The tanuki walks on two legs, about 3 heads tall, white twisted headband, navy happi coat, faded red apron, wooden sandals, holding a small bamboo flute.",
+  "くまと花鉢と看板.png": "Three separate subjects on a perfectly flat solid #FF00FF magenta background, no floor, no ground, no shadow on the background, no border. LEFT: a gentle brown bear sitting and waiting for a bus, front view, no bench drawn, teal knitted scarf. MIDDLE: a terracotta pot with one pale pink daisy. RIGHT: a weathered wooden signboard of two planks, a small painted bear face at its far left, otherwise empty, two gooseneck lamps on top.",
+  "郵便局_通り用.png": "One tiny narrow old seaside town post office on a perfectly flat solid #FF00FF magenta background, no floor, no ground, no shadow on the background, no border, steep front-facing gable with dark red-brown tiles, cream mortar walls, dark wood trim, a round window in the gable, a blank signboard above the door, a wooden double door, a red cylindrical pillar postbox left of the door, a round white glass lamp, a canvas mail sack. No real postal service logo.",
+  "自転車と板.png": "LEFT: an old Japanese city bicycle on its stand on a perfectly flat solid #FF00FF magenta background, no floor, no ground, no shadow on the background, no border, side view, front wheel to the left, faded mint green frame, wire basket with a folded towel, brown saddle. RIGHT: a blank wooden plaque (not used)."
+ },
+ "parts": [
+  {
+   "name": "yu",
+   "from": "銭湯.png",
+   "box": [
+    88,
+    86,
+    1006,
+    990
+   ],
+   "scale": 0.195,
+   "colors": 64
+  },
+  {
+   "name": "bush",
+   "from": "銭湯.png",
+   "box": [
+    86,
+    858,
+    192,
+    988
+   ],
+   "scale": 0.195,
+   "colors": 16
+  },
+  {
+   "name": "cart",
+   "from": "そばの屋台.png",
+   "box": [
+    226,
+    98,
+    1250,
+    742
+   ],
+   "scale": 0.14,
+   "colors": 56
+  },
+  {
+   "name": "bear",
+   "from": "くまと花鉢と看板.png",
+   "box": [
+    146,
+    202,
+    392,
+    634
+   ],
+   "scale": 0.125,
+   "colors": 24
+  },
+  {
+   "name": "pot",
+   "from": "くまと花鉢と看板.png",
+   "box": [
+    540,
+    398,
+    648,
+    610
+   ],
+   "scale": 0.125,
+   "colors": 16
+  },
+  {
+   "name": "board",
+   "from": "くまと花鉢と看板.png",
+   "box": [
+    774,
+    250,
+    1344,
+    610
+   ],
+   "scale": 0.19,
+   "colors": 24
+  },
+  {
+   "name": "post",
+   "from": "郵便局_通り用.png",
+   "box": [
+    168,
+    160,
+    926,
+    982
+   ],
+   "scale": 0.15,
+   "colors": 56
+  },
+  {
+   "name": "bike",
+   "from": "自転車と板.png",
+   "box": [
+    82,
+    156,
+    974,
+    752
+   ],
+   "scale": 0.065,
+   "colors": 20,
+   "keepDark": 0.3
+  }
+ ]
+}

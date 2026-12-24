@@ -29,15 +29,15 @@ function skyAt(t) {
 const LAMPS = [
   { id: 'win', on: 17.15, off: 6.5, box: [250, 178, 297, 224] }, { id: 'win', on: 17.5, off: 6.35, box: [375, 178, 422, 224] },
   { id: 'win', on: 17.7, off: 6.6, box: [250, 258, 297, 303] }, { id: 'win', on: 17.3, off: 6.45, box: [375, 258, 422, 303] },
-  { id: 'cart', on: 17.6, off: 5.7, box: [112, 274, 183, 314] }, { id: 'yu', on: 16.4, off: 6.9, box: [452, 150, 600, 378] },
+  { id: 'cart', on: 17.6, off: 5.7, box: [100, 254, 252, 330] }, { id: 'yu', on: 16.4, off: 6.9, box: [452, 150, 618, 378] },
   { id: 'soko', on: 16.8, off: 6.75, box: [0, 214, 100, 356] },
   { id: 'door', on: 16.9, off: 6.7, box: [286, 230, 380, 378] }, { id: 'lamp', on: 17.6, off: 5.7, box: [0, 170, 286, 378] },
   { id: 'record', on: 16.6, off: 6.8, box: [735, 130, 972, 378] },
-  { id: 'bus', on: 17.4, off: 5.9, box: [1040, 204, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
-  { id: 'lamp2', on: 17.8, off: 5.6, box: [1212, 170, 1344, 378] }];
+  { id: 'bus', on: 17.4, off: 5.9, box: [1040, 198, 1180, 378] }, { id: 'vend', on: 16.5, off: 7, box: [1180, 226, 1232, 378] },
+  { id: 'post', on: 16.7, off: 6.6, box: [1232, 205, 1344, 330] }, { id: 'lamp2', on: 17.8, off: 5.6, box: [1212, 170, 1344, 378] }];
 const flip = {};                       // 触って切り替えた街灯
 const DOORS = { aquarium: { x: 331, y: 295, lit: ['win', 'door'] }, amayadori: { x: 793, y: 284, lit: ['record'] }, yard: { x: 680, y: 290, lit: [] }, soko: { x: 47, y: 304, lit: ['soko'] },
-  yonaki: { x: 147, y: 306, lit: ['cart', 'lamp'] }, wasuremono: { x: 516, y: 296, lit: ['yu'] }, 'mofu-home': { x: 1132, y: 290, lit: ['bus'] } };
+  yonaki: { x: 147, y: 306, lit: ['cart', 'lamp'] }, wasuremono: { x: 527, y: 300, lit: ['yu'] }, 'mofu-home': { x: 1132, y: 290, lit: ['bus'] }, yubin: { x: 1297, y: 302, lit: ['post'] } };
 let inviting = 0, host = 'aquarium';   // 入口に近づいた間は、その建物が明るくなる
 const glowLevel = (l, t) => {
   let v = t > 12 ? ease(t, l.on, l.on + .12) : 1 - ease(t, l.off - .12, l.off);
@@ -184,10 +184,10 @@ function drawSteam() {
       if (BAYER[(py & 3) * 4 + (px & 3)] < thin * (1 - (x * x + y * y) / (r * r) * .5)) { const v = buf[o]; buf[o] = rgb(...mix([v & 255, v >> 8 & 255, v >> 16 & 255], c, k)); }
     }
   };
-  for (let i = 0; i < 7; i++) { const a = (T * .009 + i / 7) % 1; puff(567 + a * a * 46 + Math.sin(a * 7 + i) * 3, 100 - a * 62, 3 + a * 9, (1 - a) * .85, ash, .6, false); }
-  for (let i = 0; i < 5; i++) { const a = (T * .035 + i / 5) % 1; puff(163 + Math.sin(a * 6 + i) * 3, 298 - a * 30, 1.5 + a * 2.5, (1 - a) * .8, mix([255, 255, 255], [255, 226, 180], n), .45, true); }
-  if (!calm.matches && tick % 46 < 2) for (const x of [1125, 1126, 1138, 1139]) for (let y = 282; y < 285; y++) {
-    const px = x - camX, py = y - camY; if (px >= 0 && px < vw && py >= 1 && py < vh) buf[py * vw + px] = y === 284 ? rgb(36, 24, 20) : street[(281 - camY) * vw + px];
+  for (let i = 0; i < 7; i++) { const a = (T * .009 + i / 7) % 1; puff(582 + a * a * 46 + Math.sin(a * 7 + i) * 3, 151 - a * 62, 3 + a * 9, (1 - a) * .85, ash, .6, false); }
+  for (let i = 0; i < 5; i++) { const a = (T * .035 + i / 5) % 1; puff(142 + Math.sin(a * 6 + i) * 3, 298 - a * 24, 1.5 + a * 2.5, (1 - a) * .8, mix([255, 255, 255], [255, 226, 180], n), .45, true); }
+  if (!calm.matches && tick % 46 < 2) for (const x of [1128, 1129, 1135, 1136]) for (let y = 276; y < 278; y++) {
+    const px = x - camX, py = y - camY; if (px >= 0 && px < vw && py >= 1 && py < vh) buf[py * vw + px] = y === 277 ? rgb(36, 24, 20) : street[(275 - camY) * vw + px];
   }
 }
 function draw() {
@@ -209,10 +209,10 @@ $('reset').addEventListener('click', () => { live = true; time = now(); for (con
 
 // ---- 触る ----
 const SPOTS = [
-  { box: [112, 274, 252, 350], enter: 'yonaki' },
-  { box: [532, 296, 598, 340], say: 'だれかの自転車。のれんの向こうから、鼻歌が聞こえる。' },
-  { box: [466, 290, 494, 328], say: '長いすに、桶と帽子と傘。だれかが忘れていったらしい。' },
-  { box: [452, 150, 598, 328], enter: 'wasuremono' }, { box: [558, 100, 577, 220], enter: 'wasuremono' },
+  { box: [102, 254, 250, 350], enter: 'yonaki' },
+  { box: [547, 296, 608, 340], say: 'だれかの自転車。のれんの向こうから、鼻歌が聞こえる。' },
+  { box: [464, 304, 500, 328], say: '長いすに、桶と手ぬぐい。だれかが忘れていったらしい。' },
+  { box: [452, 183, 602, 328], enter: 'wasuremono' }, { box: [574, 154, 590, 226], enter: 'wasuremono' },
   { box: [1074, 262, 1096, 332], say: 'モフ村ゆき。時刻表は白紙だけれど、くまが待っているから、きっと来る。' },
   { box: [228, 100, 452, 156], say: '屋根の上のクジラの骨。館内にも、同じ骨がぶら下がっている。' },
   { box: [226, 156, 452, 332], enter: 'aquarium' },
@@ -221,9 +221,10 @@ const SPOTS = [
   { box: [905, 286, 990, 332], say: '家を建てたときの残り。隣の資材置き場へ運ぶ予定らしい。' },
   { box: [745, 134, 972, 330], enter: 'amayadori' },
   { box: [596, 224, 768, 336], enter: 'yard' },
-  { box: [1052, 204, 1180, 334], enter: 'mofu-home' },
+  { box: [1052, 200, 1180, 334], enter: 'mofu-home' },
   { box: [1180, 258, 1232, 334], say: '自動販売機。夜になると、この通りでいちばん明るい。' },
-  { box: [1244, 176, 1284, 344], lamp: 'lamp2' }];
+  { box: [1250, 172, 1284, 204], lamp: 'lamp2' }, { box: [1250, 204, 1261, 344], lamp: 'lamp2' },
+  { box: [1232, 206, 1344, 332], enter: 'yubin' }];
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale | 0, y: (e.clientY - r.top) / scale | 0 }; };
 const spotAt = p => SPOTS.find(({ box: b }) => p.x + camX >= b[0] && p.x + camX < b[2] && p.y + camY >= b[1] && p.y + camY < b[3]);
 const isSky = p => { const y = clamp(p.y, 0, vh - 1), x = clamp(p.x, 0, vw - 1); return y + camY < SEA && !street[y * vw + x]; };
