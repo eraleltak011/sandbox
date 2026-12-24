@@ -1,1655 +1,2328 @@
 {
+ "kinds": [
+  {
+   "id": "scene",
+   "name": "場面",
+   "span": 2
+  },
+  {
+   "id": "cast",
+   "name": "オリジナルキャラ"
+  },
+  {
+   "id": "portrait",
+   "name": "立ち絵"
+  },
+  {
+   "id": "person",
+   "name": "人物"
+  },
+  {
+   "id": "object",
+   "name": "物"
+  }
+ ],
+ "methods": [
+  {
+   "id": "solo",
+   "name": "Claude だけ",
+   "note": "Gemini の絵を見ずに描いた",
+   "tag": "お手本なし"
+  },
+  {
+   "id": "guided",
+   "name": "お手本を見て描いた",
+   "note": "Gemini の絵の形と位置を目で写し、Claude が手順を書いた",
+   "tag": "お手本あり",
+   "ref": true
+  },
+  {
+   "id": "edit",
+   "name": "Gemini の絵を加工",
+   "note": "背景を抜き、縮小して色数を減らした",
+   "tag": "お手本あり",
+   "ref": true
+  }
+ ],
+ "families": [
+  {
+   "id": "gendai",
+   "name": "現代ドット"
+  }
+ ],
+ "worlds": [
+  {
+   "id": "yubin",
+   "name": "夜間郵便の町",
+   "text": "赤い丸ポストと黒猫のいる町。夜だけ働く配達員が歩く。"
+  },
+  {
+   "id": "yukemuri",
+   "name": "湯けむり横丁",
+   "text": "銭湯の煙突と屋台の提灯がある、町の裏通り。"
+  },
+  {
+   "id": "suiro",
+   "name": "水びたしの下町",
+   "text": "水路と捨てられた機械のあいだで暮らす人たちの町。"
+  },
+  {
+   "id": "shuten",
+   "name": "終着駅の町",
+   "text": "線路の終わりにある町。時計と信号灯で夜を回す。"
+  },
+  {
+   "id": "minato",
+   "name": "坂の港町",
+   "text": "真夏の正午、白い壁と石段が海まで続く。"
+  },
+  {
+   "id": "yukiyama",
+   "name": "雪の観測所",
+   "text": "雪山の上で、天気と星を記録しつづける古い観測所。"
+  },
+  {
+   "id": "kinoko",
+   "name": "きのこの森の底",
+   "text": "家より大きいきのこの根もとに、小さな住人が集まって暮らす。"
+  },
+  {
+   "id": "shokudo",
+   "name": "星間トラックの食堂",
+   "text": "長距離の貨物船が立ち寄る、宇宙の古い食堂。"
+  }
+ ],
  "styles": [
   {
-   "id": "yonshoku",
-   "no": 1,
-   "name": "四色の携帯機",
-   "rule": "緑がかった4色と太い輪郭。足りない色は市松の網かけで補う。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/yonshoku_object_solo.png",
-     "json": "styles/yonshoku/solo/object.json",
-     "w": 40,
-     "h": 48,
-     "colors": 4,
-     "steps": 33,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/yonshoku_object_guided.png",
-     "json": "styles/yonshoku/guided/object.json",
-     "w": 40,
-     "h": 48,
-     "colors": 4,
-     "steps": 36,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      40,
-      112,
-      270,
-      324
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/yonshoku_object_edit.png",
-     "json": "styles/yonshoku/edit/object.json",
-     "w": 40,
-     "h": 48,
-     "colors": 4,
-     "steps": 0,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      26,
-      108,
-      274,
-      329
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/yonshoku_person_solo.png",
-     "json": "styles/yonshoku/solo/person.json",
-     "w": 24,
-     "h": 32,
-     "colors": 4,
-     "steps": 12,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/yonshoku_person_guided.png",
-     "json": "styles/yonshoku/guided/person.json",
-     "w": 24,
-     "h": 32,
-     "colors": 4,
-     "steps": 13,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      352,
-      122,
-      237,
-      316
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/yonshoku_person_edit.png",
-     "json": "styles/yonshoku/edit/person.json",
-     "w": 24,
-     "h": 32,
-     "colors": 4,
-     "steps": 0,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      345,
-      114,
-      246,
-      327
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/yonshoku_portrait_solo.png",
-     "json": "styles/yonshoku/solo/portrait.json",
-     "w": 80,
-     "h": 112,
-     "colors": 4,
-     "steps": 131,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/yonshoku_portrait_guided.png",
-     "json": "styles/yonshoku/guided/portrait.json",
-     "w": 80,
-     "h": 112,
-     "colors": 4,
-     "steps": 145,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      606,
-      14,
-      296,
-      414
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/yonshoku_portrait_edit.png",
-     "json": "styles/yonshoku/edit/portrait.json",
-     "w": 80,
-     "h": 112,
-     "colors": 4,
-     "steps": 0,
-     "ref": "styles/yonshoku/ref.png",
-     "crop": [
-      575,
-      17,
-      361,
-      506
-     ]
-    }
-   ]
+   "id": "gendai-kohaku",
+   "no": 15,
+   "name": "琥珀の宇宙",
+   "family": "gendai",
+   "world": "shokudo",
+   "rule": "昔の人が夢見た未来。くすんだ桃色、青緑、琥珀色と、角の丸い機械の形でまとめる。"
   },
   {
-   "id": "rpg16",
-   "no": 2,
-   "name": "16ビットのRPG",
-   "rule": "素材ごとに3〜4段。影は青紫へ、光は黄へ寄せ、輪郭にも色をつける。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/rpg16_object_solo.png",
-     "json": "styles/rpg16/solo/object.json",
-     "w": 48,
-     "h": 64,
-     "colors": 21,
-     "steps": 73,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/rpg16_object_guided.png",
-     "json": "styles/rpg16/guided/object.json",
-     "w": 48,
-     "h": 64,
-     "colors": 17,
-     "steps": 63,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      48,
-      112,
-      240,
-      320
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/rpg16_object_edit.png",
-     "json": "styles/rpg16/edit/object.json",
-     "w": 48,
-     "h": 64,
-     "colors": 28,
-     "steps": 0,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      51,
-      121,
-      233,
-      311
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/rpg16_person_solo.png",
-     "json": "styles/rpg16/solo/person.json",
-     "w": 32,
-     "h": 48,
-     "colors": 26,
-     "steps": 31,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/rpg16_person_guided.png",
-     "json": "styles/rpg16/guided/person.json",
-     "w": 32,
-     "h": 48,
-     "colors": 26,
-     "steps": 19,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      377,
-      160,
-      180,
-      270
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/rpg16_person_edit.png",
-     "json": "styles/rpg16/edit/person.json",
-     "w": 32,
-     "h": 48,
-     "colors": 28,
-     "steps": 0,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      380,
-      164,
-      174,
-      261
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/rpg16_portrait_solo.png",
-     "json": "styles/rpg16/solo/portrait.json",
-     "w": 112,
-     "h": 152,
-     "colors": 29,
-     "steps": 203,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/rpg16_portrait_guided.png",
-     "json": "styles/rpg16/guided/portrait.json",
-     "w": 112,
-     "h": 152,
-     "colors": 29,
-     "steps": 166,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      574,
-      36,
-      357,
-      485
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/rpg16_portrait_edit.png",
-     "json": "styles/rpg16/edit/portrait.json",
-     "w": 112,
-     "h": 152,
-     "colors": 28,
-     "steps": 0,
-     "ref": "styles/rpg16/ref.png",
-     "crop": [
-      597,
-      42,
-      353,
-      479
-     ]
-    }
-   ]
+   "id": "gendai-kin",
+   "no": 14,
+   "name": "光る菌",
+   "family": "gendai",
+   "world": "kinoko",
+   "rule": "輪郭線なし。暗い紫の中で、赤紫と青緑に光る物が、まわりを照らして形を見せる。"
   },
   {
-   "id": "pcadv",
-   "no": 3,
-   "name": "深夜のパソコンADV",
-   "rule": "16色と規則的な網かけ。細い主線、つやの帯が入った髪、桃色と青紫の夜。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/pcadv_object_solo.png",
-     "json": "styles/pcadv/solo/object.json",
-     "w": 96,
-     "h": 112,
-     "colors": 16,
-     "steps": 85,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/pcadv_object_guided.png",
-     "json": "styles/pcadv/guided/object.json",
-     "w": 96,
-     "h": 112,
-     "colors": 14,
-     "steps": 116,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      58,
-      82,
-      212,
-      415
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/pcadv_object_edit.png",
-     "json": "styles/pcadv/edit/object.json",
-     "w": 96,
-     "h": 112,
-     "colors": 16,
-     "steps": 0,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      -10,
-      88,
-      349,
-      407
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/pcadv_person_solo.png",
-     "json": "styles/pcadv/solo/person.json",
-     "w": 56,
-     "h": 112,
-     "colors": 16,
-     "steps": 93,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/pcadv_person_guided.png",
-     "json": "styles/pcadv/guided/person.json",
-     "w": 56,
-     "h": 112,
-     "colors": 16,
-     "steps": 113,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      350,
-      62,
-      170,
-      434
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/pcadv_person_edit.png",
-     "json": "styles/pcadv/edit/person.json",
-     "w": 56,
-     "h": 112,
-     "colors": 16,
-     "steps": 0,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      327,
-      64,
-      215,
-      431
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/pcadv_portrait_solo.png",
-     "json": "styles/pcadv/solo/portrait.json",
-     "w": 176,
-     "h": 240,
-     "colors": 16,
-     "steps": 209,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/pcadv_portrait_guided.png",
-     "json": "styles/pcadv/guided/portrait.json",
-     "w": 176,
-     "h": 240,
-     "colors": 16,
-     "steps": 218,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      580,
-      18,
-      332,
-      505
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/pcadv_portrait_edit.png",
-     "json": "styles/pcadv/edit/portrait.json",
-     "w": 176,
-     "h": 240,
-     "colors": 16,
-     "steps": 0,
-     "ref": "styles/pcadv/ref.png",
-     "crop": [
-      559,
-      22,
-      367,
-      501
-     ]
-    }
-   ]
+   "id": "gendai-awayuki",
+   "no": 13,
+   "name": "淡雪",
+   "family": "gendai",
+   "world": "yukiyama",
+   "rule": "明暗の差をしぼった薄紫と灰青。輪郭は薄く、小さな暖色を1か所だけ置く。"
   },
   {
-   "id": "rinkaku",
-   "no": 4,
-   "name": "輪郭なし",
-   "rule": "線を引かず、大きな色の面だけで形を見せる。顔はほとんど描かない。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/rinkaku_object_solo.png",
-     "json": "styles/rinkaku/solo/object.json",
-     "w": 56,
-     "h": 72,
-     "colors": 13,
-     "steps": 41,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/rinkaku_object_guided.png",
-     "json": "styles/rinkaku/guided/object.json",
-     "w": 56,
-     "h": 72,
-     "colors": 12,
-     "steps": 44,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      88,
-      132,
-      206,
-      348
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/rinkaku_object_edit.png",
-     "json": "styles/rinkaku/edit/object.json",
-     "w": 56,
-     "h": 72,
-     "colors": 14,
-     "steps": 0,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      58,
-      135,
-      268,
-      345
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/rinkaku_person_solo.png",
-     "json": "styles/rinkaku/solo/person.json",
-     "w": 40,
-     "h": 88,
-     "colors": 13,
-     "steps": 38,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/rinkaku_person_guided.png",
-     "json": "styles/rinkaku/guided/person.json",
-     "w": 40,
-     "h": 88,
-     "colors": 13,
-     "steps": 42,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      389,
-      76,
-      172,
-      407
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/rinkaku_person_edit.png",
-     "json": "styles/rinkaku/edit/person.json",
-     "w": 40,
-     "h": 88,
-     "colors": 14,
-     "steps": 0,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      385,
-      80,
-      181,
-      399
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/rinkaku_portrait_solo.png",
-     "json": "styles/rinkaku/solo/portrait.json",
-     "w": 128,
-     "h": 200,
-     "colors": 14,
-     "steps": 100,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/rinkaku_portrait_guided.png",
-     "json": "styles/rinkaku/guided/portrait.json",
-     "w": 128,
-     "h": 200,
-     "colors": 14,
-     "steps": 104,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      632,
-      41,
-      224,
-      482
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/rinkaku_portrait_edit.png",
-     "json": "styles/rinkaku/edit/portrait.json",
-     "w": 128,
-     "h": 200,
-     "colors": 14,
-     "steps": 0,
-     "ref": "styles/rinkaku/ref.png",
-     "crop": [
-      594,
-      48,
-      304,
-      475
-     ]
-    }
-   ]
+   "id": "gendai-minato",
+   "no": 12,
+   "name": "真昼の港",
+   "family": "gendai",
+   "world": "minato",
+   "rule": "真上からの強い日ざし。白い壁を明るく飛ばし、影は青の濃い形でくっきり落とす。"
   },
   {
-   "id": "ichibit",
-   "no": 5,
-   "name": "白黒1ビット",
-   "rule": "墨と生成りの2色。線と点の模様を変えて、鉄、布、革、髪を描き分ける。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/ichibit_object_solo.png",
-     "json": "styles/ichibit/solo/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 2,
-     "steps": 74,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/ichibit_object_guided.png",
-     "json": "styles/ichibit/guided/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 2,
-     "steps": 66,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      45,
-      95,
-      240,
-      385
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/ichibit_object_edit.png",
-     "json": "styles/ichibit/edit/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 2,
-     "steps": 0,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      24,
-      99,
-      286,
-      381
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/ichibit_person_solo.png",
-     "json": "styles/ichibit/solo/person.json",
-     "w": 48,
-     "h": 88,
-     "colors": 2,
-     "steps": 69,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/ichibit_person_guided.png",
-     "json": "styles/ichibit/guided/person.json",
-     "w": 48,
-     "h": 88,
-     "colors": 2,
-     "steps": 46,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      390,
-      100,
-      150,
-      380
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/ichibit_person_edit.png",
-     "json": "styles/ichibit/edit/person.json",
-     "w": 48,
-     "h": 88,
-     "colors": 2,
-     "steps": 0,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      361,
-      102,
-      207,
-      379
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/ichibit_portrait_solo.png",
-     "json": "styles/ichibit/solo/portrait.json",
-     "w": 144,
-     "h": 200,
-     "colors": 2,
-     "steps": 150,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/ichibit_portrait_guided.png",
-     "json": "styles/ichibit/guided/portrait.json",
-     "w": 144,
-     "h": 200,
-     "colors": 2,
-     "steps": 153,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      596,
-      35,
-      320,
-      444
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/ichibit_portrait_edit.png",
-     "json": "styles/ichibit/edit/portrait.json",
-     "w": 144,
-     "h": 200,
-     "colors": 2,
-     "steps": 0,
-     "ref": "styles/ichibit/ref.png",
-     "crop": [
-      583,
-      40,
-      348,
-      483
-     ]
-    }
-   ]
-  },
-  {
-   "id": "atsunuri",
-   "no": 6,
-   "name": "厚塗り",
-   "rule": "色数を使い、面で彫るように塗る。冷たい月明かりと、店の橙の灯り。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/atsunuri_object_solo.png",
-     "json": "styles/atsunuri/solo/object.json",
-     "w": 88,
-     "h": 112,
-     "colors": 40,
-     "steps": 226,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/atsunuri_object_guided.png",
-     "json": "styles/atsunuri/guided/object.json",
-     "w": 88,
-     "h": 112,
-     "colors": 39,
-     "steps": 228,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      72,
-      76,
-      206,
-      412
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/atsunuri_object_edit.png",
-     "json": "styles/atsunuri/edit/object.json",
-     "w": 88,
-     "h": 112,
-     "colors": 56,
-     "steps": 0,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      14,
-      80,
-      320,
-      407
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/atsunuri_person_solo.png",
-     "json": "styles/atsunuri/solo/person.json",
-     "w": 64,
-     "h": 112,
-     "colors": 45,
-     "steps": 197,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/atsunuri_person_guided.png",
-     "json": "styles/atsunuri/guided/person.json",
-     "w": 64,
-     "h": 112,
-     "colors": 49,
-     "steps": 213,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      398,
-      86,
-      146,
-      406
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/atsunuri_person_edit.png",
-     "json": "styles/atsunuri/edit/person.json",
-     "w": 64,
-     "h": 112,
-     "colors": 56,
-     "steps": 0,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      357,
-      90,
-      227,
-      397
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/atsunuri_portrait_solo.png",
-     "json": "styles/atsunuri/solo/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 50,
-     "steps": 372,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/atsunuri_portrait_guided.png",
-     "json": "styles/atsunuri/guided/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 55,
-     "steps": 382,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      605,
-      30,
-      310,
-      493
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/atsunuri_portrait_edit.png",
-     "json": "styles/atsunuri/edit/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 56,
-     "steps": 0,
-     "ref": "styles/atsunuri/ref.png",
-     "crop": [
-      588,
-      37,
-      340,
-      486
-     ]
-    }
-   ]
-  },
-  {
-   "id": "bit32",
-   "no": 7,
-   "name": "32ビットのゲーム機",
-   "rule": "32〜44色。素材ごとに5〜6段の滑らかな階調と、手で入れた中間色で、アニメの塗りに見せる。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/bit32_object_solo.png",
-     "json": "styles/bit32/solo/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 32,
-     "steps": 159,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/bit32_object_guided.png",
-     "json": "styles/bit32/guided/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 32,
-     "steps": 201,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      55,
-      80,
-      218,
-      415
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/bit32_object_edit.png",
-     "json": "styles/bit32/edit/object.json",
-     "w": 72,
-     "h": 96,
-     "colors": 40,
-     "steps": 0,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      14,
-      87,
-      301,
-      401
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/bit32_person_solo.png",
-     "json": "styles/bit32/solo/person.json",
-     "w": 64,
-     "h": 120,
-     "colors": 37,
-     "steps": 163,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/bit32_person_guided.png",
-     "json": "styles/bit32/guided/person.json",
-     "w": 64,
-     "h": 120,
-     "colors": 37,
-     "steps": 185,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      350,
-      112,
-      190,
-      386
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/bit32_person_edit.png",
-     "json": "styles/bit32/edit/person.json",
-     "w": 64,
-     "h": 120,
-     "colors": 40,
-     "steps": 0,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      347,
-      123,
-      194,
-      364
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/bit32_portrait_solo.png",
-     "json": "styles/bit32/solo/portrait.json",
-     "w": 160,
-     "h": 232,
-     "colors": 38,
-     "steps": 388,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/bit32_portrait_guided.png",
-     "json": "styles/bit32/guided/portrait.json",
-     "w": 160,
-     "h": 232,
-     "colors": 38,
-     "steps": 378,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      605,
-      35,
-      307,
-      488
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/bit32_portrait_edit.png",
-     "json": "styles/bit32/edit/portrait.json",
-     "w": 160,
-     "h": 232,
-     "colors": 40,
-     "steps": 0,
-     "ref": "styles/bit32/ref.png",
-     "crop": [
-      593,
-      43,
-      331,
-      480
-     ]
-    }
-   ]
-  },
-  {
-   "id": "bit8",
-   "no": 8,
-   "name": "8ビットの家庭用",
-   "rule": "8×8ドットのマスごとに3色まで。全体でも10色以内。黒い線と大きな塊で読ませる。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/bit8_object_solo.png",
-     "json": "styles/bit8/solo/object.json",
-     "w": 32,
-     "h": 40,
-     "colors": 7,
-     "steps": 18,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/bit8_object_guided.png",
-     "json": "styles/bit8/guided/object.json",
-     "w": 32,
-     "h": 40,
-     "colors": 7,
-     "steps": 26,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      72,
-      212,
-      196,
-      284
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/bit8_object_edit.png",
-     "json": "styles/bit8/edit/object.json",
-     "w": 32,
-     "h": 40,
-     "colors": 9,
-     "steps": 0,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      57,
-      212,
-      227,
-      283
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/bit8_person_solo.png",
-     "json": "styles/bit8/solo/person.json",
-     "w": 16,
-     "h": 32,
-     "colors": 8,
-     "steps": 8,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/bit8_person_guided.png",
-     "json": "styles/bit8/guided/person.json",
-     "w": 16,
-     "h": 32,
-     "colors": 8,
-     "steps": 10,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      362,
-      160,
-      162,
-      336
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/bit8_person_edit.png",
-     "json": "styles/bit8/edit/person.json",
-     "w": 16,
-     "h": 32,
-     "colors": 7,
-     "steps": 0,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      356,
-      157,
-      171,
-      342
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/bit8_portrait_solo.png",
-     "json": "styles/bit8/solo/portrait.json",
-     "w": 64,
-     "h": 96,
-     "colors": 10,
-     "steps": 69,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/bit8_portrait_guided.png",
-     "json": "styles/bit8/guided/portrait.json",
-     "w": 64,
-     "h": 96,
-     "colors": 10,
-     "steps": 76,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      582,
-      30,
-      326,
-      493
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/bit8_portrait_edit.png",
-     "json": "styles/bit8/edit/portrait.json",
-     "w": 64,
-     "h": 96,
-     "colors": 10,
-     "steps": 0,
-     "ref": "styles/bit8/ref.png",
-     "crop": [
-      581,
-      33,
-      327,
-      490
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ukiyoe",
-   "no": 9,
-   "name": "浮世絵",
-   "rule": "太さの変わる墨の線と、藍や紅の平らな色。影は付けず、版のぼかしと着物のような柄で見せる。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/ukiyoe_object_solo.png",
-     "json": "styles/ukiyoe/solo/object.json",
-     "w": 96,
-     "h": 120,
-     "colors": 10,
-     "steps": 73,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/ukiyoe_object_guided.png",
-     "json": "styles/ukiyoe/guided/object.json",
-     "w": 96,
-     "h": 120,
-     "colors": 8,
-     "steps": 71,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      75,
-      110,
-      215,
-      380
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/ukiyoe_object_edit.png",
-     "json": "styles/ukiyoe/edit/object.json",
-     "w": 96,
-     "h": 120,
-     "colors": 12,
-     "steps": 0,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      33,
-      119,
-      295,
-      369
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/ukiyoe_person_solo.png",
-     "json": "styles/ukiyoe/solo/person.json",
-     "w": 72,
-     "h": 128,
-     "colors": 11,
-     "steps": 101,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/ukiyoe_person_guided.png",
-     "json": "styles/ukiyoe/guided/person.json",
-     "w": 72,
-     "h": 128,
-     "colors": 10,
-     "steps": 107,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      395,
-      75,
-      150,
-      420
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/ukiyoe_person_edit.png",
-     "json": "styles/ukiyoe/edit/person.json",
-     "w": 72,
-     "h": 128,
-     "colors": 12,
-     "steps": 0,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      353,
-      81,
-      231,
-      411
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/ukiyoe_portrait_solo.png",
-     "json": "styles/ukiyoe/solo/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 10,
-     "steps": 243,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/ukiyoe_portrait_guided.png",
-     "json": "styles/ukiyoe/guided/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 11,
-     "steps": 258,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      600,
-      30,
-      290,
-      493
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/ukiyoe_portrait_edit.png",
-     "json": "styles/ukiyoe/edit/portrait.json",
-     "w": 168,
-     "h": 240,
-     "colors": 12,
-     "steps": 0,
-     "ref": "styles/ukiyoe/ref.png",
-     "crop": [
-      576,
-      38,
-      340,
-      485
-     ]
-    }
-   ]
+   "id": "gendai",
+   "no": 11,
+   "name": "夜の灯り",
+   "family": "gendai",
+   "world": "yubin",
+   "rule": "つや消しの細かい質感と、錆、貼り紙、配線などの生活感。暗い青緑の影の中で、橙の灯りだけを明るくする。"
   },
   {
    "id": "ehon",
    "no": 10,
    "name": "パステルの絵本",
-   "rule": "白を混ぜた淡い18色と、色つきのやわらかい線。頭の大きい丸い形で、暗い色を使わない。",
-   "items": [
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/ehon_object_solo.png",
-     "json": "styles/ehon/solo/object.json",
-     "w": 64,
-     "h": 72,
-     "colors": 11,
-     "steps": 60,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/ehon_object_guided.png",
-     "json": "styles/ehon/guided/object.json",
-     "w": 64,
-     "h": 72,
-     "colors": 11,
-     "steps": 92,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      80,
-      145,
-      195,
-      340
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/ehon_object_edit.png",
-     "json": "styles/ehon/edit/object.json",
-     "w": 64,
-     "h": 72,
-     "colors": 18,
-     "steps": 0,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      28,
-      146,
-      302,
-      339
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/ehon_person_solo.png",
-     "json": "styles/ehon/solo/person.json",
-     "w": 48,
-     "h": 64,
-     "colors": 18,
-     "steps": 65,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/ehon_person_guided.png",
-     "json": "styles/ehon/guided/person.json",
-     "w": 48,
-     "h": 64,
-     "colors": 18,
-     "steps": 69,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      400,
-      100,
-      155,
-      385
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/ehon_person_edit.png",
-     "json": "styles/ehon/edit/person.json",
-     "w": 48,
-     "h": 64,
-     "colors": 17,
-     "steps": 0,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      326,
-      99,
-      291,
-      388
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/ehon_portrait_solo.png",
-     "json": "styles/ehon/solo/portrait.json",
-     "w": 128,
-     "h": 176,
-     "colors": 18,
-     "steps": 135,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/ehon_portrait_guided.png",
-     "json": "styles/ehon/guided/portrait.json",
-     "w": 128,
-     "h": 176,
-     "colors": 18,
-     "steps": 171,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      618,
-      30,
-      250,
-      493
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/ehon_portrait_edit.png",
-     "json": "styles/ehon/edit/portrait.json",
-     "w": 128,
-     "h": 176,
-     "colors": 18,
-     "steps": 0,
-     "ref": "styles/ehon/ref.png",
-     "crop": [
-      565,
-      31,
-      358,
-      492
-     ]
-    }
+   "world": "yubin",
+   "rule": "白を混ぜた淡い18色と、色つきのやわらかい線。頭の大きい丸い形で、暗い色を使わない。"
+  },
+  {
+   "id": "ukiyoe",
+   "no": 9,
+   "name": "浮世絵",
+   "world": "yubin",
+   "rule": "太さの変わる墨の線と、藍や紅の平らな色。影は付けず、版のぼかしと着物のような柄で見せる。"
+  },
+  {
+   "id": "bit8",
+   "no": 8,
+   "name": "8ビットの家庭用",
+   "world": "yubin",
+   "rule": "8×8ドットのマスごとに3色まで。全体でも10色以内。黒い線と大きな塊で読ませる。"
+  },
+  {
+   "id": "bit32",
+   "no": 7,
+   "name": "32ビットのゲーム機",
+   "world": "yubin",
+   "rule": "32〜44色。素材ごとに5〜6段の滑らかな階調と、手で入れた中間色で、アニメの塗りに見せる。"
+  },
+  {
+   "id": "atsunuri",
+   "no": 6,
+   "name": "厚塗り",
+   "world": "yubin",
+   "rule": "色数を使い、面で彫るように塗る。冷たい月明かりと、店の橙の灯り。"
+  },
+  {
+   "id": "ichibit",
+   "no": 5,
+   "name": "白黒1ビット",
+   "world": "yubin",
+   "rule": "墨と生成りの2色。線と点の模様を変えて、鉄、布、革、髪を描き分ける。"
+  },
+  {
+   "id": "rinkaku",
+   "no": 4,
+   "name": "輪郭なし",
+   "world": "yubin",
+   "rule": "線を引かず、大きな色の面だけで形を見せる。顔はほとんど描かない。"
+  },
+  {
+   "id": "pcadv",
+   "no": 3,
+   "name": "深夜のパソコンADV",
+   "world": "yubin",
+   "rule": "16色と規則的な網かけ。細い主線、つやの帯が入った髪、桃色と青紫の夜。"
+  },
+  {
+   "id": "rpg16",
+   "no": 2,
+   "name": "16ビットのRPG",
+   "world": "yubin",
+   "rule": "素材ごとに3〜4段。影は青紫へ、光は黄へ寄せ、輪郭にも色をつける。"
+  },
+  {
+   "id": "yonshoku",
+   "no": 1,
+   "name": "四色の携帯機",
+   "world": "yubin",
+   "rule": "緑がかった4色と太い輪郭。足りない色は市松の網かけで補う。"
+  }
+ ],
+ "items": [
+  {
+   "style": "gendai",
+   "kind": "scene",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_scene_solo.png",
+   "json": "styles/gendai/solo/scene.json",
+   "w": 320,
+   "h": 180,
+   "colors": 36,
+   "steps": 1158,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "scene",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_scene_guided.png",
+   "json": "styles/gendai/guided/scene.json",
+   "w": 320,
+   "h": 180,
+   "colors": 36,
+   "steps": 872,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": [
+    0,
+    0,
+    930,
+    523
    ]
   },
   {
-   "id": "gendai",
-   "no": 11,
-   "name": "現代ドット",
-   "rule": "つや消しの細かい質感と、錆、貼り紙、配線などの生活感。暗い青緑の影の中で、橙の灯りだけを明るくする。",
-   "items": [
-    {
-     "kind": "scene",
-     "method": "solo",
-     "img": "img/gendai_scene_solo.png",
-     "json": "styles/gendai/solo/scene.json",
-     "w": 320,
-     "h": 180,
-     "colors": 36,
-     "steps": 1158,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "scene",
-     "method": "guided",
-     "img": "img/gendai_scene_guided.png",
-     "json": "styles/gendai/guided/scene.json",
-     "w": 320,
-     "h": 180,
-     "colors": 36,
-     "steps": 872,
-     "ref": "styles/gendai/ref_scene.png",
-     "crop": [
-      0,
-      0,
-      930,
-      523
-     ]
-    },
-    {
-     "kind": "scene",
-     "method": "edit",
-     "img": "img/gendai_scene_edit.png",
-     "json": "styles/gendai/edit/scene.json",
-     "w": 320,
-     "h": 180,
-     "colors": 48,
-     "steps": 0,
-     "ref": "styles/gendai/ref_scene.png",
-     "crop": [
-      0,
-      0,
-      930,
-      523
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "solo",
-     "img": "img/gendai_object_solo.png",
-     "json": "styles/gendai/solo/object.json",
-     "w": 64,
-     "h": 88,
-     "colors": 24,
-     "steps": 180,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "object",
-     "method": "guided",
-     "img": "img/gendai_object_guided.png",
-     "json": "styles/gendai/guided/object.json",
-     "w": 64,
-     "h": 88,
-     "colors": 23,
-     "steps": 197,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      68,
-      62,
-      212,
-      412
-     ]
-    },
-    {
-     "kind": "object",
-     "method": "edit",
-     "img": "img/gendai_object_edit.png",
-     "json": "styles/gendai/edit/object.json",
-     "w": 64,
-     "h": 88,
-     "colors": 36,
-     "steps": 0,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      24,
-      63,
-      300,
-      412
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "solo",
-     "img": "img/gendai_person_solo.png",
-     "json": "styles/gendai/solo/person.json",
-     "w": 40,
-     "h": 56,
-     "colors": 27,
-     "steps": 40,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "person",
-     "method": "guided",
-     "img": "img/gendai_person_guided.png",
-     "json": "styles/gendai/guided/person.json",
-     "w": 40,
-     "h": 56,
-     "colors": 33,
-     "steps": 59,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      374,
-      112,
-      190,
-      356
-     ]
-    },
-    {
-     "kind": "person",
-     "method": "edit",
-     "img": "img/gendai_person_edit.png",
-     "json": "styles/gendai/edit/person.json",
-     "w": 40,
-     "h": 56,
-     "colors": 36,
-     "steps": 0,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      338,
-      110,
-      259,
-      363
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "solo",
-     "img": "img/gendai_portrait_solo.png",
-     "json": "styles/gendai/solo/portrait.json",
-     "w": 136,
-     "h": 192,
-     "colors": 36,
-     "steps": 230,
-     "ref": null,
-     "crop": null
-    },
-    {
-     "kind": "portrait",
-     "method": "guided",
-     "img": "img/gendai_portrait_guided.png",
-     "json": "styles/gendai/guided/portrait.json",
-     "w": 136,
-     "h": 192,
-     "colors": 39,
-     "steps": 254,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      640,
-      38,
-      248,
-      484
-     ]
-    },
-    {
-     "kind": "portrait",
-     "method": "edit",
-     "img": "img/gendai_portrait_edit.png",
-     "json": "styles/gendai/edit/portrait.json",
-     "w": 136,
-     "h": 192,
-     "colors": 36,
-     "steps": 0,
-     "ref": "styles/gendai/ref.png",
-     "crop": [
-      592,
-      39,
-      342,
-      484
-     ]
-    }
+   "style": "gendai",
+   "kind": "scene",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_scene_edit.png",
+   "json": "styles/gendai/edit/scene.json",
+   "w": 320,
+   "h": 180,
+   "colors": 48,
+   "steps": 0,
+   "ref": "styles/gendai/ref_scene.png",
+   "crop": [
+    0,
+    0,
+    930,
+    523
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "cast",
+   "method": "solo",
+   "world": "suiro",
+   "set": false,
+   "name": "潜水服の水道屋",
+   "img": "img/gendai_diver.png",
+   "json": "styles/gendai/works/diver.json",
+   "w": 176,
+   "h": 208,
+   "colors": 40,
+   "steps": 557,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "cast",
+   "method": "solo",
+   "world": "suiro",
+   "set": false,
+   "name": "がらくた拾いの子",
+   "img": "img/gendai_scavenger.png",
+   "json": "styles/gendai/works/scavenger.json",
+   "w": 184,
+   "h": 208,
+   "colors": 38,
+   "steps": 460,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "cast",
+   "method": "solo",
+   "world": "yukemuri",
+   "set": false,
+   "name": "銭湯の釜焚き番",
+   "img": "img/gendai_stoker.png",
+   "json": "styles/gendai/works/stoker.json",
+   "w": 184,
+   "h": 208,
+   "colors": 36,
+   "steps": 308,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "cast",
+   "method": "solo",
+   "world": "yukemuri",
+   "set": false,
+   "name": "夜鳴きそば屋の狸",
+   "img": "img/gendai_tanuki.png",
+   "json": "styles/gendai/works/tanuki.json",
+   "w": 184,
+   "h": 208,
+   "colors": 39,
+   "steps": 409,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_portrait_solo.png",
+   "json": "styles/gendai/solo/portrait.json",
+   "w": 136,
+   "h": 192,
+   "colors": 36,
+   "steps": 230,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_portrait_guided.png",
+   "json": "styles/gendai/guided/portrait.json",
+   "w": 136,
+   "h": 192,
+   "colors": 39,
+   "steps": 254,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    640,
+    38,
+    248,
+    484
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_portrait_edit.png",
+   "json": "styles/gendai/edit/portrait.json",
+   "w": 136,
+   "h": 192,
+   "colors": 36,
+   "steps": 0,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    592,
+    39,
+    342,
+    484
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_person_solo.png",
+   "json": "styles/gendai/solo/person.json",
+   "w": 40,
+   "h": 56,
+   "colors": 27,
+   "steps": 40,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_person_guided.png",
+   "json": "styles/gendai/guided/person.json",
+   "w": 40,
+   "h": 56,
+   "colors": 33,
+   "steps": 59,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    374,
+    112,
+    190,
+    356
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_person_edit.png",
+   "json": "styles/gendai/edit/person.json",
+   "w": 40,
+   "h": 56,
+   "colors": 36,
+   "steps": 0,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    338,
+    110,
+    259,
+    363
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_object_solo.png",
+   "json": "styles/gendai/solo/object.json",
+   "w": 64,
+   "h": 88,
+   "colors": 24,
+   "steps": 180,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "gendai",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_object_guided.png",
+   "json": "styles/gendai/guided/object.json",
+   "w": 64,
+   "h": 88,
+   "colors": 23,
+   "steps": 197,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    68,
+    62,
+    212,
+    412
+   ]
+  },
+  {
+   "style": "gendai",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/gendai_object_edit.png",
+   "json": "styles/gendai/edit/object.json",
+   "w": 64,
+   "h": 88,
+   "colors": 36,
+   "steps": 0,
+   "ref": "styles/gendai/ref.png",
+   "crop": [
+    24,
+    63,
+    300,
+    412
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_portrait_solo.png",
+   "json": "styles/ehon/solo/portrait.json",
+   "w": 128,
+   "h": 176,
+   "colors": 18,
+   "steps": 135,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ehon",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_portrait_guided.png",
+   "json": "styles/ehon/guided/portrait.json",
+   "w": 128,
+   "h": 176,
+   "colors": 18,
+   "steps": 171,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    618,
+    30,
+    250,
+    493
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_portrait_edit.png",
+   "json": "styles/ehon/edit/portrait.json",
+   "w": 128,
+   "h": 176,
+   "colors": 18,
+   "steps": 0,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    565,
+    31,
+    358,
+    492
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_person_solo.png",
+   "json": "styles/ehon/solo/person.json",
+   "w": 48,
+   "h": 64,
+   "colors": 18,
+   "steps": 65,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ehon",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_person_guided.png",
+   "json": "styles/ehon/guided/person.json",
+   "w": 48,
+   "h": 64,
+   "colors": 18,
+   "steps": 69,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    400,
+    100,
+    155,
+    385
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_person_edit.png",
+   "json": "styles/ehon/edit/person.json",
+   "w": 48,
+   "h": 64,
+   "colors": 17,
+   "steps": 0,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    326,
+    99,
+    291,
+    388
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_object_solo.png",
+   "json": "styles/ehon/solo/object.json",
+   "w": 64,
+   "h": 72,
+   "colors": 11,
+   "steps": 60,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ehon",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_object_guided.png",
+   "json": "styles/ehon/guided/object.json",
+   "w": 64,
+   "h": 72,
+   "colors": 11,
+   "steps": 92,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    80,
+    145,
+    195,
+    340
+   ]
+  },
+  {
+   "style": "ehon",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ehon_object_edit.png",
+   "json": "styles/ehon/edit/object.json",
+   "w": 64,
+   "h": 72,
+   "colors": 18,
+   "steps": 0,
+   "ref": "styles/ehon/ref.png",
+   "crop": [
+    28,
+    146,
+    302,
+    339
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_portrait_solo.png",
+   "json": "styles/ukiyoe/solo/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 10,
+   "steps": 243,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_portrait_guided.png",
+   "json": "styles/ukiyoe/guided/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 11,
+   "steps": 258,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    600,
+    30,
+    290,
+    493
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_portrait_edit.png",
+   "json": "styles/ukiyoe/edit/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 12,
+   "steps": 0,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    576,
+    38,
+    340,
+    485
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_person_solo.png",
+   "json": "styles/ukiyoe/solo/person.json",
+   "w": 72,
+   "h": 128,
+   "colors": 11,
+   "steps": 101,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_person_guided.png",
+   "json": "styles/ukiyoe/guided/person.json",
+   "w": 72,
+   "h": 128,
+   "colors": 10,
+   "steps": 107,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    395,
+    75,
+    150,
+    420
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_person_edit.png",
+   "json": "styles/ukiyoe/edit/person.json",
+   "w": 72,
+   "h": 128,
+   "colors": 12,
+   "steps": 0,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    353,
+    81,
+    231,
+    411
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_object_solo.png",
+   "json": "styles/ukiyoe/solo/object.json",
+   "w": 96,
+   "h": 120,
+   "colors": 10,
+   "steps": 73,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_object_guided.png",
+   "json": "styles/ukiyoe/guided/object.json",
+   "w": 96,
+   "h": 120,
+   "colors": 8,
+   "steps": 71,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    75,
+    110,
+    215,
+    380
+   ]
+  },
+  {
+   "style": "ukiyoe",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ukiyoe_object_edit.png",
+   "json": "styles/ukiyoe/edit/object.json",
+   "w": 96,
+   "h": 120,
+   "colors": 12,
+   "steps": 0,
+   "ref": "styles/ukiyoe/ref.png",
+   "crop": [
+    33,
+    119,
+    295,
+    369
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_portrait_solo.png",
+   "json": "styles/bit8/solo/portrait.json",
+   "w": 64,
+   "h": 96,
+   "colors": 10,
+   "steps": 69,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit8",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_portrait_guided.png",
+   "json": "styles/bit8/guided/portrait.json",
+   "w": 64,
+   "h": 96,
+   "colors": 10,
+   "steps": 76,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    582,
+    30,
+    326,
+    493
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_portrait_edit.png",
+   "json": "styles/bit8/edit/portrait.json",
+   "w": 64,
+   "h": 96,
+   "colors": 10,
+   "steps": 0,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    581,
+    33,
+    327,
+    490
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_person_solo.png",
+   "json": "styles/bit8/solo/person.json",
+   "w": 16,
+   "h": 32,
+   "colors": 8,
+   "steps": 8,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit8",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_person_guided.png",
+   "json": "styles/bit8/guided/person.json",
+   "w": 16,
+   "h": 32,
+   "colors": 8,
+   "steps": 10,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    362,
+    160,
+    162,
+    336
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_person_edit.png",
+   "json": "styles/bit8/edit/person.json",
+   "w": 16,
+   "h": 32,
+   "colors": 7,
+   "steps": 0,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    356,
+    157,
+    171,
+    342
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_object_solo.png",
+   "json": "styles/bit8/solo/object.json",
+   "w": 32,
+   "h": 40,
+   "colors": 7,
+   "steps": 18,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit8",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_object_guided.png",
+   "json": "styles/bit8/guided/object.json",
+   "w": 32,
+   "h": 40,
+   "colors": 7,
+   "steps": 26,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    72,
+    212,
+    196,
+    284
+   ]
+  },
+  {
+   "style": "bit8",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit8_object_edit.png",
+   "json": "styles/bit8/edit/object.json",
+   "w": 32,
+   "h": 40,
+   "colors": 9,
+   "steps": 0,
+   "ref": "styles/bit8/ref.png",
+   "crop": [
+    57,
+    212,
+    227,
+    283
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "cast",
+   "method": "guided",
+   "world": "shuten",
+   "set": false,
+   "name": "時計職人のおじいさん",
+   "img": "img/bit32_clockmaker.png",
+   "json": "styles/bit32/works/clockmaker.json",
+   "w": 192,
+   "h": 224,
+   "colors": 40,
+   "steps": 1083,
+   "ref": "styles/bit32/ref_cast2.png",
+   "crop": [
+    35,
+    81,
+    374,
+    442
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "cast",
+   "method": "guided",
+   "world": "shuten",
+   "set": false,
+   "name": "夜勤の電気工",
+   "img": "img/bit32_electrician.png",
+   "json": "styles/bit32/works/electrician.json",
+   "w": 180,
+   "h": 224,
+   "colors": 40,
+   "steps": 656,
+   "ref": "styles/bit32/ref_cast1.png",
+   "crop": [
+    506,
+    29,
+    390,
+    494
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "cast",
+   "method": "guided",
+   "world": "shuten",
+   "set": false,
+   "name": "薬草売りの旅人",
+   "img": "img/bit32_herbalist.png",
+   "json": "styles/bit32/works/herbalist.json",
+   "w": 192,
+   "h": 224,
+   "colors": 40,
+   "steps": 1577,
+   "ref": "styles/bit32/ref_cast1.png",
+   "crop": [
+    30,
+    63,
+    394,
+    460
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "cast",
+   "method": "guided",
+   "world": "shuten",
+   "set": false,
+   "name": "ランプ頭の駅員",
+   "img": "img/bit32_stationbot.png",
+   "json": "styles/bit32/works/stationbot.json",
+   "w": 184,
+   "h": 224,
+   "colors": 38,
+   "steps": 701,
+   "ref": "styles/bit32/ref_cast2.png",
+   "crop": [
+    498,
+    26,
+    396,
+    497
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_portrait_solo.png",
+   "json": "styles/bit32/solo/portrait.json",
+   "w": 160,
+   "h": 232,
+   "colors": 38,
+   "steps": 388,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit32",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_portrait_guided.png",
+   "json": "styles/bit32/guided/portrait.json",
+   "w": 160,
+   "h": 232,
+   "colors": 38,
+   "steps": 378,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    605,
+    35,
+    307,
+    488
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_portrait_edit.png",
+   "json": "styles/bit32/edit/portrait.json",
+   "w": 160,
+   "h": 232,
+   "colors": 40,
+   "steps": 0,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    593,
+    43,
+    331,
+    480
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_person_solo.png",
+   "json": "styles/bit32/solo/person.json",
+   "w": 64,
+   "h": 120,
+   "colors": 37,
+   "steps": 163,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit32",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_person_guided.png",
+   "json": "styles/bit32/guided/person.json",
+   "w": 64,
+   "h": 120,
+   "colors": 37,
+   "steps": 185,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    350,
+    112,
+    190,
+    386
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_person_edit.png",
+   "json": "styles/bit32/edit/person.json",
+   "w": 64,
+   "h": 120,
+   "colors": 40,
+   "steps": 0,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    347,
+    123,
+    194,
+    364
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_object_solo.png",
+   "json": "styles/bit32/solo/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 32,
+   "steps": 159,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "bit32",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_object_guided.png",
+   "json": "styles/bit32/guided/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 32,
+   "steps": 201,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    55,
+    80,
+    218,
+    415
+   ]
+  },
+  {
+   "style": "bit32",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/bit32_object_edit.png",
+   "json": "styles/bit32/edit/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 40,
+   "steps": 0,
+   "ref": "styles/bit32/ref.png",
+   "crop": [
+    14,
+    87,
+    301,
+    401
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_portrait_solo.png",
+   "json": "styles/atsunuri/solo/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 50,
+   "steps": 372,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "atsunuri",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_portrait_guided.png",
+   "json": "styles/atsunuri/guided/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 55,
+   "steps": 382,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    605,
+    30,
+    310,
+    493
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_portrait_edit.png",
+   "json": "styles/atsunuri/edit/portrait.json",
+   "w": 168,
+   "h": 240,
+   "colors": 56,
+   "steps": 0,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    588,
+    37,
+    340,
+    486
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_person_solo.png",
+   "json": "styles/atsunuri/solo/person.json",
+   "w": 64,
+   "h": 112,
+   "colors": 45,
+   "steps": 197,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "atsunuri",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_person_guided.png",
+   "json": "styles/atsunuri/guided/person.json",
+   "w": 64,
+   "h": 112,
+   "colors": 49,
+   "steps": 213,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    398,
+    86,
+    146,
+    406
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_person_edit.png",
+   "json": "styles/atsunuri/edit/person.json",
+   "w": 64,
+   "h": 112,
+   "colors": 56,
+   "steps": 0,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    357,
+    90,
+    227,
+    397
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_object_solo.png",
+   "json": "styles/atsunuri/solo/object.json",
+   "w": 88,
+   "h": 112,
+   "colors": 40,
+   "steps": 226,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "atsunuri",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_object_guided.png",
+   "json": "styles/atsunuri/guided/object.json",
+   "w": 88,
+   "h": 112,
+   "colors": 39,
+   "steps": 228,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    72,
+    76,
+    206,
+    412
+   ]
+  },
+  {
+   "style": "atsunuri",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/atsunuri_object_edit.png",
+   "json": "styles/atsunuri/edit/object.json",
+   "w": 88,
+   "h": 112,
+   "colors": 56,
+   "steps": 0,
+   "ref": "styles/atsunuri/ref.png",
+   "crop": [
+    14,
+    80,
+    320,
+    407
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_portrait_solo.png",
+   "json": "styles/ichibit/solo/portrait.json",
+   "w": 144,
+   "h": 200,
+   "colors": 2,
+   "steps": 150,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ichibit",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_portrait_guided.png",
+   "json": "styles/ichibit/guided/portrait.json",
+   "w": 144,
+   "h": 200,
+   "colors": 2,
+   "steps": 153,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    596,
+    35,
+    320,
+    444
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_portrait_edit.png",
+   "json": "styles/ichibit/edit/portrait.json",
+   "w": 144,
+   "h": 200,
+   "colors": 2,
+   "steps": 0,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    583,
+    40,
+    348,
+    483
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_person_solo.png",
+   "json": "styles/ichibit/solo/person.json",
+   "w": 48,
+   "h": 88,
+   "colors": 2,
+   "steps": 69,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ichibit",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_person_guided.png",
+   "json": "styles/ichibit/guided/person.json",
+   "w": 48,
+   "h": 88,
+   "colors": 2,
+   "steps": 46,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    390,
+    100,
+    150,
+    380
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_person_edit.png",
+   "json": "styles/ichibit/edit/person.json",
+   "w": 48,
+   "h": 88,
+   "colors": 2,
+   "steps": 0,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    361,
+    102,
+    207,
+    379
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_object_solo.png",
+   "json": "styles/ichibit/solo/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 2,
+   "steps": 74,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "ichibit",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_object_guided.png",
+   "json": "styles/ichibit/guided/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 2,
+   "steps": 66,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    45,
+    95,
+    240,
+    385
+   ]
+  },
+  {
+   "style": "ichibit",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/ichibit_object_edit.png",
+   "json": "styles/ichibit/edit/object.json",
+   "w": 72,
+   "h": 96,
+   "colors": 2,
+   "steps": 0,
+   "ref": "styles/ichibit/ref.png",
+   "crop": [
+    24,
+    99,
+    286,
+    381
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_portrait_solo.png",
+   "json": "styles/rinkaku/solo/portrait.json",
+   "w": 128,
+   "h": 200,
+   "colors": 14,
+   "steps": 100,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rinkaku",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_portrait_guided.png",
+   "json": "styles/rinkaku/guided/portrait.json",
+   "w": 128,
+   "h": 200,
+   "colors": 14,
+   "steps": 104,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    632,
+    41,
+    224,
+    482
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_portrait_edit.png",
+   "json": "styles/rinkaku/edit/portrait.json",
+   "w": 128,
+   "h": 200,
+   "colors": 14,
+   "steps": 0,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    594,
+    48,
+    304,
+    475
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_person_solo.png",
+   "json": "styles/rinkaku/solo/person.json",
+   "w": 40,
+   "h": 88,
+   "colors": 13,
+   "steps": 38,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rinkaku",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_person_guided.png",
+   "json": "styles/rinkaku/guided/person.json",
+   "w": 40,
+   "h": 88,
+   "colors": 13,
+   "steps": 42,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    389,
+    76,
+    172,
+    407
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_person_edit.png",
+   "json": "styles/rinkaku/edit/person.json",
+   "w": 40,
+   "h": 88,
+   "colors": 14,
+   "steps": 0,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    385,
+    80,
+    181,
+    399
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_object_solo.png",
+   "json": "styles/rinkaku/solo/object.json",
+   "w": 56,
+   "h": 72,
+   "colors": 13,
+   "steps": 41,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rinkaku",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_object_guided.png",
+   "json": "styles/rinkaku/guided/object.json",
+   "w": 56,
+   "h": 72,
+   "colors": 12,
+   "steps": 44,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    88,
+    132,
+    206,
+    348
+   ]
+  },
+  {
+   "style": "rinkaku",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rinkaku_object_edit.png",
+   "json": "styles/rinkaku/edit/object.json",
+   "w": 56,
+   "h": 72,
+   "colors": 14,
+   "steps": 0,
+   "ref": "styles/rinkaku/ref.png",
+   "crop": [
+    58,
+    135,
+    268,
+    345
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_portrait_solo.png",
+   "json": "styles/pcadv/solo/portrait.json",
+   "w": 176,
+   "h": 240,
+   "colors": 16,
+   "steps": 209,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "pcadv",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_portrait_guided.png",
+   "json": "styles/pcadv/guided/portrait.json",
+   "w": 176,
+   "h": 240,
+   "colors": 16,
+   "steps": 218,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    580,
+    18,
+    332,
+    505
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_portrait_edit.png",
+   "json": "styles/pcadv/edit/portrait.json",
+   "w": 176,
+   "h": 240,
+   "colors": 16,
+   "steps": 0,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    559,
+    22,
+    367,
+    501
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_person_solo.png",
+   "json": "styles/pcadv/solo/person.json",
+   "w": 56,
+   "h": 112,
+   "colors": 16,
+   "steps": 93,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "pcadv",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_person_guided.png",
+   "json": "styles/pcadv/guided/person.json",
+   "w": 56,
+   "h": 112,
+   "colors": 16,
+   "steps": 113,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    350,
+    62,
+    170,
+    434
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_person_edit.png",
+   "json": "styles/pcadv/edit/person.json",
+   "w": 56,
+   "h": 112,
+   "colors": 16,
+   "steps": 0,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    327,
+    64,
+    215,
+    431
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_object_solo.png",
+   "json": "styles/pcadv/solo/object.json",
+   "w": 96,
+   "h": 112,
+   "colors": 16,
+   "steps": 85,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "pcadv",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_object_guided.png",
+   "json": "styles/pcadv/guided/object.json",
+   "w": 96,
+   "h": 112,
+   "colors": 14,
+   "steps": 116,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    58,
+    82,
+    212,
+    415
+   ]
+  },
+  {
+   "style": "pcadv",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/pcadv_object_edit.png",
+   "json": "styles/pcadv/edit/object.json",
+   "w": 96,
+   "h": 112,
+   "colors": 16,
+   "steps": 0,
+   "ref": "styles/pcadv/ref.png",
+   "crop": [
+    -10,
+    88,
+    349,
+    407
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_portrait_solo.png",
+   "json": "styles/rpg16/solo/portrait.json",
+   "w": 112,
+   "h": 152,
+   "colors": 29,
+   "steps": 203,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rpg16",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_portrait_guided.png",
+   "json": "styles/rpg16/guided/portrait.json",
+   "w": 112,
+   "h": 152,
+   "colors": 29,
+   "steps": 166,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    574,
+    36,
+    357,
+    485
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_portrait_edit.png",
+   "json": "styles/rpg16/edit/portrait.json",
+   "w": 112,
+   "h": 152,
+   "colors": 28,
+   "steps": 0,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    597,
+    42,
+    353,
+    479
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_person_solo.png",
+   "json": "styles/rpg16/solo/person.json",
+   "w": 32,
+   "h": 48,
+   "colors": 26,
+   "steps": 31,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rpg16",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_person_guided.png",
+   "json": "styles/rpg16/guided/person.json",
+   "w": 32,
+   "h": 48,
+   "colors": 26,
+   "steps": 19,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    377,
+    160,
+    180,
+    270
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_person_edit.png",
+   "json": "styles/rpg16/edit/person.json",
+   "w": 32,
+   "h": 48,
+   "colors": 28,
+   "steps": 0,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    380,
+    164,
+    174,
+    261
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_object_solo.png",
+   "json": "styles/rpg16/solo/object.json",
+   "w": 48,
+   "h": 64,
+   "colors": 21,
+   "steps": 73,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "rpg16",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_object_guided.png",
+   "json": "styles/rpg16/guided/object.json",
+   "w": 48,
+   "h": 64,
+   "colors": 17,
+   "steps": 63,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    48,
+    112,
+    240,
+    320
+   ]
+  },
+  {
+   "style": "rpg16",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/rpg16_object_edit.png",
+   "json": "styles/rpg16/edit/object.json",
+   "w": 48,
+   "h": 64,
+   "colors": 28,
+   "steps": 0,
+   "ref": "styles/rpg16/ref.png",
+   "crop": [
+    51,
+    121,
+    233,
+    311
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "portrait",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_portrait_solo.png",
+   "json": "styles/yonshoku/solo/portrait.json",
+   "w": 80,
+   "h": 112,
+   "colors": 4,
+   "steps": 131,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "yonshoku",
+   "kind": "portrait",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_portrait_guided.png",
+   "json": "styles/yonshoku/guided/portrait.json",
+   "w": 80,
+   "h": 112,
+   "colors": 4,
+   "steps": 145,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    606,
+    14,
+    296,
+    414
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "portrait",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_portrait_edit.png",
+   "json": "styles/yonshoku/edit/portrait.json",
+   "w": 80,
+   "h": 112,
+   "colors": 4,
+   "steps": 0,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    575,
+    17,
+    361,
+    506
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "person",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_person_solo.png",
+   "json": "styles/yonshoku/solo/person.json",
+   "w": 24,
+   "h": 32,
+   "colors": 4,
+   "steps": 12,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "yonshoku",
+   "kind": "person",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_person_guided.png",
+   "json": "styles/yonshoku/guided/person.json",
+   "w": 24,
+   "h": 32,
+   "colors": 4,
+   "steps": 13,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    352,
+    122,
+    237,
+    316
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "person",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_person_edit.png",
+   "json": "styles/yonshoku/edit/person.json",
+   "w": 24,
+   "h": 32,
+   "colors": 4,
+   "steps": 0,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    345,
+    114,
+    246,
+    327
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "object",
+   "method": "solo",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_object_solo.png",
+   "json": "styles/yonshoku/solo/object.json",
+   "w": 40,
+   "h": 48,
+   "colors": 4,
+   "steps": 33,
+   "ref": null,
+   "crop": null
+  },
+  {
+   "style": "yonshoku",
+   "kind": "object",
+   "method": "guided",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_object_guided.png",
+   "json": "styles/yonshoku/guided/object.json",
+   "w": 40,
+   "h": 48,
+   "colors": 4,
+   "steps": 36,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    40,
+    112,
+    270,
+    324
+   ]
+  },
+  {
+   "style": "yonshoku",
+   "kind": "object",
+   "method": "edit",
+   "world": "yubin",
+   "set": true,
+   "name": null,
+   "img": "img/yonshoku_object_edit.png",
+   "json": "styles/yonshoku/edit/object.json",
+   "w": 40,
+   "h": 48,
+   "colors": 4,
+   "steps": 0,
+   "ref": "styles/yonshoku/ref.png",
+   "crop": [
+    26,
+    108,
+    274,
+    329
    ]
   }
  ]

@@ -52,3 +52,17 @@
 
 ## 加工（生成画像からドット絵へ）
 `draw` の代わりに `"source": "../ref.png"` と `process` を書く。`crop` 切り出す範囲、`size` 出来上がり、`key` 抜く背景色、`tolerance`、`holes` 内側の背景も抜く、`palette` 寄せる色 または `colors` 色数、`dither` 0〜1、`flat` 決めた色に近い所を網かけせず無地で残す幅（0〜0.4）、`contrast` `saturation` `brightness`、`despeckle` 浮いたドットを消す回数、`outline` 縁の色、`fringe` 縁に混ざった背景色を外側からはがす回数、`tile` `[8, 3]` なら8×8ドットのマスごとに3色まで、`despill` それでも残った背景の色みを引く強さ（小さいほど強い。12前後）、`keepDark` 1ドットの中でこの割合を超えた暗い色（目や口）を優先、`average` いちばん多い色ではなく平均を使う、`rank` 色を `palette` と同じ数にまとめてから明るさの順に割り当てる。
+
+# 増やし方
+JSON を置いて `node tools/build.mjs` を動かすと、倉庫に並ぶ。画面のコードは変えなくてよい。間違いがあると `NG` と理由が出る。
+
+| 増やす物 | すること |
+|---|---|
+| 世界観 | `soko.json` の `worlds` に `{ "id", "name", "text" }` を足す |
+| 画風 | `styles/<id>/style.json` を置く。`{ "id", "no", "name", "world", "rule" }`。`no` が大きいほど先に並ぶ。`world` は、その画風の絵の既定の世界観 |
+| 画風の派生 | `style.json` に `"family": "gendai"` を足す。まとまりの名前は `soko.json` の `families` |
+| 絵 | `styles/<id>/works/<名前>.json` を置く。`"name"` `"kind"`（scene cast など）`"method"`（solo guided edit）が要る。`"world"` で画風の既定と違う世界観にできる |
+| 作り方を比べる絵 | `styles/<id>/{solo,guided,edit}/<題材>.json` を置く |
+| 題材の種類 | `soko.json` の `kinds`。`"span": 2` で2列ぶんの幅になる |
+
+`node tools/build.mjs gendai bit32` のように id を付けると、その画風だけ描き直す。お手本なし（solo）の絵に `reference` があると `NG` になる。
