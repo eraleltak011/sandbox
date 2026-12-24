@@ -1,0 +1,32 @@
+{
+ "style": "bit32",
+ "kind": "portrait",
+ "method": "edit",
+ "size": [
+  160,
+  232
+ ],
+ "brief": "Gemini に頼んだ文（3つの題材を1枚に）\nCreate an image, wide 16:9. A pixel art asset sheet with exactly three separate subjects side by side, far apart from each other, on a perfectly flat solid #FF00FF magenta background with no floor, no shadow on the background, no text, no labels, no borders. LEFT: a red Japanese round cylindrical postbox with a domed cap, a horizontal letter slot, a white postal mark, a base, a white envelope sticking half out of the slot, a small black cat curled up asleep on top, a little grass at the foot. MIDDLE: a full-body standing night mail carrier, an adult woman turned slightly to the right, chin-length black bob hair, navy peaked cap with a gold badge, navy stand-collar jacket with gold buttons, red scarf blowing in the wind, brown leather bag worn across the body, holding a white envelope, black boots. RIGHT, much larger: the same woman as a visual novel standing portrait from the knees up, slightly turned, looking at the viewer with a small calm smile, one hand holding the envelope at her chest, the other hand on the bag strap. All three in the same art style. Light from the upper left. STYLE: late 1990s 32-bit console 2D fighting game sprite art, about 40 colors, smooth hand-placed color ramps with hue shifting, crisp anime cel shading, colored outlines, dynamic weight-shifted poses with cloth tension, glossy hair strands, faint cool rim light from the right.\n\n加工の手順\n1. 背景のマゼンタを抜く。\n2. 160×232ドットに縮める。1ドットごとに、元の絵でいちばん多い色のまとまりを選ぶので、ぼけない。\n3. 40色にまとめる。\n絵は描き足していない。",
+ "source": "../ref.png",
+ "process": {
+  "crop": [
+   593,
+   43,
+   331,
+   480
+  ],
+  "size": [
+   160,
+   232
+  ],
+  "key": "#e833f4",
+  "tolerance": 90,
+  "holes": true,
+  "fringe": 3,
+  "despill": 12,
+  "keepDark": 0.3,
+  "colors": 40,
+  "contrast": 1.05,
+  "saturation": 1.12
+ }
+}

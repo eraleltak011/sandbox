@@ -875,6 +875,590 @@
      ]
     }
    ]
+  },
+  {
+   "id": "bit32",
+   "no": 7,
+   "name": "32ビットのゲーム機",
+   "rule": "32〜44色。素材ごとに5〜6段の滑らかな階調と、手で入れた中間色で、アニメの塗りに見せる。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/bit32_object_solo.png",
+     "json": "styles/bit32/solo/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 32,
+     "steps": 159,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/bit32_object_guided.png",
+     "json": "styles/bit32/guided/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 32,
+     "steps": 201,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      55,
+      80,
+      218,
+      415
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/bit32_object_edit.png",
+     "json": "styles/bit32/edit/object.json",
+     "w": 72,
+     "h": 96,
+     "colors": 40,
+     "steps": 0,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      14,
+      87,
+      301,
+      401
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/bit32_person_solo.png",
+     "json": "styles/bit32/solo/person.json",
+     "w": 64,
+     "h": 120,
+     "colors": 37,
+     "steps": 163,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/bit32_person_guided.png",
+     "json": "styles/bit32/guided/person.json",
+     "w": 64,
+     "h": 120,
+     "colors": 37,
+     "steps": 185,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      350,
+      112,
+      190,
+      386
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/bit32_person_edit.png",
+     "json": "styles/bit32/edit/person.json",
+     "w": 64,
+     "h": 120,
+     "colors": 40,
+     "steps": 0,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      347,
+      123,
+      194,
+      364
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/bit32_portrait_solo.png",
+     "json": "styles/bit32/solo/portrait.json",
+     "w": 160,
+     "h": 232,
+     "colors": 38,
+     "steps": 388,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/bit32_portrait_guided.png",
+     "json": "styles/bit32/guided/portrait.json",
+     "w": 160,
+     "h": 232,
+     "colors": 38,
+     "steps": 378,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      605,
+      35,
+      307,
+      488
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/bit32_portrait_edit.png",
+     "json": "styles/bit32/edit/portrait.json",
+     "w": 160,
+     "h": 232,
+     "colors": 40,
+     "steps": 0,
+     "ref": "styles/bit32/ref.png",
+     "crop": [
+      593,
+      43,
+      331,
+      480
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bit8",
+   "no": 8,
+   "name": "8ビットの家庭用",
+   "rule": "8×8ドットのマスごとに3色まで。全体でも10色以内。黒い線と大きな塊で読ませる。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/bit8_object_solo.png",
+     "json": "styles/bit8/solo/object.json",
+     "w": 32,
+     "h": 40,
+     "colors": 7,
+     "steps": 18,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/bit8_object_guided.png",
+     "json": "styles/bit8/guided/object.json",
+     "w": 32,
+     "h": 40,
+     "colors": 7,
+     "steps": 26,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      72,
+      212,
+      196,
+      284
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/bit8_object_edit.png",
+     "json": "styles/bit8/edit/object.json",
+     "w": 32,
+     "h": 40,
+     "colors": 9,
+     "steps": 0,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      57,
+      212,
+      227,
+      283
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/bit8_person_solo.png",
+     "json": "styles/bit8/solo/person.json",
+     "w": 16,
+     "h": 32,
+     "colors": 8,
+     "steps": 8,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/bit8_person_guided.png",
+     "json": "styles/bit8/guided/person.json",
+     "w": 16,
+     "h": 32,
+     "colors": 8,
+     "steps": 10,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      362,
+      160,
+      162,
+      336
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/bit8_person_edit.png",
+     "json": "styles/bit8/edit/person.json",
+     "w": 16,
+     "h": 32,
+     "colors": 7,
+     "steps": 0,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      356,
+      157,
+      171,
+      342
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/bit8_portrait_solo.png",
+     "json": "styles/bit8/solo/portrait.json",
+     "w": 64,
+     "h": 96,
+     "colors": 10,
+     "steps": 69,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/bit8_portrait_guided.png",
+     "json": "styles/bit8/guided/portrait.json",
+     "w": 64,
+     "h": 96,
+     "colors": 10,
+     "steps": 76,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      582,
+      30,
+      326,
+      493
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/bit8_portrait_edit.png",
+     "json": "styles/bit8/edit/portrait.json",
+     "w": 64,
+     "h": 96,
+     "colors": 10,
+     "steps": 0,
+     "ref": "styles/bit8/ref.png",
+     "crop": [
+      581,
+      33,
+      327,
+      490
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ukiyoe",
+   "no": 9,
+   "name": "浮世絵",
+   "rule": "太さの変わる墨の線と、藍や紅の平らな色。影は付けず、版のぼかしと着物のような柄で見せる。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/ukiyoe_object_solo.png",
+     "json": "styles/ukiyoe/solo/object.json",
+     "w": 96,
+     "h": 120,
+     "colors": 10,
+     "steps": 73,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/ukiyoe_object_guided.png",
+     "json": "styles/ukiyoe/guided/object.json",
+     "w": 96,
+     "h": 120,
+     "colors": 8,
+     "steps": 71,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      75,
+      110,
+      215,
+      380
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/ukiyoe_object_edit.png",
+     "json": "styles/ukiyoe/edit/object.json",
+     "w": 96,
+     "h": 120,
+     "colors": 12,
+     "steps": 0,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      33,
+      119,
+      295,
+      369
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/ukiyoe_person_solo.png",
+     "json": "styles/ukiyoe/solo/person.json",
+     "w": 72,
+     "h": 128,
+     "colors": 11,
+     "steps": 101,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/ukiyoe_person_guided.png",
+     "json": "styles/ukiyoe/guided/person.json",
+     "w": 72,
+     "h": 128,
+     "colors": 10,
+     "steps": 107,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      395,
+      75,
+      150,
+      420
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/ukiyoe_person_edit.png",
+     "json": "styles/ukiyoe/edit/person.json",
+     "w": 72,
+     "h": 128,
+     "colors": 12,
+     "steps": 0,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      353,
+      81,
+      231,
+      411
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/ukiyoe_portrait_solo.png",
+     "json": "styles/ukiyoe/solo/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 10,
+     "steps": 243,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/ukiyoe_portrait_guided.png",
+     "json": "styles/ukiyoe/guided/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 11,
+     "steps": 258,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      600,
+      30,
+      290,
+      493
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/ukiyoe_portrait_edit.png",
+     "json": "styles/ukiyoe/edit/portrait.json",
+     "w": 168,
+     "h": 240,
+     "colors": 12,
+     "steps": 0,
+     "ref": "styles/ukiyoe/ref.png",
+     "crop": [
+      576,
+      38,
+      340,
+      485
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ehon",
+   "no": 10,
+   "name": "パステルの絵本",
+   "rule": "白を混ぜた淡い18色と、色つきのやわらかい線。頭の大きい丸い形で、暗い色を使わない。",
+   "items": [
+    {
+     "kind": "object",
+     "method": "solo",
+     "img": "img/ehon_object_solo.png",
+     "json": "styles/ehon/solo/object.json",
+     "w": 64,
+     "h": 72,
+     "colors": 11,
+     "steps": 60,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "object",
+     "method": "guided",
+     "img": "img/ehon_object_guided.png",
+     "json": "styles/ehon/guided/object.json",
+     "w": 64,
+     "h": 72,
+     "colors": 11,
+     "steps": 92,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      80,
+      145,
+      195,
+      340
+     ]
+    },
+    {
+     "kind": "object",
+     "method": "edit",
+     "img": "img/ehon_object_edit.png",
+     "json": "styles/ehon/edit/object.json",
+     "w": 64,
+     "h": 72,
+     "colors": 18,
+     "steps": 0,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      28,
+      146,
+      302,
+      339
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "solo",
+     "img": "img/ehon_person_solo.png",
+     "json": "styles/ehon/solo/person.json",
+     "w": 48,
+     "h": 64,
+     "colors": 18,
+     "steps": 65,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "person",
+     "method": "guided",
+     "img": "img/ehon_person_guided.png",
+     "json": "styles/ehon/guided/person.json",
+     "w": 48,
+     "h": 64,
+     "colors": 18,
+     "steps": 69,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      400,
+      100,
+      155,
+      385
+     ]
+    },
+    {
+     "kind": "person",
+     "method": "edit",
+     "img": "img/ehon_person_edit.png",
+     "json": "styles/ehon/edit/person.json",
+     "w": 48,
+     "h": 64,
+     "colors": 17,
+     "steps": 0,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      326,
+      99,
+      291,
+      388
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "solo",
+     "img": "img/ehon_portrait_solo.png",
+     "json": "styles/ehon/solo/portrait.json",
+     "w": 128,
+     "h": 176,
+     "colors": 18,
+     "steps": 135,
+     "ref": null,
+     "crop": null
+    },
+    {
+     "kind": "portrait",
+     "method": "guided",
+     "img": "img/ehon_portrait_guided.png",
+     "json": "styles/ehon/guided/portrait.json",
+     "w": 128,
+     "h": 176,
+     "colors": 18,
+     "steps": 171,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      618,
+      30,
+      250,
+      493
+     ]
+    },
+    {
+     "kind": "portrait",
+     "method": "edit",
+     "img": "img/ehon_portrait_edit.png",
+     "json": "styles/ehon/edit/portrait.json",
+     "w": 128,
+     "h": 176,
+     "colors": 18,
+     "steps": 0,
+     "ref": "styles/ehon/ref.png",
+     "crop": [
+      565,
+      31,
+      358,
+      492
+     ]
+    }
+   ]
   }
  ]
 }

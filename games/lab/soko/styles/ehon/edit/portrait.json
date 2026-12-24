@@ -1,0 +1,33 @@
+{
+ "style": "ehon",
+ "kind": "portrait",
+ "method": "edit",
+ "size": [
+  128,
+  176
+ ],
+ "brief": "Gemini に頼んだ文（3つの題材を1枚に）\nCreate an image, wide 16:9. A pixel art asset sheet with exactly three separate subjects side by side, far apart from each other, on a perfectly flat solid #FF00FF magenta background with no floor, no shadow on the background, no text, no labels, no borders. LEFT: a red Japanese round cylindrical postbox with a domed cap, a horizontal letter slot, a white postal mark, a base, a white envelope sticking half out of the slot, a small black cat curled up asleep on top, a little grass at the foot. MIDDLE: a full-body standing night mail carrier, an adult woman turned slightly to the right, chin-length black bob hair, navy peaked cap with a gold badge, navy stand-collar jacket with gold buttons, red scarf blowing in the wind, brown leather bag worn across the body, holding a white envelope, black boots. RIGHT, much larger: the same woman as a visual novel standing portrait from the knees up, slightly turned, looking at the viewer with a small calm smile, one hand holding the envelope at her chest, the other hand on the bag strap. All three in the same art style. STYLE: soft pastel picture book pixel art, milky pale versions of every color, no black, the darkest tone is dusty mauve, soft colored outlines, rounded cute proportions, rosy cheeks, plump rounded postbox and cat, simple soft shadows.\n\n加工の手順\n1. 背景のマゼンタを抜く。\n2. 128×176ドットに縮める。1ドットごとに、元の絵でいちばん多い色のまとまりを選ぶので、ぼけない。\n3. 全体を明るくやわらかくしてから、18色にまとめる。\n絵は描き足していない。",
+ "source": "../ref.png",
+ "process": {
+  "crop": [
+   565,
+   31,
+   358,
+   492
+  ],
+  "size": [
+   128,
+   176
+  ],
+  "key": "#e934f5",
+  "tolerance": 90,
+  "holes": true,
+  "fringe": 3,
+  "despill": 12,
+  "keepDark": 0.3,
+  "colors": 18,
+  "despeckle": 1,
+  "brightness": 26,
+  "contrast": 0.88
+ }
+}

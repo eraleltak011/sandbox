@@ -1,0 +1,31 @@
+{
+ "style": "ukiyoe",
+ "kind": "person",
+ "method": "edit",
+ "size": [
+  72,
+  128
+ ],
+ "brief": "Gemini に頼んだ文（3つの題材を1枚に）\nCreate an image, wide 16:9. A pixel art asset sheet with exactly three separate subjects side by side, far apart from each other, on a perfectly flat solid #FF00FF magenta background with no floor, no shadow on the background, no text, no labels, no borders. LEFT: a red Japanese round cylindrical postbox with a domed cap, a horizontal letter slot, a white postal mark, a base, a white envelope sticking half out of the slot, a small black cat curled up asleep on top, a little grass at the foot. MIDDLE: a full-body standing night mail carrier, an adult woman turned slightly to the right, chin-length black bob hair, navy peaked cap with a gold badge, navy stand-collar jacket with gold buttons, red scarf blowing in the wind, brown leather bag worn across the body, holding a white envelope, black boots. RIGHT, much larger: the same woman as a visual novel standing portrait from the knees up, slightly turned, looking at the viewer with a small calm smile, one hand holding the envelope at her chest, the other hand on the bag strap. All three in the same art style. STYLE: pixel art inspired by traditional Japanese ukiyo-e woodblock prints, ink outlines of varying width, flat areas of indigo, red, ochre and cream, no shading, small textile patterns on the clothes, narrow eyes, small mouth.\n\n加工の手順\n1. 背景のマゼンタを抜く。\n2. 72×128ドットに縮める。1ドットごとに、元の絵でいちばん多い色のまとまりを選ぶので、ぼけない。\n3. 12色にまとめる。\n絵は描き足していない。",
+ "source": "../ref.png",
+ "process": {
+  "crop": [
+   353,
+   81,
+   231,
+   411
+  ],
+  "size": [
+   72,
+   128
+  ],
+  "key": "#e934f3",
+  "tolerance": 90,
+  "holes": true,
+  "fringe": 3,
+  "despill": 12,
+  "keepDark": 0.3,
+  "colors": 12,
+  "despeckle": 1
+ }
+}
