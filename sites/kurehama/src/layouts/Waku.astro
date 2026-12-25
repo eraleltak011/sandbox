@@ -25,7 +25,7 @@ const { title, desc, ima } = Astro.props;
     <style set:html={[['Mincho', 800, 'mincho'], ['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700'], ['Suji', 500, 'suji'], ['Kazu', 500, 'kazu']].map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
     <script is:inline>document.documentElement.classList.add('js', matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'ugoku' : 'shizuka')</script>
   </head>
-  <body class={!ima || ima === 'kyakushitsu/' ? 'hiki' : undefined}>
+  <body class={ima && 'naka'}>
     <a class="tobu" href="#main">本文へ</a>
     <header class="atama">
       <a class="shirushi" href={R} aria-label="暮浜グランドホテル 表紙へ"><Logo k="mon" class="mon" /><Logo k="daiji" class="na" /></a>
