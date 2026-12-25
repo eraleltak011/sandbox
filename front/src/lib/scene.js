@@ -118,5 +118,5 @@ import { camera, path, place, draw, bus, sedan, mirror } from './ride.js';
   btn && btn.addEventListener('click', () => { off = !off; mem.set(off ? 'off' : 'on'); apply(); });
   still.addEventListener('change', () => { off = still.matches || mem.get() === 'off'; apply(); });
   document.addEventListener('visibilitychange', apply);
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('at')) window.__at = (t) => all.forEach((m) => m.draw?.((m.t = t), true)); // 決まった秒の絵を見る（確かめ用）
+  if (import.meta.env.DEV || import.meta.env.PUBLIC_AT) window.__at = (t) => all.forEach((m) => m.draw?.((m.t = t), true)); // 決まった秒の絵を見る（確かめ用）
 }
