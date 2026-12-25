@@ -6,7 +6,7 @@
 <meta name="description" content="作りかけのゲームとサイトが並ぶ、海ぎわの町。道しるべで曲がって、気になる建物に入れます。">
 <title>試作通り</title>
 <link rel="icon" href="assets/street/icon.png">
-<link rel="stylesheet" href="assets/street/street.css?v=f777477b">
+<link rel="stylesheet" href="assets/street/street.css?v=5fc7d5cb">
 </head>
 <body data-scene="kado">
 <main>
@@ -30,7 +30,7 @@
   <nav id="way" aria-label="行き先">
     <button class="go-to" type="button" data-to="games"><i></i>ゲーム <small><b id="nGames">10</b>本</small></button>
     <button class="corner" type="button" data-to="kado" data-in="games sites" hidden>角に戻る</button>
-    <button class="go-to" type="button" data-to="sites">サイト <small><b id="nSites">4</b>軒</small><i class="r"></i></button>
+    <button class="go-to" type="button" data-to="sites">サイト <small><b id="nSites">5</b>軒</small><i class="r"></i></button>
   </nav>
   <h2 class="head" data-in="kado">ゲームの通り</h2>
   <ul class="list" id="games" data-in="kado games">
@@ -121,9 +121,15 @@
       <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>見られる形</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
       <div class="go"><a class="play" data-id="orai" href="sites/orai/" aria-label="オーライレコードを見る">見る</a></div>
     </li>
+    <li class="site">
+      <a class="shot" data-id="uta54" href="sites/uta54/" tabindex="-1" aria-hidden="true"><img src="sites/uta54/assets/thumb.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></a>
+      <div class="about"><h3>歌の五十四分</h3><p>昭和51年12月という設定の、架空の歌番組のサイト。はがきの山の高さで順位が決まり、一位の歌はいつも五十四分に入りきらない。</p></div>
+      <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>見られる形</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
+      <div class="go"><a class="play" data-id="uta54" href="sites/uta54/" aria-label="歌の五十四分を見る">見る</a></div>
+    </li>
   </ul>
   <footer><p>絵も音も、Claude とスキルで作っています。</p><a href="games/lab/">試作室で作り方と更新の記録を読む</a></footer>
 </main>
-<script src="assets/street/street.js?v=f777477b" defer></script>
+<script src="assets/street/street.js?v=5fc7d5cb" defer></script>
 </body>
 </html>
