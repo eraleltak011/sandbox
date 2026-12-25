@@ -1,0 +1,19 @@
+---
+// 押すと大きく見られる写真。JavaScriptが動かないときは、写真のファイルがそのまま開く
+import Shashin from './Shashin.astro';
+import { srcs } from '../lib/img';
+interface Props { id: string; alt: string; cap: string; sizes?: string; max?: number }
+const { id, alt, cap, sizes, max = 1800 } = Astro.props;
+const i = await srcs(id, max);
+---
+<a class="ookiku" href={i.srcset.split(', ').at(-1)!.split(' ')[0]} data-ookiku data-cap={cap} data-w={i.width} data-h={i.height} aria-label={`${alt}を大きく見る`}>
+  <Shashin id={id} alt={alt} sizes={sizes} max={max} />
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 7h7v7M14 25H7v-7M25 7l-8 8M7 25l8-8" /></svg>
+</a>
+<style>
+  .ookiku { display: block; position: relative; overflow: hidden; align-self: start; cursor: zoom-in; } .ookiku:focus-visible { outline-offset: -3px; }
+  .ookiku :global(img) { transition: filter .15s; }
+  svg { position: absolute; right: 0; top: 0; width: 36px; height: 36px; padding: 2px; background: #fff; fill: none; stroke: #1b1b1b; stroke-width: 2; transition: background-color .15s, stroke .15s; }
+  @media (hover: hover) { .ookiku:hover :global(img) { filter: brightness(.88); } .ookiku:hover svg { background: #14539b; stroke: #fff; } }
+  .ookiku:active :global(img) { filter: brightness(.76); }
+</style>

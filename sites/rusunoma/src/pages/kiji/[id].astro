@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Waku from '../../layouts/Waku.astro';
 import Butai from '../../components/Butai.astro';
 import Daiji from '../../components/Daiji.astro';
-import Shashin from '../../components/Shashin.astro';
+import Ookiku from '../../components/Ookiku.astro';
 import Midashi from '../../components/Midashi.astro';
 import { letter } from '../../lib/img';
 import { BUNRUI, tsukihi } from '../../lib/data';
@@ -26,7 +26,7 @@ const soe = SOE[k.id] ?? [];
     </header>
     <div class="uchi naka">
       <div class="honbun"><Content /><p class="owari"><span>{k.data.owari}</span></p></div>
-      <div class="soe">{soe.map((s) => <figure><Shashin id={s.id} alt={s.alt} sizes="(max-width: 900px) 100vw, 40vw" max={1800} /><figcaption>{s.cap}</figcaption></figure>)}</div>
+      <div class="soe" data-narabi>{soe.map((s) => <figure><Ookiku id={s.id} alt={s.alt} cap={s.cap} sizes="(max-width: 900px) 100vw, 40vw" /><figcaption>{s.cap}</figcaption></figure>)}</div>
     </div>
   </article>
   <p class="tokei" data-start={k.data.start} data-end={k.data.end} data-unit={k.data.unit} aria-hidden="true"><Daiji kaku /><span><b></b><i></i></span></p>

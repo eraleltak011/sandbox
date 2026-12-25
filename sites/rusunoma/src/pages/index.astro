@@ -4,7 +4,7 @@ import Waku from '../layouts/Waku.astro';
 import Butai from '../components/Butai.astro';
 import Midashi from '../components/Midashi.astro';
 import Shirase from '../components/Shirase.astro';
-import Shashin from '../components/Shashin.astro';
+import Ookiku from '../components/Ookiku.astro';
 import Nanji from '../components/Nanji.svelte';
 import { srcs, letter } from '../lib/img';
 import { TADAIMA, ITTEKIMASU, BASHO, WASUREMONO, YOTEI, youbi, tsukihi } from '../lib/data';
@@ -43,7 +43,7 @@ const basho = await Promise.all(BASHO.map(async (b) => { const i = await srcs(b.
 
   <section class="uchi wasure">
     <div class="wasure-h"><h2>忘れもの帳</h2><p>留守の場所に残っていたもの。動かさずに、写真だけ撮って帰ります。</p></div>
-    <ul>{WASUREMONO.map((w) => <li class={`w-${w.id}`}><Shashin id={w.id} alt={w.na} sizes="(max-width: 700px) 60vw, 30vw" max={1200} /><h3>{w.na}</h3><p>{w.t}</p></li>)}</ul>
+    <ul data-narabi>{WASUREMONO.map((w) => <li class={`w-${w.id}`}><Ookiku id={w.id} alt={w.na} cap={`${w.na}。${w.t}`} sizes="(max-width: 900px) 62vw, 30vw" /><h3>{w.na}</h3><p>{w.t}</p></li>)}</ul>
   </section>
 
   <section class="uchi yotei">

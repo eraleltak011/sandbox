@@ -48,6 +48,7 @@
   h3 { font-size: 1.5rem; margin: 0 0 .5rem; line-height: 1.4; }
   p { margin: 0 0 .75rem; } .sub { font-size: .875rem; }
   button, .yomu { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; border-bottom: 2px solid; padding: .6rem 0; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button, .yomu { transition: background-color .12s; } @media (hover: hover) { button:hover, .yomu:hover { background: #ffffff66; } } button:active, .yomu:active { background: #fff; }
   .obi { grid-column: 1 / -1; position: relative; padding-top: .5rem; }
   .michi { position: absolute; left: 14px; right: 14px; top: 1.45rem; height: 10px; background: #1b1b1b24; pointer-events: none; }
   .michi i { position: absolute; top: 0; bottom: 0; background: #14539b; opacity: .55; transition: opacity .2s; } .michi .on { opacity: 1; }

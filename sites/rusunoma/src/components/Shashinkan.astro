@@ -1,0 +1,37 @@
+---
+// 写真を大きく見る所。ページに1つだけ置く。中身は、押した写真と、同じ並びの写真から作る
+---
+<dialog class="kan" aria-label="写真を大きく見る">
+  <div class="obi" tabindex="0" role="group" aria-label="写真"></div>
+  <div class="ue">
+    <p><span class="cap"></span></p>
+    <p class="kazu" aria-live="polite"></p>
+    <button type="button" class="mae"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 8l-8 8 8 8" /></svg><span class="yomi">前の写真</span></button>
+    <button type="button" class="ato"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 8l8 8-8 8" /></svg><span class="yomi">次の写真</span></button>
+    <button type="button" class="motto" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 16h16" /><path class="tate" d="M16 8v16" /></svg><span class="yomi">もっと大きく</span></button>
+    <button type="button" class="tojiru">閉じる</button>
+  </div>
+</dialog>
+<script>
+  import { shashinkan } from '../lib/shashinkan';
+  shashinkan(document.querySelector<HTMLDialogElement>('.kan')!);
+</script>
+<style is:global>
+  html:has(.kan[open]) { overflow: hidden; scrollbar-gutter: stable; }
+  .kan { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: var(--ink); }
+  .kan[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .kan .obi { display: flex; overflow-x: auto; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; } .kan :is(.obi, figure):focus-visible { outline-offset: -3px; }
+  .kan figure { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; padding: clamp(.75rem, 2.5vw, 2rem) var(--fuchi) .5rem; }
+  .kan figure img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+  .kan figure.yoru { display: grid; overflow: auto; overscroll-behavior: contain; padding: 0; scrollbar-width: none; } .kan figure.yoru img { height: auto; max-width: none; margin: auto; cursor: zoom-out; } .kan .obi:has(.yoru) { overflow: hidden; }
+  .kan .motto[aria-pressed=true] .tate { display: none; }
+  .kan .ue { display: flex; align-items: center; gap: .25rem; padding: .5rem var(--fuchi) max(.75rem, env(safe-area-inset-bottom)); }
+  .kan .ue p:first-child { flex: 1; min-width: 0; line-height: 1.6; min-height: 3.2em; display: flex; align-items: center; } .kan .kazu { margin-right: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kan button { min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 600 1rem/1.4 inherit; font-family: inherit; cursor: pointer; transition: background-color .12s, color .12s, opacity .12s; }
+  .kan svg { display: block; width: 32px; height: 32px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .kan .tojiru { margin-left: .5rem; padding: 0 1.125rem; background: var(--ink); color: #fff; white-space: nowrap; } .kan button[aria-disabled=true] { opacity: .25; cursor: default; }
+  @media (hover: hover) { .kan button:not([aria-disabled=true], .tojiru):hover { background: #1b1b1b14; } .kan .tojiru:hover { background: var(--ao); } } .kan button:not([aria-disabled=true]):active { background: var(--ao); color: #fff; }
+  .kan.hitotsu :is(.kazu, .mae, .ato) { display: none; }
+  @media (max-width: 600px) { .kan .ue { display: grid; grid-template-columns: 48px 48px 1fr 48px auto; } .kan .ue p:first-child { grid-column: 1 / -1; align-items: flex-start; } .kan .kazu { grid-column: 3; grid-row: 2; margin: 0 0 0 .5rem; } .kan .mae { grid-column: 1; } .kan .ato { grid-column: 2; } .kan .motto { grid-column: 4; grid-row: 2; } .kan .tojiru { grid-column: 5; } .kan figure { padding-inline: 0; padding-top: 0; } }
+  @media (prefers-reduced-motion: no-preference) { html.hiraku::view-transition-group(*) { animation-duration: .28s; animation-timing-function: cubic-bezier(.23, 1, .32, 1); } html.hiraku::view-transition-old(root), html.hiraku::view-transition-new(root) { animation-duration: .16s; } }
+</style>

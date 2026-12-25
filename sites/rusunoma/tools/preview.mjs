@@ -15,7 +15,7 @@ for (const f of pages) {
   for (const m of h.matchAll(/<script type="module">[\s\S]*?<\/script>/g)) scripts.add(m[0]);
   body = body.replace(/<script type="module">[\s\S]*?<\/script>/g, '');
   views += `<section class="view" id="v-${id}"${id === 'hyoshi' ? '' : ' hidden'}>${body}</section>\n`;
-  if (id === 'hyoshi') { head = h.slice(0, i); foot = h.slice(j + 7); }
+  if (id === 'hyoshi') { head = h.slice(0, i); foot = h.slice(j + 7).replace(/<script type="module">[\s\S]*?<\/script>/g, ''); }
 }
 let out = head.replace(/<link rel="stylesheet"[^>]*>/g, '').replace('</head>', `${[...css].join('')}<style>.view[hidden]{display:none}</style></head>`)
   .replace('<title>', '<title>').replace('</title>', '</title><meta name="claude:search" content="だれもいない時間にだけ取材に行く、架空の雑誌「留守の間」の見本。大きな写真の中に題字が置いてあり、押すと記事が開く。時刻を動かすと、その時間に人のいない場所が出る。ウェブマガジン、写真雑誌、カルチャー誌。">')

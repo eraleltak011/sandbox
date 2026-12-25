@@ -22,7 +22,7 @@
   --text:"BIZ UDPGothic","Hiragino Sans",sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-padding:76px 0 16px;-webkit-text-size-adjust:100%}
+html{scroll-padding:52px 0 24px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.8 var(--text);line-break:strict;text-align:left;word-break:auto-phrase;overflow-wrap:anywhere}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,table{margin:0;padding:0}
 ul,ol{list-style:none} fieldset{border:0;min-width:0}
@@ -40,17 +40,25 @@ svg{display:block}
 .mihon :focus-visible{outline-color:#fff;box-shadow:none}
 .nosend{border:2px solid var(--ink);background:var(--paper);padding:10px 14px;margin-bottom:22px;font-weight:700}
 
-/* 頭 */
-.head{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
-.head>div{max-width:1280px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:8px;min-height:60px}
-.head h1{font:400 22px/1.15 var(--sign);margin-right:auto}
-.head h1 a{text-decoration:none;display:flex;flex-direction:column;justify-content:center;min-height:44px}
+/* 頭。スマホは2段で、下の段だけが上に残る。JavaScriptは使わない */
+.head{position:sticky;top:-56px;z-index:5;background:var(--blue);color:#fff}
+.head>div{max-width:1280px;margin:auto;padding:0 16px;display:grid;grid-template:56px 52px/minmax(0,1fr) auto auto;align-items:center;gap:0 8px}
+.head h1{font:400 22px/1.15 var(--sign)}
+.head h1 a{text-decoration:none;display:flex;flex-direction:column;justify-content:center;min-height:44px;width:max-content}
 .head h1 span{display:block;font:400 13px/1.4 var(--text)}
-.head :focus-visible{outline-color:#fff;box-shadow:none}
-.head nav{display:none}
-.hb{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid #fff;border-radius:4px;white-space:nowrap}
-.hb.fm{background:#fff;color:var(--blue)}
+.head :focus-visible{outline-color:#fff;outline-offset:-3px;box-shadow:none}
+.head h1{grid-area:1/1/2/4} .hb.tl{grid-area:2/2;width:44px;padding:0} .hb.fm{grid-area:2/3} .hb.tl svg{width:22px;height:22px;fill:currentColor}
+.head nav{grid-area:2/1;padding-right:4px;display:flex;justify-content:space-between;max-width:420px}
+.head nav a{position:relative;display:flex;align-items:center;justify-content:center;padding:0 5px;min-height:52px;text-decoration:none;white-space:nowrap;font-size:15px}
+.head nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;background:#fff;transform:scaleX(0);transition:transform .18s cubic-bezier(.23,1,.32,1)}
+.head nav a[aria-current]{font-weight:700} .head nav a[aria-current]::after{transform:none}
+.head nav .long{display:none}
+.hb{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid #fff;border-radius:4px;white-space:nowrap;transition:background-color .12s,color .12s}
+.hb.fm{background:#fff;color:var(--blue)} .hb.fm[aria-current]{background:var(--blue);color:#fff}
 .hb .num{display:none}
+.hb .kazu{min-width:22px;padding:0 5px;margin-left:6px;border-radius:3px;background:var(--lamp);color:var(--ink);text-align:center;line-height:22px}
+@media(hover:hover){.head nav a:hover{text-decoration:underline;text-underline-offset:.4em} .hb:hover{background:#ffffff2e} .hb.fm:hover{background:var(--ground2);color:var(--blue)}}
+.head nav a:active{background:var(--blue2)} .hb:active,.hb.fm:active{background:var(--lamp);color:var(--ink)}
 
 /* 最初の画面 */
 .top{position:relative;overflow:hidden;max-width:1440px;margin:auto}
@@ -75,11 +83,9 @@ svg{display:block}
 .news{margin-top:22px;border-top:3px solid var(--ink);padding-top:12px}
 .news h2{font:700 18px/1.5 var(--text)}
 .news li{margin-top:8px}
-.toc{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:22px;border-top:1px solid var(--line)}
-.toc a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}
 
 /* 節と袖看板 */
-.sec{padding:0 16px 56px;scroll-margin-top:-16px} .sec.w{background:var(--paper)}
+.sec{padding:0 16px 56px} .sec.w{background:var(--paper)}
 .in{max-width:1160px;margin:auto}
 .sign{display:inline-block;background:var(--blue);color:#fff;font:400 29px/1.2 var(--sign);padding:18px 16px 12px;margin-bottom:22px}
 .lead{max-width:40em;margin-bottom:26px}
@@ -94,16 +100,31 @@ svg{display:block}
 .lead-l path{fill:none;stroke:var(--ink);stroke-width:1.5}
 .lead-l circle{fill:var(--lamp);stroke:var(--ink);stroke-width:1.5}
 .lead-l g{transition:opacity .15s}
-.fig.pick .lead-l g:not(.hit){opacity:.18} .lead-l .hit path{stroke-width:3}
+.fig.pick .lead-l g:not(.hit){opacity:.18} .lead-l .hit path,.lead-l .irete path{stroke-width:3} .fig.pick .lead-l g.irete{opacity:1} .lead-l circle{transform-box:fill-box;transform-origin:center;transition:transform .16s cubic-bezier(.23,1,.32,1)} .lead-l .irete circle{transform:scale(1.7)}
 .rows{display:grid} .rows li{display:grid}
-.rows a{display:flex;flex-wrap:wrap;gap:0 10px;align-content:center;align-items:baseline;padding:11px 0 11px 8px;border-bottom:1px solid var(--line);text-decoration:none}
+.rows a{display:flex;flex-wrap:wrap;gap:0 10px;align-content:center;align-items:baseline;position:relative;padding:11px 36px 11px 8px;border-bottom:1px solid var(--line);text-decoration:none;transition:background-color .12s}
 .rows li:first-child a{border-top:1px solid var(--line)}
 .rows .nm{width:100%;font-weight:700;line-height:1.6} .rows .nm .b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
 .rows .pr{white-space:nowrap;line-height:1.5} .rows .pr b{font:400 19px/1.4 var(--sign);letter-spacing:.01em}
 .rows .pr small{font-size:15px}
-.rows .dy{white-space:nowrap;font-size:15px;color:var(--sub)}
-@media(hover:hover){.rows a:hover{background:var(--ground)}}
+.rows .dy{white-space:nowrap;font-size:14px;color:var(--sub)}
+/* 押すと相談に入る。入った所は、最初の画面と同じ黄色いつぎ当て。外すまで消えない */
+.rows i{position:absolute;right:2px;top:50%;width:28px;height:28px;margin-top:-14px;border:1.5px solid var(--sub);border-radius:3px;background:var(--paper);transition:background-color .12s,transform .16s cubic-bezier(.23,1,.32,1)}
+.rows i::before,.rows i::after{content:"";position:absolute;left:6px;right:6px;top:11px;height:2px;background:var(--sub)} .rows i::after{transform:rotate(90deg)}
+html:not(.js) :is(.rows i,.ari),.js .nashi{display:none}
+.rows a[aria-pressed=true]{background:#FFF3CC}
+.rows a[aria-pressed=true] i{border:2px dashed var(--ink);background:var(--lamp);transform:rotate(-6deg)}
+.rows a[aria-pressed=true] i::before{left:5px;right:auto;top:12px;width:7px;height:3px;transform:rotate(45deg);background:var(--ink)} .rows a[aria-pressed=true] i::after{left:9px;right:auto;top:10px;width:12px;height:3px;transform:rotate(-50deg);background:var(--ink)}
+@media(hover:hover){.rows a:hover{background:var(--ground)} .rows a[aria-pressed=true]:hover{background:#FFEBAD}}
 .rows a:active{background:var(--ground2)}
+/* 入れたあとだけ、この節の中で下に付いてくる */
+.susumu{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;margin:28px -16px 0;padding:8px 16px;background:var(--ink);color:#fff}
+.susumu p{flex:1;min-width:0;font-size:15px;line-height:1.5} .susumu b{display:block}
+.susumu a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;background:#fff;color:var(--ink);border-radius:4px;font-weight:700;text-decoration:none;font-size:15px;transition:background-color .12s}
+@media(hover:hover){.susumu a:hover{background:var(--ground2)}} .susumu a:active{background:var(--lamp)}
+.susumu :focus-visible{outline-color:#fff;box-shadow:none}
+
+@media(max-width:999px){html:has(#susumu:not([hidden])){scroll-padding-bottom:88px}} .done h3,.box{scroll-margin-top:24px}
 
 /* 頼み方 */
 .steps{display:grid;gap:18px}
@@ -135,19 +156,23 @@ textarea{min-height:150px;resize:vertical}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1px}
 [aria-invalid=true]{border:2.5px solid var(--bad)!important}
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.kinds label{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;background:#fff;border:1.5px solid #6B7C83;border-radius:4px;cursor:pointer;font-weight:400}
+.kinds label{transition:background-color .12s;position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;background:#fff;border:1.5px solid #6B7C83;border-radius:4px;cursor:pointer;font-weight:400}
 .kinds input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none}
 .kinds label:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);font-weight:700}
 .kinds label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px} .kinds input:focus-visible{outline:0;box-shadow:none}
+@media(hover:hover){.kinds label:hover{background:var(--ground)}} .kinds label:active{background:var(--ground2)}
 .bad .kinds label{border-color:var(--bad)}
 .err{color:var(--bad);font-weight:700;font-size:15px;line-height:1.6;margin-top:6px}
 .cnt{text-align:right} .cnt.over{color:var(--bad);font-weight:700}
 .box{border:2.5px solid var(--bad);background:#fff;padding:16px;margin-bottom:26px;border-radius:4px}
 .box h3{color:var(--bad);font-size:18px;line-height:1.6}
 .box li a{display:flex;align-items:center;min-height:44px}
-.put{border-left:5px solid var(--lamp);background:var(--paper);padding:10px 12px;margin-bottom:22px}
+.put{border:2px dashed var(--ink);background:#FFF3CC;padding:12px 14px 4px;margin-bottom:26px;border-radius:4px}
+.put h3{font:700 16px/1.6 var(--text)} .put li{display:flex;align-items:center;gap:12px;border-top:1px solid #1B283033} .put li:first-child{border:0} .put li span{flex:1;min-width:0;line-height:1.5} .put small{font-size:14px;color:var(--sub);margin-left:8px;white-space:nowrap}
+.put button{min-width:52px;min-height:44px;border:0;background:none;color:inherit;font:400 15px/1.4 var(--text);text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+.put button:active{background:var(--lamp)}
 .go{position:relative;overflow:hidden;width:100%;min-height:58px;border:0;border-radius:4px;background:var(--blue);color:#fff;font:700 18px/1.4 var(--text);cursor:pointer;padding:10px 16px}
-@media(hover:hover){.go:hover{background:#0F3645}}
+@media(hover:hover){.go:hover{background:#0F3645}} .go:not([aria-disabled=true]):active{background:var(--ink)}
 .go span{position:relative}
 .go i{position:absolute;inset:0 auto 0 0;width:0;background:var(--leather)}
 .go[aria-disabled=true]{cursor:progress} .go[aria-disabled=true] i{width:92%;transition:width 1.6s cubic-bezier(.2,.7,.3,1)}
@@ -157,6 +182,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 .done dd{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
 .done ol li{padding-left:1.25em;text-indent:-1.25em;margin-top:6px}
 .again{margin-top:26px;min-height:48px;padding:8px 18px;border:2px solid var(--blue);border-radius:4px;background:none;color:var(--blue);font:700 16px/1.5 var(--text);cursor:pointer}
+@media(hover:hover){.again:hover{background:var(--ground)}} .again:active{background:var(--ground2)}
 .side p+p{margin-top:8px}
 
 .foot{background:var(--blue);color:#fff;padding:34px 16px 40px}
@@ -164,30 +190,32 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 .foot :focus-visible{outline-color:#fff;box-shadow:none}
 .foot .in{display:grid;gap:16px}
 
+@media(max-width:389px){.head nav a:last-child{display:none}}
 @media(max-width:350px){
-  .head h1{font-size:20px} .hb{padding:0 10px}
+  .hb.fm{padding:0 9px} .head>div{padding:0 10px;gap:0 6px}
   .fig{grid-template-columns:76px minmax(0,1fr);gap:20px} .copy{font-size:37px;right:12px}
   .kinds label{padding:0 8px;gap:6px;font-size:15px}
 }
 @media(min-width:600px){
   .see{height:470px} .above{width:560px;left:-50px;top:-118px} .copy{font-size:62px;right:9vw;top:28px}
-  .info,.sec{padding-left:32px;padding-right:32px} .today{margin:0 -32px;padding-left:32px}
+  .info,.sec{padding-left:32px;padding-right:32px} .today{margin:0 -32px;padding-left:32px} .head>div{padding:0 32px} .susumu{margin-inline:-32px;padding-inline:32px}
   .steps{grid-template-columns:1fr 1fr} .steps li::after{display:none}
 }
 @media(min-width:1000px){
-  .head nav{display:flex;gap:4px;margin-right:12px} .head nav a{display:flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none} .head nav a:hover{text-decoration:underline}
-  .head h1{font-size:26px} .head>div{min-height:70px;padding:8px 32px}
+  html{scroll-padding-top:70px} .head{top:0}
+  .head>div{grid-template:70px/1fr auto auto auto;gap:0 8px} .head h1{font-size:26px}
+  .head nav{grid-area:auto;gap:22px;max-width:none;margin-right:16px} .head nav a{font-size:16px;min-height:70px} .head nav a::after{bottom:14px} .head nav .long{display:inline} .head nav a:last-child{display:flex} .head h1,.hb.tl,.hb.fm{grid-area:auto} .hb.tl{order:1;width:auto;padding:0 14px} .hb.fm{order:2}
   .hb .word{display:none} .hb .num{display:inline}
-  .toc{display:none}
   .top{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;padding-right:max(32px,calc(50% - 608px))}
   .see{height:auto;min-height:690px} .above{width:800px;left:-150px;top:-135px}
   .copy{font-size:88px;right:0;top:44px}
   .info{padding:32px 0 40px} .today{margin:0;padding:14px 18px 16px}
   .in.g{display:grid;grid-template-columns:88px minmax(0,1fr);gap:56px}
   .sec{padding-bottom:88px}
-  .sign{writing-mode:vertical-rl;justify-self:start;align-self:start;width:72px;display:flex;align-items:center;font-size:32px;line-height:1.1;letter-spacing:.04em;padding:44px 0 26px;margin:0}
+  .sign{writing-mode:vertical-rl;justify-self:start;align-self:start;width:72px;display:flex;align-items:center;font-size:32px;line-height:1.1;letter-spacing:.04em;padding:44px 0 26px;margin:0;position:sticky;top:70px}
   .sign .b{display:inline}
-  .body{padding-top:56px}
+  .body{padding-top:56px} .susumu{display:none}
+  .rows .dy{font-size:15px} .rows a{padding-right:46px} .rows i{right:6px}
   .two{max-width:560px} .fig{grid-template-columns:150px minmax(0,1fr);gap:40px} #boot{margin-top:12px}
   .rows .pr b{font-size:23px} .rows a{gap:0 16px;padding-top:13px;padding-bottom:13px}
   .steps{grid-template-columns:repeat(4,1fr);gap:28px} .steps li{display:block} .steps p{padding-top:12px}
@@ -198,8 +226,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
   .foot .in{grid-template-columns:auto 1fr auto;gap:48px;align-items:center}
 }
 @media(min-width:1160px){.two{grid-template-columns:1fr 1fr;gap:56px;max-width:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important}}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
+  .susumu{animation:deru .2s cubic-bezier(.23,1,.32,1)} @keyframes deru{from{transform:translateY(12px);opacity:0}}
   .turn{animation:turn 1.5s cubic-bezier(.2,.8,.2,1) both}
   .sewm{stroke-dasharray:200;animation:sew 1.1s .9s ease-out both}
   @keyframes turn{from{transform:rotate(-24deg)}}
@@ -212,9 +242,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 <div class="mihon"><div><a href="../../#sites-street">通りへ戻る</a><p>架空のお店の見本です。実在しません。</p></div></div>
 <header class="head"><div>
 <h1><a href="#main">もどりや<span>靴と傘の修理店</span></a></h1>
-<nav aria-label="ページの中"><a href="#ryokin">料金の目安</a><a href="#tanomi">頼み方</a><a href="#basho">場所</a><a href="#shitsumon">よくある質問</a></nav>
-<a class="hb" href="#denwa" aria-label="電話番号を見る"><span class="word">電話</span><span class="num">000-0000-0000</span></a>
-<a class="hb fm" href="#soudan">相談する</a>
+<nav aria-label="ページの中"><a href="#ryokin">料金<span class="long">の目安</span></a><a href="#tanomi">頼み方</a><a href="#basho">場所</a><a href="#shitsumon"><span class="long">よくある</span>質問</a></nav>
+<a class="hb tl" href="#denwa" aria-label="電話番号を見る"><span class="word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></svg></span><span class="num">000-0000-0000</span></a>
+<a class="hb fm" href="#soudan">相談する<b class="kazu" hidden></b></a>
 </div></header>
 
 <main id="main" tabindex="-1" style="outline:0;box-shadow:none">
@@ -256,14 +286,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 <div class="news"><h2>お知らせ</h2><ul>
 <li><b class="nw">1月1日から1月5日まで</b>休みます。</li>
 <li>雨の日は傘の修理が混み合うので、日数が<span class="nw">1〜2日</span>延びることがあります。</li></ul></div>
-<nav class="toc" aria-label="ページの中"><a href="#ryokin">料金の目安</a><a href="#tanomi">頼み方</a><a href="#basho">場所</a><a href="#shitsumon">よくある質問</a></nav>
 </div>
 </div>
 
 <section class="sec w" id="ryokin" aria-labelledby="h-r"><div class="in g">
 <h2 class="sign" id="h-r">料金の目安</h2>
 <div class="body">
-<p class="lead">金額は税込です。直したい所を押すと、相談フォームにその名前が入ります。</p>
+<p class="lead">金額は税込です。<span class="ari">直したい所を押すと、相談フォームに入ります。いくつでも選べます。</span><span class="nashi">直したい所を、相談フォームに書いてください。</span></p>
 <div class="two">
 <div class="kind"><h3>靴</h3><div class="fig">
 <svg class="obj" id="boot" viewBox="0 0 124 214" aria-hidden="true">
@@ -281,15 +310,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 </svg>
 <ul class="rows"><li><a href="#soudan" data-item="靴" data-part="stitch" data-name="ほつれの縫い直し">
 <span class="nm"><span class="b">ほつれの</span><span class="b">縫い直し</span></span>
-<span class="pr"><b>1,100</b>円から</span><span class="dy">当日〜3日</span></a></li><li><a href="#soudan" data-item="靴" data-part="polish" data-name="磨きと手入れ">
+<span class="pr"><b>1,100</b>円から</span><span class="dy">当日〜3日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="靴" data-part="polish" data-name="磨きと手入れ">
 <span class="nm"><span class="b">磨きと</span><span class="b">手入れ</span></span>
-<span class="pr"><b>1,650</b>円</span><span class="dy">当日</span></a></li><li><a href="#soudan" data-item="靴" data-part="toe" data-name="つま先の補修">
+<span class="pr"><b>1,650</b>円</span><span class="dy">当日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="靴" data-part="toe" data-name="つま先の補修">
 <span class="nm"><span class="b">つま先の</span><span class="b">補修</span></span>
-<span class="pr"><b>2,420</b>円から</span><span class="dy">2日</span></a></li><li><a href="#soudan" data-item="靴" data-part="sole" data-name="靴底の張り替え">
+<span class="pr"><b>2,420</b>円から</span><span class="dy">2日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="靴" data-part="sole" data-name="靴底の張り替え">
 <span class="nm"><span class="b">靴底の</span><span class="b">張り替え</span></span>
-<span class="pr"><b>13,200</b>円から</span><span class="dy">2〜3週間</span></a></li><li><a href="#soudan" data-item="靴" data-part="heel" data-name="かかとのゴム交換">
+<span class="pr"><b>13,200</b>円から</span><span class="dy">2〜3週間</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="靴" data-part="heel" data-name="かかとのゴム交換">
 <span class="nm"><span class="b">かかとの</span><span class="b">ゴム交換</span></span>
-<span class="pr"><b>1,980</b>円から</span><span class="dy">最短30分</span></a></li></ul></div></div>
+<span class="pr"><b>1,980</b>円から</span><span class="dy">最短30分</span><i aria-hidden="true"></i></a></li></ul></div></div>
 <div class="kind"><h3>傘</h3><div class="fig">
 <svg class="obj" id="kasa" viewBox="0 0 124 368" aria-hidden="true">
 <path d="M58 210V330" stroke="#8FA3A9" stroke-width="6"/>
@@ -305,14 +334,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 </svg>
 <ul class="rows"><li><a href="#soudan" data-item="傘" data-part="tip" data-name="傘の先（石突き）の交換">
 <span class="nm"><span class="b">傘の先</span><span class="b">（石突き）の</span><span class="b">交換</span></span>
-<span class="pr"><b>660</b>円</span><span class="dy">当日</span></a></li><li><a href="#soudan" data-item="傘" data-part="cloth" data-name="生地のほつれ、穴">
+<span class="pr"><b>660</b>円</span><span class="dy">当日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="傘" data-part="cloth" data-name="生地のほつれ、穴">
 <span class="nm"><span class="b">生地の</span><span class="b">ほつれ、穴</span></span>
-<span class="pr"><b>770</b>円から</span><span class="dy">3日</span></a></li><li><a href="#soudan" data-item="傘" data-part="rib" data-name="骨の折れの修理">
+<span class="pr"><b>770</b>円から</span><span class="dy">3日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="傘" data-part="rib" data-name="骨の折れの修理">
 <span class="nm"><span class="b">骨の折れの</span><span class="b">修理</span></span>
-<span class="pr"><small>1本</small> <b>880</b>円から</span><span class="dy">当日〜3日</span></a></li><li><a href="#soudan" data-item="傘" data-part="grip" data-name="持ち手の交換">
+<span class="pr"><small>1本</small> <b>880</b>円から</span><span class="dy">当日〜3日</span><i aria-hidden="true"></i></a></li><li><a href="#soudan" data-item="傘" data-part="grip" data-name="持ち手の交換">
 <span class="nm"><span class="b">持ち手の</span><span class="b">交換</span></span>
-<span class="pr"><b>1,540</b>円から</span><span class="dy">1週間</span></a></li></ul></div></div>
-</div></div></div></section>
+<span class="pr"><b>1,540</b>円から</span><span class="dy">1週間</span><i aria-hidden="true"></i></a></li></ul></div></div>
+</div>
+<div class="susumu" id="susumu" hidden><p></p><a href="#soudan">相談フォームへ</a></div>
+</div></div></section>
 
 <section class="sec" id="tanomi" aria-labelledby="h-t"><div class="in g">
 <h2 class="sign" id="h-t">頼み方</h2>
@@ -368,7 +399,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1
 <fieldset class="f" data-f="item" aria-describedby="e-item"><legend>直したい物<span class="req">必須</span></legend>
 <div class="kinds"><label><input type="radio" name="item" id="item" value="靴">靴</label><label><input type="radio" name="item" value="傘">傘</label><label><input type="radio" name="item" value="その他">その他</label></div>
 <p class="err" id="e-item" hidden></p></fieldset>
-<div class="f" data-f="detail"><label for="detail">どこがどうなったか<span class="req">必須</span></label>
+<div class="f" data-f="detail"><label for="detail">どこがどうなったか<span class="req" id="must">必須</span></label>
 <p class="help" id="h-d">例：右のかかとがすり減って、歩くと音がする</p>
 <textarea id="detail" name="detail" rows="5" aria-required="true" aria-describedby="h-d cnt e-detail"></textarea>
 <p class="help cnt" id="cnt">あと500文字</p><p class="err" id="e-detail" hidden></p></div>
@@ -461,6 +492,19 @@ today(); setInterval(today, 30000);
   }
 })();
 
+/* 今どの節にいるか。頭のすぐ下にかかっている節の印を付ける */
+document.documentElement.classList.add('js');
+const secs = $$('main .sec'), links = Object.fromEntries($$('.head nav a,.hb.fm').map(a => [a.hash.slice(1), a]));
+let waiting = false;
+const here = () => {
+  waiting = false;
+  const line = $('.head').getBoundingClientRect().bottom + innerHeight * .25, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  const now = end ? secs.at(-1) : secs.findLast(s => s.getBoundingClientRect().top <= line);
+  for (const id in links) now?.id === id ? links[id].setAttribute('aria-current', 'true') : links[id].removeAttribute('aria-current');
+};
+const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(here); } };
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); here();
+
 /* 絵の「直す所」と値段の行を線でつなぐ */
 const NS = 'http://www.w3.org/2000/svg';
 const figs = $$('.fig').map(fig => {
@@ -470,7 +514,7 @@ const figs = $$('.fig').map(fig => {
     for (const a of fig.querySelectorAll('.rows a')) {
       const p = fig.querySelector(`[data-a=${a.dataset.part}]`).getBoundingClientRect(), r = a.getBoundingClientRect(), t = a.querySelector('.nm .b').getBoundingClientRect();
       const x = p.left + p.width / 2 - f.left, y = p.top + p.height / 2 - f.top, X = r.left - f.left, Y = t.top + t.height / 2 - f.top;
-      const g = document.createElementNS(NS, 'g'); g.dataset.p = a.dataset.part;
+      const g = document.createElementNS(NS, 'g'); g.dataset.p = a.dataset.part; if (a.ariaPressed === 'true') g.classList.add('irete');
       g.innerHTML = `<path d="M${x} ${y}L${X - 14} ${Y}H${X + 2}"/><circle cx="${x}" cy="${y}" r="5"/>`; s.append(g);
     }
   };
@@ -485,18 +529,30 @@ document.fonts?.ready.then(() => figs.forEach(f => f()));
 
 /* フォーム */
 const form = $('#form'), F = form.elements, goT = $('#go-t'), sum = $('#sum'), fail = $('#fail');
-const kind = () => $('[name=item]:checked')?.value || '';
+const KINDS = $$('[name=item]'), kind = () => $('[name=item]:checked')?.value || '';  /* F.item は決まった名前の関数なので使えない */
 let busy = false, tried = false;
-const put = document.createElement('p'); put.className = 'put'; put.hidden = true; form.prepend(put);
-$$('.rows a').forEach(a => a.addEventListener('click', () => {
-  if (busy) return;
-  if (!form.isConnected) $('.again')?.click();
-  const { item, name } = a.dataset, v = F.detail.value;
-  if (!v.includes(name)) F.detail.value = (v.trim() ? v.replace(/\s+$/, '') + '\n' : '') + name + '：';
-  $(`[name=item][value=${v.trim() && kind() && kind() !== item ? 'その他' : item}]`).checked = true;
-  put.textContent = `「${name}」を入れました。どうなっているかを、続けて書いてください。`; put.hidden = false; $('#live').textContent = put.textContent;
-  count(); if (tried) show(check());
-}));
+/* 直したい所。押すとその場で入り、もう一度押すと外れる。画面は動かさない */
+const rows = $$('.rows a'), picked = new Set(), put = document.createElement('div'); put.className = 'put'; put.hidden = true; form.prepend(put);
+let autoKind = true;
+const nameOf = a => a.dataset.name, priceOf = a => a.querySelector('.pr').textContent.trim();
+function draw(say) {
+  const l = rows.filter(a => picked.has(a)), n = l.length;
+  for (const a of rows) { const on = picked.has(a); a.setAttribute('aria-pressed', on); a.closest('.fig').querySelector(`.lead-l [data-p=${a.dataset.part}]`)?.classList.toggle('irete', on); }
+  const k = $('.hb .kazu'); k.hidden = !n; k.textContent = n; $('.hb.fm').setAttribute('aria-label', n ? `相談する、${n}つ入っています` : '相談する');
+  $('#susumu').hidden = !n; if (n) { const b = document.createElement('b'); b.textContent = nameOf([...picked].at(-1)); $('#susumu p').replaceChildren(b, n > 1 ? `ほか${n - 1}つが、相談に入っています` : '相談に入っています'); }
+  put.hidden = !n; const h = document.createElement('h3'); h.textContent = '直したい所'; const ul = document.createElement('ul');
+  for (const a of l) { const li = document.createElement('li'), s = document.createElement('span'), p = document.createElement('small'), b = document.createElement('button'); s.textContent = nameOf(a); p.textContent = priceOf(a); s.append(p); b.type = 'button'; b.textContent = '外す'; b.setAttribute('aria-label', nameOf(a) + 'を外す'); b.onclick = () => { if (busy) return; toggle(a); (put.querySelector('button') || F.name).focus({ preventScroll: true }); }; li.append(s, b); ul.append(li); }
+  put.replaceChildren(h, ul);
+  { const m = $('#must'); m.textContent = n ? '任意' : '必須'; m.className = n ? 'opt' : 'req'; F.detail.setAttribute('aria-required', !n); }
+  { const ks = new Set(l.map(a => a.dataset.item)), v = ks.size > 1 ? 'その他' : [...ks][0]; if (autoKind || n && kind() !== v) for (const r of KINDS) r.checked = r.value === (autoKind ? v : 'その他'); if (tried) show(check()); }
+  if (say) $('#live').textContent = say;
+}
+function toggle(a) { const on = !picked.has(a); on ? picked.add(a) : picked.delete(a); draw(on ? `${nameOf(a)}を相談に入れました` : `${nameOf(a)}を外しました`); }
+for (const a of rows) {
+  a.setAttribute('role', 'button');
+  a.addEventListener('click', e => { e.preventDefault(); if (busy) return; toggle(a); });
+  a.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) a.click(); } });
+}
 const half = s => s.normalize('NFKC').trim();
 const telNum = s => half(s).replace(/[‐‑‒–—―−ー－ｰ\-\s().]/g, '');
 const len = () => [...F.detail.value].length;
@@ -511,7 +567,7 @@ function check() {
   else if (m && !/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(m)) e.contact = ['email', 'メールを確かめてください。「@」と、その後ろの「.」が要ります'];
   else if (t && !/^(\+81\d{9,10}|0\d{9,10})$/.test(telNum(t))) e.contact = ['tel', '電話を確かめてください。0から始まる10けたか11けたの番号です'];
   if (!kind()) e.item = ['item', '靴、傘、その他から1つ選んでください'];
-  if (!F.detail.value.trim()) e.detail = ['detail', 'どこがどうなったかを、ひとことでも書いてください'];
+  if (!F.detail.value.trim() && !picked.size) e.detail = ['detail', 'どこがどうなったかを、ひとことでも書いてください'];
   else if (len() > 500) e.detail = ['detail', `500文字までです。${len() - 500}文字、減らしてください`];
   return e;
 }
@@ -530,13 +586,13 @@ function show(e) {
   }));
   return l.length;
 }
-form.addEventListener('input', () => { count(); if (tried) show(check()); });
+form.addEventListener('input', e => { if (e.target.name === 'item') autoKind = false; count(); if (tried) show(check()); });
 const land = el => { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); };
 form.addEventListener('submit', async ev => {
   ev.preventDefault(); if (busy) return;
   tried = true; fail.hidden = true;
   if (show(check())) return land(sum);
-  const data = { name: F.name.value.trim(), email: half(F.email.value), tel: telNum(F.tel.value), item: kind(), detail: F.detail.value.trim(), date: F.date.value };
+  const parts = rows.filter(a => picked.has(a)).map(nameOf), data = { parts, name: F.name.value.trim(), email: half(F.email.value), tel: telNum(F.tel.value), item: kind(), detail: F.detail.value.trim(), date: F.date.value };
   const day = F.date.value ? F.date.selectedOptions[0].text : '', telShown = half(F.tel.value).replace(/[‐‑‒–—―−ー]/g, '-');
   busy = true; $('#go').setAttribute('aria-disabled', 'true'); goT.textContent = '送っています…'; $('#live').textContent = '送っています';
   const lock = $$('#form input,#form textarea,#form select'); lock.forEach(i => i.disabled = true);
@@ -548,13 +604,13 @@ form.addEventListener('submit', async ev => {
   const d = document.createElement('div'); d.className = 'done';
   d.innerHTML = `<h3 tabindex="-1">相談を<span class="b">受け取りました</span></h3><p class="nosend">見本なので、本当はどこにも送っていません。</p><h4>この後</h4><ol><li>1. 見て、値段と日数をお伝えします。頼むかどうかは、聞いてから決めて大丈夫です。</li><li>2. 直したら、電話かメールでお知らせします。お支払いは受け取りのときです。</li></ol><h4>送った内容の控え</h4><dl class="facts"></dl><button type="button" class="again">別の相談を書く</button>`;
   const dl = d.querySelector('dl');
-  for (const [k, v] of [['受付番号', res?.id], ['お名前', data.name], ['メール', data.email], ['電話', data.tel && telShown], ['直す物', data.item], ['内容', data.detail], ['日にち', day || 'まだ決めていない']]) {
+  for (const [k, v] of [['受付番号', res?.id], ['お名前', data.name], ['メール', data.email], ['電話', data.tel && telShown], ['直す物', data.item], ['直したい所', parts.join('、')], ['内容', data.detail], ['日にち', day || 'まだ決めていない']]) {
     if (!v) continue; const r = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; r.append(a, b); dl.append(r);
   }
-  d.querySelector('button').onclick = () => { d.replaceWith(form); form.reset(); tried = false; put.hidden = true; show({}); count(); F.name.focus({ preventScroll: true }); form.scrollIntoView({ block: 'start' }); };
-  form.replaceWith(d); land(d.querySelector('h3'));
+  d.querySelector('button').onclick = () => { d.replaceWith(form); form.reset(); tried = false; autoKind = true; draw(); show({}); count(); F.name.focus({ preventScroll: true }); form.scrollIntoView({ block: 'start' }); };
+  form.replaceWith(d); picked.clear(); draw(); land(d.querySelector('h3'));
 });
-count();
+count(); draw();
 })();
 </script>
 </body>

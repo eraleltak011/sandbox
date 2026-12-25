@@ -1,6 +1,7 @@
 ---
 import '../styles.css';
 import Daiji from '../components/Daiji.astro';
+import Shashinkan from '../components/Shashinkan.astro';
 import { BUNRUI, SHASHIN } from '../lib/data';
 interface Props { title: string; desc: string; ima?: string }
 const { title, desc, ima } = Astro.props;
@@ -28,6 +29,10 @@ const toori = R + '../../#sites-street';
       <p class="setsumei">だれもいない時間にだけ、<br />取材に行く雑誌。</p>
       <nav aria-label="分類">{Object.entries(BUNRUI).map(([k, v]) => <a href={`${R}bunrui/${k}/`} aria-current={ima === k ? 'page' : undefined}>{v}</a>)}</nav>
     </header>
+    <div class="tsuku" inert>
+      <a class="logo" href={R} aria-label="表紙へ"><Daiji /></a>
+      <nav aria-label="分類（上に残る帯）">{Object.entries(BUNRUI).map(([k, v]) => <a href={`${R}bunrui/${k}/`} aria-current={ima === k ? 'page' : undefined}>{v}</a>)}</nav>
+    </div>
     <main id="main"><slot /></main>
     <footer class="ashi">
       <a class="logo" href={R} aria-label="表紙へ"><Daiji /></a>
@@ -43,5 +48,11 @@ const toori = R + '../../#sites-street';
         <p><a href={toori}>通りへもどる</a></p>
       </div>
     </footer>
+    <Shashinkan />
+    <script>
+      // 題字が画面の外へ出たら、細い帯を出す
+      const obi = document.querySelector<HTMLElement>('.tsuku')!;
+      new IntersectionObserver(([x]) => { const on = !x.isIntersecting; obi.classList.toggle('deru', on); obi.inert = !on; }).observe(document.querySelector('.atama')!);
+    </script>
   </body>
 </html>
