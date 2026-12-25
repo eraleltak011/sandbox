@@ -51,7 +51,7 @@
       <li class="hito">
         {#if h.nin >= +nin}
           <button type="button" class="gyo" id={`g${h.no}`} class:koko={ima === h.no} class:man={kazu.get(h.no) === 0} aria-pressed={ima === h.no} aria-controls={`h${h.no}`} onclick={(e) => erabu(h.no, e)} transition:slide={{ duration: ugoku ? 280 : 0 }}>
-            <img src={`${r}img/${h.img}-s.webp`} width="720" height="480" alt="" loading="lazy" /><b>{h.name}</b><span>{h.m2}平米、{h.mado}</span><em>{yen(h.yen)}</em><i class:sukunai={fuda(h).startsWith('残り')}>{fuda(h)}</i>
+            <img src={`${r}img/${h.img}-s.webp`} width="720" height="480" alt="" loading="lazy" /><b>{h.name}</b><span>{h.m2}平米、{h.mado}</span><em>{h.yen.toLocaleString('en-US')}<small>円</small></em><i class:sukunai={fuda(h).startsWith('残り')}>{fuda(h)}</i>
           </button>
         {/if}
         <article class="heya" id={`h${h.no}`} class:ima={ima === h.no}>
@@ -62,7 +62,7 @@
           <div class="n">
             <h3>{h.name}</h3>
             <dl><dt>眺め</dt><dd>{h.mado}</dd><dt>広さ</dt><dd>{h.m2}平米、{h.kai}</dd><dt>寝具</dt><dd>{h.bed}、定員{h.nin}名</dd><dt>備品</dt><dd>{h.mono.join('、')}</dd></dl>
-            <div class="ne"><p><b>{yen(h.yen)}</b><span class:sukunai={fuda(h).startsWith('残り')} class:man={!kazu.get(h.no)}>{fuda(h)}</span></p>
+            <div class="ne"><p><b>{h.yen.toLocaleString('en-US')}<small>円</small></b><span class:sukunai={fuda(h).startsWith('残り')} class:man={!kazu.get(h.no)}>{fuda(h)}</span></p>
               {#if kazu.get(h.no) === 0}<button type="button" class="botan usui" onclick={() => (n = String(tsugi(h)))}>{hizuke(tsugi(h))}なら空いています</button>
               {:else}<button type="button" class="botan" onclick={() => card.showModal()}>この部屋に泊まる</button>{/if}</div>
           </div>

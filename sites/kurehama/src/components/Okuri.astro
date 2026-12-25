@@ -1,14 +1,14 @@
 ---
-// 横に送る箱。真鍮の押し板、指、左右のキーで送れる。勝手には動かない。JavaScriptがなければ、ふつうに横へ送れる箱になる
+// 横に送る箱。両端のボタン、指、左右のキーで送れる。勝手には動かない。JavaScriptがなければ、ふつうに横へ送れる箱になる
 // fuda があれば、下に名前の札を並べて、押すとそこへ行く。なければ「2 / 7」を出す
 interface Props { na: string; class?: string; fuda?: string[] }
 const { na, class: c, fuda } = Astro.props;
 ---
 <div class:list={['okuri', c, fuda && 'mannaka']} role="group" aria-label={na}>
   <ul class="okuri-l" tabindex="0" aria-label={`${na}。左右のキーで送れます`}><slot /></ul>
-  <button type="button" class="oshi ok-m" aria-label="前へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3v18L4 12z" /></svg></button>
+  <button type="button" class="oshi ok-m" aria-label="前へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 7 12l9 9" /></svg></button>
   {fuda ? <p class="annai">{fuda.map((f, i) => <button type="button" aria-label={`${f}を見る`} aria-current={i ? undefined : 'true'}>{f}</button>)}</p> : <p class="ok-k" aria-live="polite"></p>}
-  <button type="button" class="oshi ok-t" aria-label="次へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z" /></svg></button>
+  <button type="button" class="oshi ok-t" aria-label="次へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 9 9-9 9" /></svg></button>
 </div>
 <script>
   const ugoku = matchMedia('(prefers-reduced-motion: no-preference)').matches;
