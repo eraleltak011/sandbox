@@ -49,10 +49,18 @@ h1,h2,p,li{word-break:auto-phrase}
 @media (prefers-reduced-motion:reduce){#next::after{animation:none}}
 #open{margin-left:auto;flex:none}.tall #open{margin-left:0}
 
-#closet{position:absolute;inset:0;z-index:4;background:#0d1219f2;display:flex;justify-content:center;align-items:center;padding:56px 16px 20px;overflow:auto}
-#fitbox{display:flex;gap:28px;align-items:flex-start;max-width:920px}#fitfig{flex:none;display:flex;position:sticky;top:40px;background:#17131c;box-shadow:inset 0 0 0 1px var(--edge)}#fitfig canvas{image-rendering:pixelated}
-#fitlist h2{margin:0 0 6px;font-size:22px}#fitlist h3{margin:12px 0 6px;font-size:13px;font-weight:400;color:var(--dim)}#fitnote{margin:16px 0;min-height:3.2em;max-width:26em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 8px;border:0;border-radius:3px;background:#17131ce6;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}
-.chip i{width:16px;height:16px;flex:none;box-shadow:inset 0 0 0 1px #0008}.chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--lamp)}.chip.new::after{content:"店の服";font-size:11px;color:var(--hot);margin-left:2px}.chip:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-@media (max-width:640px){#closet{align-items:flex-start;padding-top:52px}#fitbox{flex-direction:column;align-items:stretch;gap:12px}#fitfig{top:-52px;z-index:1;justify-content:center;gap:24px}}
-#fitfoot{position:sticky;bottom:-20px;background:#0d1219;padding:8px 0 14px;margin-top:10px;border-top:1px solid var(--edge)}#fitfoot .row{margin:0}#fitnote{margin:4px 0 8px;min-height:1.7em}#fitlist h3{margin:10px 0 5px}#closet{align-items:flex-start}
+/* 着替え: 左に鏡、右にラック。スマホは鏡が上。中で動くのはラックだけ */
+#closet{position:absolute;inset:0;z-index:4;background:#0d1219f5;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#fitbox{height:100%;max-height:620px;max-width:1010px;margin:0 auto;position:relative;top:50%;transform:translateY(-50%);display:grid;grid-template:auto auto minmax(0,1fr) auto/auto minmax(0,1fr);gap:10px 26px}
+#fittitle{grid-area:1/1;margin:0;font-size:20px;line-height:1.5}#mirror{grid-area:2/1/5/2;align-self:start}#fittabs{grid-area:1/2/3/3}#fitgrid{grid-area:3/2}#fitfoot{grid-area:4/2}
+#fittabs{display:flex;gap:4px;align-self:start}#fittabs button{flex:1 1 0;min-width:0;max-width:78px;padding:4px 0 3px;border:0;background:#1f1d27;color:var(--dim);font:inherit;font-size:12px;line-height:1.5;cursor:pointer;display:flex;flex-direction:column;align-items:center;overflow:hidden;box-shadow:inset 0 -2px 0 var(--edge)}
+#fittabs button[aria-pressed=true]{background:#3a3038;color:var(--ink);box-shadow:inset 0 -3px 0 var(--lamp)}#fittabs button:hover{color:var(--ink)}#fittabs span{white-space:nowrap}
+#fitgrid{--row:134px;display:grid;grid-template-columns:repeat(auto-fill,112px);grid-auto-rows:var(--row);align-content:start;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#8494a0,#8494a0 2px,#46525e 2px,#46525e 4px,#0007 4px,#0007 6px,#0000 6px) 0 4px/100% var(--row) local,#2b2d38}
+#fitgrid.shelf{background:linear-gradient(#0000 122px,#6b4a3a 122px,#6b4a3a 124px,#3b2924 124px,#3b2924 128px,#0006 128px,#0006 131px,#0000 131px) 0 0/100% var(--row) local,#2b2d38}
+#fitgrid button{position:relative;border:0;padding:0;background:none;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center}#fitgrid canvas{margin-top:2px}
+#fitgrid button:hover{background:linear-gradient(#ffdc8500,#ffdc8514)}#fitgrid button[aria-pressed=true]{background:linear-gradient(#f4b54810,#f4b54838);box-shadow:inset 0 0 0 2px var(--lamp)}
+#fitgrid .own::after{content:"手持ち";position:absolute;right:4px;bottom:14px;background:#0d1219d9;color:var(--dim);font-size:11px;line-height:1.5;padding:0 5px}
+#fitgrid.look{--row:244px;background:#2b2d38}#fitgrid.look span{font-size:12px;line-height:1.5}#fitgrid.look canvas{margin-top:8px}
+#fittabs button:focus-visible,#fitgrid button:focus-visible{outline:3px solid var(--lamp);outline-offset:-3px}
+#fitname,#fitnote{margin:0}#fitname{color:var(--lamp);font-size:15px;line-height:1.5}#fitnote{font-size:15px;line-height:1.6;margin-bottom:10px}
+@media (max-width:760px),(max-aspect-ratio:1/1){#fitbox{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;max-width:560px;max-height:1000px}#fittitle{grid-area:1/1;font-size:16px}#mirror{grid-area:2/1;justify-self:center}#fittabs{grid-area:3/1}#fitgrid{grid-area:4/1;justify-content:center}#fitfoot{grid-area:5/1}#fittabs button{font-size:11px}}

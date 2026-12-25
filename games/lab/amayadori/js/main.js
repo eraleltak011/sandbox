@@ -1,9 +1,9 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225p'; import * as St from './story.js?v=1225p'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225p'; import { createAudio } from './audio.js?v=1225p'; import { effect } from './mood.js?v=1225p'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225p'; import { createLife } from './life.js?v=1225p'; import { veil } from './veil.js?v=1225p';
+import * as T from './script.js?v=1225q'; import * as St from './story.js?v=1225q'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225q'; import { createAudio } from './audio.js?v=1225q'; import { effect } from './mood.js?v=1225q'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225q'; import { createLife } from './life.js?v=1225q'; import { veil } from './veil.js?v=1225q'; import { createCloset } from './closet.js?v=1225q';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['mio', 'saeko', 'kuga'], FACES = ['mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
-const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi', 'sangai', 'gai', 'izakaya', 'club'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'gai', 'izakaya', 'izakaya_front', 'club', 'club_front', 'sangai', 'sangai_front', 'keeper', 'sanban', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png' + VER); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png' + VER); }), ...['cat', 'keeper', 'clerk', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
+const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi', 'sangai', 'gai', 'izakaya', 'club', 'wear_icons'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'gai', 'izakaya', 'izakaya_front', 'club', 'club_front', 'sangai', 'sangai_front', 'keeper', 'sanban', 'wear_icons', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png' + VER); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png' + VER); }), ...['cat', 'keeper', 'clerk', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
 art.whale = 1 + pal.names.indexOf('denim') * 5;
 const luts = makeLuts(pal), idx = (n, l) => 1 + pal.names.indexOf(n) * 5 + l, live = Float32Array.from(luts.none), rgba = toRgba(live), scr = new Screen($('view')), CW = 72, CH = 104;
 const DECK = { x: 640, plate: [640, 119] }, HOME = { mio: [232, 184], kuga: [536, 191], saeko: [846, 192] };
@@ -31,7 +31,7 @@ const CR = await json('crowd.json'), mobs = {};
 // 雑踏。席の表(crowd.js の SPOTS)から、その場所の人を作る。絵は初めて要るときに読む
 function crowdOf(P) { return (mobs[P] ??= (SPOTS[P] ?? []).map((s, i) => { const p = person(s.seed ?? i * 131 + 7, CR, { style: P, ...s }), map = mapOf(p.colors); if (s.dim) for (let k = 1; k < 256; k++) map[k] = shift(map[k], s.dim); const m = { ...s, p, map, arts: null, ph: i * 1.7 }; Promise.all(p.keys.map(need)).then((a) => { m.arts = a; }); return m; })); }
 const need = async (k) => (art[k] ??= await sheet(A + k + '.png' + VER, /^wf?_/.test(k))), keeperMap = mapOf({ c_top: 'olive', c_in: 'tee', c_in2: 'tee', c_bot: 'black' });
-let look, trial = null, shopFit = false;
+let look;
 async function dress(w = S.wear) { const f = fitOf(w), n = f.keys.length, a = await Promise.all([...f.keys, ...f.fkeys].map(need)); look = { ...f, arts: [mix(a.slice(0, n))], face: mix(a.slice(n)) }; }
 await dress(T.WEAR0).catch(() => { $('load').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; throw Error('服の絵が読めない'); }); art.clerk = look.arts[0];
 const lineOf = (id) => T.RECORDS.find((r) => r.id === id), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -154,16 +154,10 @@ function fume(dt, c) {
 // ---- レコード
 let choice = 0;
 // ---- 着替え。家では持っている服だけ、古着屋では店の服も試せて、決めると自分の物になる
-function openCloset(inShop) { busy = true; me.goal = null; me.face = null; keys.clear(); shopFit = inShop; trial = { ...S.wear }; $('closet').hidden = false; $('fittitle').textContent = inShop ? '試着する' : '着替える'; $('fitok').textContent = inShop ? 'これを着て帰る' : 'これにする'; drawCloset(); $('fitok').focus({ preventScroll: true }); }
-function drawCloset(note, at) {
-  const own = new Set(S.closet);
-  for (const slot of SLOTS) { const mk = (c) => { const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.className = 'chip' + (c && !own.has(c.id) ? ' new' : ''); b.ariaPressed = String((trial[slot] ?? null) === (c?.id ?? null)); const tint = (n) => '#' + pal.base[idx(n, 3)]; sw.style.background = !c ? 'none' : c.sub ? `linear-gradient(135deg, ${tint(c.color)} 52%, ${tint(c.sub)} 52%)` : tint(c.color); b.append(sw, c ? c.name : slot === 'hat' ? 'かぶらない' : slot === 'acc' ? 'つけない' : '着ない'); b.addEventListener('click', () => { audio.shot('flip'); trial[slot] = c?.id ?? null; drawCloset(c ? c.note : slot === 'hat' ? T.WEAR.nohat : slot === 'acc' ? T.WEAR.noacc : T.WEAR.bare, slot); }); return b; };
-    $('fit_' + slot).replaceChildren(...(['top', 'hat', 'acc'].includes(slot) ? [mk(null)] : []), ...T.CLOTHES.filter((c) => c.slot === slot && (own.has(c.id) || shopFit === (c.shop ?? 'furugi'))).map(mk)); const row = $('fit_' + slot); row.hidden = row.previousElementSibling.hidden = slot === 'acc' && row.children.length < 2; }
-  $('fitnote').textContent = note ?? (shopFit ? T.WEAR.shop : T.WEAR.home); if (at) $('fit_' + at).querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
-  const f = fitOf(trial), t = trial; Promise.all(f.keys.map(need)).then((a) => { if (t !== trial) return; const m = mix(a), k = body.classList.contains('tall') ? 2 : 3; for (const [id, n] of [['fitme', clips.clerk.idle[0]], ['fitrear', clips.clerk.browse[0]]]) paint($(id), m, (n % 8) * CW + 12, 48, 102, k, rgba, false, f.map, (n >> 3) * CH); });   // 前と、うしろ
-}
+const closet = createCloset({ $, T, ITEM, SLOTS, idx, paint, need, mix, fitOf, icons: geo.wear_icons, iconArt: art.wear_icons, clips: clips.clerk, audio, calm, CW, CH });
+function openCloset(at) { busy = true; me.goal = null; me.face = null; keys.clear(); closet.open(at, S.wear, S.closet); }
 async function closeCloset(ok) {
-  if ($('closet').hidden) return; $('closet').hidden = true; const t = trial; trial = null;
+  if ($('closet').hidden) return; const t = closet.close();
   if (ok) { const got = Object.values(t).filter((id) => id && !S.closet.includes(id)), same = SLOTS.every((k) => (t[k] ?? null) === (S.wear[k] ?? null)); S.closet.push(...got); S.wear = t; await dress(); save(); const n = S.seen._fit = (S.seen._fit ?? 0) + 1; if (!same) { audio.shot('click', { gain: 0.5 }); say1(got.length ? T.WEAR.got[n % 2] : T.WEAR.done[n % 2]); } }
   busy = false; $('view').focus({ preventScroll: true });
 }
@@ -290,7 +284,7 @@ function frame(now) {
   if (scrn !== 'title') { walk(me, dt, 92); for (const g of Object.values(guests)) walk(g, dt, 82); director(dt); } else cam = 250 + Math.sin(time * 0.06) * 240;
   const pw = PW(); if (scrn !== 'title') { const want = Math.max(0, Math.min(pw - viewW, (focus ?? me.x) - viewW / 2 + (focus ? 0 : me.moving ? (me.flip ? -24 : 24) : 0))); cam += (want - cam) * Math.min(1, dt * 4); } cam = pw <= viewW ? (pw - viewW) / 2 : Math.max(0, Math.min(pw - viewW, cam));
   const target = luts[PL() === 'home' ? homeRec ?? 'none' : S.rec && dropping && PL() === 'shop' ? S.rec : 'none']; let moved = false; for (let i = 3; i < live.length; i++) { const d = target[i] - live[i]; if (Math.abs(d) > 0.002) { live[i] += d * Math.min(1, dt * 2.2); moved = true; } } if (moved) toRgba(live, rgba);
-  draw(dt); overlay(); shop.ms.push(performance.now() - t0); if (shop.ms.length > 400) shop.ms.shift(); requestAnimationFrame(frame);
+  draw(dt); overlay(); closet.tick(time); shop.ms.push(performance.now() - t0); if (shop.ms.length > 400) shop.ms.shift(); requestAnimationFrame(frame);
 }
 
 // ---- 入力

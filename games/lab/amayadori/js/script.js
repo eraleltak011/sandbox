@@ -65,7 +65,18 @@ export const CLOTHES = [
   { id: 's_boots_black', slot: 'shoe', shape: 'boots', color: 'black', name: '黒いブーツ', note: 'かかとが、片方だけ減っている。' },
 ];
 export const WEAR0 = { acc: null, hat: null, top: 't_must', in: 'i_tee', bot: 'b_denim', shoe: 's_white' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand', 's_white'];
-export const WEAR = { bare: 'Tシャツ一枚。腕が、少し心もとない。', nohat: '帽子はなし。髪が、いつもの形に戻る。', noacc: '手ぶら。首も、肩も、軽い。', home: 'たんすの中。持っている服だけ。', shop: '気になる服を押すと、鏡の中で着替える。',
+// 店のおすすめの組。押すと、ひとそろい着替わる
+export const LOOKS = [
+  { shop: 'furugi', name: '薪割りの休日', note: '薪はない。斧もない。でも、休日ではある。', wear: { hat: 'h_knit_ash', acc: null, top: 't_nel', in: 'i_tee', bot: 'b_cord', shoe: 's_boots_knit' } },
+  { shop: 'furugi', name: '夜の革', note: 'バイクは持っていない。歩いて帰る。', wear: { hat: null, acc: null, top: 't_boa', in: 'i_black', bot: 'b_black', shoe: 's_boots_black' } },
+  { shop: 'furugi', name: '鯨の日', note: 'うしろの人にだけ、鯨が見える。', wear: { hat: 'h_beret', acc: null, top: 't_suka', in: 'i_tee', bot: 'b_denim', shoe: 's_white' } },
+  { shop: 'furugi', name: '雪の町から', note: '編み目の中だけ、まだ雪が降っている。', wear: { hat: 'h_beret2', acc: null, top: 't_ami2', in: 'i_tee', bot: 'b_sand', shoe: 's_brick' } },
+  { shop: 'sangai', name: '傘とヘッドホン', note: '本物の傘は、入口に置いてきた。', wear: { hat: 'h_cap_neon', acc: 'a_phones', top: 't_kasa', in: 'i_tee', bot: 'b_cargo', shoe: 's_atsu' } },
+  { shop: 'sangai', name: '溶ける夜', note: 'フードの中は、雨の音が少し丸い。', wear: { hat: null, acc: null, top: 't_disc', in: 'i_tee', bot: 'b_loose', shoe: 's_atsu2' } },
+  { shop: 'sangai', name: '空気と迷彩', note: '上はふくらんで、下はかくれている。', wear: { hat: 'h_cap_black', acc: 'a_bag', top: 't_naka', in: 'i_black', bot: 'b_camo', shoe: 's_atsu3' } },
+  { shop: 'sangai', name: '雨の部活', note: '部員は一人。毎日が、雨天決行。', wear: { hat: 'h_bucket', acc: null, top: 't_line', in: 'i_tee', bot: 'b_track', shoe: 's_white' } },
+];
+export const WEAR = { bare: 'Tシャツ一枚。腕が、少し心もとない。', nohat: '帽子はなし。髪が、いつもの形に戻る。', noacc: '手ぶら。首も、肩も、軽い。', home: 'たんすの中。持っている服だけ。', shop: '気になる服を押すと、鏡の中で着替える。', look: '押すと、ひとそろい着替わる。',
   done: ['……うん。今日は、これで。', '鏡がないから、窓に映して確かめる。'], got: ['着て帰ることにした。前の服は、袋に入れてもらう。', '袖を通すと、知らない人の暮らしが少しついてくる。'], same: '結局、いつものに戻った。' };
 export const KEEPER = [[['keeper', '雨の日は、だれも来ない。だから雨の日がいちばん好き。']], [['keeper', 'それ、前の持ち主は絵描き。ペンキのあとは、おまけ。']], [['keeper', 'レコード屋さん、こんど店でかかってるやつ、教えて。']], [['keeper', '服は、二人めからが本番だよ。']]];
 export const SANBAN = [[['sanban', '背中の絵、ぜんぶ店で刷ってる。奥の部屋が、まだインクくさい。']], [['sanban', '通りの古着屋さん、わたしの師匠。……本人は、認めてないけど。']], [['sanban', 'エレベーター、たまに二階で止まる。降りないほうがいいよ。']], [['sanban', '傘の絵ばっかりなのは、この町が、ずっと雨だから。']], [['sanban', '板、乗る？　雨がやんだら、裏の駐車場。']]];
