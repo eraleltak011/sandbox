@@ -1,0 +1,21 @@
+---
+// サイトの先頭。大きい表紙を1枚だけ見せて、背表紙で選ぶ。新しい軒から順に並べ、はじめは一番新しい1軒
+// JavaScript がなければ、背表紙はそのままサイトへのリンクになる（lib/pick.js が、選ぶ道具に変える）
+import Act from './Act.astro'; import Sign from './Sign.astro'; import Names from './Names.astro'; import { covers, picture } from '../lib/art.js'; import { paint } from '../lib/obi.js';
+const { list, here } = Astro.props;
+const all = await Promise.all(list.map(async (w) => ({ w, p: (await covers(w)) ?? { wide: await picture(w) } })));
+---
+<div class="band pk"><Names list={list} />
+<h1 class="ti pk-ti"><Sign to={here} /></h1>
+<section class="pk-in" aria-roledescription="カルーセル" aria-label="サイトの表紙">
+  <div class="pk-box">
+    <div class="pk-track">{all.map(({ w, p }, i) => <a class="pk-sl" href={w.href} data-id={w.id} aria-label={`${w.title}を${w.verb}`} draggable="false"><picture>{p.tall && <source media="(max-width:760px)" srcset={p.tall.set} sizes="92vw" width={p.tall.w} height={p.tall.h} />}<img src={p.wide.src} srcset={p.wide.set} sizes="(max-width:760px) 92vw, 62vw" width={p.wide.w} height={p.wide.h} alt="" loading={i > 1 ? 'lazy' : undefined} fetchpriority={i ? undefined : 'high'} draggable="false"></picture></a>)}</div>
+    <button class="pk-nx pk-pv" type="button" aria-label="前のサイト" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button class="pk-nx" type="button" aria-label="次のサイト" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+  <div class="pk-ix ix">{all.map(({ w }, i) => <a class:list={[!i && 'on']} href={w.href} style={paint(w)}>{w.title}</a>)}</div>
+  <div class="pk-say" aria-live="polite">{all.map(({ w }, i) => <div class:list={['pk-p', !i && 'on']}><p class="lead">{w.pitch}</p><Act w={w} big /></div>)}</div>
+  <!-- サイトから戻ったら、さっき開いた1軒を出しておく。描かれる前に替える -->
+  <script is:inline>try{const i=sessionStorage.getItem('pick-sites'),b=document.currentScript.parentNode,t=b.querySelector('.pk-track'),n=[...t.children].findIndex(e=>e.dataset.id===i);if(n>0){t.scrollLeft=n*t.clientWidth;for(const s of['.pk-ix','.pk-say']){const c=b.querySelector(s).children;c[0].classList.remove('on');c[n].classList.add('on')}}}catch{}</script>
+</section>
+</div>

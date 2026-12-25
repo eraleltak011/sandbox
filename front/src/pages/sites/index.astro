@@ -1,7 +1,9 @@
 ---
-import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Rows from '../../components/Rows.astro'; import { sites, rows } from '../../lib/site.js';
+import Site from '../../layouts/Site.astro'; import Pick from '../../components/Pick.astro'; import Shelf from '../../components/Shelf.astro'; import { sites } from '../../lib/site.js';
+const fresh = [...sites].sort((a, b) => b.nth - a.nth); // 新しい軒から
 ---
 <Site title="サイト" here="sites" desc={`自作のサイト${sites.length}つ。${sites.map((g) => g.title).join('、')}。どれも架空のお店や雑誌の見本です。`}>
-  <Lead list={sites} here="sites" />
-  <Rows rows={rows(sites.slice(1))} />
+  <Pick list={fresh} here="sites" />
+  <section class="pk-list" id="new"><h2>全{sites.length}軒<small>新しい順</small></h2><Shelf list={fresh} /></section>
 </Site>
+<script>import '../../lib/pick.js';</script>
