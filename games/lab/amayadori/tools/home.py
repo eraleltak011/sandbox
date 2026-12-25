@@ -222,7 +222,7 @@ def paste(m,S,f,at):
 if __name__=='__main__':
     import sys,json,os
     if sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); on,off,S,info=build()
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); from fine_rooms import fine_home; on,off,S,info=build(); on,off,S=fine_home(on,off,S,info)
         save(on,O+'/home.png'); save(off,O+'/home_off.png'); save(S,O+'/home_fx.png'); json.dump(info,open(O+'/home.json','w'),separators=(',',':')); sys.exit()
     if sys.argv[1]=='check':                                                   # python home.py check フォルダ: 部分の絵を部屋に貼った確認画像
         on,off,S,info=build(); D=sys.argv[2]; f=info['fx']; view(S,2).save(D+'/sheet.png'); view(city_in(off),2).save(D+'/off.png')

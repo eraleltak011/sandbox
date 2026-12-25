@@ -1,6 +1,6 @@
 // 背景の小さな動き。背景の絵そのものは替えず、焼いた絵のドットを1〜2ドットずらす・回す・段を変えるだけで描く。
 // 動きを減らす設定のときは呼ばれない(main.js)。t は秒、c はカメラの左端。
-import { H, shift } from './gfx.js?v=1225m';
+import { H, shift } from './gfx.js?v=1225n';
 const TAU = Math.PI * 2, { sin, cos, round, floor, abs, max, min, hypot } = Math, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16), bay = (x, y) => B[(y & 3) * 4 + (x & 3)];
 const hash = (n) => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - floor(v); };
 
