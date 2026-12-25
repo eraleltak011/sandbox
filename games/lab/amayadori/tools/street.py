@@ -1,5 +1,5 @@
 """店までの通り。雨の夜、アパートからレコード屋まで。作り方は shop.py と同じ(材質を塗る→灯りで段を決める→ディザ)。960×216。
-python street.py save … assets/street.png と street.json を書く / python street.py 出力.png [x0 x1] … 色つきの確認画像"""
+python street.py save … 下絵に street_fine.py の描き込みを重ねて、assets/street.png と street.json を書く / python street.py 出力.png [x0 x1] … 色つきの確認画像"""
 from shop import *                                   # Scene, W, H, FL, BAY, X, Y, SPINES, save と palette 一式
 rng=np.random.RandomState(33)
 class St(Scene):
@@ -599,6 +599,6 @@ if __name__=='__main__':
     import sys,json,os,street                                                                # 道具が同じモジュールを見るよう、street として読み直す
     s,L,m=street.draw(); assert m.min()>0
     if sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/street.png'); json.dump(META,open(O+'/street.json','w'),separators=(',',':')); sys.exit()
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); from street_fine import dense; save(dense(),O+'/street.png'); json.dump(META,open(O+'/street.json','w'),separators=(',',':')); sys.exit()
     if len(sys.argv)>3: x0,x1=int(sys.argv[2]),int(sys.argv[3]); view(m[:,x0:x1],4).save(sys.argv[1])
     else: view(m,2).save(sys.argv[1])
