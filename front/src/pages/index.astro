@@ -1,7 +1,9 @@
 ---
 // トップ。左が昼の海（ゲーム）、右がネオンの夜の街（サイト）。絵を端まで広げて、左の端に帯を通す
 import Site from '../layouts/Site.astro'; import Scene from '../components/Scene.astro'; import Entry from '../components/Entry.astro'; import { BASE, games, sites } from '../lib/site.js';
-const gate = [{ to: 'games', side: 'A面', name: 'ゲーム', all: `全${games.length}本`, kind: 'noon', go: 'ゲームで遊ぶ', count: `${games.length}本`, list: [`${games[0].title}、`, `${games[1].title}など${games.length}本`] }, { to: 'sites', side: 'B面', name: 'サイト', all: `全${sites.length}軒`, kind: 'neon', go: 'サイトを見る', count: `${sites.length}軒`, list: sites.slice(0, 3).map((s, i) => (i ? '、' : '') + s.title) }];
+// 3つまでは全部の名前、それより多ければ2つと数
+const some = (l, unit) => (l.length > 3 ? [`${l[0].title}、`, `${l[1].title}など${l.length}${unit}`] : l.map((w, i) => w.title + (i < l.length - 1 ? '、' : '')));
+const gate = [{ to: 'games', side: 'A面', name: 'ゲーム', all: `全${games.length}本`, kind: 'noon', go: 'ゲームで遊ぶ', count: `${games.length}本`, list: some(games, '本') }, { to: 'sites', side: 'B面', name: 'サイト', all: `全${sites.length}軒`, kind: 'neon', go: 'サイトを見る', count: `${sites.length}軒`, list: some(sites, '軒') }];
 const look = process.env.ENTRY ?? 'sign';
 ---
 <Site>

@@ -1,9 +1,9 @@
 ---
 import Site from '../../layouts/Site.astro'; import Lead from '../../components/Lead.astro'; import Work from '../../components/Work.astro'; import Rows from '../../components/Rows.astro'; import Sign from '../../components/Sign.astro';
-import { games, sites, rows } from '../../lib/site.js';
+import { BASE, games, sites, rows } from '../../lib/site.js';
 ---
 <Site title="ゲーム" here="games" desc={`自作のゲーム${games.length}本。${games.map((g) => g.title).join('、')}。`}>
   <Lead list={games} here="games" />
   <Rows rows={rows(games.slice(1))} />
-  <section class="more" id="sites"><div class="open"><h2 class="ti"><Sign to="sites" /></h2></div><div class="row three">{sites.slice(0, 3).map((w, i) => <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} />)}</div></section>
+  <section class="more" id="sites"><div class="open"><h2 class="ti"><Sign to="sites" /></h2>{sites.length > 3 && <a class="in" href={`${BASE}sites/`}>サイトを全部見る（{sites.length}軒）</a>}</div><div class="row three">{sites.slice(0, 3).map((w, i) => <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} />)}</div></section>
 </Site>
