@@ -1,10 +1,10 @@
 ---
 // 作品1つ。wide なら横の表紙、なければ縦の表紙。big はスマホでも横いっぱいに出す物、sp はスマホでの向き
-import Act from './Act.astro'; import { covers, picture } from '../lib/art.js';
+import Act from './Act.astro'; import Obi from './Obi.astro'; import { covers, picture } from '../lib/art.js';
 const { w, wide = false, big = false, sp = wide ? 'w' : 't', vw = 33 } = Astro.props, c = await covers(w), p = c ? (wide ? c.wide : c.tall) : await picture(w), other = c && (sp === 'w') !== wide ? (wide ? c.tall : c.wide) : null, phone = big ? '92vw' : '46vw', to = w.intro ?? w.href;
 ---
-<article class:list={['w', wide && 'wide', big && 'big', `sp-${sp}`]} id={w.id}>
-  <a class="pic" href={to} tabindex="-1" aria-hidden="true"><picture>{other && <source media="(max-width:760px)" srcset={other.set} sizes={phone} width={other.w} height={other.h} />}<img src={p.src} srcset={p.set} sizes={`(max-width:760px) ${phone}, ${vw}vw`} width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></picture></a>
+<article class:list={['w', wide ? 'wide' : 'tall', big && 'big', `sp-${sp}`]} id={w.id}>
+  <div class="lp"><Obi w={w} /><a class="pic" href={to} tabindex="-1" aria-hidden="true"><picture>{other && <source media="(max-width:760px)" srcset={other.set} sizes={phone} width={other.w} height={other.h} />}<img src={p.src} srcset={p.set} sizes={`(max-width:760px) ${phone}, ${vw}vw`} width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></picture></a></div>
   <div><h3><a href={to}>{w.title}</a></h3><p>{w.line}</p></div>
   <Act w={w} />
 </article>

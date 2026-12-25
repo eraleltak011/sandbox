@@ -1,0 +1,5 @@
+---
+// 背景の切りかえ。選んだ物は lib/ground.js が覚えて、ゲームとサイトのページの先頭もそろえる
+const list = [['', '絵を端まで'], ['paper', '白い紙'], ['print', '印刷した青']];
+---
+<fieldset class="ground" hidden><legend>背景</legend>{list.map(([v, t]) => <label title={t}><input type="radio" name="bg" value={v} checked={!v} aria-label={t}><i class={`g-${v || 'sea'}`}></i></label>)}</fieldset>

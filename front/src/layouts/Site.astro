@@ -1,7 +1,7 @@
 ---
-import '../style.css'; import logo from '../art/logo.svg?url'; import { BASE, LINE, NOTE, NAME, PUBLIC } from '../lib/site.js';
+import '../style.css'; import day from '../art/band/foot-day.webp'; import night from '../art/band/foot-night.webp'; import { BASE, LINE, NOTE, NAME, PUBLIC } from '../lib/site.js';
 const { title, here = '', desc = LINE + NOTE, image = 'front/og.jpg', type = 'website' } = Astro.props, full = title ? `${title}｜${NAME}` : `${NAME}｜${LINE.replace('。', '')}`;
-const top = !here;
+const top = !here, shore = here === 'sites' ? night : day;
 const nav = [['games', `${BASE}games/`, 'ゲーム'], ['sites', `${BASE}sites/`, 'サイト'], ['new', `${BASE}${here || 'games'}/#new`, '新着']];
 ---
 <!doctype html>
@@ -10,15 +10,16 @@ const nav = [['games', `${BASE}games/`, 'ゲーム'], ['sites', `${BASE}sites/`,
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 <title>{full}</title><meta name="description" content={desc}>
 <meta property="og:title" content={full}><meta property="og:description" content={desc}><meta property="og:type" content={type}><meta property="og:image" content={PUBLIC + image}><meta name="twitter:card" content="summary_large_image">
+<script is:inline>try{const b=localStorage.getItem('top-bg');if(b==='paper'||b==='print')document.documentElement.dataset.bg=b}catch{}</script>
 <link rel="icon" href={`${BASE}front/icon.png`}>
-<link rel="preload" href={`${BASE}front/f/px700.woff2`} as="font" type="font/woff2" crossorigin>
+{['px700', 'obi', 'en'].map((f) => <link rel="preload" href={`${BASE}front/f/${f}.woff2`} as="font" type="font/woff2" crossorigin>)}
 <slot name="head" />
 </head>
 <body class={here || 'top'}>
 <a class="skip" href="#main">本文へ</a>
-<header><Fragment set:html={top ? '<h1 class="logo">' : '<p class="logo">'} /><a href={BASE}><img src={logo} alt={top ? NAME : `${NAME}のトップへ`} width="433" height="104"></a><Fragment set:html={top ? '</h1>' : '</p>'} /><p>{LINE}</p>
-<nav aria-label="おもな入口">{nav.map(([id, href, t]) => <a href={href} aria-current={here === id ? 'page' : undefined}>{t}</a>)}</nav></header>
+<header><Fragment set:html={top ? '<h1 class="logo">' : '<p class="logo">'} /><a href={BASE} aria-label={top ? undefined : `${NAME}のトップへ`}>{NAME}</a><Fragment set:html={top ? '</h1>' : '</p>'} /><p>{LINE}</p>
+<nav aria-label="おもな入口">{nav.map(([id, href, t]) => <a href={href} aria-current={here === id ? 'page' : undefined}>{t}</a>)}</nav><slot name="tool" /></header>
 <main id="main"><slot /></main>
-{!top && <footer><img src={logo} alt="" width="433" height="104" loading="lazy"><p>{LINE}<br>{NOTE}<br>絵、音、プログラムは AI（Claude）と一緒に作っています。</p><p class="lab"><a href={`${BASE}games/lab/`}>試作室（こまかい制作の記録）</a></p></footer>}
+{!top && <footer><img class="shore" src={shore.src} alt="" width={shore.width} height={shore.height} loading="lazy"><div class="fl"><span class="logo" aria-hidden="true">{NAME}</span><p>{LINE}<br>{NOTE}<br>絵、音、プログラムは AI（Claude）と一緒に作っています。</p><p class="lab"><a href={`${BASE}games/lab/`}>試作室（こまかい制作の記録）</a></p></div></footer>}
 </body>
 </html>

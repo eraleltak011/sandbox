@@ -1,0 +1,9 @@
+---
+// トップの入口のボタン。絵の中にありそうな物の形で描く。昼は停留所の標識、夜は中から光る看板
+const { to, label, list } = Astro.props, day = to === 'games';
+---
+<span class={`go board ${day ? 'post' : 'night'}`}>
+  <svg class="bd-mark" viewBox="0 0 80 80" aria-hidden="true"><circle class="m1" cx="40" cy="40" r="38"/><circle class="m2" cx="40" cy="40" r="33"/>{day
+    ? <><path class="m3" d="M25 29h30c8 0 13 7 14 16 1 8-1 13-6 13-5 0-7-4-10-8H27c-3 4-5 8-10 8-5 0-7-5-6-13 1-9 6-16 14-16z"/><path class="m4" d="M26 35h5v4h4v5h-4v4h-5v-4h-4v-5h4z"/><circle class="m4" cx="50" cy="44" r="3.200"/><circle class="m4" cx="56" cy="37.500" r="3.200"/></>
+    : <><path class="m3" d="M18 24h44a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4z"/><path class="m4" d="M19 34h42v18H19z"/><circle class="m4" cx="21" cy="29" r="1.800"/><circle class="m4" cx="27" cy="29" r="1.800"/><path class="m3" d="M24 39h14v8H24zM42 39h14v2.500H42zM42 44h10v2.500H42z"/></>}</svg>
+  <span class="bd-face"><span class="bd-row"><b>{label}</b><span class="bd-arrow"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M2 10h14V2l14 12-14 12v-8H2z" fill="currentColor"/></svg></span></span><small>{list.map((t) => <span>{t}</span>)}</small></span></span>
