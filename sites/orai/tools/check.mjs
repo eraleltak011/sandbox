@@ -2,13 +2,13 @@
 import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
 const D = process.argv[2] ?? 'dist', B = process.argv[3] ?? '/';
 const files = fs.readdirSync(D, { recursive: true }).map(String), htmls = files.filter((f) => f.endsWith('.html'));
-assert.equal(htmls.length, 49);
+assert.equal(htmls.length, 50);
 for (const f of htmls) {
   const h = fs.readFileSync(path.join(D, f), 'utf8');
   assert.match(h, /架空/, f); const back = h.match(/href="([./]*#sites-street)"/)?.[1], depth = f.split('/').length - 1; assert.equal(back, '../'.repeat(depth) + '../../#sites-street', `${f}: 通りへ戻るリンク`);
   assert.doesNotMatch(h, /href="(tel|mailto):|<form[^>]*action=|(src|href)="https?:/, f);
   for (const [, u0] of h.matchAll(/(?:src|href)="([^"#]+)[^"]*"/g)) {
-    if (u0.startsWith('../')) continue; assert.ok(u0.startsWith(B), `${f}: ${u0}`);
+    if (u0.startsWith('../') || u0.startsWith('#')) continue; assert.ok(u0.startsWith(B), `${f}: ${u0}`);
     const p = path.join(D, u0.slice(B.length)); assert.ok(fs.existsSync(u0.endsWith('/') ? path.join(p, 'index.html') : p), `${f}: ${u0} がない`);
   }
 }

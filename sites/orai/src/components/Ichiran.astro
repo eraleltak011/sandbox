@@ -1,12 +1,17 @@
 ---
-import Shina from './Shina.astro'; import { BUNRUI, SHOHIN, KATACHI } from '../data/mise.mjs';
+import Shina from './Shina.astro'; import { BUNRUI, SHOHIN, KATACHI, NEDAN, JOTAI } from '../data/mise.mjs';
 const { g, B } = Astro.props, G = BUNRUI.find((x) => x.id === g), l = SHOHIN.filter((b) => !g || (g === '7inch' ? b.f === '7インチ' : b.j === g));
 ---
-<div class="ichiran" data-list={l.map((b) => b.id).join(' ')}>
+<div class="ichiran" data-list={l.map((b) => b.id).join(' ')} data-na={g ?? 'all'}>
   <div class="ichi-ue"><h1>{G?.name ?? (g ? '7インチ' : '新入荷・一覧')}</h1><p class="kensu"><b>{l.length}</b>枚</p><p class="setsu">{G?.txt ?? (g ? '1枚100円から。軽くて、かさばりません。' : '毎週金曜に、新入荷を出します。')}</p></div>
   <div class="dougu"><div class="kiri" role="group" aria-label="見かた"><button type="button" data-mikata="tana" aria-pressed="true">並べて見る</button><button type="button" data-mikata="hako" aria-pressed="false">箱でめくる</button></div>
-    <label class="narabi">サイズ<select data-f><option value="">すべて</option>{KATACHI.map((x) => <option value={x}>{x}</option>)}</select></label><label class="narabi">並び<select data-narabi><option value="d">新しい入荷から</option><option value="p">安い順</option><option value="-p">高い順</option><option value="y">古い年代から</option></select></label></div>
-  <ul class="tana t5">{[...l].sort((a, b) => b.d.localeCompare(a.d)).map((b) => <Shina b={b} B={B} />)}</ul>
-  <p class="nashi" hidden>見つかりませんでした。別の言葉で探してみてください。</p>
+    <div class="shibo"><button type="button" class="aku" aria-expanded="false">しぼりこむ</button>{g !== '7inch' && <label class="narabi">サイズ<select data-f><option value="">すべて</option>{KATACHI.map((x) => <option value={x}>{x}</option>)}</select></label>}
+    <label class="narabi">値段<select data-ne><option value="">すべて</option>{NEDAN.map(([v, t]) => <option value={v}>{t}</option>)}</select></label>
+    <label class="narabi">盤の状態<select data-jo><option value="">すべて</option><option value="1">EXかNMだけ</option><option value="2">VG+から上</option></select></label>
+    <label class="narabi jun-na">並び<select data-narabi><option value="d">新しい入荷から</option><option value="p">安い順</option><option value="-p">高い順</option><option value="y">古い年代から</option></select></label></div></div>
+  <p class="hanrei">{JOTAI.map(([k, t]) => <span><b>{k}</b>{t}</span>)}<a href={B + 'guide/'}><span>状態の見かたと</span>送料</a></p>
+  <p class="joken" hidden></p>
+  <ul class="tana t5">{[...l].sort((a, b) => b.d.localeCompare(a.d)).map((b) => <Shina b={b} B={B} uru />)}</ul>
+  <div class="nashi" hidden><p><b>合う盤がありませんでした。</b><br>言葉を短くするか、ジャンルから見てみてください。</p><ul>{BUNRUI.map((x) => <li><a class="ooki" href={`${B}list/${x.id}/`}>{x.name}</a></li>)}</ul></div>
   <div class="hako" hidden><div class="butai"><canvas tabindex="0" role="img" aria-label="レコードの箱。左右の矢印キーでめくれます"></canvas><div class="mekuru"><button type="button" data-meku="-1">前へ</button><p><b>1</b> / <span>{l.length}</span></p><button type="button" data-meku="1">めくる</button></div></div><article class="te" aria-live="polite"></article></div>
 </div>

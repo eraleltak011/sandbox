@@ -20,10 +20,10 @@ let out = head.replace(/<link rel="stylesheet"[^>]*>/g, '').replace(/<meta name=
   + `<main id="main">${views}</main>` + foot;
 out = out.replace(/<a href="[^"]*#sites-street">.*?<\/a>/g, '').replace(/href="([^"]*)"/g, (m, u) => !u.startsWith(B) || /^(a|assets|fonts|j)\//.test(u.slice(B.length)) ? m : `href="#${name(u.slice(B.length))}"`);
 out = out.replaceAll(B, './').replace(/ transition:persist="[^"]*"| data-astro-transition-[a-z]+(="[^"]*")?/g, '');
-const route = `<script>{const T=${JSON.stringify(titles)},N=${JSON.stringify(Object.fromEntries(Object.entries(now).map(([k, u]) => [k, u ? name(u) : ''])))};let at='top';
+const route = `<script>window.__hitotsu=1;{const T=${JSON.stringify(titles)},N=${JSON.stringify(Object.fromEntries(Object.entries(now).map(([k, u]) => [k, u ? name(u) : ''])))};let at='top';
 const show=(n)=>{if(!T[n])return;at=n;for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+n;for(const a of document.querySelectorAll('header nav a')){if(N[n]&&a.getAttribute('href')==='#'+N[n])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}document.title=T[n];scrollTo(0,0);document.dispatchEvent(new Event('astro:page-load'))};
 const cur=()=>location.hash.slice(1)||'top';addEventListener('hashchange',()=>{if(cur()!==at)show(cur())});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented)return;let u=a.getAttribute('href');if(u.startsWith('./item/'))u='#item-'+u.split('/')[2];const n=u.slice(1);if(u[0]!=='#'||!T[n])return;e.preventDefault();if('hako' in a.dataset)window.__orai.hirake=true;if(cur()!==n)location.hash=n;show(n)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented)return;let u=a.getAttribute('href');if(u==='#tsugi'){e.preventDefault();a.closest('.view').querySelector('#tsugi').scrollIntoView();return}const d=u.match(/^\\.\\/(list|guide|cart)\\/$/);if(d)u='#'+d[1];if(u.startsWith('./item/'))u='#item-'+u.split('/')[2];const n=u.slice(1);if(u[0]!=='#'||!T[n])return;e.preventDefault();if('hako' in a.dataset)window.__orai.hirake=true;if(cur()!==n)location.hash=n;show(n)});
 addEventListener('load',()=>show(T[cur()]?cur():'top'))}</script>`;
 out = out.replace('</body>', route + '</body>');
 fs.writeFileSync(path.join(O, 'index.html'), out);
