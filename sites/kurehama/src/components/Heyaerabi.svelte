@@ -6,7 +6,7 @@
   import { aki } from '../lib/aki';
   import { oboe, oboeru } from '../lib/oboe';
   import { yen, type Heya } from '../lib/heya';
-  import LOGO from '../lib/logo.json';
+  import { mon } from '../lib/logo.json';
   type H = Omit<Heya, 'body' | 'line'>;
   let { heya, r }: { heya: H[]; r: string } = $props();
   const KAN = [['本館', 'honkan', '昭和六年から'], ['新館', 'shinkan', '七階から上、全室が海向き']];
@@ -74,7 +74,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog class="card" aria-labelledby="card-h" bind:this={card} onclick={(e) => { if (e.target === card) card.close(); }}>
-  <svg viewBox={LOGO.mon.v} class="mon" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={LOGO.mon.d} /></svg><h2 id="card-h">ご宿泊の内容</h2>
+  <svg viewBox={mon.v} class="mon" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={mon.d} /></svg><h2 id="card-h">ご宿泊の内容</h2>
   {#if k}{@const t = tasu(k, +n)}<dl><div><dt>お部屋</dt><dd>{erande.wing} {erande.name}</dd></div><div><dt>お泊まり</dt><dd>{hizuke(+n)}から1泊</dd></div><div><dt>お人数</dt><dd>{nin}名</dd></div><div><dt>チェックイン</dt><dd>{ji(hinoiri(t.y, t.m, t.d))}から（日の入り）</dd></div><div><dt>料金</dt><dd>{yen(erande.yen)}（朝食つき）</dd></div></dl>{/if}
   <p>このホテルは架空です。予約はされず、何も送りません。</p><button class="botan" type="button" onclick={() => card.close()}>とじる</button>
 </dialog>
