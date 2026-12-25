@@ -46,7 +46,7 @@ def cig(img,pose,yaw):
     for j in range(4): x,y=np.floor(s+t*j).astype(int); img[y,x]=START['paper']+(4 if j%2==0 else 3) if j<3 else START['neon']+fire
     return int(x),int(y)
 def frame(a):
-    w,c,i,*fit=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n)
+    w,c,i,*fit=a; n,yaw,f=CL[w][c]; k=dict(mouth=[0,1,2,1][i]) if 'talk' in c else {}; k['blink']=('groove' in c); pose=f(i,n); pose['snap']=yaw   # 頭と腰をドットの格子にそろえる(figure.snap)
     if pose.get('mouth'): k['mouth']=pose['mouth']
     if pose.get('blink'): k['blink']=True
     # fit: (上着, ズボン) は体のシート(髪なし)。('h', 髪か帽子) と ('s', 靴, ズボン) は重ね絵で、その材質のドットだけを残す
