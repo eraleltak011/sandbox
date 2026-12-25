@@ -24,7 +24,7 @@ import { SHOKU, SHIRASE, MOYOOSHI } from '../lib/naka';
   </div></div>
 
   <section class="moyooshi" aria-label="ただいまの催し">
-    <Okuri na="ただいまの催し">{MOYOOSHI.map((m) => <li><a class={m.id} href={R + m.u}><Shashin n={m.id} alt={m.alt} sizes="(max-width:700px) 90vw, 76vw" />
+    <Okuri na="ただいまの催し" fuda={MOYOOSHI.map((m) => m.fuda)}>{MOYOOSHI.map((m) => <li><a class={m.id} href={R + m.u}><Shashin n={m.id} alt={m.alt} sizes="(max-width:700px) 90vw, 76vw" />
       <span class="moji"><small>{m.itsu}</small><b set:html={m.na} /><em>{m.yen}<i>{m.so}</i></em></span></a></li>)}</Okuri>
   </section>
 

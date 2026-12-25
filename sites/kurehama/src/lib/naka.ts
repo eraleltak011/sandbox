@@ -47,11 +47,11 @@ export const AYUMI: [number, string, string][] = [
   [101, '今日', '日めくりは、あと六十二年ぶん残っています。本日もお部屋をあたためて、お待ちしております。'],
 ];
 // 催しの広告。字は大きく、言葉は少なく
-export const MOYOOSHI: { id: string; itsu: string; na: string; yen: string; so: string; alt: string; u: string }[] = [
-  { id: 'toshikoshi', itsu: '12月31日 21:00から朝まで', na: '年越し<br />ダンス<br />パーティー', yen: '8,000円', so: '年越しそばつき', alt: '紙吹雪と紙テープのなかで踊る、着飾ったお客さまたち', u: 'kannai/#hiroma' },
-  { id: 'kani', itsu: '冬のあいだ、大食堂で', na: 'かに、<br />食べ<br />ほうだい。', yen: '6,800円', so: '90分', alt: '銀の皿に山のように積んだ、ゆでたずわいがに', u: 'shokuji/#daishokudo' },
-  { id: 'takkyu', itsu: '毎週土曜 20:00', na: '湯あがり<br />卓球大会', yen: '0円', so: '優勝は牛乳一年ぶん', alt: '浴衣で卓球をするお客さま。片方のスリッパが飛んでいる', u: 'kannai/#goriyou' },
-  { id: 'show', itsu: '2月14日 18:00', na: '歌謡<br />ディナー<br />ショー', yen: '38,000円', so: 'お二人、薔薇つき', alt: '青い照明の舞台から客席へおりて、お客さまと握手をする歌手', u: 'kannai/#hiroma' },
+export const MOYOOSHI: { id: string; fuda: string; itsu: string; na: string; yen: string; so: string; alt: string; u: string }[] = [
+  { id: 'toshikoshi', fuda: '年越し', itsu: '12月31日 21:00から朝まで', na: '年越し<br />ダンス<br />パーティー', yen: '8,000円', so: '年越しそばつき', alt: '紙吹雪と紙テープのなかで踊る、着飾ったお客さまたち', u: 'kannai/#hiroma' },
+  { id: 'kani', fuda: 'かに', itsu: '冬のあいだ、大食堂で', na: 'かに、<br />食べ<br />ほうだい。', yen: '6,800円', so: '90分', alt: '銀の皿に山のように積んだ、ゆでたずわいがに', u: 'shokuji/#daishokudo' },
+  { id: 'takkyu', fuda: '卓球', itsu: '毎週土曜 20:00', na: '湯あがり<br />卓球大会', yen: '0円', so: '優勝は牛乳一年ぶん', alt: '浴衣で卓球をするお客さま。片方のスリッパが飛んでいる', u: 'kannai/#goriyou' },
+  { id: 'show', fuda: '歌謡ショー', itsu: '2月14日 18:00', na: '歌謡<br />ディナー<br />ショー', yen: '38,000円', so: 'お二人、薔薇つき', alt: '青い照明の舞台から客席へおりて、お客さまと握手をする歌手', u: 'kannai/#hiroma' },
 ];
 export const SHIRASE: { d: [number, number, number]; rui: string; t: string; u: string }[] = [
   { d: [2026, 12, 24], rui: '送迎', t: '12月29日から1月3日は、駅からの車を15分ごとに増やします', u: 'michi/' },
