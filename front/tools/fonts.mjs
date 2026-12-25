@@ -7,5 +7,5 @@ const from = 'node_modules/@fontsource/ibm-plex-sans-jp', to = 'public/front/f';
 for (const w of [400, 700]) for (const [s, end] of [['japanese', ''], ['latin', '-l']]) { const out = await subset(fs.readFileSync(`${from}/files/ibm-plex-sans-jp-${s}-${w}-normal.woff2`), text, { targetFormat: 'woff2' }); fs.writeFileSync(`${to}/px${w}${end}.woff2`, out); console.log(`px${w}${end}`, out.length); }
 fs.copyFileSync(`${from}/LICENSE`, `${to}/OFL.txt`);
 // 帯と題の太い字（LINE Seed JP）は、作品の名前と種類、ページの短い字だけ。欧文の題（Jost）は手前で絞ってある
-const names = [...load('game'), ...load('site')].map((w) => w.title + w.kind).join(''), seed = await subset(fs.readFileSync('src/type/LINESeedJP-800.woff2'), [...new Set(`${names}試作通り新着新しい作品ゲームサイト全本軒面ーで遊ぶを見るABGS-0123456789`)].join(''), { targetFormat: 'woff2' });
+const names = [...load('game'), ...load('site')].map((w) => w.title + w.kind).join(''), seed = await subset(fs.readFileSync('src/type/LINESeedJP-800.woff2'), [...new Set(`${names}試作通り新着新しい作品ゲームサイト全本軒面ーで遊ぶを見る・背景ABGS-0123456789`)].join(''), { targetFormat: 'woff2' });
 fs.writeFileSync(`${to}/obi.woff2`, seed); console.log('obi', seed.length); fs.copyFileSync('src/type/Jost-700.woff2', `${to}/en.woff2`); for (const f of ['LINESeedJP', 'Jost']) fs.copyFileSync(`src/type/OFL-${f}.txt`, `${to}/OFL-${f}.txt`);
