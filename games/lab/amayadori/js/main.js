@@ -1,5 +1,5 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225k'; import * as St from './story.js?v=1225k'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225k'; import { createAudio } from './audio.js?v=1225k'; import { effect } from './mood.js?v=1225k'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225k';
+import * as T from './script.js?v=1225l'; import * as St from './story.js?v=1225l'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225l'; import { createAudio } from './audio.js?v=1225l'; import { effect } from './mood.js?v=1225l'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225l'; import { createLife } from './life.js?v=1225l';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
@@ -204,7 +204,7 @@ function pose(p, a, beat) {
   if (p === 'saeko') { if (a.speak) return ['talk', f8(4, 6)]; if (S.rec === 'mirror' && g >= 0) return ['dance', Math.floor(beat / 4 * 8) % 8]; return g >= 0 ? ['groove', g] : ['idle', f8(4)]; }
   const n = S.ok.kuga ? '2' : ''; if (a.speak && n) return ['talk2', f8(4, 6)]; return g >= 0 ? ['groove' + n, g] : ['idle' + n, f8(4)];
 }
-let focus = null; const CWD = art.city.w;
+let focus = null; const CWD = art.city.w, life = createLife({ scr, names: pal.names, art });
 const fall = Array.from({ length: 150 }, () => ({ x: Math.random() * 990, y: Math.random() * 200, v: 190 + Math.random() * 90, l: 4 + (Math.random() * 5 | 0), end: 150 + Math.random() * 64 })), rings = [];
 const drops = Array.from({ length: 130 }, () => ({ x: Math.random() * 320, y: Math.random() * 110, v: 150 + Math.random() * 90, l: 3 + (Math.random() * 4 | 0) })), beads = Array.from({ length: 26 }, () => ({ x: 104 + Math.random() * 214, y: 40 + Math.random() * 80, w: Math.random() * 6 }));
 function draw(dt) {
@@ -219,8 +219,10 @@ function draw(dt) {
     for (let i = 0; i < drops.length * raining; i++) { const d = drops[i]; if (!calm.matches) { d.y += d.v * dt; if (d.y > 112) { d.y = -6; d.x = Math.random() * 320; } } if (d.x < G[2]) for (let k = 0; k < d.l; k++) { const y = d.y + k; if (y >= 0 && y < gh) scr.up(d.x + G[0] - c, y + G[1], 1); } } }
   if (P === 'shop') {
     for (const b of beads) { if (!calm.matches && raining && (b.w -= dt) < 0) { b.y += 14 * dt; if (Math.random() < 0.02) b.w = 1 + Math.random() * 5; if (b.y > 122) { b.y = 38; b.x = 104 + Math.random() * 214; } } if (raining) { scr.up(b.x - c, b.y, 2); scr.up(b.x - c, b.y - 1, 1); } } }
+  if (!calm.matches) life.behind(P, c, time);
   // 背景
   const sh = art[P === 'home' && !hLamp ? 'home_off' : P]; for (let y = 0; y < H; y++) for (let x = Math.max(0, -c), r = y * sh.w + c, q = y * viewW, x1 = Math.min(viewW, sh.w - c); x < x1; x++) { const v = sh.d[r + x]; if (v) f[q + x] = v; }
+  if (!calm.matches) life.draw(P, sh, c, time, { me, neon, lamp: lampOn, lampOn: hLamp, beat }, dt);
   if (P === 'home' && geo.home.fx) { const X = geo.home.fx, k = hLamp ? 'on' : 'off';
     if (fridgeT) { if (time > fridgeT || Math.abs(me.x - 406) > 46) { fridgeT = 0; audio.shot('click', { gain: 0.4 }); } else { const q = X.fridge; scr.blit(art.home_fx, q[k][0], q[k][1], q.w, q.h, q.x - c, q.y); } }
     if (asleep) { const q = X.sleep, [sx, sy] = q[k][calm.matches ? 0 : Math.floor(time / 1.7) % 2]; scr.blit(art.home_fx, sx, sy, q.w, q.h, q.x - c, q.y); if (time - sleptAt > 5 && !thought && Math.floor(time / 6) !== Math.floor((time - dt) / 6)) say1(T.SLEEP.z[Math.floor(time / 6) % T.SLEEP.z.length]); } }
