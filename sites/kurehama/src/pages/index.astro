@@ -3,7 +3,7 @@ import Waku from '../layouts/Waku.astro';
 import Logo from '../components/Logo.astro';
 import Shashin from '../components/Shashin.astro';
 import { R } from '../lib/base';
-import { HEYA, KAGI } from '../lib/heya';
+import { HEYA, FUDA } from '../lib/heya';
 import { SHOKU, SHIRASE, HITOKOTO } from '../lib/naka';
 import { kan, showa } from '../lib/hi';
 const alt = (n: string) => HEYA.find((h) => h.img === n)!.alt;
@@ -41,7 +41,7 @@ const alt = (n: string) => HEYA.find((h) => h.img === n)!.alt;
 
   <section class="tana-e">
     <div class="haba"><h2>今夜、あいている鍵</h2><a class="botan" href={R + 'kagi/'}>鍵をえらぶ</a>
-      <ul>{HEYA.map((h) => <li><a href={`${R}kagi/#h${h.no}`} aria-label={`${h.no}号室 ${h.name}の鍵へ`}><img src={`${R}img/kagi-${KAGI[h.tag][0]}.webp`} width={KAGI[h.tag][1]} height="640" alt="" loading="lazy" /><b>{h.no}</b></a></li>)}</ul></div>
+      <div class="ita">{[['tana-l', 0], ['tana-r', 4]].map(([n, a]) => <div><img src={`${R}img/${n}.webp`} width="768" height="910" alt="" loading="lazy" /><ul>{HEYA.slice(+a, +a + 4).map((h) => <li><a href={`${R}kagi/#h${h.no}`} aria-label={`${h.no}号室 ${h.name}の鍵へ`}><b style={`left:${FUDA[h.no]}%`}>{h.no}</b></a></li>)}</ul></div>)}</div></div>
   </section>
 
   <section class="oshoku haba">

@@ -24,6 +24,8 @@ export const TANA: { no: string; memo?: string }[] = [
   { no: '702', memo: 'プールです' }, { no: '704' }, { no: '705', memo: 'ご滞在中' }, { no: '706', memo: 'お散歩です' }, { no: '802' }, { no: '804', memo: '長電話です' }, { no: '805', memo: 'ご滞在中' }, { no: '807', memo: 'おやすみ中' },
   { no: '901', memo: 'ご滞在中' }, { no: '903', memo: '喫茶室です' }, { no: '904', memo: 'ご滞在中' }, { no: '906' }, { no: '908', memo: '踊っています' }, { no: '1001', memo: 'ご滞在中' }, { no: '1003', memo: '新婚旅行です' }, { no: '1201' },
 ];
-// 鍵の絵（名前、幅。高さは640）
+// 鍵掛けの写真のなかで、札のまん中がある所（8つに割った幅の%）
+export const FUDA: Record<string, number> = { '201': 56, '208': 60, '212': 58, '301': 55, '704': 48, '802': 41, '906': 39, '1201': 36 };
+// 宿泊カードに下げる鍵の絵（名前、幅。高さは640）
 export const KAGI: Record<string, [string, number]> = { 真鍮: ['shinchu', 128], 桃: ['momo', 93], 水色: ['mizu', 101], 琥珀: ['kohaku', 94], 透明: ['toumei', 105] };
 export const yen = (n: number) => n.toLocaleString('en-US') + '円';

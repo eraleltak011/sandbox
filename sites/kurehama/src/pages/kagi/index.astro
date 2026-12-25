@@ -4,15 +4,15 @@ import Shashin from '../../components/Shashin.astro';
 import Logo from '../../components/Logo.astro';
 import { R } from '../../lib/base';
 import { HEYA, TANA, KAGI as F, yen } from '../../lib/heya';
-const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y }) => ({ no, wing, name, line, img, alt, m2, kai, bed, mado, y: yen(y) }));
+const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, tag, yen: y }) => ({ e: F[tag][0], no, wing, name, line, img, alt, m2, kai, bed, mado, y: yen(y) }));
 ---
 <Waku title="鍵をえらぶ｜暮浜グランドホテル" desc="フロントの鍵棚。かかっている鍵を押すと、その部屋の写真と料金が見られます。" ima="kagi/">
   <div class="tana-p">
     <div class="tana-k haba"><h1>鍵を、おえらびください</h1><p class="michibiki">かかっている鍵が、今夜あいているお部屋です。押すと、お部屋をご案内します。</p></div>
     <div class="tana haba">
       <div class="masu" id="masu">{TANA.map((t, i) => { const h = HEYA.find((x) => x.no === t.no); return h
-        ? <button type="button" aria-expanded="false" aria-controls="uke" data-no={h.no} aria-label={`${h.no}号室 ${h.name}、${yen(h.yen)}`}><img src={`${R}img/kagi-${F[h.tag][0]}.webp`} width={F[h.tag][1]} height="640" alt="" /><span class="no">{h.no}</span></button>
-        : <div class="ko"><span class="memo" style={`--k:${[-3, 2, -1, 3][i % 4]}deg`}>{t.memo}</span><span class="no">{t.no}</span></div>; })}</div>
+        ? <button type="button" aria-expanded="false" aria-controls="uke" data-no={h.no} aria-label={`${h.no}号室 ${h.name}、${yen(h.yen)}`}><img src={`${R}img/masu-${h.no}.webp`} width="430" height="550" alt="" /><span class="no">{h.no}</span></button>
+        : <div class="ko"><img src={`${R}img/masu.webp`} width="430" height="550" alt="" /><span class="memo" style={`--k:${[-3, 2, -1, 3][i % 4]}deg`}>{t.memo}</span><span class="no">{t.no}</span></div>; })}</div>
       <div class="uke" id="uke" aria-live="polite"><Shashin n="desk" alt="フロントの鍵棚と、大理石のカウンター" sizes="(max-width:1000px) 100vw, 470px" hayaku /><div class="hajime"><h2>いらっしゃいませ。</h2><p data-hajime>お部屋は日の入りの時刻からお使いいただけます。気になる鍵を、ひとつ押してみてください。</p><p>これは遊びの予約です。お名前も電話番号もうかがいません。</p></div></div>
     </div>
   </div>
@@ -23,7 +23,7 @@ const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y
 </Waku>
 <script>
   import { kyo, tasu, hinoiri, ji, hizuke, YOBI, kan } from '../../lib/hi';
-  type H = { no: string; wing: string; name: string; line: string; img: string; alt: string; m2: number; kai: string; bed: string; mado: string; y: string };
+  type H = { e: string; no: string; wing: string; name: string; line: string; img: string; alt: string; m2: number; kai: string; bed: string; mado: string; y: string };
   const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector<T>(q)!;
   const D: H[] = JSON.parse($('#d').textContent!), R = $('#r').dataset.r!, k = kyo(), uke = $('#uke'), masu = $('#masu'), tana = uke.parentElement!, bs = [...masu.querySelectorAll('button')], hajime = uke.innerHTML, semai = matchMedia('(max-width:1000px)');
   const NIN = ['おひとり', 'おふたり', '三人から四人', 'それより大ぜい'];
@@ -46,7 +46,7 @@ const D = HEYA.map(({ no, wing, name, line, img, alt, m2, kai, bed, mado, yen: y
   };
   const card = (h: H) => {
     const t = ($('#t-card') as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment, d = tasu(k, hi);
-    $<HTMLImageElement>('[data-kagi]', t).src = bs.find((x) => x.dataset.no === h.no)!.querySelector('img')!.src; $('[data-heya]', t).textContent = `${h.no}号室　${h.name}`; $('[data-hi]', t).textContent = `${hizuke(d)}（${YOBI[d.w]}）から1泊`; $('[data-iri]', t).textContent = `${ji(hinoiri(d.y, d.m, d.d))}（日の入り）から`; $('[data-nin]', t).textContent = NIN[nin]; $('[data-y]', t).textContent = `${h.y}（1室1泊）`; $('[data-koto]', t).textContent = KOTO[h.no];
+    $<HTMLImageElement>('[data-kagi]', t).src = `${R}img/kagi-${h.e}.webp`; $('[data-heya]', t).textContent = `${h.no}号室　${h.name}`; $('[data-hi]', t).textContent = `${hizuke(d)}（${YOBI[d.w]}）から1泊`; $('[data-iri]', t).textContent = `${ji(hinoiri(d.y, d.m, d.d))}（日の入り）から`; $('[data-nin]', t).textContent = NIN[nin]; $('[data-y]', t).textContent = `${h.y}（1室1泊）`; $('[data-koto]', t).textContent = KOTO[h.no];
     $('[data-modosu]', t).onclick = () => { const b = bs.find((x) => x.dataset.no === h.no)!; ima = null; for (const x of bs) x.setAttribute('aria-expanded', 'false'); uke.innerHTML = hajime; oku(); b.focus(); };
     uke.replaceChildren(t); $('h2', uke).focus({ preventScroll: true }); if (uke.getBoundingClientRect().top < 80) uke.scrollIntoView({ block: 'start' });
   };
