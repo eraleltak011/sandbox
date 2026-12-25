@@ -16,8 +16,8 @@ const lo = Math.min(...T.map((x) => x.t)), hi = Math.max(...T.map((x) => x.t));
       <path d="M40 210a46 46 0 0 1 92 0z" fill="#f0662b" /><path d="M22 224h128M40 240h92M58 256h56" stroke="#fff" stroke-width="4" />
       <text x="606" y="172" text-anchor="middle" style="fill:#17162b">暮浜駅</text><text x="134" y="446" text-anchor="end">当ホテル</text><text x="30" y="300">西の海</text><text x="410" y="412" style="fill:#17162b" class="ko">松林</text><text x="388" y="232" style="fill:#17162b" class="ko">海沿いの道</text>
     </svg></div></section>
-  <section class="iki haba"><div><h2>電車で</h2><p>暮浜駅でお降りください。改札は一つです。日の入りの30分前から、白い車が駅前でお待ちしています。乗ればそのまま玄関に着きます。</p></div><div><h2>車で</h2><p>海沿いの道を、海を右に見て40分。トンネルを三つ抜けると、カセットのB面がおわるころです。駐車場は120台ぶんあります。</p></div><div><h2>船で</h2><p>桟橋は夏だけ開きます。着く前に汽笛を二回鳴らしてください。一回だと、漁から帰った人だと思ってしまいます。</p></div></section>
-  <figure class="zenmen"><Shashin n="kurumayose" alt="夜の車寄せ。白い車と、玄関までの赤い絨毯" /></figure>
+  <section class="iki haba"><div><h2>電車で</h2><p>暮浜駅でお降りください。駅から車で10分です。日の入りの30分前から、黒い車が30分ごとに駅前を出ます。</p></div><div><h2>車で</h2><p>海沿いの道を、海を右に見て40分。トンネルを三つ抜けると、カセットのB面がおわるころです。駐車場は120台ぶんあります。</p></div><div><h2>船で</h2><p>桟橋は夏だけ開きます。着く前に汽笛を二回鳴らしてください。一回だと、漁から帰った人だと思ってしまいます。</p></div></section>
+  <figure class="zenmen"><Shashin n="kurumayose" alt="夕方の車寄せ。迎えの車と、灯りのついた玄関" /></figure>
   <section class="ire haba"><h2>月ごとの日の入り</h2><p>チェックインは、日の入りの時刻からです。夏にお越しの方は、ゆっくり海で遊んでからどうぞ。時刻は毎月十五日のものです。</p>
     <ol>{T.map((x) => <li data-m={x.m} style={`--u:${Math.round(64 - (x.t - lo) / (hi - lo) * 52)}`}><span></span><b>{ji(x.t)}</b>{kan(x.m)}月</li>)}</ol></section>
 </Waku>

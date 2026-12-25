@@ -1,5 +1,5 @@
 ---
-// 建物の正面図。細い線だけで描く。灯りのついた窓は、鍵のかかっていないお部屋
+// 建物の正面図。細い線だけで描く。灯りのついた窓は、お客さまのいるお部屋
 const W: { x: number; y: number; w: number; h: number; on: boolean }[] = [];
 const on = (a: number, b: number) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1 < 0.3;
 // 本館。三階、十一の窓
