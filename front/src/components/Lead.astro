@@ -1,11 +1,12 @@
 ---
-// ページの先頭。見出し、名前の一覧、いちばん見せたい1本、新着
-import Act from './Act.astro'; import New from './New.astro'; import { covers, picture } from '../lib/art.js';
-import Sign from './Sign.astro';
+// ページの先頭。題、背表紙の一覧、いちばん見せたい1本、新着。昼の海（ゲーム）か夜の港（サイト）の上に置く
+import Act from './Act.astro'; import New from './New.astro'; import Sign from './Sign.astro'; import Obi from './Obi.astro'; import { covers, picture } from '../lib/art.js'; import { paint } from '../lib/obi.js';
 const { list, here } = Astro.props, w = list[0], c = await covers(w), p = c ?? { wide: await picture(w) }, to = w.intro ?? w.href, g = here === 'games';
 ---
-<div class="open"><h1><Sign to={here} /></h1><nav aria-label={g ? 'ゲームの名前' : 'サイトの名前'}>{list.map((x) => <a href={`#${x.id}`}>{x.title}</a>)}</nav></div>
+<div class="band">
+<div class="open"><h1 class="ti"><Sign to={here} /></h1><nav class:list={['ix', list.length > 12 && 'many']} aria-label={g ? 'ゲームの名前' : 'サイトの名前'}>{list.map((x) => <a href={`#${x.id}`} style={paint(x)}>{x.title}</a>)}</nav></div>
 <div class="head">
-  <section class="feat" id={w.id}><h2 class="sr">{w.title}</h2><a href={to} aria-label={`${w.title}の${w.intro ? "紹介" : "ページ"}`}><picture>{p.tall && <source media="(max-width:760px)" srcset={p.tall.set} sizes="100vw" width={p.tall.w} height={p.tall.h} />}<img src={p.wide.src} srcset={p.wide.set} sizes="(max-width:760px) 100vw, 62vw" width={p.wide.w} height={p.wide.h} alt="" fetchpriority="high"></picture></a></section>
+  <section class="feat" id={w.id}><h2 class="sr">{w.title}</h2><div class="lp lead-lp"><Obi w={w} /><a class="pic" href={to} aria-label={`${w.title}の${w.intro ? '紹介' : 'ページ'}`}><picture>{p.tall && <source media="(max-width:760px)" srcset={p.tall.set} sizes="100vw" width={p.tall.w} height={p.tall.h} />}<img src={p.wide.src} srcset={p.wide.set} sizes="(max-width:760px) 100vw, 60vw" width={p.wide.w} height={p.wide.h} alt="" fetchpriority="high"></picture></a></div></section>
   <div class="side"><p class="lead">{w.pitch}</p><Act w={w} big /><New /></div>
+</div>
 </div>

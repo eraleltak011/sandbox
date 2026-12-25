@@ -1,9 +1,10 @@
 ---
-// 1本だけの段。題字の絵（title-<ID>.svg）があれば、色の面と絵に分けて横いっぱい。なければ横の表紙のとなりに説明を置く
-import Act from './Act.astro'; import Work from './Work.astro'; import { picture, lettering } from '../lib/art.js';
-const { w } = Astro.props, t = lettering(w), p = t ? await picture(w) : null, to = w.intro ?? w.href;
+// 1本だけの段。題字の絵（title-<ID>.svg）があれば、色の面と絵に分けて横いっぱい。なければ横の表紙を横いっぱい
+import Act from './Act.astro'; import Obi from './Obi.astro'; import { picture, covers, lettering } from '../lib/art.js';
+const { w } = Astro.props, t = lettering(w), c = t ? null : await covers(w), p = c?.wide ?? await picture(w), to = w.intro ?? w.href;
 ---
-{t ? <article class="full" id={w.id}>
-  <a class="art" href={to} tabindex="-1" aria-hidden="true"><span class="tt"><img src={t} alt="" width="776" height="432" loading="lazy"></span><span class="pic"><img class:list={[w.pixel && 'px']} src={p.src} srcset={p.set} sizes="(max-width:760px) 100vw, 54vw" width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></span></a>
-  <div class="cap"><h3><a href={to}>{w.title}</a></h3><p>{w.line}</p><Act w={w} /></div>
-</article> : <div class="row one"><Work w={w} wide big vw={64} /></div>}
+<div class="row full"><article class="w big" id={w.id}>
+  <div class="lp"><Obi w={w} /><a class:list={['pic', t && 'duo']} href={to} tabindex="-1" aria-hidden="true">{t && <span class="tt"><img src={t} alt="" width="776" height="432" loading="lazy"></span>}<span class="pp"><img class:list={[w.pixel && 'px']} src={p.src} srcset={p.set} sizes={t ? '(max-width:760px) 88vw, 50vw' : '92vw'} width={p.w} height={p.h} alt="" loading="lazy" decoding="async"></span></a></div>
+  <div><h3><a href={to}>{w.title}</a></h3><p>{w.line}</p></div>
+  <Act w={w} />
+</article></div>

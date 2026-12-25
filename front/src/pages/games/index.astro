@@ -5,5 +5,5 @@ import { games, sites, rows } from '../../lib/site.js';
 <Site title="ゲーム" here="games" desc={`自作のゲーム${games.length}本。${games.map((g) => g.title).join('、')}。`}>
   <Lead list={games} here="games" />
   <Rows rows={rows(games.slice(1))} />
-  <section class="more" id="sites"><h2><Sign to="sites" lazy /></h2><div class="row three">{sites.slice(0, 3).map((w, i) => <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} />)}</div></section>
+  <section class="more" id="sites"><div class="open"><h2 class="ti"><Sign to="sites" /></h2></div><div class="row three">{sites.slice(0, 3).map((w, i) => <Work w={w} big={i === 0} sp={i === 0 ? 'w' : 't'} />)}</div></section>
 </Site>

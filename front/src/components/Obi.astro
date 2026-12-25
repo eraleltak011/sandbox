@@ -1,0 +1,6 @@
+---
+// レコードの帯。作品の種類、名前、番号
+import { paint, number } from '../lib/obi.js'; import { games, sites } from '../lib/site.js';
+const { w } = Astro.props;
+---
+<a class="obi" style={paint(w)} href={w.intro ?? w.href} tabindex="-1" aria-hidden="true"><small>{w.kind}</small><b>{w.title}</b><i>{number(w, w.type === 'site' ? sites : games)}</i></a>

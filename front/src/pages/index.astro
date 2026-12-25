@@ -1,14 +1,12 @@
 ---
-import Site from '../layouts/Site.astro'; import gate from '../art/gate.webp'; import gn from '../art/gate-n.webp'; import gs from '../art/gate-s.webp'; import Sign from '../components/Sign.astro'; import { getImage } from 'astro:assets'; import { BASE, games, sites } from '../lib/site.js';
-const town = await getImage({ src: gate, format: 'webp', quality: 90 }), half = async (src) => { const i = await getImage({ src, format: 'webp', quality: 86 }); return { srcset: i.src, media: '(max-width:760px)', width: src.width, height: src.height }; }, [night, day] = [await half(gn), await half(gs)]; // スマホは半分ずつの絵（道しるべは端で切れて見えるので、描いてない物を使う）
+// トップ。左が昼の海（ゲーム）、右がネオンの夜の街（サイト）。絵を端まで広げて、左の端に帯を通す
+import Site from '../layouts/Site.astro'; import Scene from '../components/Scene.astro'; import { BASE, games, sites } from '../lib/site.js';
+const gate = [{ to: 'games', side: 'A面', name: 'ゲーム', all: `全${games.length}本`, kind: 'noon', go: '遊びに行く', list: [`${games[0].title}、`, `${games[1].title}など${games.length}本`] }, { to: 'sites', side: 'B面', name: 'サイト', all: `全${sites.length}軒`, kind: 'neon', go: '見に行く', list: sites.slice(0, 3).map((s, i) => (i ? '、' : '') + s.title) }];
 ---
 <Site>
   <!-- 前のトップの #games-street と #sites-street は、それぞれのページへ案内する -->
   <script is:inline slot="head">({'#games-street':1,'#sites-street':1})[location.hash]&&location.replace(location.hash.slice(1,6)+'/')</script>
-  <div class="gate">
-    <a class="d n" id="games-street" href={`${BASE}games/`}><span class="v"><picture><source {...night} /><img src={town.src} alt="" width={gate.width} height={gate.height} fetchpriority="high"></picture></span>
-      <span class="b"><Sign to="games" /><span class="go"><i class="btn">遊びに行く</i><small><span>{games[0].title}、</span><span>{games[1].title}など{games.length}本</span></small></span></span></a>
-    <a class="d s" id="sites-street" href={`${BASE}sites/`}><span class="v"><picture><source {...day} /><img src={town.src} alt="" width={gate.width} height={gate.height}></picture></span>
-      <span class="b"><Sign to="sites" /><span class="go"><i class="btn">見に行く</i><small>{sites.slice(0, 3).map((s, i) => <span>{i ? '、' : ''}{s.title}</span>)}</small></span></span></a>
-  </div>
+  <div class="gate">{gate.map((g) => <a class={`d ${g.to}`} id={`${g.to}-street`} href={`${BASE}${g.to}/`}><span class="obi"><small>{g.side}</small><b>{g.name}</b><i>{g.all}</i></span><Scene kind={g.kind} /><i class="word" aria-hidden="true">{g.to.toUpperCase()}</i><span class="go"><i class="btn">{g.go}</i><small>{g.list.map((t) => <span>{t}</span>)}</small></span></a>)}</div>
+  <button class="stop" type="button" aria-pressed="false" aria-label="絵の動きを止める" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="p2" d="M4 1.500v13L14 8z"/></svg></button>
 </Site>
+<script>import '../lib/scene.js';</script>
