@@ -92,9 +92,7 @@ def draw(lamp=True,fridge=False,sleep=None):
     s.rect(10,31,132,2,'metal',.4)
     window2(s)
     for x0,x1,yb in((12,30,126),(104,136,124)):                                # 片方だけ半分引いたカーテン
-        s.rect(x0,33,x1-x0,yb-33,'knit',.65)
-        for x in range(x0+3,x1,6): s.rect(x,33,2,yb-33-(x*3)%5,'knit',-.35); s.rect(x+2,35,1,yb-37-(x*3)%4,'knit',1.65)
-        s.rect(x0,33,x1-x0,2,'knit',1.65)
+        curtain(s,x0,x1,yb)
     s.rect(88,108,8,8,'rust',.6); s.poly((86,96,98,110),'plant',.9,ell=True); s.rect(91,92,3,6,'plant',1.4); s.rect(60,110,5,6,'metal',1.2); s.rect(60,112,5,2,'teal',1.2); sill2(s)   # 窓台のサボテンと空き缶
     # ── ベッド(起きたままの形)。窓の光は地の明るさで入れる
     s.rect(2,128,6,50,'wood2',.65); s.rect(2,128,6,1,'wood2',1.65); s.rect(8,160,128,18,'wood2',.65); s.rect(8,160,128,1,'wood2',1.65); s.rect(8,166,128,12,'wood2',-.35); s.rect(8,152,126,8,'paper',.65); s.rect(8,152,126,1,'paper',1.65); bed2(s)
@@ -109,7 +107,9 @@ def draw(lamp=True,fridge=False,sleep=None):
         for a in ([70,152,78,158],[100,148,104,157],[86,143,90,150]): s.line(a,'denim',1.65)
         s.poly([(38,160),(40,148),(52,140),(58,146),(50,152),(48,162)],'paper',1.65); s.line([52,140,58,146,50,152],'paper',2.65); s.line([42,156,47,160],'paper',.65)                                 # めくれた裏
     else: sleeper(s,sleep)
+    blanket2(s,sleep)
     s.poly([(114,138),(132,140),(140,150),(140,172),(132,176),(126,160),(118,158)],'plant',.65); s.line([116,139,132,141,139,151],'plant',1.65); s.line([130,146,133,172],'plant',-.35); s.line([120,144,122,156],'plant',-.35); s.rect(125,147,2,2,'brass',1.6)   # 脱いだ上着
+    jacket2(s)
     # ── レコードの箱と棚
     sh(136,150,6,22,.3)
     A=snap()

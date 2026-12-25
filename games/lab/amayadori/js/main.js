@@ -1,5 +1,5 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225h'; import * as St from './story.js?v=1225h'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225h'; import { createAudio } from './audio.js?v=1225h'; import { effect } from './mood.js?v=1225h'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225h';
+import * as T from './script.js?v=1225i'; import * as St from './story.js?v=1225i'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225i'; import { createAudio } from './audio.js?v=1225i'; import { effect } from './mood.js?v=1225i'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225i';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};

@@ -117,13 +117,13 @@ def city(meta=False):
         return out
     # 空。雲の下が街あかりで明るい
     T=2*np.pi/w; cl=.5*np.sin(T*2*xx+yy*.21+1)+.35*np.sin(T*5*xx-yy*.33)+.2*np.sin(T*9*xx+yy*.5); B=busy(xx)
-    v=1.0+np.clip(yy/7.,0,1)*.75+np.clip((yy-10)/34.,0,1)*(.7+B*.6)+cl*.42; m[:]=S['night']+np.clip(np.floor(v+D*.5+.5),0,3).astype(int)
-    m[(B>.3)&(cl>.2)&(yy>12)&(D+.47<(B-.25)*.8)]=S['stock']+2
+    v=1.0+np.clip(yy/7.,0,1)*.75+np.clip((yy-10)/34.,0,1)*(.7+B*.6)+cl*.42; m[:]=S['night']+np.clip(np.floor(v+D*.1+.7),0,3).astype(int)                 # 雲は面で塗る(網は境目だけ)
+    m[(B>.3)&(cl>.2)&(yy>12)&((cl-.2)*2.2+D*.25>1.05-(B-.3)*.9)]=S['stock']+2
     # いちばん奥: 霞んだ高層
     for i,bw in row(7,12,26):
         b=busy(i+bw/2); top=int(r.randint(12,36)-b*8)
         if r.rand()<.4: continue
-        k=(yy>=top)&(wd(xx,i+bw/2-.5)<bw/2); m[k]=S['night']+np.where(D[k]+.47<(yy[k]-top-8)/30.,2,1)
+        k=(yy>=top)&(wd(xx,i+bw/2-.5)<bw/2); m[k]=S['night']+np.where(D[k]*.2+.4<(yy[k]-top-8)/30.,2,1); R(i,top,1,h,'night',2)
         if r.rand()<.4: R(i+2,top-3,bw-5,3,'night',1)
         if r.rand()<.25: R(i+bw//2,top-9,1,9,'night',1)
         for wy in range(top+3,60,4):
@@ -139,7 +139,7 @@ def city(meta=False):
     R(tx,0,1,4,'black',2); R(tx-3,17,7,1,'black',2); R(tx-5,32,11,1,'black',2)
     blink=[[tx,1],[tx-3,16],[tx+3,16],[tx-5,31],[tx+5,31]]
     for i,bw in row(-3,18,36):
-        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',1); R(i,top,bw,1,'navy',2)
+        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',1); R(i,top,bw,1,'navy',2); R(i,top+1,1,h,'navy',2); R(i+bw-2,top+1,2,h,'navy',0)
         if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',1)
         for wy in range(top+3,60,4):
             if r.rand()<.1+.5*b:
@@ -149,7 +149,7 @@ def city(meta=False):
     mtop=np.full(w,h)
     for i,bw in row(-9,24,50):
         b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]
-        R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
+        R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); R(i,top+1,1,h,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
         k=r.randint(4)
         if k==0: R(i+3,top-4,5,4,mat,l); R(i+3,top-4,5,1,mat,l+1)
         if k==1: R(i+fw//2,top-8,1,8,mat,l); R(i+fw//2-2,top-6,5,1,mat,l)
