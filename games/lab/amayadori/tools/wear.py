@@ -80,14 +80,17 @@ def sleeves(b,m,r=(3.8,3.4),cuff=2,p=None,rib=None,ribw=2.4,rlev=-1):
         if rib: out.append((capsule(h-f*(cuff+ribw),h-f*(cuff-.3),r[1]+.4),rib,rlev))
     return out
 def inner(b,hem=-1.4,skirt=(9.4,5.5)): q=tee(b,SK,'c_in',(6.4,4.6),skirt,hem,False); return striped(b,q[:2]+q[3:])
-def pants(b,m='c_bot',hr=5.3,tw=4.6,fl=5.2,hem=2.,p=None,cargo=False,line=None,knee=0,stack=True):
+def pants(b,m='c_bot',hr=5.3,tw=4.6,fl=5.2,hem=2.,p=None,cargo=False,line=None,stack=True,cuff=0):
+    """ズボン。膝は丸く出さず、曲がりの裏と前に短い折れじわだけを入れる"""
     out=[]; KEEP['b']=b
     for i,(hp,kn,an,R) in enumerate(b.legs):
-        sd=(-1,1)[i]; g=legl(b,i); tr=blend(1.5,capsule(hp,kn,hr,tw+.5),capsule(kn,an+V(0,0,hem+fl*.35),tw+.4,fl)); tr=both(tr,lambda P,z=an[2]+hem-2.6:z-P[:,2])
+        sd=(-1,1)[i]; g=legl(b,i); tr=blend(.5,capsule(hp,kn,hr,tw+.35),capsule(kn,an+V(0,0,hem+fl*.35),tw+.35,fl)); K=np.linalg.norm(kn-hp); tr=both(tr,lambda P,z=an[2]+hem-2.6:z-P[:,2])
         ln=(lambda Q,m_,l,sd=sd:dye(m_,l,(np.abs(np.abs(Q[:,1]+.4)-1.5)<.75)&(Q[:,0]*sd>2.5),line)) if line else None
-        out.append((tr,m,0,pat(g,also(p,ln)))); fw=(kn-(hp+an)/2)+V(0,-1.5,0); fw/=np.linalg.norm(fw)
+        def crease(Q,m_,l,K=K,sd=sd):   # 膝の折れじわ: 裏に2本、前の外側に1本。斜めに短く
+            z=Q[:,2]+K; x=Q[:,0]*sd; k=((np.abs(z-1.2-.35*x)<.5)|(np.abs(z+2.0+.3*x)<.5))&(Q[:,1]>.8)|(np.abs(z+.4-.5*x)<.45)&(Q[:,1]<0)&(x>1.6); return m_,l-k
+        out.append((tr,m,0,pat(g,also(p,crease,ln))))
         out.append(on(tr,put(box((sd*1.2,4.6,-4.2),(2.3,2.2,2.1),.5),hp,b.Rh),m,-1))
-        if knee: out+=[on(tr,sphere(kn+fw*(tw+.4),knee),m,1),on(tr,sphere(hp*.55+kn*.45+fw*hr,2.2),m,1)]
+        if cuff: out+=[(*on(tr,lambda P,z=an[2]+hem-2.6+cuff:P[:,2]-z,m,1,.5),pat(g,p))]
         if stack: out+=[(*on(tr,lambda P,g=g,z=z:np.abs(g(P)[:,2]+z)-.5,m,-1),pat(g,p)) for z in(np.linalg.norm(kn-hp)+np.linalg.norm(an-kn)-q for q in(1.8,5.2))]
         if cargo:
             ax=(kn-hp)/np.linalg.norm(kn-hp); x=b.Rh@V(1,0,0); x=x-(x@ax)*ax; x/=np.linalg.norm(x); RR=np.stack([x,np.cross(-ax,x),-ax],1); c=hp+ax*14+x*sd*(tw+.6)
@@ -164,8 +167,14 @@ def acc(b,k):
     if k=='phones': N=lambda f,mm,l=0:(put(f,b.neck,b.Rc),mm,l); return [N(cut(cylinder((0,1.4,-.4),7.2,1.1),cylinder((0,1.4,-.4),5.9,3),box((0,-9,0),(12,7,5))),'metal',1)]+[N(cylinder((s*5.0,-4.4,-2.4),2.8,1.3,axis=1,rd=.5),'teal',1) for s in(-1,1)]
     n=V(.62,0,.78); C=lambda f:put(f,b.root,b.Rc); sh=grow(shell(b,(8.6,6.4),-.8,9.6,3.9,(10.6,7.0)),1.2); return [(both(grow(sh,.5),C(lambda Q:np.abs(Q@n-10.6)-.95)),'black',1),(C(put(box((0,0,0),(4.4,2.2,3.3),1.0),(6.2,-7.6,3.2),rot(2,24))),'black',2),(C(put(box((0,-2.2,1.2),(3.6,.5,.5)),(6.2,-7.6,3.2),rot(2,24))),'metal',1)]
 TOP=dict(nel=t_nel,boa=t_boa,suka=t_suka,ami=t_ami,kasa=t_kasa,disc=t_disc,naka=t_naka,line=t_line,**{k:(lambda b,k=k:striped(b,top(b,SK,k))) for k in('shirt','tee','parka','coat')})
-BOT=dict(**{k:(lambda b,k=k:[q for q in legs(b,SK,'c_shoe',k) if q[1] not in('c_shoe','rust')]) for k in('wide','slim','shorts')},
- loose=lambda b:pants(b,'c_bot',5.8,5.3,5.9,1.6,knee=3.2),cargo=lambda b:pants(b,'c_bot',5.8,5.4,6.0,1.6,cargo=True),camo=lambda b:pants(b,'c_bot',5.8,5.3,5.9,1.6,camo(['',None,'sand','plant','hairB']),cargo=True),cord=lambda b:pants(b,'c_bot',5.4,4.8,5.0,2.0,cord(),stack=False),track=lambda b:pants(b,'c_bot',5.5,4.9,5.2,1.6,line='paper'))
+def shorts(b,m='c_bot'):
+    """半ズボン。裾はまっすぐ切る"""
+    out=[q for q in legs(b,SK,'c_shoe','shorts') if q[1] not in('c_shoe','rust',m)]
+    for i,(hp,kn,an,R) in enumerate(b.legs):
+        sd=(-1,1)[i]; g=legl(b,i); L=np.linalg.norm(kn-hp)*.74; tr=both(capsule(hp,kn,5.1,6.0),lambda P,g=g,L=L:-(g(P)[:,2]+L)); out+=[(tr,m),(*on(tr,lambda P,g=g,L=L:np.abs(g(P)[:,2]+L-1.8)-.45,m,-1),),on(tr,put(box((sd*4.9,0,-7),(.6,2.6,.5)),hp,b.Rh),m,-2)]
+    return out
+BOT=dict(shorts=shorts,wide=lambda b:pants(b,'c_bot',5.3,4.7,5.2,1.8,stack=False,cuff=3.0),slim=lambda b:pants(b,'c_bot',5.0,3.6,3.1,2.2),
+ loose=lambda b:pants(b,'c_bot',5.8,5.3,5.9,1.6),cargo=lambda b:pants(b,'c_bot',5.8,5.4,6.0,1.6,cargo=True),camo=lambda b:pants(b,'c_bot',5.8,5.3,5.9,1.6,camo(['',None,'sand','plant','hairB']),cargo=True),cord=lambda b:pants(b,'c_bot',5.4,4.8,5.0,2.0,cord(),stack=False),track=lambda b:pants(b,'c_bot',5.5,4.9,5.2,1.6,line='paper'))
 HAT=('curls','beanie','cap','beret','bucket','hood','hoodd')
 NAMES_=['body']+['t_'+k for k in TOP]+['b_'+k for k in BOT]+['s_'+k for k in('sneaker','boots','chunky')]+['h_'+k for k in HAT]+['a_phones','a_bag']
 def layer(b,name,pose):

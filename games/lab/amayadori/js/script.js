@@ -64,7 +64,7 @@ export const CLOTHES = [
   { id: 's_boots_knit', slot: 'shoe', shape: 'boots', color: 'knit', name: '茶色のブーツ', note: '雨の日のための靴。今夜のための靴だ。' },
   { id: 's_boots_black', slot: 'shoe', shape: 'boots', color: 'black', name: '黒いブーツ', note: 'かかとが、片方だけ減っている。' },
 ];
-export const WEAR0 = { acc: null, hat: null, top: 't_must', in: 'i_tee', bot: 'b_denim', shoe: 's_white' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand', 's_white'];
+export const WEAR0 = { acc: null, hat: null, top: null, in: 'i_black', bot: 'b_denim', shoe: 's_white' }, OWN = ['t_must', 'i_tee', 'i_black', 'b_denim', 'b_sand', 's_white'];
 // 店のおすすめの組。押すと、ひとそろい着替わる
 export const LOOKS = [
   { shop: 'furugi', name: '薪割りの休日', note: '薪はない。斧もない。でも、休日ではある。', wear: { hat: 'h_knit_ash', acc: null, top: 't_nel', in: 'i_tee', bot: 'b_cord', shoe: 's_boots_knit' } },

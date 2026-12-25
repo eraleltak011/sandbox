@@ -124,6 +124,8 @@ def draw():
     HG=[('line',204,dict(c_top='plant')),('naka',206,dict(c_top='rust',c_in='tee',c_in2='tee')),('kasa',202,dict(c_top='black')),('disc',200,dict(c_top='ash'))]
     for i,(kd,yaw,c) in enumerate(HG):
         im=piece(kd,yaw,c); x=144+i*32; hh,ww=im.shape
+        if kd=='kasa':   # Tシャツは、着た形ではなく平らに掛ける
+            from wear_icons import flat_top; im=flat_top('kasa',.68,(40,44),(19.5,1)); r=im.copy(); k=mat(im)==N.index('c_top'); r[k]=im[k]+(N.index('black')-N.index('c_top'))*5; im=r
         o[80:84,x+15]=idx('metal',3); stamp(o,im,x,84)
     # マネキン: 首なし。中綿、太いデニム、厚底
     im=piece('',28,dict(c_top='scarf',c_in='black',c_in2='black',c_bot='denim',c_shoe='tee',c_hat='rust'),what=['b_loose','s_chunky','t_naka','a_bag']); ys,xs=np.where(im>0); y0=165-(ys.max()-ys.min())-1; x0=333-(xs.max()-xs.min())//2-1
