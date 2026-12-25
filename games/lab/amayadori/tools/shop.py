@@ -139,18 +139,18 @@ def city(meta=False):
     R(tx,0,1,4,'black',2); R(tx-3,17,7,1,'black',2); R(tx-5,32,11,1,'black',2)
     blink=[[tx,1],[tx-3,16],[tx+3,16],[tx-5,31],[tx+5,31]]
     for i,bw in row(-3,18,36):
-        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',1); R(i,top,bw,1,'navy',2); R(i,top+1,1,h,'navy',2); R(i+bw-2,top+1,2,h,'navy',0)
-        if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',1)
+        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',2); R(i,top,bw,1,'navy',3); R(i,top+1,1,h,'navy',3); R(i+bw-3,top+1,3,h,'navy',1)
+        if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',2); R(i+3,top-2,bw//2,1,'navy',3)
         for wy in range(top+3,60,4):
             if r.rand()<.1+.5*b:
                 a=r.randint(0,max(1,bw-8)); n=r.randint(4,max(5,bw-a))
                 for wx in range(i+2+a,min(i+bw-2,i+a+n),3): R(wx,wy,2,1,'lamp',0 if r.rand()<.6 else 1)
     # 中ほど: 窓あかりのビル群。階ごと・部屋ごとに灯す
-    mtop=np.full(w,h)
+    mtop=np.full(w,h); MID=[]; r2=np.random.RandomState(123)
     for i,bw in row(-9,24,50):
-        b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]
+        b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]; l+=1
         R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); R(i,top+1,1,h,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
-        k=r.randint(4)
+        k=r.randint(4); MID.append((i,bw,top,mat,l,sd,k))
         if k==0: R(i+3,top-4,5,4,mat,l); R(i+3,top-4,5,1,mat,l+1)
         if k==1: R(i+fw//2,top-8,1,8,mat,l); R(i+fw//2-2,top-6,5,1,mat,l)
         if k==2: R(i+fw-11,top-3,8,3,mat,l)
@@ -175,6 +175,18 @@ def city(meta=False):
                     R(rx,fy,2,3,*c)
                     if q>p*1.15 or r.rand()<.7: R(rx+3,fy,2,3,*c)
                     else: R(rx+3,fy,2,3,mat,l+1)
+    for i,bw,top,mat,l,sd,k in MID:                     # 屋上の物(別の乱数 r2)。手すり、給水塔、室外機。細いビルにも右の側面
+        fw=bw-sd
+        if sd==0: R(i+bw-2,top+1,2,h,'black',1)
+        else: R(i+bw-sd,top,sd,1,mat,l)
+        if r2.rand()<.55:
+            R(i+1,top-2,fw-1,1,mat,l+1)
+            for x in range(i+1,i+fw,4): R(x,top-1,1,1,mat,l+1)
+        q=r2.rand(); tx=i+(fw-12 if k==0 else 3 if k in (1,2) else fw//2-3)
+        if fw>=20 and q<.6 and top>30:
+            R(tx+1,top-3,1,3,'black',1); R(tx+5,top-3,1,3,'black',1); R(tx,top-9,7,6,mat,l); R(tx,top-9,2,6,mat,l+1); R(tx+5,top-9,2,6,'black',1); R(tx+1,top-10,5,1,mat,l+1); R(tx+3,top-11,1,1,mat,l+1)
+        elif fw>=16 and q<.85:
+            for o in (0,7): R(tx+o,top-3,5,3,mat,l); R(tx+o,top-3,5,1,mat,l+1); R(tx+o+3,top-2,2,2,'black',1)
     # 煙突(左の暗い一角)
     cx=92; R(cx,20,5,h,'dark',1); R(cx,20,1,h,'dark',2); R(cx-1,20,7,1,'dark',2); R(cx,26,5,3,'rust',1); R(cx,38,5,3,'rust',1); blink.append([cx+2,19])
     for q,(ex,ey,er) in enumerate(((cx+5,16,3),(cx+10,12,4),(cx+17,8,5),(cx+26,5,5))):          # 煙
