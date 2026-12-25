@@ -3,7 +3,6 @@ import Waku from '../../layouts/Waku.astro';
 import Shashin from '../../components/Shashin.astro';
 import { R } from '../../lib/base';
 import { BAN, GORIYOU, YORU, SHIRASE } from '../../lib/naka';
-import { kan, showa } from '../../lib/hi';
 ---
 <Waku title="館内｜暮浜グランドホテル" desc="階ごとのご案内、温泉とプール、大広間、ご利用の時間。" ima="kannai/">
   <section class="ban haba"><div><h1>館内</h1><p class="michibiki">本館と新館は、一階の長い廊下でつながっています。雨の日は、ここで傘をささずに散歩ができます。</p></div>
@@ -11,13 +10,13 @@ import { kan, showa } from '../../lib/hi';
   <section class="yu" id="yu"><Shashin n="yu" alt="湯気のたつ大きな湯船と、青緑のタイルの洗い場。窓の外にくもった夕方の海" sizes="(max-width:700px) 100vw, 55vw" /><div><h2>岬の湯</h2><p>新館五階の、海の見える温泉です。湯船のふちに顎をのせると、ちょうど水平線と同じ高さになります。</p><p>6:00から翌1:00まで。湯あがりの瓶の牛乳は、飲みほすまでが入浴です。</p></div></section>
   <section class="ike" id="pool"><Shashin n="pool" alt="夕方のプール。白い上着の係が椅子を片づけ、水面に本館の窓の灯りがうつっている" /><div class="haba"><h2>プール</h2><p>泳げるのは6月から9月、9:00から日の入りまで。灯りは一年じゅう、朝までついています。</p></div></section>
   <section id="hiroma"><Shashin n="hiroma" alt="大広間。寄木の床で四組が踊り、舞台で楽団が演奏している" />
-    <div class="haba"><h2>大広間</h2><div><p>毎晩21:00、楽団の一曲目がはじまります。床は寄木、天井に鏡の球。靴は、すべりすぎない革底をおすすめします。</p><p>結婚披露宴なら200名さままで。ゴンドラは、ただいま修理中です。昭和六十三年から直しています。</p></div></div></section>
+    <div class="haba"><h2>大広間</h2><div><p><strong>12月31日は年越しダンスパーティー。</strong>21:00から翌朝まで、おひとり8,000円、年越しそばつきです。</p><p>毎晩21:00、楽団の一曲目がはじまります。床は寄木、天井に鏡の球。靴は、すべりすぎない革底をおすすめします。</p><p>結婚披露宴なら200名さままで。ゴンドラは、ただいま修理中です。昭和六十三年から直しています。</p></div></div></section>
   <section class="yotei" id="yotei"><div class="haba"><h2>今夜の予定</h2>
     <ol>{YORU.map(([t, n, b, u]) => <li><a href={R + u.slice(1)}><b data-t={t}>{t === '0' ? '夕方' : t}</b><span><strong>{n}</strong><em>{b}</em></span></a></li>)}</ol></div></section>
   <section class="goriyou haba" id="goriyou"><div><h2>ご利用のご案内</h2><Shashin n="tana" alt="フロントの裏の仕切り棚。鍵と、お客さまあての手紙や伝票が入っている" sizes="(max-width:700px) 100vw, 34vw" /></div>
     <dl>{GORIYOU.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
   <section class="shirase haba" id="oshirase"><h2>お知らせ</h2>
-    <ul>{SHIRASE.map((s) => <li><span class="hi">昭和{kan(showa(s.d[0]))}年{kan(s.d[1])}月{kan(s.d[2])}日</span><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul></section>
+    <ul>{SHIRASE.map((s) => <li><time class="hi" datetime={s.d.join('-')}>{s.d[1]}月{s.d[2]}日</time><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul></section>
 </Waku>
 <script>
   import { kyo, hinoiri, ji } from '../../lib/hi';

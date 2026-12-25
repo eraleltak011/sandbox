@@ -9,7 +9,6 @@ import { R } from '../lib/base';
 import { HEYA, yen } from '../lib/heya';
 const H = (n: string) => HEYA.find((h) => h.no === n)!;
 import { SHOKU, SHIRASE } from '../lib/naka';
-import { kan, showa } from '../lib/hi';
 ---
 <Waku title="暮浜グランドホテル｜日が沈むと、チェックイン。" desc="岬に立つ、架空のグランドホテル。お部屋は八種類、海の見える温泉とプール、四つの食事処。チェックインは日の入りの時刻から。">
   <div class="butai"><div class="butai-n">
@@ -19,14 +18,19 @@ import { kan, showa } from '../lib/hi';
       <picture class="akari"><source media="(max-width:700px)" srcset={R + 'img/herosp-y.webp'} /><img src={R + 'img/hero-y.webp'} width="1536" height="1024" alt="" fetchpriority="low" /></picture>
       <h1><span class="yomi">暮浜グランドホテル</span><Logo k="daiji" class="yoko" /><span class="tate2"><Logo k="kure" /><Logo k="gra" /></span></h1>
       <p class="kotoba">日が沈むと、チェックイン。</p>
-      <a class="hitokoto-shirase" href={R + SHIRASE[0].u}><b>お知らせ</b>{SHIRASE[0].t}</a>
     </section>
     <Yoyaku />
   </div></div>
 
+  <section class="moyooshi" aria-label="ただいまの催し">
+    <a class="toshikoshi maku" href={`${R}kannai/#hiroma`}><Shashin n="toshikoshi" alt="紙吹雪と紙テープのなかで踊る、着飾ったお客さまたち" sizes="(max-width:700px) 100vw, 60vw" />
+      <span class="moji"><small>12月31日 21:00から朝まで</small><b>年越し<br />ダンス<br />パーティー</b><em>8,000円<i>年越しそばつき</i></em></span></a>
+    <a class="kani maku" href={`${R}shokuji/#daishokudo`}><Shashin n="kani" alt="銀の皿に山のように積んだ、ゆでたずわいがに" sizes="(max-width:700px) 100vw, 40vw" />
+      <span class="moji"><small>冬のあいだ、大食堂で</small><b>かに、<br />食べ<br />ほうだい。</b><em>6,800円<i>90分</i></em></span></a>
+  </section>
+
   <section class="aisatsu haba">
     <h2>海沿いの道の<br />おわりに、一軒。</h2>
-    <p>昭和六年から、西の海に向いて建っています。お部屋は八種類。海の見える温泉とプール、食事のできる所が四つあります。</p>
   </section>
 
   <section class="tsuku">
@@ -42,7 +46,7 @@ import { kan, showa } from '../lib/hi';
   </section>
 
   <section class="oshoku haba" data-ima="shokuji/">
-    <h2 class="tate"><a href={`${R}shokuji/`}>夕食も、<br />真夜中の喫茶も。</a></h2>
+    <h2 class="tate"><a href={`${R}shokuji/`}>お食事</a></h2>
     <a class="yori maku" href={`${R}shokuji/#kissa`}><Shashin n="kissa" alt={SHOKU[1].alt} pos="62% 50%" sizes="(max-width:700px) 60vw, 30vw" /></a>
     <a class="ooki maku" href={`${R}shokuji/#daishokudo`}><Shashin n="dining" alt={SHOKU[0].alt} sizes="(max-width:700px) 100vw, 60vw" /></a>
     <ul class="saki">{SHOKU.map((s) => <li><a href={`${R}shokuji/#${s.id}`}><b>{s.name}</b><span>{s.ji}</span></a></li>)}</ul>
@@ -51,7 +55,7 @@ import { kan, showa } from '../lib/hi';
   <section class="yoru" data-ima="kannai/">
     <a class="ooki hiraku" href={`${R}kannai/#pool`}><Shashin n="pool" alt="夕方のプール。白い上着の係が椅子を片づけ、水面に本館の窓の灯りがうつっている" /></a>
     <div class="haba"><a class="yori maku" href={`${R}kannai/#yu`}><Shashin n="yu" alt="湯気のたつ大きな湯船と、青緑のタイルの洗い場。窓の外にくもった夕方の海" sizes="(max-width:700px) 100vw, 44vw" /></a>
-      <div><h2>温泉、プール、<br />大広間</h2><dl><div><dt><a href={`${R}kannai/#yu`}>岬の湯</a></dt><dd>6:00から翌1:00、海の見える温泉</dd></div><div><dt><a href={`${R}kannai/#pool`}>プール</a></dt><dd>6月から9月、日の入りまで</dd></div><div><dt><a href={`${R}kannai/#hiroma`}>大広間</a></dt><dd>毎晩21:00から、楽団の演奏</dd></div></dl></div></div>
+      <div><h2>湯とプール</h2><dl><div><dt><a href={`${R}kannai/#yu`}>岬の湯</a></dt><dd>6:00から翌1:00、海の見える温泉</dd></div><div><dt><a href={`${R}kannai/#pool`}>プール</a></dt><dd>6月から9月、日の入りまで</dd></div><div><dt><a href={`${R}kannai/#hiroma`}>大広間</a></dt><dd>毎晩21:00から、楽団の演奏</dd></div></dl></div></div>
   </section>
 
   <section class="mukashi haba" data-ima="ayumi/">
@@ -63,7 +67,7 @@ import { kan, showa } from '../lib/hi';
 
   <section class="shirase haba">
     <h2>お知らせ</h2>
-    <ul>{SHIRASE.slice(0, 3).map((s) => <li><span class="hi">昭和{kan(showa(s.d[0]))}年{kan(s.d[1])}月{kan(s.d[2])}日</span><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul>
+    <ul>{SHIRASE.slice(0, 3).map((s) => <li><time class="hi" datetime={s.d.join('-')}>{s.d[1]}月{s.d[2]}日</time><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul>
   </section>
   <Ookiku heya={['704', '201', '301', '212'].map(H)} />
 </Waku>

@@ -10,15 +10,15 @@ if (butai && ugoku) {
   Promise.all([...butai.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => { yasumi(); butai.classList.add('hajime'); });
 }
 
-// 予約のバー: 元の場所を過ぎたら、画面の下に付いてくる
+// 予約のバー: 元の場所を読み過ぎたら、画面の下から出て付いてくる
 const basho = $('.uke-basho'), uke = $('.uketsuke');
 const oi = () => {
   if (!basho || !uke) return;
-  const ato = basho.classList.contains('ato'), on = ato ? scrollY > 160 : basho.getBoundingClientRect().bottom < innerHeight - 1;
+  const ato = basho.classList.contains('ato'), on = ato ? scrollY > 160 : basho.getBoundingClientRect().bottom < 72;
   if (on === uke.classList.contains('oi')) return;
-  const a = uke.getBoundingClientRect().top; if (!ato) basho.style.minHeight = on ? `${basho.offsetHeight}px` : '';
+  if (!ato) basho.style.minHeight = on ? `${basho.offsetHeight}px` : '';
   uke.classList.toggle('oi', on); H.classList.toggle('oi-ari', on);
-  if (ugoku && on) { const z = uke.getBoundingClientRect(); uke.animate([{ transform: `translateY(${ato ? z.height : naosu(a - z.top, -160, z.height)}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.75,.2,1)' }); }
+  if (ugoku && on) uke.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.75,.2,1)' });
 };
 
 // 客室のページのスマホ: 日にちと人数をえらぶ所が、過ぎると画面の下に付いてくる
