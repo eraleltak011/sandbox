@@ -57,7 +57,7 @@ const modoru = () => { const y = scrollY; if (Math.abs(y - y0) > 6) { ue?.classL
 ue?.addEventListener('click', () => { scrollTo({ top: 0, behavior: ugoku ? 'smooth' : 'auto' }); $('.shirushi')?.focus({ preventScroll: true }); });
 
 // 指で触る画面: まん中に来たお部屋の写真が、ひと息おいて別の角度に変わる
-if (sawaru && ugoku) { const io = new IntersectionObserver((es) => { for (const e of es) { const b = e.target as HTMLElement; clearTimeout(+b.dataset.t!); if (e.isIntersecting) b.dataset.t = String(setTimeout(() => b.classList.add('kawatta'), 1300)); else b.classList.remove('kawatta'); } }, { rootMargin: '-22% 0px -22% 0px', threshold: .6 }); document.querySelectorAll('.heyae').forEach((b) => io.observe(b)); }
+if (sawaru && ugoku) { const io = new IntersectionObserver((es) => { for (const e of es) { const b = e.target as HTMLElement; clearTimeout(+b.dataset.t!); if (e.isIntersecting) b.dataset.t = String(setTimeout(() => b.classList.add('kawatta'), 1300)); else b.classList.remove('kawatta'); } }, { rootMargin: '-22% 0px -22% 0px', threshold: .6 }); document.querySelectorAll('.heyae:not(.te)').forEach((b) => io.observe(b)); }
 
 let matsu = 0; const mawasu = () => { matsu = 0; oi(); erabu2(); miseru(); doko(); modoru(); };
 const yobu = () => { matsu ||= requestAnimationFrame(mawasu); };

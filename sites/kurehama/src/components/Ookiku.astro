@@ -29,7 +29,7 @@ const D = heya.flatMap((h) => [[h.img, h.alt], [h.img + 'b', h.ura]].map(([i, a]
   };
   const kara = (b: HTMLElement) => { const a = b.getBoundingClientRect(), c = img.getBoundingClientRect(); return { transform: `translate(${a.left + a.width / 2 - c.left - c.width / 2}px,${a.top + a.height / 2 - c.top - c.height / 2}px) scale(${a.width / c.width},${a.height / c.height})` }; };
   const hiraku = async (b: HTMLElement) => {
-    moto = b; const i = D.findIndex((e) => e.no === b.dataset.miru); oku(i + (b.classList.contains('kawatta') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) ? 1 : 0));
+    moto = b; const i = D.findIndex((e) => e.no === b.dataset.miru); oku(i + (b.classList.contains('kawatta') || (matchMedia('(hover:hover)').matches && !b.matches('.te') && b.matches(':hover')) ? 1 : 0));
     await img.decode().catch(() => {}); d.showModal(); document.documentElement.classList.add('tomaru');
     if (ugoku) img.animate([kara(b), { transform: 'none' }], { duration: 460, easing: E });
   };
