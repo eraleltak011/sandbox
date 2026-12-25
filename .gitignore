@@ -1,0 +1,4 @@
+# 公開のときに work.json から作る一覧。手で書かない（docs/README.md）
+/games/lab/prototypes.json
+/sites/sites.json
+.DS_Store

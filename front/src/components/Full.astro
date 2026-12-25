@@ -1,5 +1,5 @@
 ---
-// 1本だけの段。題字の絵（title-<ID>.svg）があれば、色の面と絵に分けて横いっぱい。なければ横の表紙を横いっぱい
+// 1本だけの段。題字の絵（cover/title.svg）があれば、色の面と絵に分けて横いっぱい。なければ横の表紙を横いっぱい
 import Act from './Act.astro'; import Obi from './Obi.astro'; import { picture, covers, lettering } from '../lib/art.js';
 const { w } = Astro.props, t = lettering(w), c = t ? null : await covers(w), p = c?.wide ?? await picture(w), to = w.intro ?? w.href;
 ---

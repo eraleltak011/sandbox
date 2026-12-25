@@ -1,6 +1,6 @@
 // トップと一覧を公開の場所へ置く。node front/tools/publish.mjs build <出す所> ／ place <できた物> <前の良い版> <公開の場所>
 // 組み立てられなかったら前の良い版、それもなければ、もとからある素のトップ（index.html）のまま公開する
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { legacy } from '../src/lib/works.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { fill, writeLists } from './lists.mjs';
 const FRONT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), REPO = path.resolve(FRONT, '..');
 const walk = (d) => fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => !f.isDirectory()).map((f) => { if (f.isSymbolicLink()) throw new Error(`リンクがある: ${f.name}`); return path.relative(d, path.join(f.parentPath, f.name)); });
 
@@ -17,11 +17,11 @@ function put(from, dest) {
   for (const f of files) { fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true }); fs.copyFileSync(path.join(from, f), path.join(dest, f)); }
 }
 export function place(built, last, dest, root = REPO) {
-  let used = 'plain'; const why = [];
+  let used = 'plain'; const why = [], broken = [];
+  // 試作室と前のトップが読む一覧を、作品ごとの記録から作る。記録のこわれた作品は、一覧から抜けるだけで、ページは残る
+  try { writeLists(dest, root, broken); const top = path.join(dest, 'index.html'); if (fs.existsSync(top)) fs.writeFileSync(top, fill(fs.readFileSync(top, 'utf8'), root, [])); } catch (e) { why.push(`一覧: ${e.message}`); }
   for (const [name, dir] of [['new', built], ['last', last]]) { try { put(dir, dest); used = name; break; } catch (e) { why.push(`${name}: ${e.message}`); } }
-  // 試作室が読む一覧は、作品ごとの記録から作り直す。だめなら、もとからある一覧のまま
-  try { for (const t of ['game', 'site']) { const { file, data } = legacy(t, root); if (fs.existsSync(path.join(dest, file))) fs.writeFileSync(path.join(dest, file), JSON.stringify(data, null, 2) + '\n'); } } catch (e) { why.push(`一覧: ${e.message}`); }
-  return { used, why };
+  return { used, why: [...broken, ...why] };
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [, , what, ...a] = process.argv, d = a.map((x) => path.resolve(x));
