@@ -2,17 +2,18 @@
 import Waku from '../layouts/Waku.astro';
 import Shashin from '../components/Shashin.astro';
 import { KAKO } from '../lib/data';
-const FUN = [
-  ['8:56', 'hakushu', '客席へ深くお辞儀をする汐見冴子の後ろ姿と、拍手をする人たち', '拍手', '客席は百二十人。拍手がそろうまで、三秒ありました。汐見さんは一度だけお辞儀をして、マイクの高さを元に戻しました。次の人が使うからだそうです。'],
-  ['8:57', 'aisatsu', '暗くなった床を並んで帰る司会の二人', '司会のあいさつ', '「では、また来週」を、古賀野さんはここで言います。放送ではいつも言いそびれるので。水沢さんが「もう映ってませんよ」と言うところまでが、毎週のあいさつです。'],
-  ['8:59', 'urakata', '円の欠けた所に腰かけ、目を閉じて口ずさむ裏方の男性', 'まだ歌っている人', '大道具の岸さんは、円の欠けた所でお茶を飲みます。十一年、一度も客席で聴いたことがないのに、全部歌えます。'],
-];
 const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const FUN = [
+  ['8・55', 'hakushu', '客席の後ろから見た、おじぎをする汐見冴子と拍手をする人たち', '歌が終わる', '終わりは8時55分22秒。客席は百十八人で、二人は手洗いに立っていました。拍手は三秒おくれて始まりました。放送が終わったと思って帰りじたくをしていた方が多かったためです。'],
+  ['8・57', 'aisatsu', '床の紙を片づける係のわきを、並んで帰る司会の二人', '司会が帰る', '古賀野さんは「では、また来週」を、ここで言いました。放送では時間がなく、四週続けて言えていません。水沢さんの返事は「もう映ってませんよ」。'],
+  ['8・58', 'katazuke', 'ラッパのつばを布でふく楽団員と、ケースを閉めるバイオリンの楽団員', '楽団が片づける', 'バイオリンの四人は7分、ラッパの三人は2分で帰ります。樺島さんは指揮台に残り、来週の譜面に鉛筆で「速く」と書き足しました。'],
+  ['8・59', 'urakata', '朱色の丸い板の裏に腰かけ、湯のみを持って歌う大道具の岸さん', '岸さんが歌う', '大道具の岸さんは、板の欠けた所でお茶を飲みます。番組が始まって十一年め、仕事中のため客席で聴いたことはありませんが、全曲歌えます。この日は「終点まで起きていて」を二番まで。'],
+];
 ---
-<Waku title="のこりの六分｜歌の五十四分" desc="放送が終わった8時54分から、灯りが落ちる9時まで。架空の歌番組「歌の五十四分」の、放送されなかった六分です。" ima="nokori">
+<Waku title="のこりの六分｜歌の五十四分" desc="放送が終わった8時54分から、消灯の9時まで。架空の歌番組「歌の五十四分」の、放送されなかった六分の記録です。" ima="nokori">
   <section class="n-atama">
-    <Shashin n="sode" hayaku alt="舞台の袖。司会の手の懐中時計の向こうで、歌手がまだ歌っている" />
-    <div><h1><span>のこりの</span><span>六分</span></h1><p><span data-hi="1">先週</span>（水）、8時54分から9時まで。テレビには映っていません。</p></div>
+    <div><h1>のこりの六分</h1><p>12月15日（水）、後8時54分から9時まで。放送されていない分の、進行係の日誌の写しです。</p></div>
+    <figure><Shashin n="sode" hayaku sizes="(max-width:900px) 100vw, 62vw" alt="舞台の袖。係の手の時計の向こうで、歌手が歌っている" /><figcaption>8時53分50秒、下手の袖。手は進行の野々村さん。汐見さんは私物のカーディガンを脱ぎ忘れたまま出演し、放送中に気づいたのは本人だけだった。</figcaption></figure>
   </section>
 
   <section class="uta" aria-label="終点まで起きていて 歌詞">
@@ -21,7 +22,7 @@ const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <p>窓に額を つけたまま<br />あなたは海を 見ている</p>
       <p>網棚の上の 帽子だけ<br />駅のたびに 揺れている</p>
       <p>話の続きは もういいの</p>
-      <p class="uta-sen"><span>8時54分</span><span>放送はここまで</span></p>
+      <p class="uta-sen"><span>8時54分00秒</span><span>放送はここまで。天気予報へ</span></p>
       <p>切符はあたしが 持ってるわ</p>
       <p>ひとつ手前で 降りたなら<br />ふつうの朝が 来たでしょう</p>
       <p>駅長さんの 白い手が<br />いま ゆっくりと 上がります</p>
@@ -31,25 +32,23 @@ const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </section>
 
   <div class="kureru">
-    {FUN.map(([ji, e, ate, dai, bun]) => (
-      <><section class={`fun fun-${e}`}>
-        <Shashin n={e} alt={ate} />
-        <div><p class="fun-ji"><time>{ji}</time></p><h2>{dai}</h2><p>{bun}</p></div>
+    {FUN.map(([ji, e, ate, dai, bun], i) => (
+      <section class={`fun fun-${i + 1}`}>
+        <Shashin n={e} alt={ate} sizes="(max-width:900px) 100vw, 60vw" />
+        <div><p class="fun-ji"><time>{ji}</time></p><div><h2>{dai}</h2><p>{bun}</p></div></div>
       </section>
-      {ji === '8:57' && <section class="shimau">
-        <p class="fun-ji"><time>8:58</time></p>
-        <div><h2><span>バイオリンは丁寧に、</span><span>ラッパは早く。</span></h2><p>楽団がしまう順です。指揮の樺島さんだけは、譜面を来週の曲に入れ替えてから帰ります。</p></div>
-      </section>}</>
     ))}
-    <section class="kuji">
-      <svg viewBox="-104 -104 208 208" aria-hidden="true"><path d="M0 0V-100A100 100 0 1 1 -58.78 -80.9Z" /></svg>
-      <p class="fun-ji"><time>9:00</time></p>
-      <p>岸さんが、灯りを落とします。</p>
+    <section class="fun fun-5">
+      <Shashin n="yoru" alt="灯りの落ちた無人のスタジオ。廊下の光で、丸い板の輪かくだけが見える" />
+      <div><p class="fun-ji"><time>9・00</time></p><div><h2>消灯</h2><p>忘れ物は、毛糸の手袋の左だけ。</p></div></div>
     </section>
   </div>
 
   <section class="kako">
-    <h2>これまでの、のこり</h2>
-    <ol>{KAKO.map((k) => <li><a href={`${R}hito/#${k.id}`}><Shashin n={k.id} sizes="140px" /></a><div><p class="kako-hi" data-hi={k.shu}>{k.shu}週前</p><h3><span>{k.na}</span><span>「{k.kyoku}」</span></h3><p>放送は{k.kire}まで。{k.ato}</p></div></li>)}</ol>
+    <h2>これまでに入らなかった分</h2>
+    <table>
+      <thead><tr><th scope="col">放送日</th><th scope="col">曲と歌手</th><th scope="col">放送されたのは</th><th scope="col">入らなかった時間</th><th scope="col">そのあと</th></tr></thead>
+      <tbody>{KAKO.map((k) => <tr><td>{k.hi}</td><td><a href={`${R}hito/#${k.id}`}><b>「{k.kyoku}」</b>{k.na}</a></td><td>{k.kire}まで</td><td>{k.byo}</td><td>{k.ato}</td></tr>)}</tbody>
+    </table>
   </section>
 </Waku>

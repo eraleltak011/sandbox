@@ -1,7 +1,10 @@
 ---
+// 写真。w と h はもとの大きさ。n-s.webp は幅640の小さい版
+import fs from 'node:fs';
 interface Props { n: string; alt?: string; sizes?: string; class?: string; hayaku?: boolean }
 const { n, alt = '', sizes = '100vw', class: c, hayaku } = Astro.props;
-const R = import.meta.env.BASE_URL.replace(/\/?$/, '/'), yoko = ['set', 'sode', 'shikai', 'gakudan', 'hakaru', 'urakata', 'hakushu', 'aisatsu'].includes(n);
-const [w, h, s] = yoko ? [1536, 1024, 800] : [1024, 1536, 640];
+const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const b = fs.readFileSync(`public/img/${n}.webp`), v = b.toString('latin1', 12, 16);
+const [w, h] = v === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 ---
-<img class={c} src={`${R}img/${n}.webp`} srcset={`${R}img/${n}-s.webp ${s}w, ${R}img/${n}.webp ${w}w`} sizes={sizes} width={w} height={h} alt={alt} loading={hayaku ? 'eager' : 'lazy'} fetchpriority={hayaku ? 'high' : undefined} decoding="async" />
+<img class={c} src={`${R}img/${n}.webp`} srcset={`${R}img/${n}-s.webp 640w, ${R}img/${n}.webp ${w}w`} sizes={sizes} width={w} height={h} alt={alt} loading={hayaku ? 'eager' : 'lazy'} fetchpriority={hayaku ? 'high' : undefined} decoding="async" />

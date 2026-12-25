@@ -2,32 +2,48 @@
 import Waku from '../layouts/Waku.astro';
 import Shashin from '../components/Shashin.astro';
 ---
-<Waku title="番組のこと｜歌の五十四分" desc="司会、楽団、欠けた円の由来。架空の歌番組「歌の五十四分」の紹介です。" ima="bangumi">
-  <section class="b-atama">
-    <Shashin n="shikai" hayaku alt="笑っている司会の古賀野保と水沢澄江" />
-    <div><h1><span>五十四分で、</span><span>十曲。</span></h1><p>司会の古賀野保と、水沢澄江です。毎週水曜、ひよりテレビの第二スタジオから、生でお送りしています。</p></div>
-  </section>
+<Waku title="番組のこと｜歌の五十四分" desc="放送の決まり、司会、楽団、欠けた丸の由来。架空の歌番組「歌の五十四分」の紹介です。" ima="bangumi">
+  <div class="b-ue">
+    <div class="b-hyo">
+      <h1>番組のこと</h1>
+      <dl>
+        <div><dt>放送</dt><dd>毎週水曜　後8・00から8・54まで</dd></div>
+        <div><dt>開始</dt><dd>昭和41年4月。今週で第547回</dd></div>
+        <div><dt>司会</dt><dd>古賀野保　水沢澄江</dd></div>
+        <div><dt>演奏</dt><dd>樺島勲とオール・ウェンズデイ</dd></div>
+        <div><dt>美術</dt><dd>岸、ほか二名</dd></div>
+        <div><dt>進行</dt><dd>野々村</dd></div>
+        <div><dt>受付</dt><dd>戸田、三木（はがき）</dd></div>
+        <div><dt>場所</dt><dd>第二スタジオ。第一スタジオは天気予報が使用</dd></div>
+      </dl>
+    </div>
+    <figure><Shashin n="shikai" hayaku sizes="(max-width:900px) 100vw, 55vw" alt="眼鏡を額に上げて台本を読む司会の古賀野保と、時計を見る水沢澄江" /><figcaption>古賀野保さん（左）は五十六歳。もと鉄道の案内係で、駅名なら一息で四十いえる。曲名は時々まちがえる。水沢澄江さんは、その訂正と時計を受け持つ。</figcaption></figure>
+  </div>
+
   <section class="kake">
-    <svg viewBox="-104 -104 208 208" aria-hidden="true"><path d="M0 0V-100A100 100 0 1 1 -58.78 -80.9Z" fill="#DD5B2C" /></svg>
+    <svg viewBox="-104 -104 208 208" role="img" aria-label="左上が三十六度欠けた丸"><path d="M0 0V-100A100 100 0 1 1 -58.78 -80.9Z" fill="#d43a1a" /><path d="M0 -100A100 100 0 0 0 -58.78 -80.9" fill="none" stroke="#1d1b22" stroke-width="1" stroke-dasharray="3 3" /><text x="-23" y="-78" font-size="11" text-anchor="middle">六分</text></svg>
     <div>
-      <h2>円が欠けているのは、六分ないからです</h2>
-      <p>番組が始まるとき、もらえるはずの一時間は、天気予報と時報に六分取られていました。美術の人が、丸い舞台をその分だけ切りました。ちょうど三十六度です。</p>
-      <p>翌年、六分を返してもらえる話がありました。切ったあとの板で本棚を作ってしまっていたので、断りました。</p>
+      <h2>丸が欠けている理由</h2>
+      <p>番組は一時間の予定で始まり、直径四メートルの丸い板も、一時間ぶんの丸として作りました。放送の二日前に、最後の六分は天気予報が使うことに決まりました。</p>
+      <p>作り直す予算がなかったため、美術の岸さんが六分ぶん、三十六度をのこぎりで切り落としました。切った板は、美術部の本棚になっています。</p>
+      <p>昭和四十七年に六分を返す話がありましたが、本棚に辞書が入っていたため、見送りました。</p>
     </div>
   </section>
-  <section class="gakudan">
-    <Shashin n="gakudan" alt="指揮者の背中ごしに見た楽団" />
-    <div><h2>樺島勲とオール・ウェンズデイ</h2><p>十七人の楽団です。名前のとおり、水曜にしか集まりません。歌が長引いても、歌う人が止まるまで弾きます。</p></div>
+
+  <section class="b-shita">
+    <figure class="b-gakudan"><Shashin n="gakudan" sizes="(max-width:900px) 100vw, 58vw" alt="楽団の背中ごしに見た、指揮の樺島勲" /><figcaption>樺島勲とオール・ウェンズデイ。十七人。水曜以外は、結婚式場、キャバレー、中学校の教員など。</figcaption></figure>
+    <figure class="b-retsu"><Shashin n="gyoretsu" sizes="(max-width:900px) 100vw, 40vw" alt="冬の夕方、局の玄関に並ぶ観覧の客と、人数を数える守衛" /><figcaption>放送日の玄関。観覧は百二十人まで。守衛の小池さんが数え、いつも一人多い。</figcaption></figure>
   </section>
+
   <section class="toi">
-    <h2>よくいただくはがき</h2>
+    <h2>はがきでのお尋ねに答えて</h2>
     <dl>
-      <div><dt>一位の歌を最初にすればよいのでは。</dt><dd>一度やりました。十位の人の歌が切れて、はがきが四百枚来ました。</dd></div>
-      <div><dt>少し早口で進めてはどうですか。</dt><dd>司会の二人に伝えました。伝えるのに四分かかりました。</dd></div>
-      <div><dt>録画すれば、全部入るのでは。</dt><dd>はい。でも、水曜の八時にみんなで間に合わないのが、この番組です。</dd></div>
-      <div><dt>いまは何年ですか。</dt><dd>昭和<span data-nen-dake>101</span>年です。この番組では、まだ昭和が終わっていません。</dd></div>
-      <div><dt>はがきは全部読んでいますか。</dt><dd>積む前に、全部読んでいます。木曜の夜は、だれも帰りません。</dd></div>
-      <div><dt>もう一曲へらせば、間に合うのでは。</dt><dd>だれをへらすか決める会議が、毎週五十四分で時間切れになります。</dd></div>
+      <div><dt>一位の歌を最初に放送すればよいのでは。</dt><dd>昭和四十九年に一度行いました。十位の曲が途中で終わり、十位の方の町内会から四百枚の抗議をいただきました。</dd></div>
+      <div><dt>司会の方の話を短くできませんか。</dt><dd>二人に伝えました。伝えたことを、放送で四分話しました。</dd></div>
+      <div><dt>録画にすれば、全部入るのではないですか。</dt><dd>録画用のテープは野球中継と共用で、水曜は使えません。</dd></div>
+      <div><dt>一曲減らして九曲ではいけませんか。</dt><dd>昭和四十八年から検討しています。会議室は、はがきで使えないことが多いです。</dd></div>
+      <div><dt>はがきは全部読んでいますか。</dt><dd>読んでいます。木曜の朝までかかるため、木曜の電話には出られません。</dd></div>
+      <div><dt>古賀野さんは、本当は曲名を覚えているのでは。</dt><dd>本人に確かめたところ、覚えているとのことでした。その曲名もちがっていました。</dd></div>
     </dl>
   </section>
 </Waku>

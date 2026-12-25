@@ -4,7 +4,8 @@ import Logo from '../components/Logo.astro';
 interface Props { title: string; desc: string; ima: string }
 const { title, desc, ima } = Astro.props;
 const R = import.meta.env.BASE_URL.replace(/\/?$/, '/'), toori = R + '../../#sites-street';
-const MICHI = [['', '今週の放送', '今週'], ['hagaki/', 'はがきの山', 'はがき'], ['hito/', '歌う人たち', '歌う人'], ['nokori/', 'のこりの六分', 'のこり'], ['bangumi/', '番組のこと', '番組']];
+const MICHI = [['', '今週の放送'], ['hagaki/', 'はがきの山'], ['hito/', '歌う人たち'], ['nokori/', 'のこりの六分'], ['bangumi/', '番組のこと']];
+const JI = [['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700'], ['Futo', 400, 'futo'], ['Hira', 400, 'hira'], ['Min', 400, 'min'], ['Pen', 400, 'pen'], ['Maru', 400, 'maru'], ['Magic', 400, 'magic']];
 ---
 <!doctype html>
 <html lang="ja">
@@ -15,21 +16,20 @@ const MICHI = [['', '今週の放送', '今週'], ['hagaki/', 'はがきの山',
     <meta name="description" content={desc} />
     <meta name="robots" content="noindex" />
     <link rel="icon" href={R + 'assets/icon.svg'} />
-    <link rel="preload" as="font" type="font/woff2" href={R + 'fonts/dai.woff2'} crossorigin />
-    <style set:html={[['Dai', 400, 'dai'], ['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700']].map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
+    <link rel="preload" as="font" type="font/woff2" href={R + 'fonts/futo.woff2'} crossorigin />
+    <style set:html={JI.map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
   </head>
   <body class={`p-${ima || 'top'}`}>
     <a class="tobu" href="#main">本文へ</a>
     <header class="atama">
-      {ima !== '' && <a class="atama-logo" href={R} aria-label="歌の五十四分 今週の放送へ"><Logo yoko /></a>}
-      <nav aria-label="番組の案内">{MICHI.map(([u, a, b]) => <a href={R + u} aria-current={u === (ima && ima + '/') ? 'page' : undefined}><span class="naga">{a}</span><span class="mijika" aria-hidden="true">{b}</span></a>)}</nav>
+      <a class="kyoku" href={R} aria-label={ima ? '歌の五十四分 今週の放送へ' : 'ひよりテレビ'}>{ima ? <Logo id="na" /> : 'ひよりテレビ'}</a>
+      <nav aria-label="番組の案内">{MICHI.map(([u, a]) => <a href={R + u} aria-current={u === (ima && ima + '/') ? 'page' : undefined}>{a}</a>)}</nav>
     </header>
     <main id="main"><slot /></main>
     <footer class="ashi">
-      <a class="ashi-logo" href={R} aria-label="今週の放送へ"><Logo /></a>
+      <div class="ashi-tsugi"><Logo id="nz" /><p><b>12月22日（水）後8・00</b><span data-ato>毎週水曜の放送です</span></p></div>
       <div>
-        <p class="ashi-tsugi">次の放送は<br /><b><span data-hi="0">次の</span>（水）よる8時から</b><br />ひよりテレビ</p>
-        <p>これは架空の番組のサイトです。局も人も曲も、実在しません。写真は画像生成AIで作りました。</p>
+        <p>これは架空の番組のサイトです。昭和51年12月という設定で作りました。局も人も曲も実在しません。写真は画像生成AIで作りました。はがきは送れません。</p>
         <p><a href={toori}>サイトの通りへもどる</a></p>
       </div>
     </footer>

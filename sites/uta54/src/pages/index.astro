@@ -2,65 +2,59 @@
 import Waku from '../layouts/Waku.astro';
 import Logo from '../components/Logo.astro';
 import Shashin from '../components/Shashin.astro';
-import { KUMI, KAKO, jikoku, cm } from '../lib/data';
+import { KUMI, goukei, futa } from '../lib/data';
 const R = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const jun = (id: string) => KUMI.findIndex((k) => k.id === id) + 1;
-const hyo = [...KUMI].sort((a, b) => a.jikan - b.jikan);
-const mae = hyo.filter((k) => k.jikan < 26), ato = hyo.filter((k) => k.jikan > 26 && k.jikan < 49), saigo = KUMI[0], zen = KAKO[0];
+const hyo = KUMI.map((k, i) => ({ ...k, jun: i + 1 })).sort((a, b) => a.jikan - b.jikan);
 ---
-<Waku title="歌の五十四分｜ひよりテレビ 毎週水曜よる8時、生放送" desc="毎週水曜よる8時から8時54分まで。はがきの山が高い順に十曲を生放送でお届けする、架空の歌番組のサイトです。" ima="">
-  <section class="butai">
-    <Shashin n="set" hayaku alt="放送が始まる直前のスタジオ。大きな橙色の円の前に、白いドレスの歌手がマイクを前にして立っている" />
-    <div class="butai-ji">
+<Waku title="歌の五十四分｜ひよりテレビ 毎週水曜 後8・00" desc="毎週水曜、夜8時から8時54分まで生放送。はがきの多さで選んだ十曲をお送りする、架空の歌番組のサイトです。" ima="">
+  <section class="ue">
+    <div class="mada">
       <h1 aria-label="歌の五十四分"><Logo /></h1>
-    </div>
-    <div class="butai-obi">
-      <p class="butai-hi"><b><span data-hi="0" data-nen="1">毎週</span>（水）</b><span>よる8時から、8時54分まで生放送</span></p>
-      <p class="butai-ato" data-ato>毎週水曜</p>
-    </div>
-  </section>
-
-  <section class="shinko" aria-labelledby="h-shinko">
-    <div class="shinko-atama">
-      <h2 id="h-shinko">今週の十曲</h2>
-      <p>はがきの山が低い順に、十位から歌います。いちばん高い山の人は、いつも最後。そしていつも、少しだけ時間が足りません。</p>
-    </div>
-    <div class="hyo">
-      <ol class="gyo">
-        <li class="ko" style="--m:2"><time>8:00</time><p>幕が上がる。司会のあいさつ</p></li>
-        {mae.map((k) => <li style="--m:5"><time>{jikoku(k.jikan)}</time><i>{jun(k.id)}位</i><a href={`${R}hito/#${k.id}`}><strong>{k.kyoku}</strong><span>{k.na}</span></a>{k.id === 'aonuma' && <Shashin class="gyo-e" n="aonuma" sizes="70vw" alt={k.ate} />}</li>)}
-        <li class="ko" style="--m:3"><time>8:26</time><p>はがきの山をお見せする</p></li>
-        {ato.map((k) => <li style="--m:5"><time>{jikoku(k.jikan)}</time><i>{jun(k.id)}位</i><a href={`${R}hito/#${k.id}`}><strong>{k.kyoku}</strong><span>{k.na}</span></a>{k.id === 'makabe' && <Shashin class="gyo-e" n="makabe" sizes="80vw" alt={k.ate} />}</li>)}
-      </ol>
-      <div class="hyo-e">
-        <figure class="e1"><Shashin n="aonuma" sizes="(max-width:760px) 60vw, 380px" alt={KUMI[8].ate} /><figcaption>8:07 青沼洋。舞台が広すぎるので、端で歌う</figcaption></figure>
-        <figure class="e3"><Shashin n="makabe" sizes="(max-width:760px) 60vw, 460px" alt={KUMI[1].ate} /><figcaption>8:44 真壁ジュン。コードは八メートル</figcaption></figure>
+      <div class="nichi">
+        <p class="hi">12月22日<small>（水）</small></p><p class="ji" aria-label="午後8時"><small>後</small>8<i></i>00</p>
+        <p class="sub">毎週水曜、8時54分まで。第二スタジオから生放送<br /><span data-ato>毎週水曜の放送です</span></p>
       </div>
     </div>
-    <a class="saigo" href={`${R}nokori/`}>
-      <span class="saigo-m"><time>8:49</time><i>1位</i><span>{saigo.na}</span></span>
-      <strong aria-label={saigo.kyoku}><span aria-hidden="true">終点まで</span><span aria-hidden="true">起きていて</span></strong>
-    </a>
-    <p class="owari"><time>8:54</time><span>ここで放送はおしまい</span></p>
+    <figure class="shu"><Shashin n="reha" hayaku sizes="(max-width:900px) 100vw, 62vw" alt="歌番組のリハーサル。青い幕と、一部が欠けた朱色の丸い板の前で、床に印を貼る係と、歌詞の紙を持つ歌手" /><figcaption>21日午後、第二スタジオでのリハーサル。床に印を貼る大道具の岸さんと、一位の汐見冴子さん。手前の頭は照明の係。</figcaption></figure>
+    <section class="ran" aria-labelledby="h-ran">
+      <h2 id="h-ran"><b>ひよりテレビ</b><span>今週の十曲</span></h2>
+      <div class="ran-hako"><b class="ran-8">8</b>
+        <ol>
+          <li class="ko"><time>00</time><p>開始▽司会あいさつ▽今週のはがき総数</p></li>
+          {hyo.map((k) => <>
+            {k.id === 'canterers' && <li class="ko"><time>26</time><p>第二会議室から中継「はがきの山の計測」</p></li>}
+            <li class={`j${k.jun}`}><time>{futa(k.jikan)}</time><a href={`${R}hito/#${k.id}`}><i>{k.jun}位</i><b>「{k.kyoku}」</b><span class="na">{k.na}{k.hajime && <small>初</small>}</span><span class="ran-bun">▽{k.ran}</span></a></li>
+          </>)}
+          <li class="ko"><time>54</time><p><strong>終了</strong>▽天気予報</p></li>
+        </ol>
+      </div>
+      <p class="chu">時刻は台本のもの。先週は一位の曲の途中で終了時刻となりました。今週は一組につき10秒ずつ短くします。</p>
+    </section>
   </section>
 
-  <section class="sono">
-    <img class="sono-e" src={`${R}img/temoto.webp`} width="830" height="660" alt="マイクスタンドに添えた、汐見冴子の手" loading="lazy" decoding="async" />
-    <div class="sono-ji">
-      <h2>歌は、まだ途中です。</h2>
-      <p>テレビが天気予報に変わったあとも、スタジオではだれも止まりません。最後の一節を歌い、楽団が楽器をしまい、灯りが落ちるのが九時ちょうど。</p>
-      <p>放送に入らなかったその六分を、ここに置いています。</p>
-      <a class="oku" href={`${R}nokori/`}>のこりの六分を見る</a>
-    </div>
+  <section class="kiji">
+    <article class="k-hagaki">
+      <Shashin n="hakaru" sizes="(max-width:900px) 100vw, 50vw" alt="会議室の机で、係の二人がはがきの山に物差しを当てている" />
+      <h2>今週のはがき、一万四千九百十八枚</h2>
+      <p>第二会議室で、歌手ごとに積んで高さを測ります。一枚は〇・二二ミリ。物差しの当て方で一枚分ちがうため、係が二人つきます。</p>
+      <p><a class="yajirushi" href={`${R}hagaki/`}>十組の山の高さを見る</a></p>
+    </article>
+    <article class="k-nokori">
+      <h2>先週の放送に<br />入らなかった分</h2>
+      <Shashin n="sode" sizes="(max-width:900px) 60vw, 28vw" alt="舞台の袖。係の手の時計の向こうで、歌手が歌っている" />
+      <p>15日の放送は「終点まで起きていて」の途中で終了時刻となり、天気予報に移りました。歌は8時55分22秒に終わりました。</p>
+      <p>そのあと9時に消灯するまでの記録と、続きの歌詞を載せます。</p>
+      <p><a class="yajirushi" href={`${R}nokori/`}>のこりの六分を読む</a></p>
+    </article>
+    <figure class="k-shikai"><Shashin n="shikai" sizes="(max-width:900px) 50vw, 22vw" alt="眼鏡を額に上げて台本を読む司会の古賀野保と、時計を見る水沢澄江" /><figcaption>司会の古賀野保さんと水沢澄江さんの台本読み。8時49分に、まだ八曲目でした。</figcaption></figure>
+    <figure class="k-aonuma"><Shashin n="aonuma" sizes="(max-width:900px) 50vw, 22vw" alt={KUMI[8].ate} /><figcaption>初出演の青沼洋さん。みかん箱は下宿から持参し、本番でも使います。</figcaption></figure>
+    <figure class="k-gakudan"><Shashin n="gakudan" sizes="(max-width:900px) 100vw, 40vw" alt="楽団の背中ごしに見た、指揮の樺島勲" /><figcaption>樺島勲とオール・ウェンズデイ。十七人の楽団です。この日は三人が別の仕事で休みました。</figcaption></figure>
   </section>
 
-  <section class="hakaru">
-    <Shashin n="hakaru" alt="はがきの山を、二人が長い物差しで測っている" />
-    <div class="hakaru-ji">
-      <h2>順位は、<br />はがきの山の高さ</h2>
-      <p>数えてから、積みます。目で見たほうが、だれも文句を言わないので。今週いちばん高い山は<b>{cm(saigo.mai)}センチ</b>。先週より三センチ伸びました。</p>
-      <a class="oku" href={`${R}hagaki/`}>十組の山を見くらべる</a>
-      <p class="chu">写真は、九つめまで積んだところ。</p>
-    </div>
+  <section class="shirase" aria-label="番組からのお知らせ">
+    <section><h2>録音なさる方へ</h2><p>四十六分テープは片面二十三分です。八時二十三分は「しけ番小屋」の二番にあたります。八時二十六分の、はがきの計測の間に裏返してください。</p></section>
+    <section><h2>おわびと訂正</h2><p>先週の放送で、二位の曲名を「自転車のうしろ姿」とお伝えしましたが、正しくは「自転車のうしろ」でした。</p></section>
+    <section><h2>スタジオ観覧</h2><p>定員は百二十人。年内の三回は締め切りました。毛糸の帽子はカメラに映りますので、着席後はお取りください。</p></section>
+    <section><h2>はがきの数え方</h2><p>火曜日の夕方までに着いた分を数えます。何枚でも結構です。封書は、開けて一枚と数えます。</p></section>
   </section>
 </Waku>

@@ -10,9 +10,10 @@ for (const v of V) {
   for (const m of h.matchAll(/<link rel="stylesheet"[^>]*>/g)) css.add(m[0]);
   h = h.slice(h.indexOf('<body')); h = h.replace(/<script type="module"[\s\S]*?<\/script>/g, (m) => (js.add(m), ''));
   h = h.slice(h.indexOf('>') + 1, h.lastIndexOf('</body>')).replace(/<a class="tobu"[\s\S]*?<\/a>/, '').replace(/<p><a href="[^"]*#sites-street">[\s\S]*?<\/a><\/p>/, '').replace('id="main"', `id="main-${id}"`);
+  h = h.replace(/id="(na|no|nz)"/g, `id="$1-${id}"`).replace(/url\(#(na|no|nz)\)/g, `url(#$1-${id})`);
   views += `<div class="view p-${id}" id="v-${id}"${v ? ' hidden' : ''}>${h}</div>\n`;
 }
-let out = head.replace(/<link rel="stylesheet"[^>]*>/g, '').replace('</title>', '</title><meta name="claude:search" content="架空の昭和の歌番組「歌の五十四分」の公式サイトの見本。橙の円が欠けた舞台の写真で始まり、今週の十曲、はがきの山で決まる順位、歌手の紹介、放送されなかった最後の六分を読める。音楽番組、テレビ番組のサイト。">')
+let out = head.replace(/<link rel="stylesheet"[^>]*>/g, '').replace('</title>', '</title><meta name="claude:search" content="架空の昭和51年の歌番組「歌の五十四分」のサイトの見本。新聞の番組欄のような組み方で、リハーサルの記録写真、今週の十曲、はがきの山で決まる順位、出演者、放送されなかった六分を読める。音楽番組、テレビ番組のサイト。">')
   .replace('</head>', `${[...css].join('')}<style>.view[hidden]{display:none}</style></head>`) + `<body>${views}`;
 out = out.replaceAll(/href="\/preview-base\/([^"]*)"/g, (m, u) => { if (/^(a|assets|fonts|img)\//.test(u)) return m; const [p, k] = u.split('#'); return `href="#${k ? 'hito-' + k : p.replace('/', '') || 'top'}"`; });
 out = out.replace(/<article id="/g, '<article id="hito-') + [...js].join('') + `<script>{const T=${JSON.stringify(T)};const show=()=>{const k=location.hash.slice(1),n=T[k]?k:k.startsWith('hito-')?'hito':'top';for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+n;document.title=T[n];const e=k.startsWith('hito-')&&document.getElementById(k);if(e)e.scrollIntoView();else scrollTo(0,0)};addEventListener('hashchange',show);if(location.hash.length>1)show()}</script></body></html>`;

@@ -1,20 +1,20 @@
 ---
 import Waku from '../layouts/Waku.astro';
 import Shashin from '../components/Shashin.astro';
-import { KUMI, jikoku } from '../lib/data';
+import { KUMI, futa } from '../lib/data';
 ---
 <Waku title="歌う人たち｜歌の五十四分" desc="今週の放送で歌う十組。架空の歌番組「歌の五十四分」の出演者です。" ima="hito">
-  <h1 class="hito-atama">今週、歌う人たち</h1>
+  <div class="p-atama"><h1>歌う人たち</h1><p>12月22日に出演する十組です。写真は21日のリハーサルと楽屋で、宣伝部が撮りました。職業と持ち物は、出演届に書かれたとおりに載せています。</p></div>
   <div class="hito">
     {KUMI.map((k, i) => (
       <article id={k.id} class={`h h-${k.id}`}>
-        <Shashin n={k.id} hayaku={i < 2} sizes="(max-width:760px) 100vw, 640px" alt={k.ate} />
+        <Shashin n={k.id} hayaku={i < 1} sizes="(max-width:900px) 100vw, 60vw" alt={k.ate} />
         <div class="h-ji">
-          <p class="h-ban">{i + 1}位<time>{jikoku(k.jikan)}ごろ</time></p>
-          <h2>{k.na}</h2>
+          <p class="h-ban"><b>{i + 1}位</b>8時{futa(k.jikan)}分ごろ</p>
+          <h2>{k.na}{k.hajime && <small>初</small>}</h2>
           <p class="h-kyoku">「{k.kyoku}」</p>
-          <p><b>{k.hito}</b>{k.hanashi}</p>
-          <p class="h-kotoba">「{k.kotoba.replace(/。$/, '')}」</p>
+          <p>{k.hanashi}</p>
+          <dl><div><dt>職業</dt><dd>{k.shoku}</dd></div><div><dt>持ち物</dt><dd>{k.moti}</dd></div><div><dt>本人から</dt><dd>「{k.kotoba.replace(/。$/, '')}」</dd></div></dl>
         </div>
       </article>
     ))}
