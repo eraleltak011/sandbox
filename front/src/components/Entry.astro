@@ -1,8 +1,13 @@
 ---
-// トップの入口のボタン。絵の中にありそうな物の形で描く。sign は停留所の標識とネオン看板、ticket は切符
+// トップの入口のボタン。絵の中にありそうな物の形で描く。yellow と cream は明るい看板（色ちがい）、sign は前の標識とネオン、ticket は切符
 const { to, label, list, count, look } = Astro.props, day = to === 'games';
 ---
-{look === 'sign' ? (day ? <span class="go stand"><svg class="disc" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="#0b2347"/><circle cx="40" cy="40" r="35.500" fill="#fff"/><path d="M8.500 26a35.500 35.500 0 0 1 63 0zM8.500 54a35.500 35.500 0 0 0 63 0z" fill="#1f7fd6"/><path d="M22 36h22v-7l16 11-16 11v-7H22z" fill="#0b2347"/></svg>
+{(look === 'yellow' || look === 'cream') && <span class={`go board ${look} ${day ? 'post' : 'lamp'}`}>
+  <svg class="mark" viewBox="0 0 80 80" aria-hidden="true"><circle class="m1" cx="40" cy="40" r="38"/><circle class="m2" cx="40" cy="40" r="33"/>{day
+    ? <><path class="m3" d="M25 29h30c8 0 13 7 14 16 1 8-1 13-6 13-5 0-7-4-10-8H27c-3 4-5 8-10 8-5 0-7-5-6-13 1-9 6-16 14-16z"/><path class="m4" d="M26 35h5v4h4v5h-4v4h-5v-4h-4v-5h4z"/><circle class="m4" cx="50" cy="44" r="3.200"/><circle class="m4" cx="56" cy="37.500" r="3.200"/></>
+    : <><path class="m3" d="M18 24h44a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4z"/><path class="m4" d="M19 34h42v18H19z"/><circle class="m4" cx="21" cy="29" r="1.800"/><circle class="m4" cx="27" cy="29" r="1.800"/><path class="m3" d="M24 39h14v8H24zM42 39h14v2.500H42zM42 44h10v2.500H42z"/></>}</svg>
+  <span class="face2"><span class="row2"><b>{label}</b><span class="arrow"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M2 10h14V2l14 12-14 12v-8H2z" fill="currentColor"/></svg></span></span><small>{list.map((t) => <span>{t}</span>)}</small></span></span>}
+{(look === 'sign' || look === 'ticket') && (look === 'sign' ? (day ? <span class="go stand"><svg class="disc" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="#0b2347"/><circle cx="40" cy="40" r="35.500" fill="#fff"/><path d="M8.500 26a35.500 35.500 0 0 1 63 0zM8.500 54a35.500 35.500 0 0 0 63 0z" fill="#1f7fd6"/><path d="M22 36h22v-7l16 11-16 11v-7H22z" fill="#0b2347"/></svg>
     <span class="plate"><b>{label}</b><small>{list.map((t) => <span>{t}</span>)}</small></span></span>
   : <span class="go neonsign"><span class="plate"><b>{label}<svg viewBox="0 0 44 24" aria-hidden="true"><path d="M2 12h38M29 3l11 9-11 9" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>{list.map((t) => <span>{t}</span>)}</small></span></span>)
- : <span class="go ticket"><span class="card"><span class="stub"><i>{day ? 'A' : 'B'}</i></span><span class="face"><small class="no">{day ? 'ゲーム' : 'サイト'} 全{count}</small><b>{label}</b><small>{list.map((t) => <span>{t}</span>)}</small></span><svg class="tri" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l20 12L2 26z" fill="currentColor"/></svg></span></span>}
+ : <span class="go ticket"><span class="card"><span class="stub"><i>{day ? 'A' : 'B'}</i></span><span class="face"><small class="no">{day ? 'ゲーム' : 'サイト'} 全{count}</small><b>{label}</b><small>{list.map((t) => <span>{t}</span>)}</small></span><svg class="tri" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l20 12L2 26z" fill="currentColor"/></svg></span></span>)}

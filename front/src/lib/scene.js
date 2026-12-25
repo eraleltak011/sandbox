@@ -52,7 +52,7 @@ import { camera, path, place, draw, bus, sedan, mirror } from './ride.js';
     const cam = camera(450, 474, 2.57), road = path([[-1.6, 3.2], [-2.5, 6.4], [-3.75, 9.2], [-4.25, 12], [-3.75, 14.3], [-2.65, 16.4], [-1.75, 18.4], [-1.3, 20.6], [-1.85, 22.6], [-3.3, 24], [-5.6, 24.9], [-9, 25.5], [-13, 26]]);
     const halt = 16.4, run = 16, b = bus((t) => ({ stop: (t % run) > 2.6 && (t % run) < 6.7, left: (t % run) > 3.4 && (t % run) < 6.6 && (t * 2.6) % 1 < 0.55 }));
     const s = (u) => (u < 4.4 ? 1.5 + (halt - 1.5) * (1 - Math.pow(1 - Math.max(0, u) / 4.4, 2)) : u < 6.7 ? halt : halt + 0.62 * Math.pow(u - 6.7, 2));
-    return { box: [0, 430, 520, 470], paint(c, t, pic) { const u = t % run, d = s(u); if (d < road.len + 3) { const p = place(road, d, b.wheel), rear = p.z - p.cos * b.len / 2; draw(c, cam, p, b, t); if (rear > 16.9) c.drawImage(pic.stop, 50, 440, 450, 380); } c.drawImage(pic.rail, 50, 440, 450, 380); } };
+    return { ping: (t) => (t % run > 4.3 && t % run < 6.6 ? 'ping' : ''), box: [0, 430, 520, 470], paint(c, t, pic) { const u = t % run, d = s(u); if (d < road.len + 3) { const p = place(road, d, b.wheel), rear = p.z - p.cos * b.len / 2; draw(c, cam, p, b, t); if (rear > 16.9) c.drawImage(pic.stop, 50, 440, 450, 380); } c.drawImage(pic.rail, 50, 440, 450, 380); } };
   };
   // 夜：タクシーが向こうから来て、入れかわりに赤い車が走っていく
   const night = () => {
@@ -67,7 +67,7 @@ import { camera, path, place, draw, bus, sedan, mirror } from './ride.js';
       if (!away) for (const u of [-0.6, 0.6]) { const [x, y] = cam.at(p.x + u * p.cos + 2.15 * p.sin, 0.6, p.z - u * p.sin + 2.15 * p.cos), r = 0.5 * k, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff6cfe0'); g.addColorStop(0.3, '#ffe9a066'); g.addColorStop(1, '#ffe9a000'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
       c.globalAlpha = 1;
     };
-    return { box: [100, 560, 800, 340], paint(c, t) { const u = t % 14; c.save(); c.beginPath(); c.moveTo(0, 0); c.lineTo(900, 0); c.lineTo(900, 960); c.lineTo(500, 912); c.lineTo(0, 843); c.clip(); const d = (u - 7) * 9.5; if (u > 7 && d < go.len) one(c, t, go, d, red, true); const e = (u - 0.4) * 8.6; if (u > 0.4 && e < come.len) one(c, t, come, e, taxi, false); c.restore(); } };
+    return { ping: (t) => (t < 4.1 ? 'unlit' : t < 6 || (t > 14 && t % 14 > 8.6 && t % 14 < 10.4) ? 'ping' : ''), box: [100, 560, 800, 340], paint(c, t) { const u = t % 14; c.save(); c.beginPath(); c.moveTo(0, 0); c.lineTo(900, 0); c.lineTo(900, 960); c.lineTo(500, 912); c.lineTo(0, 843); c.clip(); const d = (u - 7) * 9.5; if (u > 7 && d < go.len) one(c, t, go, d, red, true); const e = (u - 0.4) * 8.6; if (u > 0.4 && e < come.len) one(c, t, come, e, taxi, false); c.restore(); } };
   };
   const kinds = {
     noon: { step: 3, amp: [0.6, 7], after: glint, ride: day },
@@ -88,6 +88,8 @@ import { camera, path, place, draw, bus, sedan, mirror } from './ride.js';
         me.draw = (t, all) => {
           const on = k.lights?.(t); if (all || n++ % 2 === 0) sea(t, on);
           c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(z, 0, 0, z, -x * z, -y * z); ride.paint(c, t, pic);
+          // バスが着いたら標識が、明かりが点き終わったら看板が、最後に光る
+          const p = ride.ping(t); if (me.p !== p) { me.p = p; const go = pl.closest('.d').querySelector('.go'); go.classList.remove('ping', 'unlit'); if (p) go.classList.add(p); }
           if (on) for (const [m, e] of Object.entries(lamp)) { const v = m === 'tube' ? on.tube * 100 : 1 - on[m]; if (e.v !== v) { e.v = v; if (m === 'tube') e.style.clipPath = `inset(0 0 ${v}% 0)`; else e.style.opacity = v; } }
         };
         me.t = 0; me.draw(0, true);
