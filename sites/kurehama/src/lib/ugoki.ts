@@ -48,6 +48,7 @@ const doko = () => {
   const a = e && e.getBoundingClientRect().bottom > 0 ? nav.querySelector<HTMLElement>(`[data-u="${e.dataset.ima}"]`) : null;
   if (a !== koko) { koko?.classList.remove('koko'); a?.classList.add('koko'); koko = a; hiku(); }
 };
+document.fonts.ready.then(hiku); if (nav) new ResizeObserver(hiku).observe(nav); // 書体が届くと、項目の幅が変わる
 nav?.addEventListener('pointerover', (e) => { noseta = (e.target as HTMLElement).closest('a'); hiku(); }); nav?.addEventListener('pointerleave', () => { noseta = null; hiku(); });
 nav?.addEventListener('focusin', (e) => { noseta = e.target as HTMLElement; hiku(); }); nav?.addEventListener('focusout', () => { noseta = null; hiku(); });
 
