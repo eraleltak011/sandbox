@@ -10,6 +10,6 @@ for a,y,o,box,L in (('hero','heroy','herok',(740,60,1440,720),(868,430,970,505))
     for i in range(1,n):
         m=lab==i
         if was[m].mean()>.22 or st[i,4]<40: keep[m]=1
-    of=((on==1)&(keep==0)).astype(np.uint8);near=cv2.dilate(of,np.ones((19,19)));of=((of==1)|((near==1)&(keep==0)&(Y[...,2]-Y[...,0]>.13)&(B==1))).astype(np.uint8);of[L[1]:L[3],L[0]:L[2]]=0;of[480:,872:902]*=(a!="hero");off=cv2.GaussianBlur(of.astype(np.float32),(0,0),1.4)[...,None]
+    of=((on==1)&(keep==0)).astype(np.uint8);near=cv2.dilate(of,np.ones((19,19)));of=((of==1)|((near==1)&(keep==0)&(Y[...,2]-Y[...,0]>.13)&(B==1))).astype(np.uint8);of[L[1]:L[3],L[0]:L[2]]=0;of[480:,872:902]*=(a!="hero");z=(1222,528,1310,590) if a=='hero' else (925,975,1000,1015);of[z[1]:z[3],z[0]:z[2]]=0;off=cv2.GaussianBlur(of.astype(np.float32),(0,0),1.4)[...,None]
     g=cv2.cvtColor(Y,cv2.COLOR_BGR2GRAY)[...,None];K=Y*(1-off)+(g*.10+.022)*np.float32([1.5,1.15,1.0])*off
     cv2.imwrite(f'raw/{o}.png',(np.clip(K,0,1)*255).round().astype(np.uint8));print(o,n)
