@@ -97,6 +97,27 @@ def pants(b,m='c_bot',hr=5.3,tw=4.6,fl=5.2,hem=2.,p=None,cargo=False,line=None,s
             out+=[(both(grow(tr,1.1),put(box((0,0,0),(3.2,3.1,3.6),.6),c,RR)),m,0,pat(g,p)),(both(grow(tr,1.5),put(box((0,0,3.2),(3.3,3.3,.9)),c,RR)),m,-1)]
         out.append((capsule(an+V(0,0,hem+2),an,2.0),'tee',-1))
     return out
+def drape(b,hem=-3.2,chest=(8.4,5.3),waist=(9.0,6.5),skirt=(9.6,7.2),leg=6.5,shr=3.6):
+    """Tシャツの胴。胸から裾まで、段のない1枚の布で落とす。裾はズボンの腰の上にかぶさる"""
+    t=max(0,np.mean([(hp-kn)[2]/np.linalg.norm(hp-kn) for hp,kn,*_ in b.legs])); hem=hem*t+.8*(1-t)
+    def col(P):
+        H=(P-b.root)@b.Rh; c=(P-b.root)@b.Rc; s=np.clip(H[:,2]/15,0,1); s=(s*s*(3-2*s))[:,None]; Q=H*(1-s)+c*s; z=Q[:,2]
+        r=[np.interp(z,[hem,9,17,21],[skirt[i],waist[i],chest[i],chest[i]*.8]) for i in(0,1)]
+        n=np.interp(z,[8,18],[3.2,2.]); return np.maximum(((np.abs(Q[:,0]/r[0])**n+np.abs(Q[:,1]/r[1])**n)**(1/n)-1)*np.minimum(*r)*.85,z-20)
+    sh=[ellipsoid(S+b.Rc@V(-np.sign(i-.5)*1.2,0,-.6),(shr,shr,shr-.4)) for i,(S,*_) in enumerate(b.arms)]
+    up=blend(3.4,*sh,put(ellipsoid((0,0,0),(chest[0]+.1,5.2,6.4)),b.root+b.Rc@V(0,0,19.5),b.Rc))
+    # いちばん太いズボンの腰と太ももより、少し外を布が通る
+    hips=[both(capsule(hp,hp*.6+kn*.4,leg),lambda P:((P-b.root)@b.Rh)[:,2]-6) for hp,kn,*_ in b.legs]
+    return both(blend(1.6,blend(4.5,up,col),*hips),put(lambda Q:hem-Q[:,2],b.root,b.Rh)),hem
+def folds(Q,m,l):   # 布の重みのしわ: 脇から腰へ、短く斜めに
+    x,y,z=Q[:,0],Q[:,1],Q[:,2]; a=np.abs(x); f=y<0
+    k=(np.abs(z-6.4-(a-4.6)*.75)<.45)&(a>4.4)&(a<8)&(f|(x>0))|(np.abs(z-2.4-(a-5.2)*.6)<.45)&(a>5)&(a<8.6)&(~f|(x<0)); return m,l-k
+def t_tee(b):
+    """Tシャツ一枚"""
+    sh,hem=drape(b); C=lambda f:put(f,b.root,b.Rc); p=[(sh,'c_in',0,pat(loc(b),also(STRIPE,folds))),on(sh,zband(b.root,b.Rh,hem-1,hem+.9),'c_in',-1),on(sh,C(box((3.6,-6,17.2),(1.7,4,1.6))),'c_in',-1),neckrib(b,'c_in')]
+    for i,(S,el,h,f) in enumerate(b.arms):
+        e=S+(el-S)*.66; p+=[(capsule(S*.86+el*.14,e,3.6,4.1),'c_in',0,pat(arml(b,i),STRIPE)),(capsule(S+(el-S)*.58,e,4.2,4.35),'c_in',-1)]
+    return arms(b,SK,SK,(3.0,2.5),2)+p
 ribs=lambda b,sh,m,z0,z1,l=-1:on(sh,zband(b.root,b.Rh,z0,z1),m,l,.35)
 collar=lambda b,m,l=1:[(put(box((0,0,0),(2.7,.7,1.6),.4),b.neck+b.Rc@V(s*3.2,-3.3,-2.5),b.Rc@rot(2,s*30)@rot(0,-40)@rot(1,s*30)),m,l) for s in(-1,1)]
 neckrib=lambda b,m,l=-1,h=.9,r=3.5:(put(cut(cylinder((0,-.5,0),r,h,rd=.3),cylinder((0,-.5,0),r-1,4)),b.neck-b.Rc@V(0,0,2.7),b.Rc),m,l)
@@ -123,8 +144,8 @@ def t_ami(b):
     return [(sh,T_,1,pat(loc(b),y)),ribs(b,sh,T_,-5,-.8,-1),neckrib(b,T_,0,1.3,3.9)]+sleeves(b,T_,(3.9,3.5),2,ya,T_,2.4,-1)
 def t_kasa(b):
     """大きいTシャツ。背中に傘、下に横縞の長袖"""
-    sh=shell(b,(8.6,6.2),-8.5,10.0,3.9,(11.4,7.2)); k=decal(KASA,dict(p='neon',q='burg',w='paper',t='scarf'),12); fr=decal(['.p.','ppp','.w.','.w.'],dict(p='neon',w='paper'),17,False,-4.4); T_='c_top'
-    p=[(sh,T_,1,pat(loc(b),also(k,fr))),ribs(b,sh,T_,-9,-7.4,0),neckrib(b,T_,1)]+sleeves(b,'navy',(3.4,3.1),2,border('paper',4.4,2.0))
+    sh,hem=drape(b,-8.5,(9.7,6.2),(10.4,7.2),(10.9,7.9),6.9,3.9); k=decal(KASA,dict(p='neon',q='burg',w='paper',t='scarf'),12); fr=decal(['.p.','ppp','.w.','.w.'],dict(p='neon',w='paper'),17,False,-4.4); T_='c_top'
+    p=[(sh,T_,1,pat(loc(b),also(k,fr))),ribs(b,sh,T_,hem-1,hem+1.1,0),neckrib(b,T_,1)]+sleeves(b,'navy',(3.4,3.1),2,border('paper',4.4,2.0))
     return p+[(capsule(S*.86+el*.14,S+(el-S)*.92,4.2,5.0),T_,1) for S,el,h_,f in b.arms]
 def t_disc(b):
     """パーカー。背中に溶けるレコード。フードは帽子の側(h_hood かぶる / h_hoodd 下ろす)"""
@@ -166,7 +187,7 @@ def headwear(b,k):
 def acc(b,k):
     if k=='phones': N=lambda f,mm,l=0:(put(f,b.neck,b.Rc),mm,l); return [N(cut(cylinder((0,1.4,-.4),7.2,1.1),cylinder((0,1.4,-.4),5.9,3),box((0,-9,0),(12,7,5))),'metal',1)]+[N(cylinder((s*5.0,-4.4,-2.4),2.8,1.3,axis=1,rd=.5),'teal',1) for s in(-1,1)]
     n=V(.62,0,.78); C=lambda f:put(f,b.root,b.Rc); sh=grow(shell(b,(8.6,6.4),-.8,9.6,3.9,(10.6,7.0)),1.2); return [(both(grow(sh,.5),C(lambda Q:np.abs(Q@n-10.6)-.95)),'black',1),(C(put(box((0,0,0),(4.4,2.2,3.3),1.0),(6.2,-7.6,3.2),rot(2,24))),'black',2),(C(put(box((0,-2.2,1.2),(3.6,.5,.5)),(6.2,-7.6,3.2),rot(2,24))),'metal',1)]
-TOP=dict(nel=t_nel,boa=t_boa,suka=t_suka,ami=t_ami,kasa=t_kasa,disc=t_disc,naka=t_naka,line=t_line,**{k:(lambda b,k=k:striped(b,top(b,SK,k))) for k in('shirt','tee','parka','coat')})
+TOP=dict(nel=t_nel,boa=t_boa,suka=t_suka,ami=t_ami,kasa=t_kasa,disc=t_disc,naka=t_naka,line=t_line,**{k:(lambda b,k=k:striped(b,top(b,SK,k))) for k in('shirt','parka','coat')},tee=t_tee)
 def shorts(b,m='c_bot'):
     """半ズボン。裾はまっすぐ切る"""
     out=[q for q in legs(b,SK,'c_shoe','shorts') if q[1] not in('c_shoe','rust',m)]
