@@ -1,0 +1,36 @@
+---
+import Waku from '../layouts/Waku.astro'; import Shina from '../components/Shina.astro';
+import { SHIN, KEI, BUNRUI, SHOHIN, TENIN, SHIRASE, MOYOOSHI, yen, hi, youbi } from '../data/mise.mjs';
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/'), K = SHIN[0], osu = [['m', 'super'], ['s', 'rokusan'], ['j', 'plaza']];
+const kao = { rap: ['shubasu', 'genshou', 'yusen', 'keigo'], soul: ['lowwater', 'ida', 'porch', 'block'], punk: ['dry', 'churin', 'wax', 'officer'], wamono: ['r808', 'yukemuri', 'joshu', 'rainy'] };
+---
+<Waku title="オーライレコード｜日本語ラップ、ソウル、パンク、和モノの中古レコード">
+<section class="omote">
+  <article class="shuyaku">
+    <a class="jake" href={`${B}item/${K.id}/`} data-jake={K.id} aria-label={K.t}><i class="ban" style={`--lab:${K.lab}`}></i><img src={`${B}j/${K.id}.webp`} width="800" height="800" alt={`「${K.t}」${K.a}のジャケット`} fetchpriority="high"></a>
+    <div class="kata"><p class="fuda">今週の1枚</p><h2><a href={`${B}item/${K.id}/`}>{K.t}</a></h2><p class="dare">{K.a}</p><p class="shoshi">{K.y}年　{K.f}　<span>盤 {K.vb}／ジャケット {K.vj}</span></p>
+      <p class="nedan">{yen(K.p)}<small>税込</small></p><div class="botan"><button type="button" class="kiku" data-kiku={K.id}>試聴する</button><button type="button" class="ireru" data-ireru={K.id}>カートに入れる</button></div></div>
+  </article>
+  <div class="shin"><div class="midashi"><h1>新入荷</h1><p><b>{hi(K.d)}</b>{youbi(K.d)}曜<br>毎週金曜に出します</p><a class="motto" href={B + 'list/'}>すべて見る<span>（{SHOHIN.length}枚）</span></a></div>
+    <ul class="tana t3">{SHIN.slice(1, 7).map((b) => <Shina b={b} B={B} />)}</ul></div>
+</section>
+<section class="osusume"><div class="midashi"><h2>店員のおすすめ</h2></div>
+  <div class="san">{osu.map(([k, id]) => { const p = TENIN[k], b = KEI[id]; return <article><a class="jake2" href={`${B}item/${id}/`}><img src={`${B}j/${id}.webp`} width="800" height="800" loading="lazy" alt={`「${b.t}」${b.a}`}></a>
+    <div class="kaado"><p class="pop">{b.pop}</p><p>{b.note}</p><p class="kaita"><img src={`${B}assets/${p.img}.webp`} width="880" height="1100" loading="lazy" alt="">{p.name}</p></div>
+    <p class="shita-ji"><a href={`${B}item/${id}/`}><b>{b.t}</b></a>{b.a}<strong>{yen(b.p)}</strong></p></article>; })}</div>
+</section>
+<section class="bun"><div class="midashi"><h2>ジャンルから探す</h2></div>
+  <ul>{BUNRUI.map((g) => <li><a href={`${B}list/${g.id}/`}><span class="yon">{kao[g.id].map((x) => <img src={`${B}j/${x}-s.webp`} width="320" height="320" loading="lazy" alt="">)}</span><b>{g.name}<small>{SHOHIN.filter((b) => b.j === g.id).length}枚</small></b><span>{g.txt}</span></a></li>)}</ul>
+</section>
+<section class="mekuri"><div><h2>箱でめくって探す</h2><p>お店の箱と同じ並びです。1枚ずつめくって、気になったらその場で試聴できます。</p><a class="ooki" href={B + 'list/#hako'} data-hako>箱をひらく</a></div><img src={B + 'assets/hako.webp'} width="1200" height="800" loading="lazy" alt="木の箱に、レコードがジャンルの仕切り板で分かれて入っている"></section>
+<section class="tana-sec"><div class="midashi"><h2>12月18日の入荷</h2><a class="motto" href={B + 'list/'}>すべて見る</a></div><ul class="tana t6">{['jihanki', 'napkins', 'deck', 'sa', 'highway', 'bukatsu'].map((x) => <Shina b={KEI[x]} B={B} />)}</ul></section>
+<section class="oshirase">
+  <div><h2>お知らせ</h2><ul>{SHIRASE.map((s) => <li><time datetime={s.d}>{hi(s.d)}</time>{s.to ? <a href={B + s.to}>{s.t}</a> : <span>{s.t}</span>}</li>)}</ul></div>
+  <div><h2>催し</h2><ul>{MOYOOSHI.map((s) => <li><time datetime={s.d}>{hi(s.d)}<small>{youbi(s.d)}</small></time><span><b>{s.t}</b>{s.h}</span></li>)}</ul></div>
+  <a class="yomi" href={B + 'yomimono/touyu/'}><img src={B + 'assets/truck.webp'} width="1344" height="896" loading="lazy" alt=""><span>読みもの</span><b>100円の7インチが、<wbr>新しい盤になるまで</b></a>
+</section>
+<section class="futatsu">
+  <a class="uru" href={B + 'kaitori/'}><h2>買い取り</h2><p>1枚から、箱ごとまで。売る前に、だいたいの金額を出せます。</p><span class="ooki">金額の目安を見る</span></a>
+  <a class="iku" href={B + 'shop/'}><img src={B + 'assets/mise.webp'} width="1536" height="1024" loading="lazy" alt="国道ぞいの店。もとガソリンスタンドの大きな屋根が目印"><div><h2>店舗案内</h2><p>国道808号ぞい。もとガソリンスタンドの、大きな屋根が目印です。</p><p><b>13時から21時（金・土は深夜2時まで）</b><br><b>水曜休み</b></p><span class="ooki">行きかたを見る</span></div></a>
+</section>
+</Waku>

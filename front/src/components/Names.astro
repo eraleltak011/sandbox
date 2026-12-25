@@ -1,0 +1,5 @@
+---
+// 「印刷した青」の地。作品の名前を、地とほとんど同じ色で敷きつめる（ほかの背景のときは出さない）
+const { list } = Astro.props, t = list.map((w) => w.title), n = t.length;
+---
+<span class="names" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((k) => <span>{Array.from({ length: Math.max(n, 8) }, (_, i) => t[(i + k * 2) % n]).join('・')}</span>)}</span>

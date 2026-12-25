@@ -1,0 +1,15 @@
+---
+// トップの絵。はじめは1枚絵のまま出し、動かしてよい人にだけ、切り分けた層を lib/scene.js が後から重ねる（template の中は、それまで読み込まれない）
+import noon from '../art/top/noon.webp'; import neon from '../art/top/neon.webp'; import cloud from '../art/top/cloud.webp'; import front from '../art/top/noon-front.webp'; import sea from '../art/top/noon-sea.webp'; import rail from '../art/top/neon-rail.webp'; import road from '../art/top/neon-road.webp'; import off from '../art/top/neon-off.webp'; import ring from '../art/top/neon-ring.webp'; import w1 from '../art/top/neon-w1.webp'; import w2 from '../art/top/neon-w2.webp'; import w3 from '../art/top/neon-w3.webp'; import w4 from '../art/top/neon-w4.webp'; import stop from '../art/top/noon-stop.webp'; import fence from '../art/top/noon-rail.webp'; import car1 from '../art/top/car-1.svg?url'; import car2 from '../art/top/car-2.svg?url';
+const { kind } = Astro.props, day = kind === 'noon', still = day ? noon : neon;
+const L = (i) => ({ 'data-src': i.src, width: i.width, height: i.height, alt: '' });
+// ビルの上の赤い灯。1800の絵の中の位置
+const lamps = [[968, 727], [1056, 727], [951, 745], [891, 879], [1195, 857], [1227, 857], [1313, 926], [727, 797], [759, 797]];
+---
+<span class="scene"><span class={`plane ${kind}`} data-scene={kind} data-tex={(day ? sea : road).src}><img class="still" src={still.src} alt="" width={still.width} height={still.height} fetchpriority="high"><template>{day ? <>
+  <img class="ly cloud" {...L(cloud)}><canvas class="ly water"></canvas>
+  <svg class="ly ship" viewBox="0 0 97 28" aria-hidden="true"><path d="M97 25.500H30l67-1z" fill="#cfe6fb"/><path d="M2 17h70l-3 9H8z" fill="#fbfaf5"/><path d="M4.500 21h66l-1 3h-63z" fill="#e02a24"/><path d="M14 11h50v6H14zM20 5.500h32V11H20z" fill="#fbfaf5"/><path d="M17 13h44v1.600H17zM23 7.300h26v1.500H23z" fill="#2a5fae"/><path d="M42 0h7v5.500h-7z" fill="#e02a24"/></svg>
+  <img class="ly front" {...L(front)}><canvas class="ly ride"></canvas><i data-pic="stop" data-of={stop.src}></i><i data-pic="rail" data-of={fence.src}></i>
+  <span class="ly gulls">{[0, 1, 2].map((i) => <svg class={`g${i}`} viewBox="-50 -30 100 60" aria-hidden="true"><path class="wl" d="M2 0C-12-16-30-20-49-9-33-10-17-4-4 7z" fill="#fff"/><path class="wr" d="M-2 0C12-16 30-20 49-9 33-10 17-4 4 7z" fill="#dbe7f5"/><path d="M-5-3C2-6 7-2 7 4c0 7-3 12-6 14C-3 14-7 5-5-3z" fill="#fbfaf5"/></svg>)}</span></> : <>
+  {lamps.map(([x, y], i) => <i class="ly lamp" style={`left:${(x / 18).toFixed(2)}%;top:${(y / 18).toFixed(2)}%;animation-delay:-${(((i * 7) % 5) * 0.6).toFixed(1)}s`}></i>)}
+  <i class="ly cars"><i class="ly c1" data-src={car1}></i><i class="ly c2" data-src={car2}></i></i><img class="ly rail" {...L(rail)}>{[w1, w2, w3, w4].map((w, i) => <img class={`ly w${i + 1}`} {...L(w)}>)}<img class="ly ring" {...L(ring)}><img class="ly tube" {...L(off)}><canvas class="ly water"></canvas><canvas class="ly ride"></canvas></>}</template></span></span>

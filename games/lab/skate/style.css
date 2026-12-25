@@ -1,0 +1,25 @@
+:root{--ink:#f8e8c4;--dim:#a58670;--bg:#0d1219;--edge:#5a3732;--lamp:#f4b548}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 16px/1.75 "Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{image-rendering:pixelated;display:block}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:absolute;outline:none;cursor:pointer}
+.b{font:inherit;color:var(--ink);background:#221a24;border:0;box-shadow:inset 0 0 0 2px var(--edge);padding:8px 16px;min-height:44px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.b:hover{background:#3a2a30}.b:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.b.main{background:var(--lamp);color:#1b131a;box-shadow:none}.b.main:hover{background:#ffdc85}
+#bar{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;font-size:13px;z-index:3}
+.grow{flex:1}.row{display:flex;gap:10px;flex-wrap:wrap}
+#load{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px}
+#hud{position:absolute;display:flex;gap:18px;font-size:14px;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000,0 0 6px #000;pointer-events:none}
+#hud #score{margin-left:auto;color:var(--lamp)}
+#pops span{position:absolute;transform:translate(-50%,-100%);font-size:13px;white-space:nowrap;color:var(--lamp);text-shadow:0 1px 0 #000,0 0 5px #000;pointer-events:none;animation:pop .9s ease-out forwards}
+@keyframes pop{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-26px}}
+#title,#fin{position:absolute;right:clamp(16px,6vw,90px);top:50%;transform:translateY(-50%);z-index:2;background:#0d1219e6;box-shadow:inset 0 0 0 2px var(--edge);padding:22px 26px;max-width:min(430px,calc(100vw - 32px))}
+#title h1,#fin h2{margin:0 0 6px;font-size:28px;line-height:1.3;letter-spacing:.04em}
+#title p{margin:0 0 10px}#title ul{margin:0 0 16px;padding-left:1.2em;font-size:14px;color:#d8c4a4}
+.sub{font-size:13px;color:var(--dim);margin:12px 0 0!important}
+#fin dl{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;margin:8px 0 18px}#fin dt{color:var(--dim);font-size:14px}#fin dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+body:not([data-screen=title]) #title,body:not([data-screen=fin]) #fin,body:not([data-screen=loading]) #load,body:not([data-screen=run]) #hud{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){#pops span{animation-duration:.01s}}

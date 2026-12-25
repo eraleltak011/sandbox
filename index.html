@@ -6,7 +6,7 @@
 <meta name="description" content="作りかけのゲームとサイトが並ぶ、海ぎわの町。道しるべで曲がって、気になる建物に入れます。">
 <title>試作通り</title>
 <link rel="icon" href="assets/street/icon.png">
-<link rel="stylesheet" href="assets/street/street.css?v=af828c9f">
+<link rel="stylesheet" href="assets/street/street.css?v=5fc7d5cb">
 </head>
 <body data-scene="kado">
 <main>
@@ -28,9 +28,9 @@
     <p id="say" role="status" hidden></p>
   </div>
   <nav id="way" aria-label="行き先">
-    <button class="go-to" type="button" data-to="games"><i></i>ゲーム <small><b id="nGames">9</b>本</small></button>
+    <button class="go-to" type="button" data-to="games"><i></i>ゲーム <small><b id="nGames">10</b>本</small></button>
     <button class="corner" type="button" data-to="kado" data-in="games sites" hidden>角に戻る</button>
-    <button class="go-to" type="button" data-to="sites">サイト <small><b id="nSites">3</b>軒</small><i class="r"></i></button>
+    <button class="go-to" type="button" data-to="sites">サイト <small><b id="nSites">5</b>軒</small><i class="r"></i></button>
   </nav>
   <h2 class="head" data-in="kado">ゲームの通り</h2>
   <ul class="list" id="games" data-in="kado games">
@@ -77,6 +77,12 @@
       <div class="go"><a class="play" data-id="amayadori" href="games/lab/amayadori/" aria-label="雨やどりレコードを遊ぶ">遊ぶ</a><a class="memo" href="games/lab/#amayadori" aria-label="雨やどりレコードの作り方を見る">作り方を見る</a></div>
     </li>
     <li>
+      <a class="shot" data-id="skate" href="games/lab/skate/" tabindex="-1" aria-hidden="true"><img src="games/lab/skate/assets/thumb.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></a>
+      <div class="about"><h3>夜ふけのスケート</h3><p>店を閉めたあとの帰り道。雨あがりの裏通りを、スケボーで滑って帰る。ボタンひとつで跳ぶ。</p></div>
+      <p class="state"><span class="steps" aria-hidden="true"><i class="on now"></i><i></i><i></i></span><span>段階 <b>さわり心地</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
+      <div class="go"><a class="play" data-id="skate" href="games/lab/skate/" aria-label="夜ふけのスケートを遊ぶ">遊ぶ</a><a class="memo" href="games/lab/#skate" aria-label="夜ふけのスケートの作り方を見る">作り方を見る</a></div>
+    </li>
+    <li>
       <a class="shot" data-id="aquarium" href="games/lab/aquarium/" tabindex="-1" aria-hidden="true"><img src="games/lab/aquarium/assets/thumb.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></a>
       <div class="about"><h3>真夜中の水族館</h3><p>ランプの光の中だけ、海が戻る。迷子の魚を大水槽へ連れて帰ろう。</p></div>
       <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>遊べる形</b></span><time datetime="2026-12-24">12月24日 更新</time></p>
@@ -109,9 +115,21 @@
       <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>見られる形</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
       <div class="go"><a class="play" data-id="modoriya" href="sites/modoriya/" aria-label="もどりやを見る">見る</a></div>
     </li>
+    <li class="site">
+      <a class="shot" data-id="orai" href="sites/orai/" tabindex="-1" aria-hidden="true"><img src="sites/orai/assets/thumb.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></a>
+      <div class="about"><h3>オーライレコード</h3><p>日本語ラップ、ソウル、パンク、和モノを置く、架空の中古レコード屋。38枚を一覧でも、木の箱をめくっても探せる。</p></div>
+      <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>見られる形</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
+      <div class="go"><a class="play" data-id="orai" href="sites/orai/" aria-label="オーライレコードを見る">見る</a></div>
+    </li>
+    <li class="site">
+      <a class="shot" data-id="uta54" href="sites/uta54/" tabindex="-1" aria-hidden="true"><img src="sites/uta54/assets/thumb.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></a>
+      <div class="about"><h3>歌の五十四分</h3><p>昭和51年12月という設定の、架空の歌番組のサイト。はがきの山の高さで順位が決まり、一位の歌はいつも五十四分に入りきらない。</p></div>
+      <p class="state"><span class="steps" aria-hidden="true"><i class="on"></i><i class="on now"></i><i></i></span><span>段階 <b>見られる形</b></span><time datetime="2026-12-25">12月25日 更新</time></p>
+      <div class="go"><a class="play" data-id="uta54" href="sites/uta54/" aria-label="歌の五十四分を見る">見る</a></div>
+    </li>
   </ul>
   <footer><p>絵も音も、Claude とスキルで作っています。</p><a href="games/lab/">試作室で作り方と更新の記録を読む</a></footer>
 </main>
-<script src="assets/street/street.js?v=af828c9f" defer></script>
+<script src="assets/street/street.js?v=5fc7d5cb" defer></script>
 </body>
 </html>

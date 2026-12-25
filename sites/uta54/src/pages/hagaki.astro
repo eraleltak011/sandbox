@@ -1,0 +1,62 @@
+---
+import Waku from '../layouts/Waku.astro';
+import Shashin from '../components/Shashin.astro';
+import { KUMI, TEGAMI, cm, goukei, ATSUSA } from '../lib/data';
+const R = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const TAKA = 64;
+const ugoki = (k: any, i: number) => k.mae === null ? '初' : `前週${k.mae}位`;
+---
+<Waku title="はがきの山｜歌の五十四分" desc="今週届いたはがきを、歌手ごとに積んだ高さ。架空の歌番組「歌の五十四分」の順位です。" ima="hagaki">
+  <div class="p-atama">
+    <h1>はがきの山</h1>
+    <p>12月21日（火）午後6時までに着いた{goukei.toLocaleString('ja-JP')}枚を、歌手ごとに積んだもの。官製はがき一枚を{ATSUSA}ミリとして計算し、物差しで確かめています。</p>
+  </div>
+  <div class="yama-hako">
+    <div class="dasu">
+      <span class="hagaki" aria-hidden="true"></span>
+      <div><h2>一枚のせてみる</h2><p id="kekka" role="status">歌手の山を押すと、一枚のります。<br />画面の中だけのもので、どこにも送りません。</p></div>
+    </div>
+    <div class="yama" style={`--taka:${TAKA};--yama-e:url(${R}img/yama.webp);--yama-ue:url(${R}img/yama-ue.webp)`}>
+      <div class="monosashi" aria-hidden="true">{[20, 40, 60].map((n) => <span style={`--n:${n}`}>{n}<small>センチ</small></span>)}</div>
+      {KUMI.map((k, i) => (
+        <button type="button" data-mai={k.mai} data-na={k.na} style={`--h:${cm(k.mai)};--o:${(i * 137) % 400}px`} aria-label={`${i + 1}位 ${k.na} ${k.kyoku} ${cm(k.mai)}センチ。はがきを1枚のせる`}>
+          <b class="yama-cm">{cm(k.mai)}</b>
+          <span class="yama-e"></span>
+        </button>
+      ))}
+    </div>
+    <ol class="yama-na">{KUMI.map((k, i) => <li><i>{i + 1}</i><span class="yama-ji"><strong>{k.kyoku}</strong><span>{k.na}</span></span><small>{k.mai.toLocaleString('ja-JP')}枚<br />{ugoki(k, i)}</small></li>)}</ol>
+  </div>
+
+  <section class="tegami" aria-labelledby="h-tegami">
+    <h2 id="h-tegami">今週のはがきから</h2>
+    <div class="tegami-hako">
+      {TEGAMI.map((t, i) => <blockquote class={`te te-${i + 1} ji-${t.ji}`}><span class="keshi" aria-hidden="true"><i>日和</i><b>51.12.{19 + i}</b><i>後 0-6</i></span><p>{t.bun.split('　').map((s, j) => <>{j > 0 && <br />}{s}</>)}</p><footer>{t.dare}</footer></blockquote>)}
+    </div>
+  </section>
+
+  <section class="kazoe">
+    <figure><Shashin n="akeru" sizes="(max-width:900px) 100vw, 45vw" alt="会議室の長机に、男性が段ボール箱のはがきをあけ、奥で女性が輪ゴムをくわえて束をとめている" /><figcaption>21日午後6時すぎ、第二会議室。最後の箱をあけているのは、経理から手伝いに来た二人です。湯のみの下の一枚には輪がつきましたが、有効としました。</figcaption></figure>
+    <div>
+      <h2>数え方の決まり</h2>
+      <ol>
+        <li>歌手名か曲名のどちらかが書いてあれば一枚と数える。</li>
+        <li>両方書いてあって食いちがう場合は、曲名をとる。</li>
+        <li>歌手名が「あの、低い声の人」などの場合は、係の合議による。今週は加賀見竜二さんに十四枚。</li>
+        <li>年賀状は一月にまわす。すでに三枚着いている。</li>
+        <li>ぬれたはがきは乾かしてから積む。ぬれたまま積むと一位になる。</li>
+      </ol>
+    </div>
+  </section>
+  <script>
+    const kekka = document.getElementById('kekka')!, su: Record<string, number> = {};
+    for (const b of document.querySelectorAll<HTMLButtonElement>('.yama button')) b.addEventListener('click', () => {
+      const id = b.dataset.na!, n = (su[id] = (su[id] ?? 0) + 1), e = document.createElement('i');
+      e.className = 'ichimai'; b.querySelector('.yama-e')!.append(e); setTimeout(() => e.classList.add('notta'), 700);
+      const mai = (+b.dataset.mai! + n).toLocaleString('ja-JP');
+      kekka.textContent = n === 1 ? `${id}、${mai}枚。高さは0.22ミリ増えましたが、発表の数字は変わりません。`
+        : n < 5 ? `${id}、${mai}枚。${n}枚で${(n * 0.22).toFixed(2)}ミリです。`
+        : `${id}、${mai}枚。同じ方の${n}枚めですが、枚数の制限はありません。`;
+    });
+  </script>
+</Waku>

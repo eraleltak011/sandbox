@@ -21,6 +21,10 @@ Astro で組み立てる、トップ、ゲームのページ、サイトのペ�
 - 作品のフォルダに `shokai/index.html` ができると、「紹介を読む」が自動で付く。
 - 作者名は `src/lib/site.js` の `AUTHOR`。
 
+## 背景の切りかえ
+
+トップの右上で、絵を端まで、白い紙（`paper`）、印刷した青（`print`）から選べる。選んだ物は `localStorage` の `top-bg` に入り、`<html data-bg>` で見た目が変わる。絵、看板、作品の並びは3つとも同じ物なので、作品を足すときに背景ごとの直しはいらない。背景を足すときは、`src/components/Ground.astro`、`src/lib/ground.js`、`src/layouts/Site.astro` の先頭の1行、`src/style.css` の「背景の切りかえ」を直す。
+
 ## 手元で見る
 
 ```

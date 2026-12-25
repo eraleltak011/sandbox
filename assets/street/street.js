@@ -268,10 +268,10 @@ const SPOTS = [
 const SCENES = {
   kado: { file: 'kado/scene.json', lamps: [], doors: {}, spots: [] },
   games: { w: 1344, art: [''], at: [524, 600], host: 'aquarium', sea: true, lamps: LAMPS, doors: DOORS, spots: SPOTS },
-  sites: { w: 1040, art: ['sites/'], ver: '86209566', at: [262, 520], host: 'modoriya',
-    lamps: [{ id: 'yonkaihan', on: 16.6, off: 6.9, box: [650, 60, 808, 378] }, { id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
+  sites: { w: 1040, art: ['sites/'], ver: '35cada4e', at: [262, 520], host: 'modoriya',
+    lamps: [{ id: 'uta54', on: 16.7, off: 1, box: [829, 264, 854, 284] }, { id: 'orai', on: 16.9, off: 2, box: [890, 200, 1040, 378] }, { id: 'yonkaihan', on: 16.6, off: 6.9, box: [650, 60, 808, 378] }, { id: 'bridge', on: 17.3, off: 5.9, box: [0, 250, 160, 378] }, { id: 'modoriya', on: 16.8, off: 6.7, box: [160, 60, 366, 378] },
       { id: 'lamp', on: 17.7, off: 5.7, box: [780, 170, 1040, 378] }, { id: 'rusunoma', on: 22, off: 4, box: [366, 150, 650, 378] }],
-    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] }, rusunoma: { x: 482, y: 296, lit: ['rusunoma'] } },
+    doors: { modoriya: { x: 269, y: 292, lit: ['modoriya'] }, yonkaihan: { x: 725, y: 316, lit: ['yonkaihan'] }, rusunoma: { x: 482, y: 296, lit: ['rusunoma'] }, orai: { x: 975, y: 300, lit: ['orai'] }, uta54: { x: 845, y: 300, lit: ['uta54'] } },
     spots: [
       { box: [166, 212, 188, 246], say: '長ぐつの看板。つぎ当てのあとが、ちゃんとある。' },
       { box: [188, 160, 362, 332], enter: 'modoriya' }, { box: [212, 86, 326, 160], enter: 'modoriya' },
@@ -282,8 +282,10 @@ const SCENES = {
       { box: [380, 176, 608, 332], enter: 'rusunoma' },
       { box: [676, 92, 713, 136], say: '屋上の観覧車。だれも乗っていないのに、回っている。' },
       { box: [654, 118, 808, 332], enter: 'yonkaihan' },
+      { box: [823, 256, 866, 330], enter: 'uta54' },
       { box: [846, 176, 878, 344], lamp: 'lamp' },
-      { box: [896, 258, 1040, 334], say: '空き地。サイトが増えたら、ここにも建つ。' }] } };
+      { box: [891, 308, 905, 330], say: '立て看板に「今週の新入荷 11枚」とある。' },
+      { box: [898, 220, 1040, 332], enter: 'orai' }] } };
 let scene = SCENES.kado, { lamps, doors, spots } = scene;
 const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale | 0, y: (e.clientY - r.top) / scale | 0 }; };
 const spotAt = p => spots.find(({ box: b }) => p.x + camX >= b[0] && p.x + camX < b[2] && p.y + camY >= b[1] && p.y + camY < b[3]);

@@ -32,74 +32,17 @@ def shelf(s,x,y,w,rows,rh=26,b=.0):
 def pendant(s,x,y): s.line([x,0,x,y],'dark',1); s.poly([(x-9,y+7),(x+9,y+7),(x+4,y),(x-4,y)],'brass',.6); s.rect(x-9,y+7,19,1,'brass',2.6); s.rect(x-4,y+8,9,3,'lamp',3.6,True); s.rect(x-2,y+11,5,1,'lamp',3,True)
 SLOTS=[(368+i*37,44) for i in range(4)]+[(368+i*37,84) for i in range(4)]     # 壁に飾る8枚
 def draw():
-    s=Scene()
-    # 壁と床
-    s.rect(0,0,W,FL,'wall',.35); s.rect(0,0,W,9,'dark',.6); s.rect(0,9,W,2,'wood',.4)
-    for x in range(0,W,16): s.rect(x,130,1,FL-130,'wall',-.3)
-    s.rect(0,126,W,4,'wood',.3); s.rect(0,126,W,1,'wood',1.1); s.rect(0,FL-6,W,6,'wood',-.1); s.rect(0,FL-6,W,1,'wood',.7)
-    s.rect(560,11,400,FL-17,'wall2',.2); s.rect(560,126,400,4,'wood',.3); s.rect(560,126,400,1,'wood',1.1)
-    s.rect(0,FL,W,H-FL,'floor',.35)
-    yy=FL; k=0
-    for hh in (4,6,8,11,15):
-        s.rect(0,yy,W,1,'floor',-.5); off=(k*53)%90
-        for x in range(-off,W,97+k*13): xx=int(480+(x-480)*1.0); s.rect(xx,yy,1,hh,'floor',-.4)
-        for _ in range(26): x=rng.randint(0,W-40); s.rect(x,yy+rng.randint(1,hh),rng.randint(8,36),1,'floor',.7)
-        yy+=hh; k+=1
-    # 入口のドア(左)と大きな窓。ガラスの向こうは別の絵(透明)
-    s.rect(24,34,62,FL-34,'wood',.4); s.rect(24,34,62,1,'wood',1.6); s.m[42:140,32:78]=0; s.rect(32,140,46,FL-146,'wood',-.1); s.rect(36,144,38,FL-154,'wood',.6); s.rect(70,104,3,16,'brass',2); s.rect(32,88,46,2,'wood',.8)
-    s.rect(24,FL-4,62,4,'brass',.4); s.rect(98,30,228,102,'wood',.3); s.rect(98,30,228,1,'wood',1.5); s.m[37:124,104:320]=0
-    for x in (175,247): s.rect(x,37,4,87,'wood',.4); s.rect(x,37,1,87,'wood',1.3)
-    s.rect(98,124,228,3,'wood',1.2)
-    # 窓の下のベンチ
-    s.rect(112,160,200,5,'wood',.8); s.rect(112,160,200,1,'wood',1.8)
-    for x in (118,208,298): s.rect(x,165,5,FL-165+5,'wood',0)
-    s.rect(112,154,200,6,'burg',.9); s.rect(112,154,200,1,'burg',2)
-    for x in (152,192,232,272): s.rect(x,154,1,6,'burg',0)
-    # 傘立て
-    s.rect(90,148,16,FL-146,'metal',.2); s.rect(90,148,16,1,'metal',1.6); s.line([94,150,91,124],'navy',1.6,3); s.line([99,150,101,120],'rust',1.4,3); s.line([91,124,89,122,88,125],'wood',2,1); s.line([101,120,103,118,104,121],'wood',2,1)
-    # レコードの箱(3台)と、壁の8枚
-    for j in range(3):
-        x=344+j*62; s.rect(x,138,58,FL-138+6,'wood',.3); s.rect(x,138,58,1,'wood',1.8); s.rect(x+2,146,54,1,'wood',-.4); s.rect(x+2,162,54,1,'wood',-.4)
-        for q in range(5):
-            m=SPINES[rng.randint(len(SPINES))]; s.rect(x+3+q*11,124+q%2,10,14-q%2,m,.9); s.rect(x+3+q*11,124+q%2,10,1,m,2)
-            s.rect(x+5+q*11,128,6,5,'paper' if q%2 else 'cream',.7)
-        s.rect(x+17,150,24,7,'cream',.9); s.rect(x+20,153,18,1,'dark',1)
-    s.rect(360,76,156,2,'wood',1.4); s.rect(360,116,156,2,'wood',1.4)
-    for x,y in SLOTS: s.rect(x-1,y-1,32,33,'dark',.1); s.rect(x,y,30,30,'dark',.8)
-    # レジ台とプレーヤー
-    shelf(s,566,30,166,3,30,.1)
-    s.rect(556,134,190,FL-134+8,'wood',.5); s.rect(552,130,198,5,'wood',1.4); s.rect(552,130,198,1,'wood',2.6)
-    for x in range(562,744,30): s.rect(x,140,26,FL-136,'wood',.1); s.rect(x,140,26,1,'wood',-.5); s.rect(x,140,1,FL-136,'wood',-.5)
-    # ターンテーブル(天板は少し見下ろし)
-    s.rect(612,121,62,9,'wood',1.7); s.rect(612,121,62,1,'wood',3); s.poly((618,115,662,126),'metal',1.2,ell=True); s.poly((619,114,661,124),'black',.8,ell=True); s.rect(614,130,6,2,'dark',0); s.rect(666,130,6,2,'dark',0)
-    # アンプ
-    s.rect(690,112,48,18,'metal',.7); s.rect(690,112,48,1,'metal',2.4); s.rect(694,116,17,9,'vu',1.6,True); s.rect(714,116,17,9,'vu',1.6,True); s.rect(733,116,3,3,'brass',2); s.rect(733,122,3,3,'brass',2)
-    # レジ
-    s.rect(566,112,30,18,'rust',.7); s.rect(566,112,30,1,'rust',2); s.poly([(566,112),(596,112),(592,102),(570,102)],'rust',.4); s.rect(573,104,16,6,'teal',2.2,True); s.rect(570,118,22,1,'dark',0)
-    # 右: スピーカー、ソファ、床置きランプ、ポスター、植物、階段
-    for x in (764,900): s.rect(x,84,36,FL-84+4,'wood',.2); s.rect(x,84,36,1,'wood',1.6); s.rect(x+3,87,30,FL-90,'dark',.5); s.poly((x+6,122,x+30,146),'black',1.4,ell=True); s.poly((x+10,126,x+26,142),'metal',.4,ell=True); s.poly((x+15,131,x+21,137),'black',2,ell=True); s.poly((x+10,96,x+26,112),'black',1.4,ell=True); s.poly((x+15,101,x+21,107),'metal',.8,ell=True); s.rect(x+12,154,12,2,'brass',1.2)
-    s.rect(812,120,80,32,'scarf',.4); s.rect(812,120,80,1,'scarf',1.8); s.rect(808,132,10,34,'scarf',.7); s.rect(886,132,10,34,'scarf',.7); s.rect(808,132,10,1,'scarf',2); s.rect(886,132,10,1,'scarf',2); s.rect(818,144,68,12,'scarf',.9); s.rect(818,144,68,1,'scarf',2.2); s.rect(852,121,1,34,'scarf',-.3); s.rect(818,156,68,10,'scarf',.1)
-    for x in (812,888): s.rect(x,166,4,8,'wood',.8)
-    s.rect(828,30,48,70,'wood',.3); s.rect(830,32,44,66,'cream',1.2); s.poly((838,40,866,68),'rust',1.4,ell=True); s.poly([(830,98),(830,80),(846,66),(858,78),(874,62),(874,98)],'navy',1.2); s.poly([(830,98),(830,90),(850,82),(874,92),(874,98)],'teal',1.3); s.rect(836,36,22,2,'dark',.6)
-    s.line([946,FL+4,946,70],'brass',1,2); s.poly([(930,72),(958,72),(952,52),(936,52)],'lamp',2.6,True); s.rect(930,71,29,2,'lamp',4,True); s.rect(938,FL+3,16,3,'brass',.8)
-    # ネオンの看板(丸い盤と雨の線)
-    s.poly((342,18,366,42),'dark',0,ell=True); 
-    for r,m in((11,'neon'),(4,'teal')): 
-        k=np.abs(np.hypot(X-354,Y-30)-r)<.7; s.m[k]=START[m]; s.b[k]=3.2; s.fix[k]=True
-    # 時計・天井のダクト
-    s.poly((534,26,552,44),'cream',1.4,ell=True); s.poly((536,28,550,42),'paper',2,ell=True); s.line([543,35,543,30],'black',0); s.line([543,35,547,37],'black',0)
-    for x in (398,470,642,790): pendant(s,x,20 if x!=642 else 16)
-    # 植木
-    s.poly([(744,FL+6),(762,FL+6),(764,FL-10),(742,FL-10)],'rust',.6)
-    for a in range(11): t=-1.57+(a-5)*.27; L=26+(a*7)%15; x1=753+np.cos(t)*L; y1=FL-12+np.sin(t)*L; s.poly([(752,FL-10),(x1-3,y1+5),(x1,y1),(x1+3,y1+6),(755,FL-10)],'plant',.4+(a%3)*.5)
-    # 灯り
-    L=np.zeros((H,W))
-    def cone(cx,cy,r,p,sq=1.0): d=np.hypot((X-cx),(Y-cy)*sq); np.add(L,p*np.clip(1-d/r,0,1)**1.4,out=L)
-    for x,y in((398,34),(470,34),(642,30),(790,34)):
-        cone(x,y+30,96,1.9,.75); g=np.clip(1-np.abs(X-x)/(8+(Y-y)*.62),0,1)*np.clip((Y-y)/30,0,1)*(Y>y); L+=g*.75; e=np.hypot((X-x)/84,(Y-196)/18); L+=(Y>=FL)*np.clip(1-e,0,1)*2.0
-    cone(946,66,86,2.6); e=np.hypot((X-930)/70,(Y-196)/18); L+=(Y>=FL)*np.clip(1-e,0,1)*1.8; cone(354,30,46,.9)
-    for x0,x1 in((36,76),(108,172),(180,244),(252,316)): sk=(Y-FL)*1.3; L+=(Y>=FL+3)*((X>x0+sk)&(X<x1+sk))*np.clip(1-(Y-FL)/60,0,1)*.85
-    L-=np.clip((26-Y)/26,0,1)*.6; L=L*1.35+.95; return s,L,s.bake(L)
+    import shop_form as F                                # 部品と段塗りの道具は shop_form.py
+    L,pane,warm=F.light(); s=F.S4(L)
+    F.p_room(s); F.p_floor(s)
+    F.p_aircon(s); F.p_door(s); F.p_window(s); F.p_bench(s); F.p_stand(s)          # 入口、窓、ベンチ、傘立て
+    F.p_bins(s); F.p_display(s); F.p_board(s)                        # レコードの箱、壁の8枚、掲示板
+    F.p_shelf(s); F.p_counter(s); F.p_deck(s); F.p_amp(s); F.p_register(s)   # 奥の棚、レジ台、プレーヤー、アンプ、レジ
+    for x in (764,900): F.p_speaker(s,x)
+    F.p_sofa(s); F.p_poster(s); F.p_lamp(s); F.p_neon(s); F.p_clock(s)
+    for x,y in F.PEND: F.pendant2(s,x,y)
+    F.p_plant(s)
+    F.form(s); m=s.bake(L); m=F.post(s,m,pane,warm); return s,L,m
 def city(meta=False):
     """窓の外。雨の夜8時の街。640×110、左右がつながる。奥から 空 → 霞んだ高層 → 窓あかりのビル群 → 高架 → 手前の屋上。
     meta=True で (絵, 動かす場所の情報) を返す"""
@@ -117,13 +60,13 @@ def city(meta=False):
         return out
     # 空。雲の下が街あかりで明るい
     T=2*np.pi/w; cl=.5*np.sin(T*2*xx+yy*.21+1)+.35*np.sin(T*5*xx-yy*.33)+.2*np.sin(T*9*xx+yy*.5); B=busy(xx)
-    v=1.0+np.clip(yy/7.,0,1)*.75+np.clip((yy-10)/34.,0,1)*(.7+B*.6)+cl*.42; m[:]=S['night']+np.clip(np.floor(v+D*.5+.5),0,3).astype(int)
-    m[(B>.3)&(cl>.2)&(yy>12)&(D+.47<(B-.25)*.8)]=S['stock']+2
+    v=1.0+np.clip(yy/7.,0,1)*.75+np.clip((yy-10)/34.,0,1)*(.7+B*.6)+cl*.42; m[:]=S['night']+np.clip(np.floor(v+D*.1+.7),0,3).astype(int)                 # 雲は面で塗る(網は境目だけ)
+    m[(B>.3)&(cl>.2)&(yy>12)&((cl-.2)*2.2+D*.25>1.05-(B-.3)*.9)]=S['stock']+2
     # いちばん奥: 霞んだ高層
     for i,bw in row(7,12,26):
         b=busy(i+bw/2); top=int(r.randint(12,36)-b*8)
         if r.rand()<.4: continue
-        k=(yy>=top)&(wd(xx,i+bw/2-.5)<bw/2); m[k]=S['night']+np.where(D[k]+.47<(yy[k]-top-8)/30.,2,1)
+        k=(yy>=top)&(wd(xx,i+bw/2-.5)<bw/2); m[k]=S['night']+np.where(D[k]*.2+.4<(yy[k]-top-8)/30.,2,1); R(i,top,1,h,'night',2)
         if r.rand()<.4: R(i+2,top-3,bw-5,3,'night',1)
         if r.rand()<.25: R(i+bw//2,top-9,1,9,'night',1)
         for wy in range(top+3,60,4):
@@ -139,18 +82,18 @@ def city(meta=False):
     R(tx,0,1,4,'black',2); R(tx-3,17,7,1,'black',2); R(tx-5,32,11,1,'black',2)
     blink=[[tx,1],[tx-3,16],[tx+3,16],[tx-5,31],[tx+5,31]]
     for i,bw in row(-3,18,36):
-        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',1); R(i,top,bw,1,'navy',2)
-        if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',1)
+        b=busy(i+bw/2); top=int(r.randint(24,44)-b*8); R(i,top,bw,h,'navy',2); R(i,top,bw,1,'navy',3); R(i,top+1,1,h,'navy',3); R(i+bw-3,top+1,3,h,'navy',1)
+        if r.rand()<.5: R(i+3,top-2,bw//2,2,'navy',2); R(i+3,top-2,bw//2,1,'navy',3)
         for wy in range(top+3,60,4):
             if r.rand()<.1+.5*b:
                 a=r.randint(0,max(1,bw-8)); n=r.randint(4,max(5,bw-a))
                 for wx in range(i+2+a,min(i+bw-2,i+a+n),3): R(wx,wy,2,1,'lamp',0 if r.rand()<.6 else 1)
     # 中ほど: 窓あかりのビル群。階ごと・部屋ごとに灯す
-    mtop=np.full(w,h)
+    mtop=np.full(w,h); MID=[]; r2=np.random.RandomState(123)
     for i,bw in row(-9,24,50):
-        b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]
-        R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
-        k=r.randint(4)
+        b=busy(i+bw/2); top=int(np.clip(r.randint(36,52)-b*r.randint(0,14),27,52)); mat,l=[('dark',1),('wall',0),('navy',0),('dark',1),('wall',0)][r.randint(5)]; l+=1
+        R(i,top,bw,h,mat,l); R(i,top,bw,1,mat,l+1); R(i,top+1,1,h,mat,l+1); mtop[np.arange(i,i+bw)%w]=top; sd=r.randint(3,7) if bw>30 else 0; R(i+bw-sd,top+1,sd,h,'black',1); fw=bw-sd; st=r.randint(3); p=.08+.6*b
+        k=r.randint(4); MID.append((i,bw,top,mat,l,sd,k))
         if k==0: R(i+3,top-4,5,4,mat,l); R(i+3,top-4,5,1,mat,l+1)
         if k==1: R(i+fw//2,top-8,1,8,mat,l); R(i+fw//2-2,top-6,5,1,mat,l)
         if k==2: R(i+fw-11,top-3,8,3,mat,l)
@@ -175,6 +118,18 @@ def city(meta=False):
                     R(rx,fy,2,3,*c)
                     if q>p*1.15 or r.rand()<.7: R(rx+3,fy,2,3,*c)
                     else: R(rx+3,fy,2,3,mat,l+1)
+    for i,bw,top,mat,l,sd,k in MID:                     # 屋上の物(別の乱数 r2)。手すり、給水塔、室外機。細いビルにも右の側面
+        fw=bw-sd
+        if sd==0: R(i+bw-2,top+1,2,h,'black',1)
+        else: R(i+bw-sd,top,sd,1,mat,l)
+        if r2.rand()<.55:
+            R(i+1,top-2,fw-1,1,mat,l+1)
+            for x in range(i+1,i+fw,4): R(x,top-1,1,1,mat,l+1)
+        q=r2.rand(); tx=i+(fw-12 if k==0 else 3 if k in (1,2) else fw//2-3)
+        if fw>=20 and q<.6 and top>30:
+            R(tx+1,top-3,1,3,'black',1); R(tx+5,top-3,1,3,'black',1); R(tx,top-9,7,6,mat,l); R(tx,top-9,2,6,mat,l+1); R(tx+5,top-9,2,6,'black',1); R(tx+1,top-10,5,1,mat,l+1); R(tx+3,top-11,1,1,mat,l+1)
+        elif fw>=16 and q<.85:
+            for o in (0,7): R(tx+o,top-3,5,3,mat,l); R(tx+o,top-3,5,1,mat,l+1); R(tx+o+3,top-2,2,2,'black',1)
     # 煙突(左の暗い一角)
     cx=92; R(cx,20,5,h,'dark',1); R(cx,20,1,h,'dark',2); R(cx-1,20,7,1,'dark',2); R(cx,26,5,3,'rust',1); R(cx,38,5,3,'rust',1); blink.append([cx+2,19])
     for q,(ex,ey,er) in enumerate(((cx+5,16,3),(cx+10,12,4),(cx+17,8,5),(cx+26,5,5))):          # 煙
