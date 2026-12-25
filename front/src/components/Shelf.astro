@@ -2,5 +2,6 @@
 // 全部が一目で見える静かな一覧。表紙ごと押せる。題字は絵の中にあるので、下の字は名前と一言だけ
 import { covers, picture } from '../lib/art.js';
 const all = await Promise.all(Astro.props.list.map(async (w) => ({ w, p: (await covers(w))?.tall ?? await picture(w) })));
+const cut = (t) => t.split(/(?<=\p{Script=Han})(?=\p{Script=Katakana})/u); // 長い名前は、漢字とカタカナの境目で折る
 ---
-<ul class="pk-all">{all.map(({ w, p }) => <li id={w.id}><a href={w.href}><img src={p.src} srcset={p.set} sizes="(max-width:760px) 30vw, 15vw" width={p.w} height={p.h} alt="" loading="lazy" decoding="async"><b>{w.title}</b><span>{w.line}</span></a></li>)}</ul>
+<ul class="pk-all">{all.map(({ w, p }) => <li id={w.id}><a href={w.href}><img src={p.src} srcset={p.set} sizes="(max-width:760px) 30vw, 15vw" width={p.w} height={p.h} alt="" loading="lazy" decoding="async"><b>{cut(w.title).map((s, i) => <>{i > 0 && <wbr />}{s}</>)}</b><span>{w.line}</span></a></li>)}</ul>
