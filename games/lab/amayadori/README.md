@@ -1,0 +1,3 @@
+# 雨やどりレコード
+
+雨やどりレコードの絵と音は、画像も録音も使わずに `games/lab/amayadori/tools/` で作っています。人物は `bake_people.py`(服は `people.py` の部品で、`clerk_上着_ズボン` の名前で形ちがいを焼く。髪・帽子は `clerk_h_名前`、ブーツは `clerk_s_boots_ズボン` の名前で重ね絵として焼く。色の表に材質を足すときは必ず末尾に足す。モブは同じファイルの `MOBS` の表に1行足す)、古着屋の店内は `furugi.py save`、雑踏のモブの部品は `crowd.py save`(体 `crowd_体つき_服`、頭 `crowd_h_体つき_頭`。だれをどこに置くかは `js/crowd.js` の席の表 SPOTS)、繁華街は `gai.py save`、居酒屋は `izakaya.py save`、クラブは `club.py save`、店内は `shop.py save`、自宅は `home.py save`、店までの通りは `street.py save`、曲と効果音は `music/build.py`、通りに建つ店は `street_front.py` です。絵は色の番号だけを持ち、曲ごとに色の表を差し替えます。会話の抜けは `node games/lab/amayadori/story.test.mjs` で調べます。

@@ -19,3 +19,5 @@ node games/satsutsuki/psychology-battle/balance.cjs
 - [新しいエピソードを作る](docs/episode-authoring.md)
 - [今回の移行と検証](docs/episode-refactor.md)
 - [心理バトル練習場](psychology-battle/README.md)
+
+テストは `node --test games/satsutsuki/tests/*.test.cjs` で実行できます。

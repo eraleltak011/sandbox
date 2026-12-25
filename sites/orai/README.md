@@ -9,4 +9,4 @@
 - **絵:** `tools/img.py`（大きさをそろえる）、`tools/three_sleeves.py`（3枚を描く）、`tools/obi.py`（CITY STORY のドット絵6枚に題名の帯をつける）。ほかのジャケットと写真は画像生成。
 - **確かめる:** `npm ci --ignore-scripts && npm run build && node tools/check.mjs`
 - **見てもらう1ページ版:** `SITE_BASE=/preview-base/ npm run build && node tools/preview.mjs dist 出力先`
-- **トップの表紙:** `cover/orai-w.webp` と `cover/orai-t.webp`。通りに建てるときに `front/src/art/cover/` へ写す。
+- **トップの表紙:** `cover/wide.webp` と `cover/tall.webp`。
