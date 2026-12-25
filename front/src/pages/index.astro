@@ -1,12 +1,13 @@
 ---
 // トップ。左が昼の海（ゲーム）、右がネオンの夜の街（サイト）。絵を端まで広げて、左の端に帯を通す
-import Site from '../layouts/Site.astro'; import Scene from '../components/Scene.astro'; import { BASE, games, sites } from '../lib/site.js';
-const gate = [{ to: 'games', side: 'A面', name: 'ゲーム', all: `全${games.length}本`, kind: 'noon', go: '遊びに行く', list: [`${games[0].title}、`, `${games[1].title}など${games.length}本`] }, { to: 'sites', side: 'B面', name: 'サイト', all: `全${sites.length}軒`, kind: 'neon', go: '見に行く', list: sites.slice(0, 3).map((s, i) => (i ? '、' : '') + s.title) }];
+import Site from '../layouts/Site.astro'; import Scene from '../components/Scene.astro'; import Entry from '../components/Entry.astro'; import { BASE, games, sites } from '../lib/site.js';
+const gate = [{ to: 'games', side: 'A面', name: 'ゲーム', all: `全${games.length}本`, kind: 'noon', go: 'ゲームで遊ぶ', count: `${games.length}本`, list: [`${games[0].title}、`, `${games[1].title}など${games.length}本`] }, { to: 'sites', side: 'B面', name: 'サイト', all: `全${sites.length}軒`, kind: 'neon', go: 'サイトを見る', count: `${sites.length}軒`, list: sites.slice(0, 3).map((s, i) => (i ? '、' : '') + s.title) }];
+const look = process.env.ENTRY ?? 'sign';
 ---
 <Site>
   <!-- 前のトップの #games-street と #sites-street は、それぞれのページへ案内する -->
   <script is:inline slot="head">({'#games-street':1,'#sites-street':1})[location.hash]&&location.replace(location.hash.slice(1,6)+'/')</script>
-  <div class="gate">{gate.map((g) => <a class={`d ${g.to}`} id={`${g.to}-street`} href={`${BASE}${g.to}/`}><span class="obi"><small>{g.side}</small><b>{g.name}</b><i>{g.all}</i></span><Scene kind={g.kind} /><i class="word" aria-hidden="true">{g.to.toUpperCase()}</i><span class="go"><i class="btn">{g.go}</i><small>{g.list.map((t) => <span>{t}</span>)}</small></span></a>)}</div>
+  <div class="gate">{gate.map((g) => <a class={`d ${g.to}`} id={`${g.to}-street`} href={`${BASE}${g.to}/`}><span class="obi"><small>{g.side}</small><b>{g.name}</b><i>{g.all}</i></span><Scene kind={g.kind} /><i class="word" aria-hidden="true">{g.to.toUpperCase()}</i><Entry to={g.to} label={g.go} list={g.list} count={g.count} look={look} /></a>)}</div>
   <button class="stop" type="button" aria-pressed="false" aria-label="絵の動きを止める" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p1" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="p2" d="M4 1.500v13L14 8z"/></svg></button>
 </Site>
 <script>import '../lib/scene.js';</script>

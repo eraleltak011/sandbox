@@ -1,0 +1,8 @@
+---
+// トップの入口のボタン。絵の中にありそうな物の形で描く。sign は停留所の標識とネオン看板、ticket は切符
+const { to, label, list, count, look } = Astro.props, day = to === 'games';
+---
+{look === 'sign' ? (day ? <span class="go stand"><svg class="disc" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="39" fill="#0b2347"/><circle cx="40" cy="40" r="35.500" fill="#fff"/><path d="M8.500 26a35.500 35.500 0 0 1 63 0zM8.500 54a35.500 35.500 0 0 0 63 0z" fill="#1f7fd6"/><path d="M22 36h22v-7l16 11-16 11v-7H22z" fill="#0b2347"/></svg>
+    <span class="plate"><b>{label}</b><small>{list.map((t) => <span>{t}</span>)}</small></span></span>
+  : <span class="go neonsign"><span class="plate"><b>{label}<svg viewBox="0 0 44 24" aria-hidden="true"><path d="M2 12h38M29 3l11 9-11 9" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>{list.map((t) => <span>{t}</span>)}</small></span></span>)
+ : <span class="go ticket"><span class="card"><span class="stub"><i>{day ? 'A' : 'B'}</i></span><span class="face"><small class="no">{day ? 'ゲーム' : 'サイト'} 全{count}</small><b>{label}</b><small>{list.map((t) => <span>{t}</span>)}</small></span><svg class="tri" viewBox="0 0 24 28" aria-hidden="true"><path d="M2 2l20 12L2 26z" fill="currentColor"/></svg></span></span>}
