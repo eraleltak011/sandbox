@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夜ふけのスケート</title>
+<meta name="description" content="店を閉めたあとの帰り道。雨あがりの裏通りを、スケボーで滑って帰る。">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-screen="loading">
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="夜の裏通り。スペースキーかタップで跳ぶ"></canvas>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="hud" aria-hidden="true"><span id="dist">0 m</span><span id="recs">レコード 0</span><span id="score">0</span></div>
+</main>
+<header id="bar">
+  <a class="b" href="../../../">通りへ</a><span class="grow"></span>
+  <button class="b" id="mute" type="button" aria-pressed="false">音 あり</button>
+</header>
+<p id="load" role="status">板を出しています</p>
+<section id="title">
+  <h1>夜ふけのスケート</h1>
+  <p>店を閉めたあとの帰り道。<br>雨あがりの裏通りを、滑って帰る。</p>
+  <ul><li>スペースキーかタップで跳ぶ。長く押すと高く跳ぶ</li><li>手すり、縁石、長椅子は、上に乗ると滑れる</li><li>落ちているレコードは拾う</li></ul>
+  <div class="row"><button class="b main" id="start" type="button">滑りだす</button></div>
+  <p class="sub" id="best"></p>
+</section>
+<section id="fin">
+  <h2 id="finhead">転んだ</h2>
+  <dl><dt>進んだ距離</dt><dd id="fdist"></dd><dt>拾ったレコード</dt><dd id="frecs"></dd><dt>点</dt><dd id="fscore"></dd><dt>これまでの最高</dt><dd id="fbest"></dd></dl>
+  <div class="row"><button class="b main" id="again" type="button">もう一度滑る</button><a class="b" href="../amayadori/">レコード屋へ</a></div>
+</section>
+<p id="sr" class="sr" role="status"></p>
+<noscript><p>この作品には JavaScript が必要です。</p></noscript>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

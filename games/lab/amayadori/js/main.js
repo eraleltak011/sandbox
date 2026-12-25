@@ -1,5 +1,5 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225f'; import * as St from './story.js?v=1225f'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225f'; import { createAudio } from './audio.js?v=1225f'; import { effect } from './mood.js?v=1225f'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225f';
+import * as T from './script.js?v=1225i'; import * as St from './story.js?v=1225i'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225i'; import { createAudio } from './audio.js?v=1225i'; import { effect } from './mood.js?v=1225i'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225i';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
@@ -255,8 +255,10 @@ function draw(dt) {
   // 人と床の映り込み
   const cast = (P === 'shop' ? [['clerk', me], ...Object.entries(guests)] : asleep ? [] : [['clerk', me]]).sort((a, b) => a[1].y - b[1].y);
   for (const [p, a] of cast) { const shs = p === 'clerk' ? look.arts : [art[p]], map = p === 'clerk' ? look.map : null, [k, i] = pose(p, a, beat), n = clips[p][k][0] + i, sx = (n % 8) * CW, sy = (n >> 3) * CH, flip = p === 'clerk' || a.moving || !a.home ? a.flip : a.turn == null ? false : p === 'mio' ? a.turn : !a.turn, x = a.x - (flip ? CW - 1 - 36 : 36) - c;
-    if (x < -CW || x > viewW) continue; for (let w = -13; w <= 13; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 13 - Math.abs(j) * 4) scr.up(a.x + w - c, a.y + j, -1);
-    if (!(p === 'mio' && a.home && sits()) && !(p === 'clerk' && a.face === 'sit')) for (const sh of shs) scr.blit(sh, sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2, dither: true, map }); for (const sh of shs) scr.blit(sh, sx, sy, CW, CH, x, a.y - 99, { flip, map }); }
+    if (x < -CW || x > viewW) continue; const hm = P === 'home', dim = hm && !hLamp ? -1 : 0, ox = hm ? 5 : 0;   // 自宅: 影は右下へ落ち、灯りの近くだけ芯が濃い。消灯中は人も1段暗い
+    for (let w = -13; w <= 13; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 13 - Math.abs(j) * 4) scr.up(a.x + ox + w - c, a.y + j + (hm ? 1 : 0), -1);
+    if (hm && hLamp && Math.abs(a.x - 248) < 100) for (let w = -8; w <= 8; w++) for (let j = 0; j <= 1; j++) if (Math.abs(w) < 8 - j * 3) scr.up(a.x + 3 + w - c, a.y + j + 1, -1);
+    if (!(p === 'mio' && a.home && sits()) && !(p === 'clerk' && a.face === 'sit')) for (const sh of shs) scr.blit(sh, sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2 + dim, dither: true, map }); for (const sh of shs) scr.blit(sh, sx, sy, CW, CH, x, a.y - 99, { flip, map, up: dim }); }
   fume(dt, c); scr.show(rgba);
 }
 const bubbles = $('over');

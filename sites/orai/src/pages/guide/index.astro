@@ -1,0 +1,13 @@
+---
+import Waku from '../../layouts/Waku.astro'; import { JOTAI, SORYO, MURYO, TESURYO } from '../../data/mise.mjs'; const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Waku title="通販の案内｜オーライレコード" ima="guide" desc="状態の見かた、送料、発送、返品。架空のレコード屋の、架空の決まりです。">
+<div class="annai"><h1>通販の案内</h1>
+  <section><h2>状態の見かた</h2><p>盤とジャケットを、別々に見て、4段階でつけています。</p>
+    <table><thead><tr><th scope="col">記号</th><th scope="col">盤</th><th scope="col">ジャケット</th></tr></thead><tbody>{JOTAI.map(([k, t, b, j]) => <tr><th scope="row"><b>{k}</b><small>{t}</small></th><td>{b}</td><td>{j}</td></tr>)}</tbody></table></section>
+  <section class="futa"><div><h2>送料</h2><p class="oo"><b>{SORYO}</b>円</p><p>全国同じです。{MURYO}枚からは無料。お店で受け取るときは、かかりません。</p></div>
+    <div><h2>届くまで</h2><p class="oo"><b>3</b>日から<b>5</b>日</p><p>注文から2日以内に送ります。盤とジャケットを分けて、段ボールではさみます。</p></div></section>
+  <section><dl><div><dt>在庫</dt><dd>中古は、どれも1枚だけです。お店でも売っているので、先に売れてしまうことがあります。</dd></div><div><dt>試聴</dt><dd>全部の盤を、サイトで聴けます。曲名を押すと、その曲が鳴ります。</dd></div><div><dt>支払い</dt><dd>銀行振込か、代金引換。代金引換は手数料{TESURYO}円</dd></div><div><dt>返品</dt><dd>届いて1週間以内。書いた状態とちがうときは、送料もお店が持ちます。</dd></div></dl></section>
+  <p class="koko">架空のお店の、架空の決まりです。実際に注文することはできません。</p>
+  <p><a class="ooki" href={B + 'list/'}>レコードを見る</a></p></div>
+</Waku>

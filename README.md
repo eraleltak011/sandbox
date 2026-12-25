@@ -13,6 +13,7 @@
 - モフ村：`games/lab/mofu-home/`
 - 画風の倉庫：`games/lab/soko/`
 - 雨やどりレコード：`games/lab/amayadori/`
+- 夜ふけのスケート：`games/lab/skate/`（雨やどりレコードの主人公で滑る。絵は `tools/skater.py save` と `tools/town.py save`）
 - 真夜中の水族館：`games/lab/aquarium/`
 - 資材置き場（歩く試験）：`games/lab/yard/`
 - 試作室（作り方と更新の記録）：`games/lab/`
@@ -28,6 +29,7 @@
 - もどりや（靴と傘の修理店。架空のお店の見本）：`sites/modoriya/`
 - 四階半（セレクトショップ。架空のお店の見本）：`sites/yonkaihan/`
 - 留守の間（架空の雑誌。だれもいない時間にだけ取材に行く）：`sites/rusunoma/`
+- オーライレコード（中古レコード屋。架空のお店の見本）：`sites/orai/`
 
 サイトは `sites/<ID>/` に置き、`work.json` を足して `node front/tools/lists.mjs` を実行します。控えのトップにも建物を出すには、`assets/street/street.js` の `SCENES.sites` の `doors` と `spots` と `lamps` に足します。食い違いと、見本だと分かる表示、何も送らないことは `node --test sites/sites.test.mjs` で調べます。
 

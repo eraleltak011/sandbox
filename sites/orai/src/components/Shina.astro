@@ -1,0 +1,7 @@
+---
+import { yen, ZAIKO } from '../data/mise.mjs';
+// uru: 一覧で、試聴とカートをその場で押せるようにする
+const { b, B, big, uru } = Astro.props, mono = /[^\x00-\x7f]/.test(b.vb) ? b.vb : `盤 ${b.vb}／ジャケット ${b.vj}`;
+---
+<li class:list={['shina', { kaeru: uru, sold: b.sold }]} data-id={b.id} data-p={b.p} data-y={b.y} data-d={b.d} data-f={b.f}><a href={`${B}item/${b.id}/`}><span class="e"><img src={`${B}j/${b.id}${big ? '' : '-s'}.webp`} width={big ? 800 : 320} height={big ? 800 : 320} loading="lazy" alt="">{b.sold && <em>売り切れ</em>}</span><b>{b.t}</b><span>{b.a}</span>{uru && <span class="jotai">{mono}</span>}<span class="ne"><strong>{yen(b.p)}</strong><small>{b.f}</small></span>{!uru && <span class="jotai">{mono}</span>}</a>
+{uru && <div class="te2"><button type="button" class="kiku" data-kiku={b.id} data-ic data-t={b.t} aria-label={`${b.t}を試聴する`}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5v14l11-7z"/><path class="b" d="M7 6h4v12H7zM13 6h4v12h-4z"/></svg></button>{!b.sold && <button type="button" class="ireru" data-ireru={b.id} data-ic data-t={b.t} aria-label={`${b.t}をカートに入れる`}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M2 4h3.4l2.5 11.2h10.2L20.4 7.6H6.2M9.4 19.4h.1M16.6 19.4h.1"/><path class="b" d="M5 12.5l4.6 4.6L19.4 7"/></svg></button>}</div>}</li>

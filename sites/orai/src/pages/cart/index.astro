@@ -1,0 +1,4 @@
+---
+import Waku from '../../layouts/Waku.astro'; import Shina from '../../components/Shina.astro'; import { SHIN } from '../../data/mise.mjs'; const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Waku title="カート｜オーライレコード"><div class="cart"><h1>カート</h1><div data-cart></div><div class="kara"><p>まだ何も入っていません。</p><h2>今週の新入荷から</h2><ul class="tana t4">{SHIN.slice(0, 4).map((b) => <Shina b={b} B={B} uru />)}</ul><a class="ooki" href={B + 'list/'}>レコードを見る</a></div></div></Waku>

@@ -1,0 +1,29 @@
+---
+import Waku from '../../layouts/Waku.astro'; import Shina from '../../components/Shina.astro'; import { SHOHIN, KEI, BUNRUI, TENIN, TSUKI, ZAIKO, KIZU, SORYO, MURYO, JOTAI, jotaiJi, yen, hi } from '../../data/mise.mjs';
+export const getStaticPaths = () => SHOHIN.map((b) => ({ params: { id: b.id } }));
+const B = import.meta.env.BASE_URL.replace(/\/?$/, '/'), b = KEI[Astro.params.id], g = BUNRUI.find((x) => x.id === b.j), p = TENIN[b.by];
+const kari = SHOHIN.filter((x) => x.from.includes(b.id)), moto = b.from.map((x) => KEI[x]), names = new Set(b.c.map(([, n]) => n));
+const hito = SHOHIN.filter((x) => x.id !== b.id && !kari.includes(x) && !moto.includes(x) && x.c.some(([, n]) => names.has(n)));
+const hoka = SHOHIN.filter((x) => x.id !== b.id && x.j === b.j && !kari.includes(x) && !moto.includes(x) && !hito.includes(x));
+const tsuna = [['この盤が音を借りている盤', moto], ['この盤から音を借りている盤', kari], ['同じ人が参加している盤', hito]].filter(([, l]) => l.length);
+if (b.sold) tsuna.unshift([`いま買える${g.name}の盤`, hoka.filter((x) => !x.sold)]);
+if (!tsuna.length) tsuna.push([`${g.name}の、ほかの盤`, hoka]); let n = 0;
+---
+<Waku title={`${b.t}　${b.a}｜オーライレコード`} ima={b.j} desc={b.note}>
+<p class="pan"><a href={B}>トップ</a><a href={`${B}list/${g.id}/`}>{g.name}</a><span>{b.t}</span></p>
+<article class="shohin">
+  <div class="jake" data-jake={b.id}><i class="ban" style={`--lab:${b.lab}`}></i><img src={`${B}j/${b.id}.webp`} width="800" height="800" alt={`「${b.t}」${b.a}のジャケット`}></div>
+  <div class="joho">
+    <h1>{b.t}</h1><p class="dare">{b.a}</p><p class="shoshi">{b.l}　{b.y}年　{b.f}</p>
+    <p class="nedan">{yen(b.p)}<small>税込</small></p>{/[^\x00-\x7f]/.test(b.vb) ? <p class="joz"><b>{b.vb}</b>{b.vb === '新品' ? '封を切っていません' : '倉庫で眠っていた盤です'}</p> : <dl class="joz"><div><dt>盤</dt><dd><b>{b.vb}</b>{jotaiJi(b.vb)}</dd></div><div><dt>ジャケット</dt><dd><b>{b.vj}</b>{jotaiJi(b.vj, 1)}</dd></div>{KIZU[b.id] && <div><dt>この盤は</dt><dd class="kizu">{KIZU[b.id]}</dd></div>}</dl>}
+    <div class="botan"><button type="button" class="kiku" data-kiku={b.id}>試聴する</button><button type="button" class="ireru" data-ireru={b.id} disabled={b.sold}>{b.sold ? '売り切れました' : 'カートに入れる'}</button></div>
+    <p class="okuri">{b.sold ? <>この盤は、1枚だけの在庫が売れました。<a href="#tsugi">いま買える{g.name}の盤</a></> : <><b>{ZAIKO[b.id] ? `在庫${ZAIKO[b.id]}枚` : 'この1枚だけ'}</b>送料{SORYO}円、{MURYO}枚から無料<br>2日以内に送ります。<a href={B + 'guide/'}>通販の案内</a></>}</p>
+    <div class="kaado"><p class="pop">{b.pop}</p><p>{b.note}</p><p class="kaita"><img src={`${B}assets/${p.img}.webp`} width="880" height="1100" alt="">{p.name}</p></div>
+    <div class="men">{[['A面', b.A], ['B面', b.B]].map(([m, l]) => <div><h2>{m}</h2><ol>{l.map((t) => <li><button type="button" data-kiku={b.id} data-kyoku={n++} aria-label={`${t}を試聴する`}><i></i>{t}</button></li>)}</ol></div>)}</div>
+    <dl class="credit">{b.c.map(([y, w]) => <div><dt>{y}</dt><dd>{w}</dd></div>)}<div><dt>盤</dt><dd>{b.f}　{b.f === '7インチ' ? 45 : 33}回転</dd></div><div><dt>付属</dt><dd>{TSUKI[b.id] ?? 'なし'}</dd></div><div><dt>入荷</dt><dd>{hi(b.d)}</dd></div></dl>
+    <details class="mikata"><summary>状態の見かた</summary><dl>{JOTAI.map(([k, , bb, jj]) => <div><dt>{k}</dt><dd>盤: {bb}<br>ジャケット: {jj}</dd></div>)}</dl></details>
+  </div>
+</article>
+<div class="kaubar"><p><b>{b.t}</b><strong>{yen(b.p)}</strong></p><button type="button" class="ireru" data-ireru={b.id} disabled={b.sold}>{b.sold ? '売り切れ' : 'カートに入れる'}</button></div>
+{tsuna.map(([t, l], i) => <section class="tana-sec" id={i ? undefined : 'tsugi'}><div class="midashi"><h2>{t}</h2></div><ul class="tana t6">{l.slice(0, 6).map((x) => <Shina b={x} B={B} />)}</ul></section>)}
+</Waku>
