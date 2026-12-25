@@ -1,0 +1,12 @@
+---
+// お部屋の写真。のせると別の角度の写真に変わり、押すと大きく開く
+import Shashin from './Shashin.astro';
+import type { Heya } from '../lib/heya';
+interface Props { h: Heya; sizes?: string; class?: string }
+const { h, sizes, class: c } = Astro.props;
+---
+<button type="button" class:list={['heyae', c]} data-miru={h.no} aria-label={`${h.name}の写真を大きく見る`}>
+  <Shashin n={h.img} alt={h.alt} sizes={sizes} />
+  <Shashin n={h.img + 'b'} alt="" sizes={sizes} class="ura" />
+  <span class="ookiku-f" aria-hidden="true">写真を大きく見る</span>
+</button>

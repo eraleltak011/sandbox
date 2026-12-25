@@ -1,0 +1,48 @@
+---
+// 大きく開く写真。前後に送れる。矢印のキー、横になでる動き、外側を押して閉じるのにも応える
+import { R } from '../lib/base';
+import { HEYA, yen, type Heya } from '../lib/heya';
+interface Props { heya?: Heya[] }
+const { heya = HEYA } = Astro.props;
+const D = heya.flatMap((h) => [[h.img, h.alt], [h.img + 'b', h.ura]].map(([i, a], j) => ({ no: h.no, i, a, j: j + 1, n: h.name, m: `${h.wing}、${h.m2}平米、${h.mado}`, y: yen(h.yen) })));
+---
+<dialog class="ookiku" aria-label="お部屋の写真">
+  <div class="oo-e"><img alt="" /></div>
+  <div class="oo-k"><p aria-live="polite"><b data-o="n"></b><span data-o="m"></span></p><em data-o="j"></em><em data-o="y"></em><a data-o="u" href={R + 'kyakushitsu/'}>この部屋を見る</a></div>
+  <button type="button" class="oo-b mae" aria-label="前の写真"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+  <button type="button" class="oo-b tsugi" autofocus aria-label="次の写真"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+  <button type="button" class="oo-b tojiru" aria-label="とじる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+</dialog>
+<script type="application/json" id="oo-d" data-r={R} set:html={JSON.stringify(D)}></script>
+<script>
+  type E = { no: string; i: string; a: string; j: number; n: string; m: string; y: string };
+  const src = document.querySelector<HTMLScriptElement>('#oo-d')!, D: E[] = JSON.parse(src.textContent!), R = src.dataset.r!;
+  const d = document.querySelector<HTMLDialogElement>('dialog.ookiku')!, q = <T extends Element>(s: string) => d.querySelector<T>(s)!, img = q<HTMLImageElement>('.oo-e img');
+  const ugoku = matchMedia('(prefers-reduced-motion: no-preference)').matches, E = 'cubic-bezier(.2,.75,.2,1)';
+  let n = 0, moto: HTMLElement | null = null;
+  const url = (e: E) => `${R}img/${e.i}.webp`;
+  const oku = (k: number, muki = 0) => {
+    n = (k + D.length) % D.length; const e = D[n];
+    img.src = url(e); img.alt = e.a; q('[data-o=n]').textContent = e.n; q('[data-o=m]').textContent = `${e.m}`; q('[data-o=y]').textContent = e.y; q('[data-o=j]').textContent = `${e.j} / 2`; q<HTMLAnchorElement>('[data-o=u]').href = `${R}kyakushitsu/#h${e.no}`;
+    if (muki && ugoku) img.animate([{ transform: `translateX(${muki * 90}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: E });
+    for (const x of [1, -1]) new Image().src = url(D[(n + x + D.length) % D.length]);
+  };
+  const kara = (b: HTMLElement) => { const a = b.getBoundingClientRect(), c = img.getBoundingClientRect(); return { transform: `translate(${a.left + a.width / 2 - c.left - c.width / 2}px,${a.top + a.height / 2 - c.top - c.height / 2}px) scale(${a.width / c.width},${a.height / c.height})` }; };
+  const hiraku = async (b: HTMLElement) => {
+    moto = b; const i = D.findIndex((e) => e.no === b.dataset.miru); oku(i + (b.classList.contains('kawatta') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) ? 1 : 0));
+    await img.decode().catch(() => {}); d.showModal(); document.documentElement.classList.add('tomaru');
+    if (ugoku) img.animate([kara(b), { transform: 'none' }], { duration: 460, easing: E });
+  };
+  const tojiru = async () => {
+    if (ugoku && moto && moto.dataset.miru === D[n].no) { d.classList.add('tojite'); await img.animate([{ transform: 'none' }, kara(moto)], { duration: 300, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.catch(() => {}); }
+    d.close();
+  };
+  d.addEventListener('close', () => { d.classList.remove('tojite'); document.documentElement.classList.remove('tomaru'); moto?.focus({ preventScroll: true }); });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); tojiru(); });
+  for (const b of document.querySelectorAll<HTMLElement>('[data-miru]')) b.addEventListener('click', () => hiraku(b));
+  q<HTMLElement>('.mae').onclick = () => oku(n - 1, -1); q<HTMLElement>('.tsugi').onclick = () => oku(n + 1, 1); q<HTMLElement>('.tojiru').onclick = tojiru; q<HTMLElement>('[data-o=u]').addEventListener('click', () => d.close());
+  d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') oku(n - 1, -1); else if (e.key === 'ArrowRight') oku(n + 1, 1); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target === q('.oo-e')) tojiru(); });
+  let x0 = 0, y0 = 0; d.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  d.addEventListener('touchend', (e) => { const x = e.changedTouches[0].clientX - x0, y = e.changedTouches[0].clientY - y0; if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 1.4) x < 0 ? oku(n + 1, 1) : oku(n - 1, -1); });
+</script>

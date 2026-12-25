@@ -2,6 +2,7 @@
 import '../styles.css';
 import Logo from '../components/Logo.astro';
 import Tatemono from '../components/Tatemono.astro';
+import Yoyaku from '../components/Yoyaku.astro';
 import { R, TOORI, NAV } from '../lib/base';
 interface Props { title: string; desc: string; ima?: string }
 const SAKI: [string, string, [string, string][]][] = [
@@ -22,15 +23,16 @@ const { title, desc, ima } = Astro.props;
     <meta name="robots" content="noindex" />
     <link rel="icon" href={R + 'assets/icon.svg'} />
     <style set:html={[['Mincho', 800, 'mincho'], ['Hon', 500, 'hon-500'], ['Hon', 700, 'hon-700'], ['Suji', 500, 'suji']].map(([f, w, n]) => `@font-face{font-family:${f};font-weight:${w};font-display:swap;src:url(${R}fonts/${n}.woff2) format("woff2")}`).join('')} is:inline></style>
+    <script is:inline>document.documentElement.classList.add('js', matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'ugoku' : 'shizuka')</script>
   </head>
   <body>
     <a class="tobu" href="#main">本文へ</a>
     <header class="atama">
       <a class="shirushi" href={R} aria-label="暮浜グランドホテル 表紙へ"><Logo k="mon" class="mon" /><Logo k="daiji" class="na" /></a>
-      <nav aria-label="ご案内">{NAV.map(([u, t]) => <a href={R + u} aria-current={ima === u ? 'page' : undefined}>{t}</a>)}</nav>
-      <a class="heya-e" href={R + 'kyakushitsu/#aki'}>お部屋を見る</a>
+      <nav aria-label="ご案内">{NAV.map(([u, t]) => <a href={R + u} data-u={u} aria-current={ima === u ? 'page' : undefined}>{t}</a>)}<i class="sen"></i></nav>
     </header>
     <main id="main"><slot /></main>
+    {ima && ima !== 'kyakushitsu/' && <Yoyaku ato />}
     <footer class="ashi">
       <Tatemono />
       <div class="ashi-b haba">
@@ -39,5 +41,7 @@ const { title, desc, ima } = Astro.props;
         <p class="kotowari">このホテルは架空の見本です。建物、人、住所、歴史、催しはすべてつくり話で、予約も送信もされません。写真は画像生成で作った絵、ロゴはそれをなぞって作った物です。書体は Shippori Mincho B1、Zen Kaku Gothic New、Bodoni Moda（SIL OFL 1.1）。<a href={TOORI}>サイトの通りへもどる</a></p>
       </div>
     </footer>
+    <button type="button" class="ue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 8-8 8 8" /></svg>上へ</button>
+    <script>import '../lib/ugoki';</script>
   </body>
 </html>

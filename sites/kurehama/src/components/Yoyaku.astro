@@ -1,0 +1,26 @@
+---
+// 日にちと人数のバー。表紙では最初の画面の下に置き、進むと画面の下に付いてくる。ほかのページでは少し進むと出る
+import { R } from '../lib/base';
+interface Props { ato?: boolean }
+const { ato } = Astro.props;
+---
+<div class:list={['uke-basho', { ato }]}>
+  <section class="uketsuke" aria-label="ご宿泊">
+    <div class="uke-n">
+      <label><span>お泊まりの日</span><select data-hi><option value="0">今夜</option></select></label>
+      <label><span>お人数</span><select data-nin>{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} selected={n === 2}>{n}名</option>)}</select></label>
+      <p class="hinoiri"><span>この日のチェックイン</span><b data-iri>日の入り</b><span>から（日の入りの時刻）</span></p>
+      <a class="botan" data-yuki href={R + 'kyakushitsu/#aki'}>お部屋を見る</a>
+    </div>
+  </section>
+</div>
+<script>
+  import { kyo, tasu, hinoiri, ji, YOBI } from '../lib/hi';
+  import { oboe, oboeru } from '../lib/oboe';
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!, k = kyo(), o = oboe();
+  const s = $<HTMLSelectElement>('.uketsuke [data-hi]'), m = $<HTMLSelectElement>('.uketsuke [data-nin]'), y = $<HTMLAnchorElement>('[data-yuki]'), moto = y.href.split('#')[0];
+  s.innerHTML = ''; for (let i = 0; i < 30; i++) { const t = tasu(k, i); s.append(new Option(`${t.m}月${t.d}日（${YOBI[t.w]}）${['今夜', '明日'][i] ?? ''}`, String(i))); }
+  s.value = o[0]; m.value = o[1];
+  const kaeru = () => { const t = tasu(k, +s.value), g = hinoiri(t.y, t.m, t.d); $('[data-iri]').textContent = ji(g); y.href = `${moto}#aki-${s.value}-${m.value}`; oboeru(s.value, m.value); document.documentElement.dataset.iri = String(g); dispatchEvent(new Event('iri')); };
+  s.onchange = m.onchange = kaeru; kaeru();
+</script>

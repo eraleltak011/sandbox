@@ -1,6 +1,7 @@
 ---
 import Waku from '../../layouts/Waku.astro';
-import Shashin from '../../components/Shashin.astro';
+import Heyae from '../../components/Heyae.astro';
+import Ookiku from '../../components/Ookiku.astro';
 import Logo from '../../components/Logo.astro';
 import { HEYA, yen } from '../../lib/heya';
 const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '昭和六年からの、三階建ての建物です。天井が高く、大食堂と大広間へ歩いて行けます。'], ['shinkan', '新館', '十二階建て。七階から上が客室で、どの部屋も海に向いています。温泉とプールが同じ建物にあります。']];
@@ -13,7 +14,7 @@ const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '昭和
       <div class="haba"><h2>{w}</h2><p>{t}</p>
         {HEYA.filter((h) => h.wing === w).map((h) => (
           <article class="heya" id={`h${h.no}`} data-no={h.no}>
-            <div class="e"><Shashin n={h.img} alt={h.alt} sizes="(max-width:700px) 100vw, 60vw" /></div>
+            <div class="e maku"><Heyae h={h} sizes="(max-width:700px) 100vw, 60vw" /></div>
             <div class="n">
               <h3>{h.name}</h3><p class="line">{h.line}</p>
               <dl><dt>広さ</dt><dd>{h.m2}平米、{h.kai}</dd><dt>眺め</dt><dd>{h.mado}</dd><dt>寝具</dt><dd>{h.bed}</dd><dt>定員</dt><dd>{h.nin}名</dd><dt>備品</dt><dd>{h.mono.join('、')}</dd></dl>
@@ -25,17 +26,19 @@ const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '昭和
     </section>))}
   <dialog class="card" aria-labelledby="card-h"><Logo k="mon" class="mon" /><h2 id="card-h">ご宿泊の内容</h2><dl><div><dt>お部屋</dt><dd data-c="heya"></dd></div><div><dt>お泊まり</dt><dd data-c="hi"></dd></div><div><dt>お人数</dt><dd data-c="nin"></dd></div><div><dt>チェックイン</dt><dd data-c="iri"></dd></div><div><dt>料金</dt><dd data-c="yen"></dd></div></dl><p>このホテルは架空です。予約はされず、何も送りません。</p><button class="botan" type="button" data-tojiru>とじる</button></dialog>
   <script type="application/json" id="d" set:html={JSON.stringify(HEYA.map(({ no, name, wing, nin, kazu, yen: y }) => ({ no, name, wing, nin, kazu, y: yen(y) })))}></script>
+  <Ookiku />
 </Waku>
 <script>
   import { kyo, tasu, hinoiri, ji, YOBI } from '../../lib/hi';
   import { aki } from '../../lib/aki';
+  import { oboe, oboeru } from '../../lib/oboe';
   type H = { no: string; name: string; wing: string; nin: number; kazu: number; y: string };
   const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector<T>(q)!;
   const D: H[] = JSON.parse($('#d').textContent!), k = kyo(), s = $<HTMLSelectElement>('[data-hi]'), m = $<HTMLSelectElement>('[data-nin]'), card = $<HTMLDialogElement>('dialog.card');
   const hizuke = (n: number) => { const t = tasu(k, n); return `${t.m}月${t.d}日（${YOBI[t.w]}）`; };
   for (let i = 0; i < 30; i++) s.append(new Option(hizuke(i) + (['今夜', '明日'][i] ?? ''), String(i)));
   const miru = () => {
-    const n = +s.value, nin = +m.value; let ari = 0;
+    const n = +s.value, nin = +m.value; oboeru(s.value, m.value); let ari = 0;
     for (const h of D) {
       const e = $(`[data-no="${h.no}"]`), a = aki(h, tasu(k, n)), sp = $('[data-aki]', e), b = $<HTMLButtonElement>('[data-toru]', e);
       e.hidden = h.nin < nin; if (e.hidden) continue;
@@ -52,5 +55,5 @@ const W: [string, '本館' | '新館', string][] = [['honkan', '本館', '昭和
   };
   $("[data-tojiru]", card).onclick = () => card.close(); card.onclick = (e) => { if (e.target === card) card.close(); };
   const yomu = () => { const x = location.hash.match(/^#aki-(\d+)-(\d)$/); if (!x) return; s.value = String(Math.min(29, +x[1])); m.value = x[2]; miru(); $('#aki').scrollIntoView(); };
-  s.onchange = m.onchange = miru; miru(); addEventListener('hashchange', yomu); yomu();
+  [s.value, m.value] = oboe(); s.onchange = m.onchange = miru; miru(); addEventListener('hashchange', yomu); yomu();
 </script>

@@ -10,7 +10,7 @@ import { kan, showa } from '../../lib/hi';
     <ul>{BAN.map((b) => <li><b>{b.kai}</b><i>{b.wing}</i><span><strong>{b.name}</strong><small>{b.note}</small></span></li>)}</ul></section>
   <section class="yu" id="yu"><Shashin n="yu" alt="湯気のたつ大きな湯船と、青緑のタイルの洗い場。窓の外にくもった夕方の海" sizes="(max-width:700px) 100vw, 55vw" /><div><h2>岬の湯</h2><p>新館五階の、海の見える温泉です。湯船のふちに顎をのせると、ちょうど水平線と同じ高さになります。</p><p>6:00から翌1:00まで。湯あがりの瓶の牛乳は、飲みほすまでが入浴です。</p></div></section>
   <section class="ike" id="pool"><Shashin n="pool" alt="夕方のプール。白い上着の係が椅子を片づけ、水面に本館の窓の灯りがうつっている" /><div class="haba"><h2>プール</h2><p>泳げるのは6月から9月、9:00から日の入りまで。灯りは一年じゅう、朝までついています。</p></div></section>
-  <section id="hiroma"><Shashin n="hiroma" alt="大広間。鏡の球の光が寄木の床に散り、舞台に楽器がならぶ" />
+  <section id="hiroma"><Shashin n="hiroma" alt="大広間。寄木の床で四組が踊り、舞台で楽団が演奏している" />
     <div class="haba"><h2>大広間</h2><div><p>毎晩21:00、楽団の一曲目がはじまります。床は寄木、天井に鏡の球。靴は、すべりすぎない革底をおすすめします。</p><p>結婚披露宴なら200名さままで。ゴンドラは、ただいま修理中です。昭和六十三年から直しています。</p></div></div></section>
   <section class="yotei" id="yotei"><div class="haba"><h2>今夜の予定</h2>
     <ol>{YORU.map(([t, n, b, u]) => <li><a href={R + u.slice(1)}><b data-t={t}>{t === '0' ? '夕方' : t}</b><span><strong>{n}</strong><em>{b}</em></span></a></li>)}</ol></div></section>
