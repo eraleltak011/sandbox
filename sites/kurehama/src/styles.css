@@ -105,9 +105,12 @@ label { font-size: 13px; font-weight: 700; line-height: 1.6; } select { display:
 .card { width: min(480px, calc(100vw - 32px)); padding: 30px; border: 0; background: #fff; color: var(--sumi); } .card::backdrop { background: #17122ecc; } .card .mon { width: 48px; color: var(--yoru); } .card h2 { font-size: 27px; margin-top: 12px; } .card dl { margin-top: 16px; } .card dl div { display: grid; grid-template-columns: 7em 1fr; padding: 9px 0; border-top: 1px solid #17162b33; line-height: 1.7; } .card dt { font-size: 14px; font-weight: 700; } .card dd { font-weight: 700; } .card p { margin-top: 14px; font-size: 14px; } .card .botan { width: 100%; margin-top: 16px; }
 
 /* 動き。.ugoku は、動きを減らす設定でない時だけ付く */
-.omote picture { display: block; } .kure, .akari { position: absolute; inset: 0; } .kure { opacity: var(--kure, 0); } .akari { clip-path: inset(var(--akari, 100%) 0 0 0); } html:not(.ugoku) :is(.kure, .akari, .tokei) { display: none; }
-.butai-n { position: relative; z-index: 9; } .ugoku .butai-n { position: sticky; top: 72px; } .ugoku .butai::after { content: ""; display: block; height: 95vh; } .ugoku .omote::after { opacity: calc(1 - .8 * var(--kure, 0)); }
-.tokei { z-index: 1; position: absolute; right: 28px; bottom: 74px; text-align: right; line-height: 1.5; opacity: 0; transition: opacity .3s; } .tokei.deta { opacity: 1; } .tokei b { display: block; font: 500 76px/1 Suji, Mincho, serif; font-variant-numeric: tabular-nums lining-nums; } .tokei span { font-weight: 700; font-size: 15px; }
+.omote picture { display: block; } .kure, .akari { position: absolute; inset: 0; opacity: 0; } html:not(.ugoku) :is(.kure, .akari) { display: none; } .butai-n { position: relative; z-index: 9; }
+/* 空は14秒でゆっくり暮れ、窓の灯りは少し遅れて、下の階から。夜で止まる */
+.akari { opacity: 1; mask: linear-gradient(to top, #000 33.3%, transparent 66.6%) 0 0 / 100% 300% no-repeat; }
+.hajime .kure { animation: kureru var(--sora, 14s) 1.5s cubic-bezier(.4, 0, .6, 1) both; } .hajime .omote::after { animation: usumeru var(--sora, 14s) 1.5s cubic-bezier(.4, 0, .6, 1) both; } .hajime .akari { animation: tomosu calc(var(--sora, 14s) * .75) calc(1.5s + var(--sora, 14s) * .6) cubic-bezier(.4, 0, .6, 1) both; }
+.yasumi .omote::after, .yasumi :is(.kure, .akari) { animation-play-state: paused; }
+@keyframes kureru { to { opacity: 1; } } @keyframes usumeru { to { opacity: .2; } } @keyframes tomosu { to { mask-position: 0 100%; } }
 .uke-basho.ato { display: none; } .js .uke-basho.ato { display: block; } .js .ato .uketsuke:not(.oi) { visibility: hidden; position: fixed; bottom: 0; }
 .oi { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; border-top: 1px solid #17162b2e; padding-bottom: env(safe-area-inset-bottom); }
 .oi .uke-n { width: auto; margin: 0; padding: 0 0 0 var(--hashi); min-height: 72px; grid-template-columns: auto auto 1fr auto; gap: 0 32px; } .oi label { display: flex; align-items: center; gap: 12px; white-space: nowrap; } .oi select { width: auto; } .oi .hinoiri { flex-wrap: nowrap; justify-content: flex-end; white-space: nowrap; } .oi .hinoiri b { font-size: 30px; } .oi .botan { align-self: stretch; padding: 0 clamp(28px, 4vw, 64px); }
@@ -149,7 +152,7 @@ label { font-size: 13px; font-weight: 700; line-height: 1.6; } select { display:
 }
 @media (max-width: 1000px) { .oi .uke-n { padding-block: 0; gap: 0 20px; } .oi .hinoiri { display: none; } .oi .uke-n .botan { grid-column: auto; } .oi .uke-n { grid-template-columns: auto auto 1fr; } .oi .botan { justify-self: end; } }
 @media (max-width: 700px) {
-  .ugoku .omote { height: clamp(420px, 100svh - 352px, 760px); } .tokei { left: 20px; right: auto; bottom: 18px; text-align: left; } .tokei b { font-size: 60px; }
+  .ugoku .omote { height: clamp(420px, 100svh - 352px, 760px); }
   .oi .uke-n { min-height: 60px; padding-left: 14px; gap: 0 10px; grid-template-columns: minmax(0, 1.5fr) 62px auto; } .oi label > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .oi select { width: 100%; border: 0; text-overflow: ellipsis; font-weight: 700; } .oi .botan { padding: 0 18px; font-size: 15px; } .oi-ari .ashi { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   .atama { transition: transform .3s cubic-bezier(.2,.75,.2,1); } .susumu .atama { transform: translateY(-56px); }
   .shita .haba { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; width: auto; margin: 0; padding: 2px 14px calc(4px + env(safe-area-inset-bottom)); gap: 0 12px; background: var(--kinu); border-top: 1px solid #17162b2e; grid-template-columns: 1fr 62px; } .shita label { font-size: 0; } .shita select { border: 0; font-weight: 700; } .shita p { padding: 0 4px 6px; font-size: 13.5px; }

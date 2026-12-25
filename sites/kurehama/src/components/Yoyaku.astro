@@ -21,6 +21,6 @@ const { ato } = Astro.props;
   const s = $<HTMLSelectElement>('.uketsuke [data-hi]'), m = $<HTMLSelectElement>('.uketsuke [data-nin]'), y = $<HTMLAnchorElement>('[data-yuki]'), moto = y.href.split('#')[0];
   s.innerHTML = ''; for (let i = 0; i < 30; i++) { const t = tasu(k, i); s.append(new Option(`${t.m}月${t.d}日（${YOBI[t.w]}）${['今夜', '明日'][i] ?? ''}`, String(i))); }
   s.value = o[0]; m.value = o[1];
-  const kaeru = () => { const t = tasu(k, +s.value), g = hinoiri(t.y, t.m, t.d); $('[data-iri]').textContent = ji(g); y.href = `${moto}#aki-${s.value}-${m.value}`; oboeru(s.value, m.value); document.documentElement.dataset.iri = String(g); dispatchEvent(new Event('iri')); };
+  const kaeru = () => { const t = tasu(k, +s.value), g = hinoiri(t.y, t.m, t.d); $('[data-iri]').textContent = ji(g); y.href = `${moto}#aki-${s.value}-${m.value}`; oboeru(s.value, m.value); };
   s.onchange = m.onchange = kaeru; kaeru();
 </script>
