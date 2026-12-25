@@ -1,5 +1,5 @@
 // 曲がかかっているあいだの光と影。明るさの段を上げ下げするだけで描く。
-import { H } from './gfx.js?v=1225n';
+import { H } from './gfx.js?v=1225o';
 const TAU = Math.PI * 2, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16), bay = (x, y) => B[(y & 3) * 4 + (x & 3)];
 const star = Array.from({ length: 70 }, (_, i) => [(i * 137.5) % 960, 14 + (i * 61.3) % 108, (i * 0.37) % 1]);
 const DRAW = {

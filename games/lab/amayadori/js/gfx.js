@@ -9,13 +9,13 @@ export async function sheet(url) {
 }
 export class Screen {
   constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); }
-  size(w, h) { this.w = w; this.h = h; this.c.width = w; this.c.height = h; this.f = new Uint8Array(w * h); this.im = this.g.createImageData(w, h); this.o = new Uint32Array(this.im.data.buffer); }
+  size(w, h) { this.w = w; this.h = h; this.c.width = w; this.c.height = h; this.f = new Uint8Array(w * h); this.t = new Uint8Array(w * h); this.who = 0; this.im = this.g.createImageData(w, h); this.o = new Uint32Array(this.im.data.buffer); }
   /** s の (sx,sy,w,h) を (x,y) へ。0 は透明。opt: flip 左右反転, up 段を足す, mirror 上下反転, dither 1行おき, map 番号の置き換え表(着替え) */
   blit(s, sx, sy, w, h, x, y, { flip = false, up = 0, mirror = false, dither = false, map = null } = {}) {
     x = Math.round(x); y = Math.round(y);
     for (let j = Math.max(0, -y); j < Math.min(h, this.h - y); j++) {
       const r = (sy + (mirror ? h - 1 - j : j)) * s.w + sx, q = (y + j) * this.w + x;
-      for (let i = Math.max(0, -x); i < Math.min(w, this.w - x); i++) { let v = s.d[r + (flip ? w - 1 - i : i)]; if (!v || (dither && ((i + x + j) & 1))) continue; if (map) v = map[v]; if (up) v = shift(v, up); this.f[q + i] = v; }
+      for (let i = Math.max(0, -x); i < Math.min(w, this.w - x); i++) { let v = s.d[r + (flip ? w - 1 - i : i)]; if (!v || (dither && ((i + x + j) & 1))) continue; if (map) v = map[v]; if (up) v = shift(v, up); this.f[q + i] = v; this.t[q + i] = this.who; }
     }
   }
   px(x, y, v) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.f[y * this.w + x] = v; }

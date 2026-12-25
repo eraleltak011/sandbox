@@ -1,5 +1,5 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225n'; import * as St from './story.js?v=1225n'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225n'; import { createAudio } from './audio.js?v=1225n'; import { effect } from './mood.js?v=1225n'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225n'; import { createLife } from './life.js?v=1225n';
+import * as T from './script.js?v=1225o'; import * as St from './story.js?v=1225o'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225o'; import { createAudio } from './audio.js?v=1225o'; import { effect } from './mood.js?v=1225o'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225o'; import { createLife } from './life.js?v=1225o'; import { veil } from './veil.js?v=1225o';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
@@ -208,7 +208,7 @@ let focus = null; const CWD = art.city.w, life = createLife({ scr, names: pal.na
 const fall = Array.from({ length: 150 }, () => ({ x: Math.random() * 990, y: Math.random() * 200, v: 190 + Math.random() * 90, l: 4 + (Math.random() * 5 | 0), end: 150 + Math.random() * 64 })), rings = [];
 const drops = Array.from({ length: 130 }, () => ({ x: Math.random() * 320, y: Math.random() * 110, v: 150 + Math.random() * 90, l: 3 + (Math.random() * 4 | 0) })), beads = Array.from({ length: 26 }, () => ({ x: 104 + Math.random() * 214, y: 40 + Math.random() * 80, w: Math.random() * 6 }));
 function draw(dt) {
-  const P = PL(), c = Math.round(cam), beat = P === 'shop' || (P === 'home' && homeRec) ? audio.beat() : null, f = scr.f; f.fill(idx('black', 0));
+  const P = PL(), c = Math.round(cam), beat = P === 'shop' || (P === 'home' && homeRec) ? audio.beat() : null, f = scr.f; f.fill(idx('black', 0)); scr.t.fill(0); scr.who = 0;
   // 窓の外
   const G = P === 'shop' ? [10, 34, 320, 110] : P === 'home' ? geo.home.glass : null;
   if (G) { const par = Math.round(c * 0.12) + (P === "home" ? 205 : 0), gh = Math.min(110, G[3]); for (let y = 0; y < gh; y++) for (let x = Math.max(0, G[0] - c); x < Math.min(viewW, G[0] + G[2] - c); x++) f[(y + G[1]) * viewW + x] = art.city.d[y * CWD + (((x + c - G[0] + par) % CWD + CWD) % CWD)];
@@ -247,12 +247,12 @@ function draw(dt) {
   if (!neon) for (let y = 18; y < 44; y++) for (let x = 341; x < 368; x++) { const i = x - c; if (i >= 0 && i < viewW && Math.abs(Math.hypot(x - 354, y - 30) - 11) < 1 | Math.abs(Math.hypot(x - 354, y - 30) - 4) < 1) scr.up(i, y, -3); }
   if (!lampOn) for (let y = 20; y < H; y++) for (let x = Math.max(0, 850 - c); x < viewW; x++) scr.up(x, y, -1);
   effect(scr, { id: beat === null ? null : S.rec, c, t: calm.matches ? 0 : time, beat: calm.matches ? 0 : beat ?? 0, art, flash });
-  { const k = beat === null ? (time % 40 < 25 ? 'sit' : 'sleep') : ['reizoko', 'kujira'].includes(S.rec) ? 'sleep' : 'nod', [o, n] = clips.cat[k], i = k === 'nod' ? Math.floor(beat * 4) % 4 : calm.matches ? 0 : Math.floor(time * (k === 'sleep' ? 0.8 : 2.5)) % n; scr.blit(art.cat, (o + i) * 40, 0, 40, 34, 716 - 20 - c, 112 - 31); }
+  { const k = beat === null ? (time % 40 < 25 ? 'sit' : 'sleep') : ['reizoko', 'kujira'].includes(S.rec) ? 'sleep' : 'nod', [o, n] = clips.cat[k], i = k === 'nod' ? Math.floor(beat * 4) % 4 : calm.matches ? 0 : Math.floor(time * (k === 'sleep' ? 0.8 : 2.5)) % n; scr.who = 1; scr.blit(art.cat, (o + i) * 40, 0, 40, 34, 716 - 20 - c, 112 - 31); scr.who = 0; }
   }
-  if (P === 'furugi') { const K = geo.furugi, n = clips.keeper[talking === 'keeper' ? 'talk' : 'idle'][0] + (calm.matches ? 0 : Math.floor(time * (talking === 'keeper' ? 6 : 2.4)) % 4); scr.blit(art.keeper, (n % 8) * CW, (n >> 3) * CH, CW, CH, K.keeper - 36 - c, (K.keeperY ?? 180) - 99, { map: keeperMap }); scr.blit(art.furugi_front, 0, 0, art.furugi_front.w, H, -c, 0); }
+  if (P === 'furugi') { const K = geo.furugi, n = clips.keeper[talking === 'keeper' ? 'talk' : 'idle'][0] + (calm.matches ? 0 : Math.floor(time * (talking === 'keeper' ? 6 : 2.4)) % 4); scr.who = 1; scr.blit(art.keeper, (n % 8) * CW, (n >> 3) * CH, CW, CH, K.keeper - 36 - c, (K.keeperY ?? 180) - 99, { map: keeperMap }); scr.who = 0; scr.blit(art.furugi_front, 0, 0, art.furugi_front.w, H, -c, 0); }
   if (SPOTS[P]) { const L = crowdOf(P), mob = (m) => { if (!m.arts) return; const [s0, len] = CR.clips[m.clip], gap = LOOP[m.clip] ? 0 : 7, t = calm.matches ? 0 : (time * (m.rate ?? RATE[m.clip] ?? 2) + m.ph * 3) % (len + gap), n = s0 + (t < len ? Math.floor(t) : 0), x = m.x - 36 - c; if (x < -CW || x > viewW) return;
       if (m.layer !== 'back') for (let w = -11; w <= 11; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 11 - Math.abs(j) * 4) scr.up(m.x + w - c, m.y + j, -1);
-      for (const a of m.arts) scr.blit(a, (n % 8) * CW, (n >> 3) * CH, CW, CH, x, m.y - 99, { map: m.map, flip: !!m.flip }); };
+      scr.who = 1; for (const a of m.arts) scr.blit(a, (n % 8) * CW, (n >> 3) * CH, CW, CH, x, m.y - 99, { map: m.map, flip: !!m.flip }); scr.who = 0; };
     for (const m of L) if (m.layer === 'back') mob(m); const f = art[P + '_front']; scr.blit(f, 0, 0, f.w, H, -c, 0); for (const m of L) if (m.layer !== 'back') mob(m); }
   // 人と床の映り込み
   const cast = (P === 'shop' ? [['clerk', me], ...Object.entries(guests)] : asleep ? [] : [['clerk', me]]).sort((a, b) => a[1].y - b[1].y);
@@ -260,8 +260,8 @@ function draw(dt) {
     if (x < -CW || x > viewW) continue; const hm = P === 'home', dim = hm && !hLamp ? -1 : 0, ox = hm ? 5 : 0;   // 自宅: 影は右下へ落ち、灯りの近くだけ芯が濃い。消灯中は人も1段暗い
     for (let w = -13; w <= 13; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 13 - Math.abs(j) * 4) scr.up(a.x + ox + w - c, a.y + j + (hm ? 1 : 0), -1);
     if (hm && hLamp && Math.abs(a.x - 248) < 100) for (let w = -8; w <= 8; w++) for (let j = 0; j <= 1; j++) if (Math.abs(w) < 8 - j * 3) scr.up(a.x + 3 + w - c, a.y + j + 1, -1);
-    if (!(p === 'mio' && a.home && sits()) && !(p === 'clerk' && a.face === 'sit')) for (const sh of shs) scr.blit(sh, sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2 + dim, dither: true, map }); for (const sh of shs) scr.blit(sh, sx, sy, CW, CH, x, a.y - 99, { flip, map, up: dim }); }
-  fume(dt, c); scr.show(rgba);
+    if (!(p === 'mio' && a.home && sits()) && !(p === 'clerk' && a.face === 'sit')) for (const sh of shs) scr.blit(sh, sx, sy + 84, CW, 16, x, a.y + 1, { flip, mirror: true, up: -2 + dim, dither: true, map }); scr.who = p === 'clerk' ? 2 : 1; for (const sh of shs) scr.blit(sh, sx, sy, CW, CH, x, a.y - 99, { flip, map, up: dim }); scr.who = 0; }
+  fume(dt, c); veil(scr, rgba, pal, P, c);
 }
 const bubbles = $('over');
 function overlay() {
