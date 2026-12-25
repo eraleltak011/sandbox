@@ -5,10 +5,11 @@ import Shashin from '../components/Shashin.astro';
 import Yoyaku from '../components/Yoyaku.astro';
 import Heyae from '../components/Heyae.astro';
 import Ookiku from '../components/Ookiku.astro';
+import Okuri from '../components/Okuri.astro';
 import { R } from '../lib/base';
 import { HEYA, yen } from '../lib/heya';
 const H = (n: string) => HEYA.find((h) => h.no === n)!;
-import { SHOKU, SHIRASE } from '../lib/naka';
+import { SHOKU, SHIRASE, MOYOOSHI } from '../lib/naka';
 ---
 <Waku title="暮浜グランドホテル｜日が沈むと、チェックイン。" desc="岬に立つ、架空のグランドホテル。お部屋は八種類、海の見える温泉とプール、四つの食事処。チェックインは日の入りの時刻から。">
   <div class="butai"><div class="butai-n">
@@ -23,10 +24,8 @@ import { SHOKU, SHIRASE } from '../lib/naka';
   </div></div>
 
   <section class="moyooshi" aria-label="ただいまの催し">
-    <a class="toshikoshi maku" href={`${R}kannai/#hiroma`}><Shashin n="toshikoshi" alt="紙吹雪と紙テープのなかで踊る、着飾ったお客さまたち" sizes="(max-width:700px) 100vw, 60vw" />
-      <span class="moji"><small>12月31日 21:00から朝まで</small><b>年越し<br />ダンス<br />パーティー</b><em>8,000円<i>年越しそばつき</i></em></span></a>
-    <a class="kani maku" href={`${R}shokuji/#daishokudo`}><Shashin n="kani" alt="銀の皿に山のように積んだ、ゆでたずわいがに" sizes="(max-width:700px) 100vw, 40vw" />
-      <span class="moji"><small>冬のあいだ、大食堂で</small><b>かに、<br />食べ<br />ほうだい。</b><em>6,800円<i>90分</i></em></span></a>
+    <Okuri na="ただいまの催し">{MOYOOSHI.map((m) => <li><a class={m.id} href={R + m.u}><Shashin n={m.id} alt={m.alt} sizes="(max-width:700px) 90vw, 76vw" />
+      <span class="moji"><small>{m.itsu}</small><b set:html={m.na} /><em>{m.yen}<i>{m.so}</i></em></span></a></li>)}</Okuri>
   </section>
 
   <section class="aisatsu haba">
@@ -41,7 +40,9 @@ import { SHOKU, SHIRASE } from '../lib/naka';
   <section class="ohea" data-ima="kyakushitsu/">
     <Heyae h={H('704')} class="ooki hiraku" />
     <div class="haba"><div class="atama-h"><h2>お部屋</h2><p><a href={`${R}kyakushitsu/#h704`}>{H('704').name}</a>{H('704').m2}平米、{H('704').mado}<em>{yen(H('704').yen)}</em></p></div>
-      <ul>{['201', '301', '212'].map((n) => { const h = H(n); return <li><Heyae h={h} class="maku" sizes="(max-width:700px) 100vw, 30vw" /><a href={`${R}kyakushitsu/#h${n}`}><b>{h.name}</b><span>{h.m2}平米、{h.mado}</span><em>{yen(h.yen)}</em></a></li>; })}</ul>
+      </div>
+    <Okuri na="ほかのお部屋">{HEYA.filter((h) => h.no !== '704').map((h) => <li><Heyae h={h} sizes="(max-width:700px) 82vw, 32vw" /><a href={`${R}kyakushitsu/#h${h.no}`}><b>{h.name}</b><span>{h.m2}平米、{h.mado}</span><em>{yen(h.yen)}</em></a></li>)}</Okuri>
+    <div class="haba">
       <p class="matsu"><small>1室1泊、朝食つきの料金です。</small><a class="yajirushi" href={`${R}kyakushitsu/`}>八つのお部屋と、空きを見る</a></p></div>
   </section>
 
@@ -69,5 +70,5 @@ import { SHOKU, SHIRASE } from '../lib/naka';
     <h2>お知らせ</h2>
     <ul>{SHIRASE.slice(0, 3).map((s) => <li><time class="hi" datetime={s.d.join('-')}>{s.d[1]}月{s.d[2]}日</time><span class="rui">{s.rui}</span><p><a href={R + s.u}>{s.t}</a></p></li>)}</ul>
   </section>
-  <Ookiku heya={['704', '201', '301', '212'].map(H)} />
+  <Ookiku heya={[H('704'), ...HEYA.filter((h) => h.no !== '704')]} />
 </Waku>

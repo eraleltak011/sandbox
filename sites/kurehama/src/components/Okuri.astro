@@ -1,0 +1,23 @@
+---
+// 横に送る箱。矢印、指、左右のキーで送れる。勝手には動かない。JavaScriptがなければ、ふつうに横へ送れる箱になる
+interface Props { na: string; class?: string }
+const { na, class: c } = Astro.props;
+---
+<div class:list={['okuri', c]} role="group" aria-label={na}>
+  <ul class="okuri-l" tabindex="0" aria-label={`${na}。左右のキーで送れます`}><slot /></ul>
+  <div class="okuri-b"><button type="button" class="ok-m" aria-label="前へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L6 12z" /></svg></button><span class="ok-k" aria-live="polite"></span><button type="button" class="ok-t" aria-label="次へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l11-8z" /></svg></button></div>
+</div>
+<script>
+  const ugoku = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  for (const o of document.querySelectorAll<HTMLElement>('.okuri')) {
+    const l = o.querySelector<HTMLElement>('.okuri-l')!, li = [...l.children] as HTMLElement[], m = o.querySelector<HTMLButtonElement>('.ok-m')!, t = o.querySelector<HTMLButtonElement>('.ok-t')!, k = o.querySelector<HTMLElement>('.ok-k')!;
+    const x0 = () => li[0].offsetLeft, haba = () => li.length > 1 ? li[1].offsetLeft - li[0].offsetLeft : 1;
+    const ima = () => Math.min(li.length - 1, Math.max(0, Math.round(l.scrollLeft / haba()))), mieru = () => Math.max(1, Math.floor((l.clientWidth - x0() + haba() - li[0].offsetWidth + 2) / haba())), hashi = () => l.scrollWidth - l.clientWidth;
+    let matsu = 0;
+    const kaku = () => { matsu = 0; const n = mieru(), i = l.scrollLeft > hashi() - 4 ? li.length - n : ima(); m.disabled = l.scrollLeft < 4; t.disabled = l.scrollLeft > hashi() - 4; const s = n > 1 ? `${i + 1}–${Math.min(li.length, i + n)} / ${li.length}` : `${i + 1} / ${li.length}`; if (k.textContent !== s) k.textContent = s; };
+    const oku = (v: number) => l.scrollTo({ left: Math.max(0, Math.min(li.length - 1, ima() + v * mieru())) * haba(), behavior: ugoku ? 'smooth' : 'auto' });
+    m.onclick = () => oku(-1); t.onclick = () => oku(1);
+    l.addEventListener('keydown', (e) => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); oku(e.key === 'ArrowRight' ? 1 : -1); });
+    l.addEventListener('scroll', () => { matsu ||= requestAnimationFrame(kaku); }, { passive: true }); new ResizeObserver(kaku).observe(l); kaku();
+  }
+</script>
