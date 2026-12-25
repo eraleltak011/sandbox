@@ -2,7 +2,7 @@ name: Check sites
 # 公開はしない。サイトを組み立てて、公開と同じ形に並ぶかだけを見る
 on:
   pull_request:
-    paths: ['sites/**', 'front/**', 'games/lab/*/work.json', 'games/lab/prototypes.json', 'index.html', '.github/workflows/**']
+    paths: ['sites/**', 'front/**', 'games/lab/**', 'tools/**', 'assets/street/**', 'index.html', '.github/workflows/**']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: sites/.node-version
-      - run: node --test sites/tools/publish.test.mjs
       - id: make
         run: node sites/tools/publish.mjs build "$RUNNER_TEMP/built"
       - run: node sites/tools/publish.mjs place "$RUNNER_TEMP/built" "$RUNNER_TEMP/pub"
@@ -32,5 +31,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: sites/.node-version
-      - run: node --test front/tools/publish.test.mjs games/lab/street.test.mjs sites/sites.test.mjs
+      - run: node tools/check.mjs
       - run: node front/tools/publish.mjs build "$RUNNER_TEMP/front"
