@@ -711,7 +711,7 @@ if __name__=='__main__':
     import sys,json,os,tempfile
     s,L,m=draw(); assert m.min()>0 and m.max()<1+5*len(NAMES)
     if len(sys.argv)>1 and sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); save(m,O+'/gai.png'); json.dump(META,open(O+'/gai.json','w'),separators=(',',':')); sys.exit()
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); from fine_rooms import fine; save(fine('gai',m),O+'/gai.png'); json.dump(META,open(O+'/gai.json','w'),separators=(',',':')); sys.exit()
     out=sys.argv[1] if len(sys.argv)>1 else os.path.join(tempfile.gettempdir(),'gai_check.png')
     if len(sys.argv)>3: x0,x1=int(sys.argv[2]),int(sys.argv[3]); view(m[:,x0:x1],4).save(out)
     else: view(m,2).save(out)

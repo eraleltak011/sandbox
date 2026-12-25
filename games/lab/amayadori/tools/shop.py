@@ -249,7 +249,7 @@ def logo():
 if __name__=='__main__':
     import sys,json,os
     if sys.argv[1]=='save':
-        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); s,L,m=draw(); save(m,O+'/shop.png'); c,ci=city(True); save(c,O+'/city.png'); json.dump(ci,open(O+'/city.json','w'),separators=(',',':')); save(np.hstack(jackets()),O+'/jackets.png'); save(logo(),O+'/logo.png')
+        O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); from fine_rooms import fine; s,L,m=draw(); save(fine('shop',m),O+'/shop.png'); c,ci=city(True); save(c,O+'/city.png'); json.dump(ci,open(O+'/city.json','w'),separators=(',',':')); save(np.hstack(jackets()),O+'/jackets.png'); save(logo(),O+'/logo.png')
         json.dump({'names':NAMES,'base':[''.join('%02x'%int(v) for v in c) for c in BASE[:1+5*len(NAMES)]]},open(O+'/palette.json','w')); sys.exit()
     s,L,m=draw(); c=np.roll(city(),-(int(sys.argv[2]) if len(sys.argv)>2 else 0),1)[:,:320]; full=m.copy(); z=full[34:144,10:330]; z[z==0]=c[z==0]; J=jackets()   # 2つ目の引数は夜景の横ずれ
     for (sx,sy),j in zip(SLOTS,J): full[sy:sy+30,sx:sx+30]=j[::2,::2]
