@@ -1,9 +1,9 @@
 // 版の印(?v=…)。絵や台本を替えたら index.html と、ここと story.js の印を同じ値に上げる。古い絵と新しい台本が混ざるのを防ぐ
-import * as T from './script.js?v=1225o'; import * as St from './story.js?v=1225o'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225o'; import { createAudio } from './audio.js?v=1225o'; import { effect } from './mood.js?v=1225o'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225o'; import { createLife } from './life.js?v=1225o'; import { veil } from './veil.js?v=1225o';
+import * as T from './script.js?v=1225p'; import * as St from './story.js?v=1225p'; import { Screen, sheet, retry, shift, makeLuts, toRgba, W as WORLD, H } from './gfx.js?v=1225p'; import { createAudio } from './audio.js?v=1225p'; import { effect } from './mood.js?v=1225p'; import { person, SPOTS, RATE, LOOP } from './crowd.js?v=1225p'; import { createLife } from './life.js?v=1225p'; import { veil } from './veil.js?v=1225p';
 const $ = (id) => document.getElementById(id), body = document.body, A = new URL('../assets/', import.meta.url).href, calm = matchMedia('(prefers-reduced-motion: reduce)');
-const CAST = ['clerk', 'mio', 'saeko', 'kuga'], FACES = ['clerk', 'mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
+const CAST = ['mio', 'saeko', 'kuga'], FACES = ['mio', 'saeko', 'kuga', 'kuga2'], MOOD = { calm: 0, smile: 1, shut: 2, wow: 3, sad: 4, talk: 5 };
 const VER = new URL(import.meta.url).search, json = (f) => retry(() => fetch(A + f + VER).then((r) => r.json())), art = {}, clips = {}, geo = {};
-const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi', 'gai', 'izakaya', 'club'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'gai', 'izakaya', 'izakaya_front', 'club', 'club_front', 'keeper', 'clerk_h_curls', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png' + VER); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png' + VER); }), ...['cat', 'keeper', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
+const [pal, audio] = await Promise.all([json('palette.json'), createAudio(), ...['home', 'street', 'city', 'furugi', 'sangai', 'gai', 'izakaya', 'club'].map(async (n) => { geo[n] = await json(n + '.json'); }), ...['shop', 'home', 'home_off', 'home_fx', 'street', 'city', 'jackets', 'logo', 'cat', 'furugi', 'furugi_front', 'gai', 'izakaya', 'izakaya_front', 'club', 'club_front', 'sangai', 'sangai_front', 'keeper', 'sanban', ...CAST].map(async (n) => { art[n] = await sheet(A + n + '.png' + VER); }), ...FACES.map(async (n) => { art['face_' + n] = await sheet(A + 'face_' + n + '.png' + VER); }), ...['cat', 'keeper', 'clerk', ...CAST].map(async (n) => { clips[n] = await json(n + '.json'); })]).catch((e) => { $('load').textContent = '読み込めませんでした。電波のよいところで、ページを開き直してください。'; throw e; });
 art.whale = 1 + pal.names.indexOf('denim') * 5;
 const luts = makeLuts(pal), idx = (n, l) => 1 + pal.names.indexOf(n) * 5 + l, live = Float32Array.from(luts.none), rgba = toRgba(live), scr = new Screen($('view')), CW = 72, CH = 104;
 const DECK = { x: 640, plate: [640, 119] }, HOME = { mio: [232, 184], kuga: [536, 191], saeko: [846, 192] };
@@ -17,17 +17,23 @@ const PL = () => body.dataset.screen === 'title' ? 'shop' : S.place, PW = () => 
 const OUT = { street: 1, gai: 1 }, dry = (P, x) => { const r = geo[P]?.roof ?? []; return (typeof r[0] === 'number' ? [r] : r).some(([a, b]) => x >= a && x <= b); }, wetAt = (x) => !!OUT[PL()] && !dry(PL(), x);
 // 自宅だけの状態。保存はしない: 部屋でかけている曲、電気スタンド、冷蔵庫があいている時刻、寝ているか
 let homeRec = null, hLamp = true, fridgeT = 0, asleep = false, sleptAt = 0, lampWas = true;
-// ---- 服: 絵は着替えの枠(c_top, c_in, c_bot)の番号で焼いてあり、着ている色の番号へ置き換えて描く。形ごとのシートは、着たときに読む
+// ---- 服: 1着ずつの絵(w_<枠>_<形>.png)に、色の番号と近さが入っている。近いほうを残して重ね、1枚のシートにしてから描く。形ごとの絵は、着たときに読む
+// 絵は着替えの枠(c_top, c_in, c_in2 縞, c_bot, c_hat, c_shoe)の番号で焼いてあり、着ている色の番号へ置き換える
 const ITEM = Object.fromEntries(T.CLOTHES.map((c) => [c.id, c])), mapOf = (w) => { const m = Uint8Array.from({ length: 256 }, (_, i) => i); for (const [slot, col] of Object.entries(w)) for (let k = 0; k < 5; k++) m[idx(slot, k)] = idx(col, k); return m; };
-const SLOTS = ['hat', 'top', 'in', 'bot', 'shoe'];
-// 体のシート(上着×ズボン)に、長靴と頭(髪か帽子)の重ね絵をのせる
-const fitOf = (w) => { const t = ITEM[w.top], b = ITEM[w.bot] ?? ITEM[T.WEAR0.bot], i = ITEM[w.in] ?? ITEM[T.WEAR0.in], h = ITEM[w.hat], s = ITEM[w.shoe] ?? ITEM[T.WEAR0.shoe], f = { top: t?.shape ?? 'tee', bot: b.shape, map: mapOf({ c_top: t?.color ?? 'must', c_in: i.color, c_bot: b.color, c_hat: h?.color ?? 'brick', c_shoe: s.color }) }; f.key = f.top === 'shirt' && f.bot === 'wide' ? 'clerk' : `clerk_${f.top}_${f.bot}`; f.fkey = h ? `face_clerk_${f.top}_${h.shape}` : f.top === 'shirt' ? 'face_clerk' : 'face_clerk_' + f.top; f.keys = [f.key, ...(s.shape === 'boots' ? ['clerk_s_boots_' + f.bot] : []), 'clerk_h_' + (h?.shape ?? 'curls')]; return f; };
+const SLOTS = ['hat', 'acc', 'top', 'in', 'bot', 'shoe'];
+function fitOf(w) {
+  const t = ITEM[w.top], b = ITEM[w.bot] ?? ITEM[T.WEAR0.bot], i = ITEM[w.in] ?? ITEM[T.WEAR0.in], h = ITEM[w.hat], a = ITEM[w.acc], s = ITEM[w.shoe] ?? ITEM[T.WEAR0.shoe], top = 't_' + (t?.shape ?? 'tee');
+  const head = t?.shape === 'disc' ? (h ? ['h_' + h.shape, 'h_hoodd'] : ['h_hood']) : ['h_' + (h?.shape ?? 'curls')], acc = a ? ['a_' + a.shape] : [];   // フードは、帽子がなければかぶる
+  return { map: mapOf({ c_top: t?.color ?? 'must', c_in: i.color, c_in2: i.stripe ?? i.color, c_bot: b.color, c_hat: h?.color ?? 'brick', c_shoe: s.color }), keys: ['body', 'b_' + b.shape, 's_' + s.shape, top, ...acc, ...head].map((k) => 'w_' + k), fkeys: ['body', top, ...acc, ...head].map((k) => 'wf_' + k) };
+}
+function mix(L) { const { w, h } = L[0], d = new Uint8Array(w * h), z = new Uint8Array(w * h); for (const s of L) for (let i = 0; i < d.length; i++) if (s.d[i] && s.z[i] > z[i]) { d[i] = s.d[i]; z[i] = s.z[i]; } return { w, h, d }; }
 const CR = await json('crowd.json'), mobs = {};
 // 雑踏。席の表(crowd.js の SPOTS)から、その場所の人を作る。絵は初めて要るときに読む
 function crowdOf(P) { return (mobs[P] ??= (SPOTS[P] ?? []).map((s, i) => { const p = person(s.seed ?? i * 131 + 7, CR, { style: P, ...s }), map = mapOf(p.colors); if (s.dim) for (let k = 1; k < 256; k++) map[k] = shift(map[k], s.dim); const m = { ...s, p, map, arts: null, ph: i * 1.7 }; Promise.all(p.keys.map(need)).then((a) => { m.arts = a; }); return m; })); }
-const need = async (k) => (art[k] ??= await sheet(A + k + '.png' + VER)), keeperMap = mapOf({ c_top: 'olive', c_in: 'tee', c_bot: 'black' });
-let look = { ...fitOf(T.WEAR0), arts: [art.clerk, art.clerk_h_curls], face: art.face_clerk }, trial = null, shopFit = false;
-async function dress(w = S.wear) { const f = fitOf(w), [fc, ...arts] = await Promise.all([f.fkey, ...f.keys].map(need)); look = { ...f, arts, face: fc }; }
+const need = async (k) => (art[k] ??= await sheet(A + k + '.png' + VER, /^wf?_/.test(k))), keeperMap = mapOf({ c_top: 'olive', c_in: 'tee', c_in2: 'tee', c_bot: 'black' });
+let look, trial = null, shopFit = false;
+async function dress(w = S.wear) { const f = fitOf(w), n = f.keys.length, a = await Promise.all([...f.keys, ...f.fkeys].map(need)); look = { ...f, arts: [mix(a.slice(0, n))], face: mix(a.slice(n)) }; }
+await dress(T.WEAR0).catch(() => { $('load').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; throw Error('服の絵が読めない'); }); art.clerk = look.arts[0];
 const lineOf = (id) => T.RECORDS.find((r) => r.id === id), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---- 画面の大きさ: 店の絵は整数倍。残りは下の会話欄
@@ -62,21 +68,23 @@ const lines = (l) => run((function* () { yield { lines: l }; })());
 function hint() {
   const left = St.PEOPLE.filter((p) => S.here.includes(p) && !S.met[p]).map((p) => p), last = S.phase === 'last', P = S.place;
   $('open').hidden = !(P === 'shop' && !S.open && S.phase === 'shop');
-  $('hint').textContent = P === 'izakaya' ? '居酒屋。常連が、静かに飲んでいる。' : P === 'club' ? '地下のクラブ。平日の夜、人はまばら。' : P === 'gai' ? '繁華街。雨でも、灯りは減らない。' : P === 'furugi' ? '古着屋。鏡の前で、試着できる。' : P === 'home' ? '一服するなら、換気扇の下で。支度ができたら、玄関から出る。' : P === 'street' ? (S.open ? '軒先。中の音が、少しだけ届く。' : '通りを右へ。店は、いちばん奥。') : !S.open ? '看板とランプをつけて、一枚かける。支度ができたら、開店する。' : last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
-  const rid = P === 'shop' ? S.rec : P === 'home' ? homeRec : null, r = rid && lineOf(rid); $('now').textContent = P === 'home' && !r ? '自宅' : P === 'izakaya' ? '居酒屋' : P === 'club' ? 'クラブ' : P === 'gai' ? '繁華街' : P === 'furugi' ? '古着屋' : P === 'street' ? '店までの通り' : r ? `いまの曲　${r.title}（${r.kind}）` : 'いまの曲　なし'; $('cover').hidden = !r; if (r) { paint($('cover'), art.jackets, T.RECORDS.indexOf(r) * 60, 60, 60, 1, BASE); $('cover').style.width = $('cover').style.height = ''; }
+  $('hint').textContent = P === 'sangai' ? '三階の服屋。鏡の前で、試着できる。' : P === 'izakaya' ? '居酒屋。常連が、静かに飲んでいる。' : P === 'club' ? '地下のクラブ。平日の夜、人はまばら。' : P === 'gai' ? '繁華街。雨でも、灯りは減らない。' : P === 'furugi' ? '古着屋。鏡の前で、試着できる。' : P === 'home' ? '一服するなら、換気扇の下で。支度ができたら、玄関から出る。' : P === 'street' ? (S.open ? '軒先。中の音が、少しだけ届く。' : '通りを右へ。店は、いちばん奥。') : !S.open ? '看板とランプをつけて、一枚かける。支度ができたら、開店する。' : last ? '最後の一枚を、棚から選ぶ。' : !S.played.length ? '棚まで歩いて、好きな一枚を選ぶ。' : left.length ? '新しいお客さんに話しかける。' : S.here.length ? '話を聴いて、探している曲を見つける。' : '雨の音がする。';
+  const rid = P === 'shop' ? S.rec : P === 'home' ? homeRec : null, r = rid && lineOf(rid); $('now').textContent = P !== 'shop' && !r ? T.PLACE[P] : r ? `いまの曲　${r.title}（${r.kind}）` : 'いまの曲　なし'; $('cover').hidden = !r; if (r) { paint($('cover'), art.jackets, T.RECORDS.indexOf(r) * 60, 60, 60, 1, BASE); $('cover').style.width = $('cover').style.height = ''; }
 }
 
 // ---- 歩いて、触る
 const THING = [['window', 98, 30, 228, 102, '窓'], ['stand', 88, 118, 20, 56, '傘立て'], ['bench', 112, 150, 200, 28, 'ベンチ'], ['neon', 340, 16, 28, 28, '看板'], ['clock', 532, 24, 22, 22, '時計'], ['cat', 698, 86, 36, 28, 'モノラル'], ['register', 564, 100, 34, 32, 'レジ'], ['amp', 688, 110, 52, 22, 'アンプ'], ['plant', 730, 124, 44, 54, '植木'], ['poster', 828, 30, 48, 70, 'ポスター'], ['sofa', 806, 118, 92, 56, 'ソファ'], ['lamp', 928, 50, 32, 128, 'ランプ'], ['speaker', 764, 84, 36, 90, 'スピーカー'], ['speaker', 900, 84, 28, 90, 'スピーカー']];
 const REACH = [['crate', 344, 40, 186, 136, 'レコードを選ぶ'], ['deck', 606, 108, 74, 26, 'プレーヤー']];
 // 絵の中の、あとから触れるようにした物。[id, x, y, 幅, 高さ]
-const MORE = { furugi: [], gai: [], izakaya: [], club: [], home: [['h_cactus', 84, 90, 18, 28], ['h_jacket', 114, 136, 22, 38], ['h_poster', 148, 44, 48, 32], ['h_desk', 214, 146, 36, 32]],
+const MORE = { furugi: [], sangai: [], gai: [], izakaya: [], club: [], home: [['h_cactus', 84, 90, 18, 28], ['h_jacket', 114, 136, 22, 38], ['h_poster', 148, 44, 48, 32], ['h_desk', 214, 146, 36, 32]],
   street: [['s_pole', 136, 0, 14, 172], ['s_can', 219, 144, 16, 28], ['s_bus', 248, 54, 30, 118], ['s_bench', 285, 130, 66, 42], ['s_post', 614, 102, 30, 70], ['s_house', 646, 48, 40, 124], ['s_plant', 687, 150, 22, 22], ['s_window', 757, 82, 116, 62], ['s_board', 843, 147, 17, 22], ['s_stand', 925, 125, 22, 48], ['s_gai', 940, 64, 20, 108]] };
+const LIFT = 348;   // 雑居ビルのエレベーターの前
 function spots() {
   const P = S.place; if (P !== 'shop') { const g = geo[P], had = new Set(MORE[P].map((t) => t[0])); const onBed = me.face === 'sit' && me.x === SEAT.h_bed[0]; return [...g.things.filter((t) => !had.has(t[0])), ...MORE[P], ...(P === 'home' && g.lamp ? [['h_lamp', ...g.lamp]] : [])].map(([id, x, y, w, h]) => { const b = { id, box: [x, y, w, h], top: Math.max(30, y - 2), label: id === 'h_bed' && asleep ? '起きる' : id === 'h_bed' && onBed ? '横になる' : id === 'h_radio' ? (homeRec ? '曲を止める' : '曲をかける') : T.LABEL[id] ?? '見る' };
     if (id === 'h_radio') return { ...b, x: x + w / 2, radio: true };
-    if (id === 'h_jacket' || id === 'f_mirror') return { ...b, x: id === 'f_mirror' ? g.mirror : x + w / 2, closet: true }; if (id === 'f_counter') return { ...b, x: g.keeper - 58, keeper: true };
+    if (id === 'h_jacket' || id === 'f_mirror' || id === 'n_mirror') return { ...b, x: id === 'h_jacket' ? x + w / 2 : g.mirror, closet: true }; if (id === 'f_counter' || id === 'n_counter') return { ...b, x: g.keeper - 58, keeper: true };
     if (id === 's_gai') return { ...b, x: 936, to: 'gai', at: geo.gai.back + 24 }; if (id === 'g_back') return { ...b, x: g.back, to: 'street', at: 926 };
+    if (id === 'g_zakkyo') return { ...b, x: LIFT, to: 'sangai', at: geo.sangai.start }; if (id === 'n_door') return { ...b, x: g.exit, to: 'gai', at: LIFT };
     if (id === 'g_izakaya' || id === 'g_club') { const to = id.slice(2); return { ...b, x: x + w / 2, to, at: geo[to].start }; } if (id === 'z_door' || id === 'k_door') { const [, X, , Wd] = geo.gai.things.find((t) => t[0] === (id === 'z_door' ? 'g_izakaya' : 'g_club')); return { ...b, x: g.exit, to: 'gai', at: X + Wd / 2 }; }
     if (id === 's_furugi') return { ...b, x: g.furugi, to: 'furugi', at: geo.furugi.start }; if (id === 'f_door') return { ...b, x: g.exit, to: 'street', at: geo.street.furugi };
     return id === 'h_door' ? { ...b, x: g.exit, to: 'street', at: geo.street.home } : id === 's_home' ? { ...b, x: g.home, to: 'home', at: geo.home.exit } : id === 's_shop' ? { ...b, x: g.shop, to: 'shop', at: 62 } : id === 'h_fan' ? { ...b, x: g.smoke, smoke: true } : { ...b, thing: true, x: SEAT[id]?.[0] ?? (id === "h_fridge" ? 406 : x + w / 2) }; }); }
@@ -95,7 +103,7 @@ function use(s) {
   go(x, async () => {
     if (s.who) { me.flip = me.x > s.x; guests[s.who].turn = me.x < s.x; const it = St.talk(S, s.who), was = S.ok[s.who]; focus = (me.x + s.x) / 2; await run(watch(it, s.who)); focus = null; guests[s.who].turn = null; guests[s.who].bark = null; if (!was && S.ok[s.who]) await found(); }
     else if (s.id === 'crate') openCrate(); else if (s.id === 'deck') { if (S.rec) { audio.stop(); St.play(S, null); hint(); drop(false); } else { me.face = 'up'; say1('回っていない。棚から一枚。'); } }
-    else if (s.closet) openCloset(S.place === 'furugi'); else if (s.keeper) { me.flip = false; const n = S.seen.f_keeper ?? 0; S.seen.f_keeper = n + 1; await lines(T.KEEPER[n % T.KEEPER.length]); }
+    else if (s.closet) openCloset(S.place === 'home' ? false : S.place); else if (s.keeper) { me.flip = false; const L = S.place === 'sangai' ? T.SANBAN : T.KEEPER, k = S.place === 'sangai' ? 'n_keeper' : 'f_keeper', n = S.seen[k] ?? 0; S.seen[k] = n + 1; await lines(L[n % L.length]); }
     else if (s.to) travel(s.to, s.at); else if (s.smoke) smoke(); else if (s.radio) { if (homeRec) { audio.stop(); homeRec = null; hint(); } else openCrate(); } else touch(s.id);
   });
 }
@@ -119,13 +127,13 @@ function wake() { if (!asleep || time - sleptAt < 1) return; const long = time -
 // ---- 場所を移る、店をあける、一服する
 const stage = $('stage'); stage.style.transition = 'opacity .28s';
 /** 雨と曲の聴こえ方を、いる場所に合わせる */
-function air() { const P = S.place, k = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.4 : 1; raining = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.35 : 1; audio.rain(k * (P === 'home' ? 0.55 : P === 'furugi' ? 0.5 : P === 'izakaya' ? 0.45 : P === 'club' ? 0.12 : OUT[P] ? 1.3 : 1)); audio.far(P === 'shop' ? 1 : P === 'home' ? 0.8 : P === 'furugi' ? 0.08 : P === 'street' ? 0.2 : 0.03); }
+function air() { const P = S.place, k = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.4 : 1; raining = S.phase === 'end' ? 0 : S.phase === 'last' ? 0.35 : 1; audio.rain(k * (P === 'home' ? 0.55 : P === 'furugi' ? 0.5 : P === 'sangai' ? 0.4 : P === 'izakaya' ? 0.45 : P === 'club' ? 0.12 : OUT[P] ? 1.3 : 1)); audio.far(P === 'shop' ? 1 : P === 'home' ? 0.8 : P === 'furugi' ? 0.08 : P === 'street' ? 0.2 : 0.03); }
 async function travel(to, at) {
   if (to === 'home' && S.open) return say1('店をあけたまま、帰るわけにはいかない。');
   const from = S.place; busy = true; keys.clear(); audio.shot([to, from].some((p) => p === 'shop' || p === 'furugi') ? 'bell' : 'click', { gain: 0.6 }); stage.style.opacity = 0; await wait(300);
   if (from === 'home') { if (homeRec) audio.stop(false); homeRec = null; asleep = false; fridgeT = 0; } if (to === 'home' && S.rec) { audio.stop(false); St.play(S, null); drop(false); }
   S.place = to; Object.assign(me, { x: at, goal: null, then: null, face: null, moving: false, flip: to === 'home' || from === 'shop' }); puffs.length = 0; thought = null; cam = me.x - viewW / 2; air(); hint(); save(); stage.style.opacity = 1; await wait(260); busy = false;
-  if (!S.seen['_' + to]) { S.seen['_' + to] = 1; if (to === 'shop') await lines(T.SCENES.arrive); else if (to === 'furugi') await lines(T.SCENES.furugi); else if (to === 'street') say1(T.SMOKE.out); else if (to === 'gai') say1(T.GAI); else if (T.ROOM[to]) say1(T.ROOM[to]); save(); }
+  if (!S.seen['_' + to]) { S.seen['_' + to] = 1; if (to === 'shop') await lines(T.SCENES.arrive); else if (to === 'furugi' || to === 'sangai') await lines(T.SCENES[to]); else if (to === 'street') say1(T.SMOKE.out); else if (to === 'gai') say1(T.GAI); else if (T.ROOM[to]) say1(T.ROOM[to]); save(); }
 }
 $('open').addEventListener('click', () => { if (busy || S.open || S.place !== 'shop') return; $('open').hidden = true; go(64, async () => { me.flip = true; audio.shot('bell', { gain: 0.7 }); doorT = 0.6; St.openShop(S); neon = lampOn = true; await lines(T.SCENES.opened); }); });
 const PACK = 5, puffs = []; let puffI = -1, wisp = 0;
@@ -149,10 +157,10 @@ let choice = 0;
 function openCloset(inShop) { busy = true; me.goal = null; me.face = null; keys.clear(); shopFit = inShop; trial = { ...S.wear }; $('closet').hidden = false; $('fittitle').textContent = inShop ? '試着する' : '着替える'; $('fitok').textContent = inShop ? 'これを着て帰る' : 'これにする'; drawCloset(); $('fitok').focus({ preventScroll: true }); }
 function drawCloset(note, at) {
   const own = new Set(S.closet);
-  for (const slot of SLOTS) { const mk = (c) => { const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.className = 'chip' + (c && !own.has(c.id) ? ' new' : ''); b.ariaPressed = String((trial[slot] ?? null) === (c?.id ?? null)); sw.style.background = c ? '#' + pal.base[idx(c.color, 3)] : 'none'; b.append(sw, c ? c.name : slot === 'hat' ? 'かぶらない' : '着ない'); b.addEventListener('click', () => { audio.shot('flip'); trial[slot] = c?.id ?? null; drawCloset(c ? c.note : slot === 'hat' ? T.WEAR.nohat : T.WEAR.bare, slot); }); return b; };
-    $('fit_' + slot).replaceChildren(...(slot === 'top' || slot === 'hat' ? [mk(null)] : []), ...T.CLOTHES.filter((c) => c.slot === slot && (shopFit || own.has(c.id))).map(mk)); }
+  for (const slot of SLOTS) { const mk = (c) => { const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.className = 'chip' + (c && !own.has(c.id) ? ' new' : ''); b.ariaPressed = String((trial[slot] ?? null) === (c?.id ?? null)); const tint = (n) => '#' + pal.base[idx(n, 3)]; sw.style.background = !c ? 'none' : c.sub ? `linear-gradient(135deg, ${tint(c.color)} 52%, ${tint(c.sub)} 52%)` : tint(c.color); b.append(sw, c ? c.name : slot === 'hat' ? 'かぶらない' : slot === 'acc' ? 'つけない' : '着ない'); b.addEventListener('click', () => { audio.shot('flip'); trial[slot] = c?.id ?? null; drawCloset(c ? c.note : slot === 'hat' ? T.WEAR.nohat : slot === 'acc' ? T.WEAR.noacc : T.WEAR.bare, slot); }); return b; };
+    $('fit_' + slot).replaceChildren(...(['top', 'hat', 'acc'].includes(slot) ? [mk(null)] : []), ...T.CLOTHES.filter((c) => c.slot === slot && (own.has(c.id) || shopFit === (c.shop ?? 'furugi'))).map(mk)); const row = $('fit_' + slot); row.hidden = row.previousElementSibling.hidden = slot === 'acc' && row.children.length < 2; }
   $('fitnote').textContent = note ?? (shopFit ? T.WEAR.shop : T.WEAR.home); if (at) $('fit_' + at).querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
-  const f = fitOf(trial), t = trial; Promise.all(f.keys.map(need)).then((a) => { if (t !== trial) return; const n = clips.clerk.idle[0]; paint($('fitme'), a, (n % 8) * CW + 12, 48, 102, body.classList.contains('tall') ? 2 : 3, rgba, false, f.map, (n >> 3) * CH); });
+  const f = fitOf(trial), t = trial; Promise.all(f.keys.map(need)).then((a) => { if (t !== trial) return; const m = mix(a), k = body.classList.contains('tall') ? 2 : 3; for (const [id, n] of [['fitme', clips.clerk.idle[0]], ['fitrear', clips.clerk.browse[0]]]) paint($(id), m, (n % 8) * CW + 12, 48, 102, k, rgba, false, f.map, (n >> 3) * CH); });   // 前と、うしろ
 }
 async function closeCloset(ok) {
   if ($('closet').hidden) return; $('closet').hidden = true; const t = trial; trial = null;
@@ -249,11 +257,13 @@ function draw(dt) {
   effect(scr, { id: beat === null ? null : S.rec, c, t: calm.matches ? 0 : time, beat: calm.matches ? 0 : beat ?? 0, art, flash });
   { const k = beat === null ? (time % 40 < 25 ? 'sit' : 'sleep') : ['reizoko', 'kujira'].includes(S.rec) ? 'sleep' : 'nod', [o, n] = clips.cat[k], i = k === 'nod' ? Math.floor(beat * 4) % 4 : calm.matches ? 0 : Math.floor(time * (k === 'sleep' ? 0.8 : 2.5)) % n; scr.who = 1; scr.blit(art.cat, (o + i) * 40, 0, 40, 34, 716 - 20 - c, 112 - 31); scr.who = 0; }
   }
+  if (P === 'sangai') { const K = geo.sangai, on = talking === 'sanban', n = clips.keeper[on ? 'talk' : 'idle'][0] + (calm.matches ? 0 : Math.floor(time * (on ? 6 : 2.4)) % 4); scr.who = 1; scr.blit(art.sanban, n * CW, 0, CW, CH, K.keeper - 36 - c, K.keeperY - 99); scr.who = 0; }
   if (P === 'furugi') { const K = geo.furugi, n = clips.keeper[talking === 'keeper' ? 'talk' : 'idle'][0] + (calm.matches ? 0 : Math.floor(time * (talking === 'keeper' ? 6 : 2.4)) % 4); scr.who = 1; scr.blit(art.keeper, (n % 8) * CW, (n >> 3) * CH, CW, CH, K.keeper - 36 - c, (K.keeperY ?? 180) - 99, { map: keeperMap }); scr.who = 0; scr.blit(art.furugi_front, 0, 0, art.furugi_front.w, H, -c, 0); }
   if (SPOTS[P]) { const L = crowdOf(P), mob = (m) => { if (!m.arts) return; const [s0, len] = CR.clips[m.clip], gap = LOOP[m.clip] ? 0 : 7, t = calm.matches ? 0 : (time * (m.rate ?? RATE[m.clip] ?? 2) + m.ph * 3) % (len + gap), n = s0 + (t < len ? Math.floor(t) : 0), x = m.x - 36 - c; if (x < -CW || x > viewW) return;
       if (m.layer !== 'back') for (let w = -11; w <= 11; w++) for (let j = -1; j <= 1; j++) if (Math.abs(w) < 11 - Math.abs(j) * 4) scr.up(m.x + w - c, m.y + j, -1);
       scr.who = 1; for (const a of m.arts) scr.blit(a, (n % 8) * CW, (n >> 3) * CH, CW, CH, x, m.y - 99, { map: m.map, flip: !!m.flip }); scr.who = 0; };
     for (const m of L) if (m.layer === 'back') mob(m); const f = art[P + '_front']; scr.blit(f, 0, 0, f.w, H, -c, 0); for (const m of L) if (m.layer !== 'back') mob(m); }
+  if (P === 'sangai' && !calm.matches) life.screen(c, time);
   // 人と床の映り込み
   const cast = (P === 'shop' ? [['clerk', me], ...Object.entries(guests)] : asleep ? [] : [['clerk', me]]).sort((a, b) => a[1].y - b[1].y);
   for (const [p, a] of cast) { const shs = p === 'clerk' ? look.arts : [art[p]], map = p === 'clerk' ? look.map : null, [k, i] = pose(p, a, beat), n = clips[p][k][0] + i, sx = (n % 8) * CW, sy = (n >> 3) * CH, flip = p === 'clerk' || a.moving || !a.home ? a.flip : a.turn == null ? false : p === 'mio' ? a.turn : !a.turn, x = a.x - (flip ? CW - 1 - 36 : 36) - c;
@@ -304,6 +314,6 @@ function reset() { S = St.fresh(); for (const p of St.PEOPLE) delete guests[p]; 
 async function begin() { $('fin').hidden = true; audio.stop(false); reset(); await dress(); body.dataset.screen = 'play'; await audio.start(); air(); hint(); cam = me.x - viewW / 2; await wait(500); await lines(T.SCENES.home); }
 $('start').addEventListener('click', begin); $('again').addEventListener('click', begin);
 let saved = null; try { saved = JSON.parse(localStorage.getItem('amayadori')); if (!(saved && Array.isArray(saved.here) && (saved.played.length || saved.place))) saved = null; } catch { saved = null; } $('resume').hidden = !saved;
-$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; if (!saved.place) { S.place = 'shop'; S.open = true; } if (!geo[S.place] && S.place !== 'shop') S.place = 'home'; neon = lampOn = S.open; S.wear = { ...T.WEAR0, ...S.wear }; for (const id of T.OWN) if (!S.closet.includes(id)) S.closet.push(id); await dress(); me.x = S.place === 'shop' ? 690 : S.place === 'home' ? geo.home.start : S.place === 'furugi' ? geo.furugi.start : S.place === 'gai' ? geo.gai.back + 40 : S.place === 'izakaya' || S.place === 'club' ? geo[S.place].start : geo.street.shop - 60; me.flip = S.place !== 'home'; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); air(); cam = me.x - viewW / 2; if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop' && S.place === 'shop') await found(); hint(); });
+$('resume').addEventListener('click', async () => { reset(); S = { ...St.fresh(), ...saved }; if (!saved.place) { S.place = 'shop'; S.open = true; } if (!geo[S.place] && S.place !== 'shop') S.place = 'home'; neon = lampOn = S.open; S.wear = { ...T.WEAR0, ...S.wear }; for (const id of T.OWN) if (!S.closet.includes(id)) S.closet.push(id); await dress(); me.x = S.place === 'shop' ? 690 : S.place === 'home' ? geo.home.start : S.place === 'furugi' || S.place === 'sangai' ? geo[S.place].start : S.place === 'gai' ? geo.gai.back + 40 : S.place === 'izakaya' || S.place === 'club' ? geo[S.place].start : geo.street.shop - 60; me.flip = S.place !== 'home'; S.here.forEach(seat); body.dataset.screen = 'play'; await audio.start(); air(); cam = me.x - viewW / 2; if (S.rec) { audio.play(S.rec); drop(true); } if (St.allFound(S) && S.phase === 'shop' && S.place === 'shop') await found(); hint(); });
 addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { audio.pause(document.hidden); prev = performance.now(); });
 fit(); hint(); openTalk(false); $('load').remove(); body.dataset.screen = 'title'; requestAnimationFrame(frame);

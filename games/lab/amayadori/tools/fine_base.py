@@ -12,11 +12,11 @@ LUT=lut()
 idx=lambda n,l:1+N.index(n)*5+l
 mat=lambda a:np.where(a>0,(a-1)//5,-1); lev=lambda a:np.where(a>0,(a-1)%5,0)
 def shift(a,n): return np.where(a>0,a-lev(a)+np.clip(lev(a)+n,0,4),0)
-WEAR=dict(c_top='must',c_in='tee',c_bot='denim',c_shoe='tee',c_hat='brick')
-def hero(n=56,wear=WEAR):
-    out=np.zeros((104,72),int)
-    for f in('clerk','clerk_h_curls'):
-        s=ld(f)[(n>>3)*104:(n>>3)*104+104,(n%8)*72:(n%8)*72+72]; out=np.where(s>0,s,out)
+WEAR=dict(c_top='must',c_in='tee',c_in2='tee',c_bot='denim',c_shoe='tee',c_hat='brick')
+def hero(n=56,wear=WEAR,fit=('body','b_wide','s_sneaker','t_shirt','h_curls')):   # 着せた1コマ。服の絵(w_*.png)を、近い順(緑)に重ねる
+    out=np.zeros((104,72),int); z=out.copy()
+    for f in fit:
+        a=np.array(Image.open(G+'w_'+f+'.png')).astype(int)[(n>>3)*104:(n>>3)*104+104,(n%8)*72:(n%8)*72+72]; k=(a[...,0]>0)&(a[...,1]>z); out[k]=a[k][:,0]; z[k]=a[k][:,1]
     r=out.copy()
     for a,b in wear.items(): k=mat(out)==N.index(a); r[k]=out[k]+(N.index(b)-N.index(a))*5
     return r

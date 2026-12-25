@@ -13,7 +13,7 @@ export const STYLE = {
   izakaya: { fits: { suit: 4, shirt_wide: 3, coat_slim: 2, blouse_skirt: 2 }, top: ['navy', 'ash', 'black', 'sand', 'olive', 'cream', 'knit'], bot: ['black', 'navy', 'ash', 'sand'], heads: { thin: 3, part: 3, short: 2 } },
   // クラブ: 黒と、ひとつだけ強い色
   club: { fits: { tee_slim: 3, parka_shorts: 2, dress: 3, coat_slim: 2 }, top: ['black', 'black', 'burg', 'neon', 'teal', 'cream', 'denim', 'brick'], bot: ['black', 'black', 'denim', 'navy', 'burg'], heads: { beanie: 2, cap: 2, long: 2, bob: 2 } },
-  street: {},
+  street: {}, sangai: {},
 };
 // 重みつきで選ぶ。w に名前があれば、その分だけ出やすい
 const weigh = (r, names, w = {}) => { const list = names.flatMap((n) => Array(w[n] ?? 1).fill(n)); return pick(r, list); };
@@ -33,6 +33,7 @@ export function person(seed, C, opts = {}) {
 // layer: 'back' は前面の絵(カウンターなど)の向こう側、ほかは手前。clip は crowd.json のしぐさ。seed を変えると別の人になる。
 // build, fit, head, colors を書くと、その所だけ決め打ちにできる(店主など)。dim は暗さ(-1 で1段暗く)。
 export const SPOTS = {
+  sangai: [{ x: 114, y: 184, clip: 'back', seed: 52, build: 'b', fit: 'parka_shorts', head: 'beanie', colors: { c_top: 'must', c_bot: 'black', c_hat: 'navy', c_shoe: 'cream' } }],   // たたんだTを選んでいる人
   izakaya: [
     { x: 315, y: 179, clip: 'stand', layer: 'back', seed: 11, build: 'c', fit: 'shirt_wide', head: 'thin', colors: { c_top: 'cream', c_in: 'cream', c_bot: 'navy' } },   // 店主
     { x: 214, y: 183, clip: 'back', seed: 21 }, { x: 253, y: 183, clip: 'back', seed: 22, flip: true }, { x: 340, y: 183, clip: 'back', seed: 23 },   // 丸椅子の客

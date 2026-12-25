@@ -2,10 +2,12 @@
 export const W = 960, H = 216;
 /** 通信が一度こけても、少し待って2回まで読み直す */
 export async function retry(f, n = 2) { for (;;) try { return await f(); } catch (e) { if (n-- <= 0) throw e; await new Promise((ok) => setTimeout(ok, 500)); } }
-export async function sheet(url) {
+/** 番号の絵を読む。deep なら、近さ(緑)も z に入れる */
+export async function sheet(url, deep = false) {
   const im = await retry(async () => { const i = new Image(); i.src = url; await i.decode(); return i; }); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const p = g.getImageData(0, 0, im.width, im.height).data, d = new Uint8Array(im.width * im.height);
-  for (let i = 0; i < d.length; i++) d[i] = p[i * 4]; return { w: im.width, h: im.height, d };
+  for (let i = 0; i < d.length; i++) d[i] = p[i * 4]; if (!deep) return { w: im.width, h: im.height, d };
+  const z = new Uint8Array(d.length); for (let i = 0; i < z.length; i++) z[i] = p[i * 4 + 1]; return { w: im.width, h: im.height, d, z };
 }
 export class Screen {
   constructor(canvas) { this.c = canvas; this.g = canvas.getContext('2d'); }

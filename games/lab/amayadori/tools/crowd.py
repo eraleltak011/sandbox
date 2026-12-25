@@ -88,7 +88,7 @@ def sheet(out,seed=1,n=20,z=3):
     r=np.random.RandomState(seed); M=meta()['clips']; cl=list(M); rows=[]; sil=[]
     for j in range(n):
         b,f,h,m=person(r); c=cl[j%len(cl)]; k=M[c][0]+r.randint(M[c][1]); g=compose(b,f,h,m,k); rows.append(g); sil.append(np.where(g>0,START['paper']+2,0))
-    ck=np.array(Image.open(OUT+'/clerk.png'))[:CH,:CW]; ck=np.where(np.array(Image.open(OUT+'/clerk_h_curls.png'))[:CH,:CW]>0,np.array(Image.open(OUT+'/clerk_h_curls.png'))[:CH,:CW],ck); rows.append(lut(dict(c_top='must',c_in='tee',c_bot='denim',c_hat='brick',c_shoe='tee'))[ck]); sil.append(np.where(ck>0,START['lamp']+2,0))
+    from fine_base import hero; ck=hero(0); rows.append(ck); sil.append(np.where(ck>0,START['lamp']+2,0))
     R=lambda L:np.hstack(L); w=11; G=[R((rows[i:i+w]+[np.zeros((CH,CW),int)]*w)[:w]) for i in range(0,len(rows),w)]+[R((sil[i:i+w]+[np.zeros((CH,CW),int)]*w)[:w]) for i in range(0,len(sil),w)]
     view(np.vstack(G),z,bg=(14,18,30)).save(out)
 def strip(b,f,h,out,z=3,seed=3):

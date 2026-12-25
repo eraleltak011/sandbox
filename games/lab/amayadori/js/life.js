@@ -1,6 +1,6 @@
 // 背景の小さな動き。背景の絵そのものは替えず、焼いた絵のドットを1〜2ドットずらす・回す・段を変えるだけで描く。
 // 動きを減らす設定のときは呼ばれない(main.js)。t は秒、c はカメラの左端。
-import { H, shift } from './gfx.js?v=1225o';
+import { H, shift } from './gfx.js?v=1225p';
 const TAU = Math.PI * 2, { sin, cos, round, floor, abs, max, min, hypot } = Math, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16), bay = (x, y) => B[(y & 3) * 4 + (x & 3)];
 const hash = (n) => { const v = sin(n * 127.1 + 11.7) * 43758.5453; return v - floor(v); };
 
@@ -93,6 +93,14 @@ export function createLife({ scr, names, art }) {
       { const b = (t * 1.6) % 1; for (const x of [364, 384]) if (b < 0.35) for (let a = 0; a < 16; a++) scr.up(x + cos(a / 16 * TAU) * 3 - c, 138 + sin(a / 16 * TAU) * 3, 2); for (let i = 0; i < 7; i++) if (sin(t * 5 + i * 2.1) + sin(t * 3.3 + i) > 0.2) scr.up(370 + i - c, 138, 2); }   // ラジカセ
       motes(c, 150, 58, 110, 116, t, 13); motes(c, 432, 66, 60, 62, t, 6);
     },
+    sangai(s, c, t, o, dt) {
+      const near = o.me.moving && o.me.x > 130 && o.me.x < 285; rub += ((near ? 1 : 0) - rub) * min(1, dt * (near ? 6 : 1.2));
+      warp(s, 'sa.rk', c, [140, 84, 134, 38], 'plant paper brick rust cream black navy neon burg ash metal tee must hairB scarf', (x, y) => { const e = min(1, x / 4, (133 - x) / 4), d = (x + 140 - o.me.x) / 22; return e * (y / 38) * (0.5 * sin(t * 0.9 + floor(x / 32) * 1.7) + 2.2 * rub * Math.exp(-d * d) * sin(t * 5.5 + floor(x / 32))); });
+      streaks(s, c, [60, 40, 70, 76], 'night navy dark black', t, 14); windows(s, 'sa.w', c, [60, 58, 70, 46], 'lamp brass must vu', t);
+      tone(s, c, [83, 60, 5, 24], 'neon', (x, y, l) => l > 1 ? (floor((y - 60) / 6) === floor(t * 2) % 4 ? 1 : -1) : 0);   // 窓の外の看板
+      { const q = t % 11, off = q < 0.7 && floor(q * 13) % 2 === 0; if (off) tone(s, c, [180, 26, 46, 44], 'neon teal', (x, y, l) => l > 1 ? -2 : 0); else tone(s, c, [184, 54, 40, 16], 'teal', (x, y) => floor(x / 7) % 5 === floor(t * 2.5) % 5 ? 1 : -1); }   // 傘のネオンと、しずく
+      motes(c, 210, 24, 120, 140, t, 8); motes(c, 332, 24, 90, 130, t, 6);
+    },
     gai(s, c, t, o) {
       windows(s, 'ga.w', c, [20, 20, 13, 90], 'lamp teal neon', t); tone(s, c, [25, 117, 9, 11], 'neon teal', () => sin(t * 2.2) > 0.3 ? -1 : 0);
       hang(s, 'ga.no', c, [118, 102, 78, 21], null, t, 2.1, 1.4, 0.07); hang(s, 'ga.la', c, [92, 104, 20, 31], 'rust black lamp brass', t, 1.8, 1.2, 0); hang(s, 'ga.sm', c, [200, 102, 40, 11], 'rust black', t, 1.2, 1.7, 0.09); hang(s, 'ga.st', c, [56, 108, 30, 19], 'cream paper dark', t, 1.7, 2, 0.16); hang(s, 'ga.ta', c, [404, 84, 11, 24], 'paper neon', t, 0.9, 2.4, 0);
@@ -155,12 +163,21 @@ export function createLife({ scr, names, art }) {
     for (let i = 0; i < 46; i++) { const a = hash(i) * TAU + t * 0.28, r = 40 + hash(i + 50) * 230, x = 393 + sin(a) * r, y = 26 + hash(i + 20) * 142 + cos(a) * 9; if (x < 262 || x > 620 || cos(a) < -0.55) continue; const w = r > 150 ? 2 : 1; for (let k = 0; k <= w; k++) { scr.up(x + k - c, y, 3); scr.up(x + k - c, y + 1, 1); } }
   }
 
+  /** 三階の服屋の小さな画面: 板で坂をすべる人 */
+  function screen(c, t) {
+    const X = 421, Y = 121, w = 18, h = 12; if (!seen(c, X, w)) return; const P = (x, y, m, l) => { x = round(x); y = round(y); if (x >= 0 && x < w && y >= 0 && y < h) scr.px(X + x - c, Y + y, idx(m, l)); };
+    const gy = (x) => 9 + 1.6 * sin((x + t * 9) * 0.22), hop = max(0, sin(t * 1.9)) * 3; for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) P(x, y, y > gy(x) ? 'must' : 'denim', y > gy(x) ? 2 : 4);
+    for (let i = 0; i < 3; i++) P(((i * 8 - t * 3) % 24 + 24) % 24 - 3, 2 + i % 2, 'paper', 4);
+    const y = gy(7) - 1 - hop; for (let k = -2; k <= 2; k++) P(7 + k, y, 'black', 1); P(6, y - 1, 'navy', 1); P(8, y - 1, 'navy', 1); P(7, y - 2, 'rust', 3); P(7, y - 3, 'rust', 3); P(6 + (hop > 1), y - 3, 'rust', 3); P(7, y - 4, 'skinA', 3);
+  }
+
   return {
+    screen,
     /** レコード屋の窓の外(背景より先に描く): 傘をさした人が通る。車のあかりがよぎる */
     behind(P, c, t) {
       if (P !== 'shop' || !seen(c, 28, 292)) return; const E = 21, q = (t + 12) % E, dir = floor((t + 12) / E) % 2 ? -1 : 1;
       if (q < 9) { const x = round(dir > 0 ? -50 + q * 46 : 370 - q * 46), n = 48 + floor(q * 46 / 46 * 8) % 8, map = get('sil', () => Uint8Array.from({ length: 256 }, (_, v) => v ? idx('black', min(2, ((v - 1) % 5) >> 1)) : 0)), clip = { l: 28, r: 322 };
-        const sx = (n % 8) * 72, sy = (n >> 3) * 104; for (let j = 0; j < 104; j++) for (let i = 0; i < 72; i++) { const X = x + i - 36; if (X < clip.l || X > clip.r) continue; const s = art.clerk, h = art.clerk_h_curls, f = dir < 0 ? 71 - i : i, v = h.d[(sy + j) * h.w + sx + f] || s.d[(sy + j) * s.w + sx + f]; if (v) scr.px(X - c, 58 + j, map[v]); } }
+        const sx = (n % 8) * 72, sy = (n >> 3) * 104; for (let j = 0; j < 104; j++) for (let i = 0; i < 72; i++) { const X = x + i - 36; if (X < clip.l || X > clip.r) continue; const s = art.clerk, f = dir < 0 ? 71 - i : i, v = s.d[(sy + j) * s.w + sx + f]; if (v) scr.px(X - c, 58 + j, map[v]); } }
       const p = (t + 4) % 26; if (p < 1.6) { const x = 380 - p * 300; for (let y = 60; y < 144; y++) for (let i = 0; i < scr.w; i++) { const X = i + c; if (X < 28 || X > 322) continue; const k = 0.75 - hypot(X - x, (y - 122) * 1.5) / 80; if (k > 0 && bay(X, y) < k) scr.up(i, y, 1); } }
     },
     /** 背景の絵のすぐあとに描く */
